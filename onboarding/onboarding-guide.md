@@ -16,7 +16,7 @@ Nếu bất kỳ dòng nào dưới đây chưa được tick, **báo Lead trư�
 lãng phí thời gian:
 
 - [x] ~~Toàn bộ `backend/` và `frontend/` đã push lên nhánh `develop` của repo nhóm~~ — **đã xong**.
-- [ ] Mọi thành viên đã được mời vào repo tài liệu private `Project-SE347-docs` (thư mục `docs/`, gồm cả `DECISIONS.md`) — tài liệu **không** nằm trong repo mã nguồn.
+- [x] Mọi thành viên đã được mời vào repo tài liệu private `Project-SE347-docs` (thư mục `docs/`, gồm cả `DECISIONS.md`) — tài liệu **không** nằm trong repo mã nguồn.
 - [x] ~~CORS đã bật trong `Program.cs`~~ — **đã xong**, xem 4.1.
 - [x] ~~Rate limit `/api/auth/login`~~ — **đã xong**, xem 5.6.
 - [x] ~~Viết `docs/api/api-conventions.md`~~ — **đã xong**.
