@@ -1,0 +1,827 @@
+# Hướng dẫn Onboarding — Backend & Frontend Dev
+
+Đọc hết tài liệu này trước khi code dòng đầu tiên. Mọi thứ mô tả từ mục 2 trở đi đều đã chạy
+thật trên máy Lead (build sạch 0 warning, login trả token thật), không phải kế hoạch.
+
+> **Quy ước đọc tài liệu này**
+> - ✅ = đã có sẵn trong repo, dùng ngay.
+> - ⚠️ = có sẵn nhưng có bẫy, đọc kỹ ghi chú.
+> - ⛔ = **chưa có**, đừng đi tìm — mục 8 ghi rõ ai làm / khi nào.
+
+---
+
+## 0. Trước khi bạn bắt đầu — checklist của Lead
+
+Nếu bất kỳ dòng nào dưới đây chưa được tick, **báo Lead trước khi setup**, vì làm tiếp sẽ
+lãng phí thời gian:
+
+- [x] ~~Toàn bộ `backend/` và `frontend/` đã push lên nhánh `develop` của repo nhóm~~ — **đã xong**.
+- [ ] Mọi thành viên đã được mời vào repo tài liệu private `Project-SE347-docs` (thư mục `docs/`, gồm cả `DECISIONS.md`) — tài liệu **không** nằm trong repo mã nguồn.
+- [x] ~~CORS đã bật trong `Program.cs`~~ — **đã xong**, xem 4.1.
+- [x] ~~Rate limit `/api/auth/login`~~ — **đã xong**, xem 5.6.
+- [x] ~~Viết `docs/api/api-conventions.md`~~ — **đã xong**.
+- [x] ~~Dọn rác `dotnet new`~~ — **đã xong**, xem 2.1.
+- [x] Dự án `frontend/` đã được khởi tạo và push (xem 4.0).
+- [x] Connection string + JWT Key đã gửi riêng cho từng thành viên qua chat cá nhân
+      (**không nằm trong file này, không commit vào repo**).
+
+---
+
+## 1. Yêu cầu máy — cài trước khi clone
+
+| Công cụ | Phiên bản | Cần cho | Ghi chú |
+| :---- | :---- | :---- | :---- |
+| **.NET SDK 10** | 10.0.4xx trở lên | Backend | Dự án target `net10.0`. SDK 8/9 sẽ **build fail** ngay. Kiểm tra bằng `dotnet --list-sdks` |
+| dotnet-ef | 10.x | Backend | `dotnet tool install --global dotnet-ef` (đã có rồi thì `dotnet tool update --global dotnet-ef`) |
+| IDE | VS 2022 17.14+ / VS 2026 / Rider 2025.2+ / VS Code | Backend | Solution dùng định dạng mới `NhaTreManagement.slnx`. IDE cũ **không mở được** — dùng CLI `dotnet build` hoặc mở từng `.csproj` |
+| Node.js | 20.9 trở lên | Frontend | Next.js 16 không chạy trên bản cũ hơn |
+| Git | bất kỳ | Cả hai | |
+| Postman | bản mới | Cả hai | D30 — công cụ test API chính thức của nhóm |
+
+Kiểm tra nhanh:
+
+```bash
+dotnet --list-sdks
+```
+
+Phải thấy một dòng bắt đầu bằng `10.`. Không có thì cài .NET 10 SDK rồi mới đi tiếp.
+
+---
+
+## 2. Những gì đã có sẵn — bạn KHÔNG cần tự làm lại
+
+| Thành phần | Vị trí | Trạng thái |
+| :---- | :---- | :---- |
+| 4 project (Domain / Application / Infrastructure / API) | `backend/` | ✅ Đã dựng, build sạch 0 warning |
+| 20 Entity class + `AppDbContext` + Fluent API config | `NhaTre.Domain/Entities/`, `NhaTre.Infrastructure/Persistence/` | ✅ Schema ban đầu. Bảng và cột còn thiếu so với `database-design.md` được thêm qua các thẻ migration — xem mục 6 |
+| Database thật trên Supabase | — | ⚠️ Đã migrate + seed roles + 1 tài khoản Admin. **Cả nhóm dùng chung 1 database** — đọc kỹ mục 6 |
+| Đăng nhập (JWT) | `NhaTre.API/Controllers/AuthController.cs` | ✅ Chạy thật — dùng làm **mẫu chuẩn** cho mọi Controller khác |
+| `ApiResponse<T>` | `NhaTre.Application/common/ApiResponse.cs` (namespace `NhaTre.Application.Common`) | ✅ Mọi endpoint **do nhóm viết** phải trả đúng khuôn này — xem 5.4 |
+| Validate (FluentValidation) | `NhaTre.Application/Validators/` | ✅ Gọi tường minh trong Controller, xem mẫu `LoginRequestValidator` |
+| Global Exception Handler | `NhaTre.API/Middleware/GlobalExceptionHandler.cs` | ✅ Tự bắt lỗi ngoài dự đoán → 500 + `ApiResponse`. Không cần try-catch phòng thủ |
+| Kiểm tra tài khoản còn hiệu lực mỗi request | `NhaTre.API/Middleware/ActiveUserMiddleware.cs` | ✅ Chạy tự động, trả 401 đúng khuôn `ApiResponse` |
+| Khuôn response thống nhất cho **mọi** mã lỗi (401/403/404/405/415/500) | `Program.cs` | ✅ Đã gom về `ApiResponse<T>` — xem D38 và mục 4.4 |
+| Serilog | cấu hình trong `Program.cs` | ✅ Ghi log ra `NhaTre.API/Logs/`, giữ 14 ngày, đã gitignore |
+| Swagger UI | http://localhost:5015/swagger | ✅ Chạy được, **đã tự đính token** sau khi bấm Authorize — xem D9 và mục 3.5 |
+| CORS | `Program.cs` + `appsettings.json` | ✅ Đã bật cho `http://localhost:3000`, đã test thật — xem 4.1 |
+| Rate limit `/api/auth/login` | `Program.cs` + `AuthController` | ✅ Đã bật: 5 lần thử / 1 phút / 1 IP, vượt ngưỡng trả 429 — xem 5.6. Đây là giới hạn tần suất duy nhất của hệ thống (D54); endpoint khác không gắn rate limit |
+| Quy ước API (route / status code / DTO / phân quyền) | `docs/api/api-conventions.md` | ✅ Đã có — **đọc kỹ trước khi viết Controller mới** |
+
+**Đừng tự tạo `DbContext` mới, đừng tự nghĩ ra format response khác, đừng tự chọn thư viện
+validate khác.** Những thứ này đã chốt trong `DECISIONS.md`; làm khác sẽ phải sửa lại sau.
+
+### 2.1 Repo đã được dọn sạch code mẫu
+
+Rác do template `dotnet new` sinh ra (`/weatherforecast`, 3 file `Class1.cs`, file `.http` mẫu)
+**đã bị xóa**. Mọi thứ còn lại trong `backend/` đều là code thật của dự án — cứ yên tâm dùng
+làm mẫu. `NhaTre.API.http` nay chứa sẵn 2 request thật (login + me), mở bằng VS/VS Code là
+bấm gửi được ngay.
+
+---
+
+## 3. Setup môi trường lần đầu — mỗi người tự làm 1 lần
+
+### 3.1 Clone repo
+
+```bash
+git clone https://github.com/nvvinh-dev/Project-SE347.git
+```
+
+```bash
+cd Project-SE347
+```
+
+```bash
+git checkout develop
+```
+
+```bash
+git pull
+```
+
+Tài liệu (thư mục `docs/`, gồm cả `DECISIONS.md`) nằm ở repo private riêng `Project-SE347-docs`.
+Clone nó vào thư mục `docs/` ngay trong thư mục dự án:
+
+```bash
+git clone https://github.com/nvvinh-dev/Project-SE347-docs.git docs
+```
+
+Repo mã nguồn đã bỏ qua thư mục `docs/`, nên hai repo không ảnh hưởng nhau. Khi Lead báo có cập
+nhật tài liệu, chạy `git -C docs pull` ở thư mục dự án. Repo tài liệu chỉ Lead sửa: bạn chỉ pull,
+không commit hay push vào đó.
+
+> ⚠️ Repo của nhóm là `github.com/nvvinh-dev/Project-SE347`. Máy bạn còn bản clone của repo cũ
+> `Kindergarten_Management_System`? Bỏ bản đó, clone repo mới — xem 7.2.
+
+Sau bước này, `ls backend` phải thấy 4 thư mục `NhaTre.*`. **Nếu `backend` trống hoặc không
+tồn tại → dừng lại, báo Lead** (mục 0).
+
+### 3.2 Nhận secrets từ Lead
+
+Lead gửi riêng cho bạn 2 giá trị qua chat cá nhân:
+
+1. Connection string Supabase (copy nguyên chuỗi, **không tự ghép từng phần**).
+2. `Jwt:Key` (chuỗi ≥ 32 byte).
+
+> **Không dán 2 giá trị này vào bất kỳ file nào trong repo, không gửi lên group public,
+> không commit.** Cả nhóm dùng chung 1 database — lộ chuỗi này là lộ toàn bộ dữ liệu.
+
+### 3.3 Lưu vào user-secrets của riêng máy bạn
+
+`UserSecretsId` đã nằm sẵn trong `NhaTre.API.csproj`, nên chỉ cần set giá trị:
+
+```bash
+cd backend && dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<chuỗi Lead gửi>" --project NhaTre.API
+```
+
+```bash
+cd backend && dotnet user-secrets set "Jwt:Key" "<chuỗi Lead gửi>" --project NhaTre.API
+```
+
+Kiểm tra lại:
+
+```bash
+cd backend && dotnet user-secrets list --project NhaTre.API
+```
+
+Phải thấy đúng 2 key. user-secrets nằm ngoài thư mục dự án nên không bao giờ bị commit nhầm.
+
+### 3.4 Build và chạy
+
+```bash
+cd backend && dotnet build
+```
+
+```bash
+cd backend && dotnet run --project NhaTre.API
+```
+
+`dotnet run` mặc định chạy profile `http` → **http://localhost:5015**. Mở
+http://localhost:5015/swagger, thấy `AuthController` liệt kê sẵn là setup đúng.
+
+### 3.5 Test đăng nhập
+
+Tài khoản Admin bootstrap (chỉ để kiểm tra setup — Lead sẽ đổi mật khẩu ngay khi có chức năng
+quản lý user, đừng dùng làm tài khoản demo cuối cùng):
+
+PowerShell:
+
+```bash
+Invoke-RestMethod -Uri "http://localhost:5015/api/auth/login" -Method Post -ContentType "application/json" -Body '{"email":"admin@nhatre.local","password":"Admin@123456"}'
+```
+
+Trả về `success: true` kèm `token` là bạn đã sẵn sàng code.
+
+**Test endpoint cần đăng nhập:** mở http://localhost:5015/swagger → bấm nút **Authorize** ở góc
+phải → dán token vừa lấy được vào (**không** gõ chữ `Bearer` phía trước, Swagger tự thêm) →
+bấm Authorize → Close. Từ đó mọi lần "Try it out" đều tự đính token.
+
+Postman vẫn là công cụ test chính thức của nhóm (D30) — xem
+[`docs/testing/huong-dan-test-hien-tai.md`](../testing/huong-dan-test-hien-tai.md) để biết cách
+test trực quan đầy đủ.
+
+### 3.6 Lỗi hay gặp ngày đầu
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
+| :---- | :---- | :---- |
+| Lỗi `NETSDK1045 ... net10.0` khi build | Máy chỉ có SDK 8/9 | Cài .NET 10 SDK (mục 1) |
+| `Thiếu cấu hình Jwt:Key trong user-secrets` lúc chạy | Chưa set secret, hoặc set nhầm project | Làm lại 3.3, nhớ `--project NhaTre.API` |
+| Không mở được `NhaTreManagement.slnx` | IDE cũ chưa hỗ trợ `.slnx` | Nâng IDE, hoặc dùng `dotnet build` + mở từng `.csproj` |
+| Timeout khi kết nối DB | Sai connection string, hoặc mạng chặn cổng 5432 | Đối chiếu lại chuỗi Lead gửi; thử mạng khác / 4G |
+| Gọi API trả 401 dù token vừa lấy | Header thiếu chữ `Bearer `, hoặc tài khoản bị khóa | Xem lại header; đọc `message` trong body 401 |
+| Login trả 429 dù mật khẩu đúng | Đã thử quá 5 lần trong 1 phút từ cùng 1 IP (tính chung cả nhóm nếu dùng chung Wi-Fi) | Đợi 1 phút — xem 5.6 |
+| Frontend gọi API bị chặn, console báo CORS | Next.js đang chạy ở cổng khác 3000 (cổng 3000 bận nên tự nhảy 3001) | Giải phóng cổng 3000, hoặc báo Lead thêm origin vào `Cors:AllowedOrigins` — xem 4.1 |
+
+---
+
+## 4. Dành cho Frontend Dev
+
+### 4.0 ✅ Khung dự án đã dựng sẵn — chỉ cần clone và chạy tiếp
+
+`frontend/` đã có khung dựng sẵn: Next.js + TypeScript + Tailwind, Axios instance dùng chung,
+và `AuthProvider` — đã test thật, gọi được API backend, đăng nhập thành công. Các bạn làm
+frontend chỉ cần clone về, **không ai tự chạy `create-next-app`**.
+
+```bash
+git clone https://github.com/nvvinh-dev/Project-SE347.git
+```
+
+```bash
+cd Project-SE347/frontend
+```
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Mở `http://localhost:3000` — trang chủ **tự chuyển sang `/login`**, đó là dấu hiệu cài đặt đúng.
+Đăng nhập bằng tài khoản Admin bootstrap (`admin@nhatre.local` / `Admin@123456`) — nếu ra
+`alert("Đăng nhập thành công!")`, nghĩa là toàn bộ chuỗi Axios + AuthProvider + CORS + backend
+đã thông, sẵn sàng code tiếp.
+
+Thử luôn một lần **cố tình gõ sai mật khẩu**: phải thấy khung đỏ ghi
+*"Email hoặc mật khẩu không đúng."*, form giữ nguyên chữ đã gõ, trang **không** tải lại. Nếu
+trang bị reload và mất sạch chữ thì môi trường của bạn chưa đúng, báo Lead.
+
+> ⚠️ Phải chạy **cả backend lẫn frontend cùng lúc** (2 cửa sổ terminal riêng) thì trang login
+> mới gọi được API thật. Xem lại mục 3.4 để chạy backend.
+
+Tạo file `.env.local` ở gốc `frontend/` — chép từ `.env.example` có sẵn trong repo
+(`.env.local` đã gitignore, mỗi người tự tạo trên máy mình):
+
+```bash
+NEXT_PUBLIC_API_BASE_URL=http://localhost:5015
+```
+
+Stack đã chốt, không thay thế:
+
+| Hạng mục | Công nghệ | Quyết định |
+| :---- | :---- | :---- |
+| Framework | Next.js (App Router) + TypeScript | D10 |
+| Styling | Tailwind CSS | D11 |
+| Form | React Hook Form | D12 |
+| Server state | TanStack Query | D13 |
+| HTTP client | Axios | D14 |
+| Auth | React Context tự viết (**không dùng NextAuth**) | D20 |
+
+### 4.0.1 Cấu trúc thư mục đã có sẵn
+
+```text
+frontend/
+├── .env.example           ← mẫu biến môi trường, chép thành .env.local
+└── src/
+    ├── app/
+    │   ├── (auth)/login/page.tsx  ← trang login MẪU, chưa dùng React Hook Form (xem ghi chú dưới)
+    │   ├── layout.tsx             ← đã bọc sẵn <Providers>, ĐỪNG bỏ ra
+    │   ├── providers.tsx          ← QueryClientProvider + AuthProvider, xem 4.0.4
+    │   ├── page.tsx               ← trang chủ, hiện chỉ redirect sang /login
+    │   └── globals.css
+    ├── lib/
+    │   └── axios.ts               ← Axios instance + ApiError dùng chung, xem 4.0.2
+    ├── context/
+    │   └── AuthContext.tsx        ← AuthProvider + hook useAuth(), xem 4.0.3
+    └── types/
+        └── auth.ts                ← type Role, LoginResponseData, ApiResponse<T>
+```
+
+**Thư mục theo vai trò chưa được tạo sẵn.** Khi bắt đầu module đầu tiên của mình, tự tạo
+**Route Group** tương ứng ngay trong `src/app/` theo đúng quy ước tên dưới đây, để mọi người
+đặt tên thống nhất:
+
+| Route Group | Của ai | Ví dụ trang đầu tiên |
+| :---- | :---- | :---- |
+| `(teacher)/` | Tiền | `(teacher)/attendance/page.tsx` |
+| `(accountant)/` | Trang | `(accountant)/invoices/page.tsx` |
+| `(medical)/` | Tiền | `(medical)/health/page.tsx` |
+| `(parent)/` | Trang | `(parent)/my-children/page.tsx` |
+| `(admin)/` | Tiên | `(admin)/dashboard/page.tsx`, `(admin)/users/page.tsx`, `(admin)/classes/page.tsx` |
+
+Component dùng chung cho nhiều vai trò thì đặt trong `src/components/` — ai cần trước thì tạo
+thư mục đó.
+
+Tên trong dấu ngoặc đơn `(teacher)`, `(accountant)`... là **Route Group** của Next.js — không
+xuất hiện trong URL thật, chỉ dùng để nhóm route và gắn `layout.tsx` riêng theo vai trò (VD:
+menu điều hướng khác nhau cho Giáo viên và Kế toán). Route thật của trang trong
+`(teacher)/attendance/page.tsx` là `/attendance`, không phải `/teacher/attendance`.
+
+### 4.0.2 `src/lib/axios.ts` — dùng thế nào
+
+File này export `apiClient` (đã cấu hình `baseURL` + 2 interceptor), lớp lỗi `ApiError` kèm hàm
+`toApiError()`, và vài hàm phụ trợ về token. **Không tự tạo `axios.create()` mới ở nơi khác** —
+mọi lời gọi API phải qua `apiClient` này để tự động có token và tự động xử lý 401.
+
+```ts
+import { apiClient } from "@/lib/axios";
+
+// GET danh sách
+const res = await apiClient.get("/api/children");
+
+// POST tạo mới
+const res = await apiClient.post("/api/attendances", { childId, ... });
+```
+
+Không cần tự thêm header `Authorization` — request interceptor trong file này đã tự đính token
+vào **mọi** request đi qua `apiClient`. Không cần tự bắt lỗi 401 ở từng nơi gọi — response
+interceptor đã tự xóa token và redirect về `/login` khi gặp 401.
+
+> Ngoại lệ có chủ đích: 401 đến từ chính `POST /api/auth/login` **không** bị redirect, vì backend
+> dùng 401 cho cả trường hợp "sai mật khẩu". Nếu không loại trừ, người dùng gõ sai mật khẩu sẽ bị
+> reload trang và không bao giờ thấy được thông báo lỗi — lỗi này đã từng xảy ra thật và đã sửa.
+
+#### Đọc lỗi: luôn dùng `toApiError()`
+
+Backend trả lỗi theo khuôn `ApiResponse<T>` (mục 4.4), nhưng Axios thì ném ra `AxiosError` với
+`message` tiếng Anh vô nghĩa kiểu `"Request failed with status code 401"`. **Đừng bao giờ hiển
+thị `err.message` của Axios cho người dùng.** Dùng `toApiError()` để lấy đúng câu tiếng Việt:
+
+```ts
+import { apiClient, toApiError, ApiError } from "@/lib/axios";
+
+try {
+  const res = await apiClient.post("/api/attendances", payload);
+} catch (err) {
+  const apiErr = toApiError(err);
+  // apiErr.message → câu tiếng Việt từ backend
+  // apiErr.errors  → string[] | null, danh sách lỗi validate từng trường
+  // apiErr.status  → 400 | 403 | 404 | 409 | 429 | ...
+}
+```
+
+Cách hiển thị thống nhất cho cả nhóm: có `errors` thì liệt kê từng dòng dưới ô nhập tương ứng,
+không có thì hiện một thông báo duy nhất từ `message`. Xem mẫu trong `(auth)/login/page.tsx`.
+
+Vì `toApiError()` đọc thẳng `message` do backend trả, **một hàm này xử lý được mọi mã lỗi** —
+403 sai vai trò, 429 gõ sai mật khẩu quá 5 lần, 409 vi phạm nghiệp vụ — mà không cần `if/else`
+theo từng status ở nơi gọi.
+
+#### Các hàm token
+
+`setAuthToken(token, expiresAtUtc?)`, `getStoredToken()`, `getStoredExpiresAt()` — **chỉ
+`AuthContext.tsx` được gọi trực tiếp**. Component khác đọc token qua `useAuth()` (xem 4.0.3),
+không đọc thẳng `localStorage`.
+
+### 4.0.3 `src/context/AuthContext.tsx` — dùng thế nào
+
+Export 2 thứ: `AuthProvider` (đã bọc sẵn qua `providers.tsx`, không đụng vào) và hook `useAuth()`
+— đây là thứ 2 bạn sẽ gọi thường xuyên nhất trong mọi component cần biết "user hiện tại là ai".
+
+```ts
+"use client";
+import { useAuth } from "@/context/AuthContext";
+
+export default function SomePage() {
+  const { user, token, isLoading, login, logout } = useAuth();
+
+  if (isLoading) return <p>Đang tải...</p>;
+  if (!user) return <p>Chưa đăng nhập</p>;
+
+  return <p>Xin chào {user.fullName}, vai trò: {user.role}</p>;
+}
+```
+
+| Giá trị | Kiểu | Ghi chú |
+| :---- | :---- | :---- |
+| `user` | `{ userId, fullName, role } \| null` | `null` nếu chưa đăng nhập |
+| `token` | `string \| null` | Ít khi cần đọc trực tiếp — `apiClient` đã tự đính rồi |
+| `isLoading` | `boolean` | `true` trong lúc đang khôi phục phiên từ `localStorage` lúc reload trang — **dùng để tránh flash màn hình "chưa đăng nhập" 1 nhịp trước khi biết thật sự** |
+| `login(email, password)` | `Promise<void>` | Ném **`ApiError`** nếu sai — bọc `try/catch`, đọc `.message` và `.errors` (xem 4.0.2) |
+| `logout()` | `Promise<void>` | Gọi `POST /api/auth/logout` **trước**, rồi mới xóa state lẫn `localStorage` và hủy timer. Gọi API trước là bắt buộc — đó mới là thứ làm token cũ mất hiệu lực ở backend (D48) |
+
+`AuthProvider` cũng tự đặt **timer đăng xuất đúng lúc token hết hạn**, và timer này sống sót qua
+reload nhờ hạn dùng được lưu kèm trong `localStorage` — bạn không phải tự làm gì cho việc này.
+
+> ⚠️ **Giới hạn đã biết, chưa phải bug**: sau khi reload trang, `user.fullName` hiện đang rỗng
+> (`""`) vì `GET /api/auth/me` bên backend hiện chỉ trả `userId`/`role`, chưa trả `fullName`
+> (thiết kế cố ý ở D20 — JWT không chứa PII). Ai code tới phần cần hiển thị tên đầy đủ sau khi
+> reload, báo Giang bổ sung `fullName` vào response của `/api/auth/me` trước.
+
+### 4.0.4 `src/app/providers.tsx` — nơi gắn provider toàn cục
+
+Gói `QueryClientProvider` (TanStack Query — D13) bọc ngoài `AuthProvider`, và `layout.tsx` chỉ
+bọc đúng một thẻ `<Providers>`. `QueryClient` được khởi tạo trong `useState(() => new
+QueryClient())` — **giữ nguyên cách này**, đừng tạo `new QueryClient()` ở ngoài component, vì
+như vậy mọi người dùng trên server sẽ dùng chung một cache.
+
+Cần thêm provider toàn cục mới (theme, toast...) thì thêm vào **file này**, không sửa `layout.tsx`.
+
+`(auth)/login/page.tsx` hiện là **bản khung xương** dùng `useState` thuần để test luồng, **chưa
+dùng React Hook Form** (D12). Người nhận phần login chính thức thay `useState` bằng
+`useForm()` + validate phía client, giữ nguyên cách gọi `login()` từ `useAuth()`.
+
+### 4.1 CORS — ✅ đã bật, bạn không cần làm gì
+
+Backend đã cấu hình CORS theo đúng D20: **chỉ mở cho origin cụ thể** (không `AllowAnyOrigin`),
+cho phép header `Authorization`, tự xử lý preflight `OPTIONS`, không dùng `AllowCredentials`
+(vì token đi trong header chứ không phải cookie).
+
+Danh sách origin nằm trong `backend/NhaTre.API/appsettings.json`:
+
+```json
+"Cors": {
+  "AllowedOrigins": [ "http://localhost:3000" ]
+}
+```
+
+Nên **Next.js phải chạy đúng cổng 3000**. Nếu cổng 3000 bận và Next tự nhảy sang 3001, trình
+duyệt sẽ chặn request — lúc đó hoặc giải phóng cổng 3000, hoặc báo Lead thêm origin mới vào
+`appsettings.json` (chỉ sửa file cấu hình, không phải sửa code).
+
+Đã test thật, cả 3 trường hợp đều đúng:
+
+| Request | Kết quả |
+| :---- | :---- |
+| Preflight `OPTIONS` từ `http://localhost:3000` | `204` + `Access-Control-Allow-Origin: http://localhost:3000`, `Allow-Headers: content-type,authorization` |
+| `POST /api/auth/login` từ `http://localhost:3000` | `200` + header CORS đầy đủ, trả token bình thường |
+| Request từ origin lạ | **không** có header `Access-Control-Allow-Origin` → trình duyệt chặn, đúng như mong muốn |
+
+### 4.2 Luồng đăng nhập
+
+```text
+POST http://localhost:5015/api/auth/login
+Body: { "email": "...", "password": "..." }
+```
+
+Response (`ApiResponse<LoginResponse>`):
+
+```json
+{
+  "success": true,
+  "data": {
+    "token": "...",
+    "expiresAtUtc": "2026-09-12T20:15:00Z",
+    "userId": "guid",
+    "fullName": "...",
+    "role": "Admin"
+  },
+  "message": null,
+  "errors": null
+}
+```
+
+`role` là 1 trong 5 giá trị cố định: `Admin` | `Teacher` | `Accountant` | `Medical` | `Parent`
+— trùng hằng số `NhaTre.Domain.Constants.Roles` phía backend, **không bao giờ là tiếng Việt**.
+Dùng `role` để quyết định hiển thị route/menu nào. Đã có sẵn type `Role` trong `types/auth.ts`
+— import type này, đừng tự gõ tay 5 chuỗi.
+
+Lưu token: React Context (in-memory) là nguồn chính, kèm 1 bản trong `localStorage` chỉ để
+khôi phục phiên khi reload trang (D20 — rủi ro XSS đã được chấp nhận có chủ đích cho quy mô đồ
+án). Toàn bộ cơ chế này đã code sẵn trong `AuthContext.tsx` — dùng qua `useAuth()`, không tự
+viết lại.
+
+### 4.3 Gọi các API khác — luôn đính token
+
+Đã có sẵn `apiClient` (xem 4.0.2) tự gắn header cho mọi request, không cần tự viết interceptor.
+
+Endpoint kiểm tra token còn sống: `GET /api/auth/me` → trả `{ userId, role }` trong `data`.
+
+### 4.4 Xử lý response — chỉ có MỘT khuôn duy nhất
+
+**Mọi** response từ backend, không trừ mã lỗi nào, đều đúng khuôn này (D38), đã có type
+`ApiResponse<T>` sẵn trong `types/auth.ts`:
+
+```ts
+{ success: boolean, data: T | null, message: string | null, errors: string[] | null }
+```
+
+Nghĩa là bạn chỉ cần viết **một** hàm đọc lỗi dùng chung, không phải đoán kiểu response:
+
+```ts
+const msg = res?.data?.message ?? 'Đã xảy ra lỗi, vui lòng thử lại.';
+const chiTiet = res?.data?.errors ?? [];   // luôn là string[] hoặc null
+```
+
+Cách phân biệt 2 kiểu lỗi để hiển thị:
+
+- `success: false` + `errors` có giá trị → hiển thị **danh sách** lỗi validate dưới từng ô nhập
+  (VD: `["Email không đúng định dạng.", "Mật khẩu không được để trống."]`).
+- `success: false` + chỉ có `message` → hiển thị **1 thông báo** đơn (VD: sai mật khẩu).
+
+Bảng dưới đây là kết quả **test thật bằng curl**, không phải mô tả lý thuyết — cứ tin và code theo:
+
+| Tình huống | HTTP | `message` trả về |
+| :---- | :---- | :---- |
+| Thiếu token / token sai | 401 | `Chưa đăng nhập hoặc token không hợp lệ.` |
+| **Token hết hạn** | 401 | `Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.` |
+| Tài khoản bị khóa / bị đổi vai trò | 401 | `Tài khoản đã bị vô hiệu hóa.` / `Vai trò tài khoản đã thay đổi...` |
+| Sai vai trò | 403 | `Bạn không có quyền thực hiện hành động này.` |
+| Sai email/mật khẩu | 401 | `Email hoặc mật khẩu không đúng.` |
+| Validate thất bại | 400 | `Dữ liệu không hợp lệ.` + mảng `errors` |
+| JSON sai kiểu / thiếu field | 400 | `Dữ liệu không hợp lệ.` + `errors` dạng `Trường 'email' bị thiếu hoặc sai kiểu dữ liệu.` |
+| Gọi sai đường dẫn | 404 | `Không tìm thấy đường dẫn yêu cầu.` |
+| Sai HTTP method | 405 | `Phương thức HTTP không được hỗ trợ cho đường dẫn này.` |
+| Quên `Content-Type: application/json` | 415 | `Định dạng dữ liệu không được hỗ trợ...` |
+| Thử đăng nhập quá 5 lần / phút | 429 | `Bạn đã thử đăng nhập quá nhiều lần. Vui lòng đợi 1 phút rồi thử lại.` |
+| Lỗi hệ thống | 500 | `Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau...` |
+
+Response interceptor trong `lib/axios.ts` **đã tự xử lý sẵn** trường hợp 401 (xóa token, redirect
+`/login`) — trừ 401 đến từ chính trang đăng nhập, xem giải thích ở 4.0.2.
+
+Các mã còn lại (400 / 403 / 404 / 405 / 409 / 415 / 429) thì bắt tại nơi gọi bằng `try/catch`
+quanh `apiClient`, rồi dùng `toApiError(err)` để lấy `message` và `errors` — **không cần viết
+`if/else` theo từng status**, vì backend đã trả sẵn câu tiếng Việt đúng ngữ cảnh cho từng mã.
+Riêng 403 thì **không** logout, chỉ hiện thông báo.
+
+### 4.5 Thời hạn token
+
+Token sống **10 giờ** (khớp giờ hoạt động 7h–17h, D20). **Không có refresh token** — hết hạn
+là phải đăng nhập lại.
+
+Nhưng token **thu hồi được trước hạn**: backend giữ `users.token_version` và so với claim `tv`
+trong token ở mỗi request. Đăng xuất, Admin đặt lại mật khẩu, Admin đổi vai trò và Admin vô hiệu
+hóa tài khoản đều làm token cũ chết ngay (D48). Vì vậy `logout()` **phải** gọi API, không được
+chỉ xóa state ở client.
+
+`AuthProvider` **đã tự đặt timer** dựa trên `expiresAtUtc` trả về lúc login, nên người dùng được
+đăng xuất chủ động đúng lúc thay vì gặp 401 giữa chừng khi đang nhập dở form. Hạn dùng được lưu
+kèm trong `localStorage`, nên timer được đặt lại cả sau khi reload trang. Bạn không phải viết
+thêm gì — chỉ cần đừng gọi thẳng `localStorage.removeItem()` ở nơi khác, hãy dùng `logout()` từ
+`useAuth()` để timer được hủy đúng cách.
+---
+
+## 5. Dành cho Backend Dev — viết module mới đúng mẫu
+
+### 5.1 Luôn theo đúng 4 lớp
+
+```text
+Controller (API)      → nhận request, validate, gọi Service, trả ApiResponse<T>
+Service (Application) → business logic, gọi Repository interface
+Repository interface  → định nghĩa ở Application (VD: IChildRepository)
+Repository impl       → viết ở Infrastructure (VD: ChildRepository)
+                        ĐÂY LÀ NƠI DUY NHẤT được gọi DbContext
+```
+
+Mở 4 file mẫu này ra đọc trước khi viết dòng đầu tiên, copy y hệt cấu trúc:
+
+- `NhaTre.API/Controllers/AuthController.cs`
+- `NhaTre.Application/Interfaces/IAuthService.cs` + `NhaTre.Application/Services/AuthService.cs`
+- `NhaTre.Application/Interfaces/IAuthRepository.cs` + `NhaTre.Infrastructure/Persistence/Repositories/AuthRepository.cs`
+- `NhaTre.Application/Validators/Auth/LoginRequestValidator.cs`
+
+### 5.2 Checklist tạo 1 Controller mới (VD: `AttendanceController`)
+
+1. DTO request/response trong `NhaTre.Application/DTOs/{Module}/` — dùng `record`, **không dùng Entity làm DTO**.
+2. Validator trong `NhaTre.Application/Validators/{Module}/`, kế thừa `AbstractValidator<T>`, message **tiếng Việt**.
+3. Interface Repository trong `NhaTre.Application/Interfaces/` — **chỉ khai báo đúng method cần dùng**, không làm generic repository cho mọi entity (D35).
+4. Implement Repository trong `NhaTre.Infrastructure/Persistence/Repositories/`.
+5. Interface Service + implement Service trong `NhaTre.Application/`.
+6. Controller trong `NhaTre.API/Controllers/`, gắn `[Authorize(Roles = Roles.Xxx)]` (hằng số ở `NhaTre.Domain.Constants.Roles`, **không gõ chuỗi tay**).
+7. Đăng ký DI trong `Program.cs` — **3 dòng, dòng thứ 3 hay bị quên**:
+   ```csharp
+   builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
+   builder.Services.AddScoped<IAttendanceService, AttendanceService>();
+   builder.Services.AddScoped<IValidator<CheckInRequest>, CheckInRequestValidator>();
+   ```
+   Thiếu dòng validator → app **crash lúc gọi endpoint**, không phải lúc build.
+8. Build, test bằng Postman, đối chiếu response đúng khuôn `ApiResponse<T>`.
+
+### 5.3 Quy ước route & status code
+
+👉 **Bản đầy đủ nằm ở [`docs/api/api-conventions.md`](../api/api-conventions.md)** — có Controller
+mẫu hoàn chỉnh, quy tắc đặt tên DTO, phân quyền theo dữ liệu, ranh giới 400 / 409 / 403 / 404,
+và checklist trước khi mở PR. **Đọc file đó trước khi viết Controller đầu tiên.**
+
+Dưới đây chỉ là bản rút gọn để tra nhanh:
+
+| Hạng mục | Quy ước | Ví dụ |
+| :---- | :---- | :---- |
+| Route gốc | `[Route("api/{tài-nguyên-số-nhiều}")]`, chữ thường, gạch nối | `api/attendances`, `api/registered-pickup-persons` |
+| Lấy danh sách | `GET api/attendances?classId=..&date=..` | |
+| Lấy 1 bản ghi | `GET api/attendances/{id}` | |
+| Tạo mới | `POST api/attendances` | |
+| Cập nhật | `PUT api/attendances/{id}` | |
+| Xóa | `DELETE api/attendances/{id}` | |
+| Hành động không CRUD | động từ đặt cuối | `POST api/attendances/{id}/check-out` |
+
+| Tình huống | Status | Trả về |
+| :---- | :---- | :---- |
+| Thành công, có dữ liệu | 200 | `Ok(ApiResponse<T>.Ok(data))` |
+| Tạo mới thành công | 201 | `CreatedAtAction(..., ApiResponse<T>.Ok(data))` |
+| Validate thất bại | 400 | `BadRequest(ApiResponse<T>.Fail(errors))` |
+| Vi phạm nghiệp vụ (VD: điểm danh 2 lần trong ngày) | 409 | `Conflict(ApiResponse<T>.Fail("..."))` |
+| Chưa đăng nhập / token hỏng | 401 | để middleware tự xử lý, **không tự viết** |
+| Sai vai trò | 403 | để `[Authorize(Roles = ...)]` tự xử lý |
+| Không tìm thấy bản ghi | 404 | `NotFound(ApiResponse<T>.Fail("Không tìm thấy ..."))` |
+| Lỗi ngoài dự đoán | 500 | **không bắt**, để `GlobalExceptionHandler` lo |
+
+Message trả cho client viết **tiếng Việt, có dấu, đủ nghĩa cho người dùng cuối** — không lộ
+tên bảng, tên cột, hay nội dung exception (NFR-SEC-03).
+
+### 5.4 `ApiResponse<T>` — đã phủ toàn bộ, bạn không phải làm gì thêm
+
+`ApiResponse<T>` bắt buộc cho mọi thứ đi ra từ Controller. Phần **401 / 403 / 404 / 405 / 415 /
+500** đã được xử lý tập trung một lần trong `Program.cs` (D38) — **không tự viết lại trong
+Controller**, không tự bắt `UnauthorizedAccessException`, không tự trả `ProblemDetails`.
+
+Cụ thể, 4 cơ chế đang chạy sẵn cho bạn:
+
+| Cơ chế trong `Program.cs` | Lo giùm bạn việc gì |
+| :---- | :---- |
+| `JwtBearerEvents.OnChallenge` / `OnForbidden` | 401 (kể cả token hết hạn) và 403 |
+| `InvalidModelStateResponseFactory` | 400 khi JSON sai kiểu / thiếu field |
+| `SuppressMapClientErrors` + `UseStatusCodePages` | 404 / 405 / 415 |
+| `GlobalExceptionHandler` | 500 |
+
+> ⚠️ Khi viết validator hoặc message lỗi, **không để lộ tên class/bảng/cột hay nội dung
+> exception** ra ngoài (NFR-SEC-03). Đây là lỗi thật đã từng xảy ra: mặc định .NET nhét cả
+> `NhaTre.Application.DTOs.Auth.LoginRequest` vào message lỗi parse JSON — đã chặn ở D38.
+
+### 5.5 Lưu ý đã học được — đừng lặp lại
+
+- Foreign key kiểu "người ghi nhận" (`recorded_by_...`) dùng `OnDelete(DeleteBehavior.Restrict)`,
+  không dùng Cascade mặc định — xem D37.
+- `options.MapInboundClaims = false` đã bật sẵn trong `Program.cs`. Nếu thiếu, .NET đổi tên
+  claim `sub`/`role` thành URI dài và mọi `User.FindFirst("sub")` thất bại **âm thầm** với 401
+  rất khó chẩn đoán. Thêm claim mới → phải sửa đồng bộ cả nơi phát hành (`TokenService`) lẫn
+  nơi đọc (`Controller` / `ActiveUserMiddleware`).
+- Mọi request đã đăng nhập đều tốn thêm 1 query nhẹ theo khóa chính (`ActiveUserMiddleware`
+  kiểm tra `is_active` + `role_id`). Đó là chủ ý (D20) — đừng "tối ưu" bỏ đi.
+- Chuẩn hóa email `Trim().ToLowerInvariant()` ở tầng Application trước khi lưu **và** trước khi
+  so sánh — áp dụng cho mọi chỗ đụng tới `login_identifier` (D20).
+
+### 5.6 Rate limit (D20, D54)
+
+Đã bật sẵn: **5 lần thử / 1 phút / 1 địa chỉ IP**. Vượt ngưỡng, backend trả `429` kèm
+`ApiResponse` với message *"Bạn đã thử đăng nhập quá nhiều lần. Vui lòng đợi 1 phút rồi thử lại."*
+
+Hai điều cần biết:
+
+- Đếm **theo IP**, nên khi cả nhóm test chung một mạng Wi-Fi, 5 lượt thử đó là **dùng chung**.
+  Đang demo mà gặp 429 bất ngờ thì thường là bạn ngồi cạnh vừa gõ sai mật khẩu.
+- **Frontend phải xử lý 429**: hiện thẳng `message` trả về và tạm khóa nút đăng nhập, đừng để
+  user bấm dồn thêm.
+
+Muốn sửa ngưỡng → `Program.cs`, phần `AddRateLimiter` (`PermitLimit` / `Window`). Đổi thì báo
+Lead, vì đây là con số đã chốt ở D20 và D54.
+
+---
+
+## 6. Database dùng chung — quy tắc bắt buộc
+
+Cả nhóm **kết nối vào đúng 1 database Supabase duy nhất**. Không có DB riêng cho từng máy.
+Hệ quả:
+
+- ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`) khi chưa hỏi Lead. Database
+  hiện có mọi bảng của `database-design.md` trừ `security_events`; phần còn thiếu (bảng
+  `security_events`, cột `users.token_version`, cột người đón, `children.health_notes`, cột
+  `payments.payment_method`…) được thêm qua bốn migration chưa chạy trong danh sách đã duyệt ở
+  `trello-board.md` §7.
+  Thấy thiếu cột ngoài danh sách đó là dấu hiệu cần bàn lại thiết kế, không phải tự thêm.
+- ⛔ **Tuyệt đối không** chạy `dotnet ef database drop`, không `database update` về migration
+  cũ, không xóa bảng bằng tay trên Supabase Studio. Một lệnh sai làm mất dữ liệu của cả 5
+  người còn lại.
+- ⚠️ Dữ liệu test bạn tạo ra, người khác **cũng nhìn thấy**. Đặt tên dễ nhận biết
+  (VD: `Bé Test Đức 01`) và tự dọn khi xong.
+- Ứng dụng **không** tự chạy migration lúc khởi động; nó chỉ seed tài khoản Admin khi bảng
+  `users` hoàn toàn trống. Chạy app lần đầu không làm hỏng gì.
+
+---
+
+## 7. Git workflow
+
+Quy trình đầy đủ từng bước, từ lúc nhận thẻ Trello tới khi PR được merge, nằm ở
+`team-workflow.md`. Mục này chỉ tóm tắt các quy tắc.
+
+- `develop` là nhánh tích hợp — **không code trực tiếp trên `develop`**.
+- `main` chỉ nhận merge từ `develop` khi có bản ổn định, **do Lead quyết định thời điểm**.
+  Không ai tự mở PR vào `main`.
+- Mỗi nhóm thẻ làm trên một nhánh riêng, **mỗi nhánh chỉ một người làm**. Bảng ghép từng thẻ
+  vào nhánh nằm ở `team-workflow.md` §3.1. 17 nhánh đã có sẵn trên remote, **tất cả đều xuất phát
+  từ cùng một gốc với `develop`** nên merge/PR chạy bình thường:
+  - Backend: `feature/auth`, `feature/user`, `feature/student`, `feature/teacher`,
+    `feature/class`, `feature/attendance`, `feature/health`, `feature/media`, `feature/tuition`,
+    `feature/menu`, `feature/notification`.
+  - Frontend, chia theo vai trò: `feature/fe-teacher`, `feature/fe-medical`,
+    `feature/fe-accounting`, `feature/fe-parent`, `feature/fe-admin`.
+  - Dashboard (cả backend lẫn giao diện): `feature/dashboard`.
+
+Vòng làm việc chuẩn cho mỗi module:
+
+```bash
+git checkout develop && git pull
+```
+
+```bash
+git checkout feature/attendance && git merge develop
+```
+
+```bash
+git push origin feature/attendance
+```
+
+Sau đó mở Pull Request vào `develop`. GitHub tự gán người review theo `.github/CODEOWNERS`:
+PR backend do lead tổng `@nvvinh-dev` duyệt, PR frontend do lead frontend `@QuangGiang06` duyệt
+(`team-workflow.md` §6.3).
+
+**Commit message:** `<loại>: <mô tả ngắn tiếng Việt>` — loại gồm `feat` / `fix` / `refactor` /
+`docs` / `chore`. Ví dụ: `feat: thêm API điểm danh buổi sáng cho giáo viên`.
+
+### 7.2 Repo của nhóm — chỉ chứa mã nguồn
+
+- Repo là `github.com/nvvinh-dev/Project-SE347`, nhánh làm việc chung là `develop`. Repo cũ
+  `Kindergarten_Management_System` không còn dùng: bản clone của repo cũ không có tổ tiên chung
+  với repo mới, đừng `git pull` hay `git push` từ đó — xóa đi và clone lại theo mục 3.1.
+- Repo **chỉ chứa mã nguồn**. Tài liệu nằm ở repo private riêng `Project-SE347-docs`, clone vào
+  thư mục `docs/` (mục 3.1); `.gitignore` của repo mã nguồn đã chặn `docs/`, file `.docx` và thư
+  mục làm việc của Postman — đừng `git add` chúng bằng `-f`. Repo tài liệu chỉ Lead sửa, thành
+  viên chỉ `git -C docs pull`.
+- Tài liệu duy nhất ghi quyết định kỹ thuật là `docs/DECISIONS.md`; quản lý task ở Trello.
+
+**Quy tắc git cho cả nhóm:** không bao giờ chạy `git reset --hard`, `git push --force` hay bất kỳ
+script git hàng loạt nào trên repo chung. Không chắc lệnh git sẽ làm gì → **hỏi trước khi Enter**.
+Push sớm và push thường xuyên: code chỉ thực sự an toàn khi đã nằm trên GitHub.
+
+### 7.1 Definition of Done — PR chỉ được review khi đủ các mục này
+
+- [ ] `dotnet build` sạch, **0 warning** (backend) / `npm run build` sạch (frontend).
+- [ ] Đã tự test bằng Postman: 1 case thành công + 1 case validate lỗi + 1 case sai role.
+- [ ] Response đúng khuôn `ApiResponse<T>` và đúng bảng status code ở 5.3.
+- [ ] Đã đăng ký đủ DI (repository + service + validator).
+- [ ] Không hard-code secret, không commit connection string / token.
+- [ ] Không thêm package mới (D35 — muốn thêm phải hỏi Lead trước).
+- [ ] Không sửa file của module người khác; đụng `Program.cs` thì chỉ thêm dòng DI của mình.
+- [ ] Mô tả PR ghi rõ: làm gì, endpoint nào, mã FR tương ứng, đã test ra sao.
+
+---
+
+## 8. Phân công
+
+### 8.1 Backend
+
+- **Đức** — Giáo viên + Y tế: `attendances`, `pickups`, `registered_pickup_persons`,
+  `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`,
+  API đọc/ghi `children.health_notes` (cột do Giang thêm vào entity `Child`)
+- **Giang** — Kế toán/Văn phòng + Phụ huynh + Admin (trừ dashboard): `children`, `child_guardians`, `classes`,
+  `teachers`, `tuition_fees`, `invoices`, `payments`, `weekly_menus`, `menu_entries`,
+  `notifications`, `users` (quản lý)
+
+### 8.2 Frontend
+
+- **Tiền** — Giao diện Giáo viên + Y tế
+- **Trang** — Giao diện Kế toán/Văn phòng + Phụ huynh
+- **Tiên** — Giao diện Admin: layout và menu, quản lý tài khoản, đổi vai trò, xếp lớp (xem 8.3)
+
+### 8.3 Tester + Dashboard + Giao diện Admin
+
+- **Tiên** — Kiểm thử toàn hệ thống + toàn bộ vùng Admin:
+  - **Admin Dashboard & thống kê** (FR-DASH-01 → FR-DASH-04): cả backend lẫn frontend.
+  - **Giao diện Admin** — layout và menu của nhóm route `(admin)/`, quản lý tài khoản và đổi
+    vai trò (FR-USER-01/02), xếp trẻ vào lớp và gán giáo viên chủ nhiệm (FR-CLASS-01). Backend
+    của ba chức năng này do Giang làm.
+  - **Xuất báo cáo Excel/PDF** (FR-TUITION-04).
+  - **Kiểm thử theo kịch bản người dùng** (D31): chạy 4 nhóm scenario — Giáo viên, Kế toán/Văn
+    phòng, Y tế, Phụ huynh — đối chiếu với `docs/requirements/acceptance-criteria.md`. Kịch bản
+    Admin do **Lead** chạy, vì giao diện Admin do Tiên làm.
+  - Dựng và duy trì **Postman Collection dùng chung** cho cả nhóm (D30), để 4 bạn kia không
+    phải mỗi người tự gõ lại request.
+
+> ⚠️ Lưu ý tên: **Tiên** (Tester + Dashboard + giao diện Admin) khác với **Tiền** (Frontend Giáo viên + Y tế).
+> Khi gán task trên Trello và ghi mô tả PR, kiểm tra kỹ dấu để không gán nhầm người.
+
+Dashboard đọc dữ liệu tổng hợp từ **cả hai** phần backend của Đức và Giang, nên phần này chỉ
+bắt đầu được khi các module nguồn đã có endpoint. Trong lúc chờ, ưu tiên làm kiểm thử và
+Postman Collection trước.
+
+### 8.4 Năm quyết định ảnh hưởng trực tiếp tới việc code
+
+Năm quyết định dưới đây quyết định hình dạng dữ liệu của 5 nhóm bảng — đọc trước khi bắt đầu
+module tương ứng:
+
+| Quyết định | Chốt là gì | Ảnh hưởng tới | Của ai |
+| :---- | :---- | :---- | :---- |
+| **D23** — Trạng thái điểm danh | Đúng 3 giá trị: `Present`, `AbsentExcused`, `AbsentUnexcused`. Chỉ điểm danh cho hôm nay, ngày và giờ do server đặt | `attendances` | Đức |
+| **D24** — Dữ liệu người đón trẻ | **1 người đón chính + tối đa 1 người dự phòng**, mỗi người đủ họ tên, mối liên hệ, SĐT, CCCD, ảnh khuôn mặt. Không khớp thì giáo viên gọi xác minh theo thứ tự ưu tiên | `pickups`, `registered_pickup_persons` | Đức |
+| **D22** — Nơi lưu ảnh | **Supabase Storage**, chỉ ảnh, **không video** | `incident_photos`, `activity_photos`, `registered_pickup_persons.face_photo_reference` | Đức |
+| **D21** — Thanh toán | Chỉ **Kế toán ghi nhận** tiền mặt/chuyển khoản phụ huynh đã nộp. Phụ huynh không thanh toán trong hệ thống; không tích hợp cổng thanh toán | `payments` | Giang |
+| **D25** — Thông báo | Chỉ **in-app**, không email, không SMS, không cột `is_read` | `notifications` | Giang |
+
+Năm điểm dễ làm sai, đọc kỹ trước khi code:
+
+- **D23** — lưu chuỗi tiếng Anh, hiển thị tiếng Việt, dùng hằng số trong
+  `NhaTre.Domain.Constants` chứ đừng gõ chuỗi tay. Cột `check_in_time` được hiểu là *"thời điểm
+  giáo viên ghi nhận"*, không riêng giờ trẻ đến — nên khi tính "giờ đến trung bình" phải lọc
+  `status = 'Present'` trước.
+- **D22** — `file_reference` lưu **khóa file trong bucket**, không lưu URL đầy đủ. Đi qua
+  `IFileStorageService` (`architecture.md` §10), không gọi thẳng SDK Supabase trong Controller.
+  Service key của Storage là secret, để trong user-secrets như `Jwt:Key`.
+- **D24** — `pickups` **không** có khóa ngoại tới người đón: lúc ghi nhận đón về, nạp người
+  đón theo id client gửi, so `child_id` với bản điểm danh, rồi **chép họ tên** vào
+  `picker_full_name` / `confirmed_by_name`. Số CCCD và số điện thoại người đón không bao giờ
+  được ghi vào log; thay ảnh khuôn mặt thì xóa file cũ trên Storage. Mỗi lần lưu người đón phải có
+  `consentConfirmed = true` (thiếu → 400); thời điểm và người xác nhận lấy từ giờ server và `sub`.
+- **D21** — ghi nhận thanh toán phải dùng cập nhật có điều kiện `WHERE status = 'unpaid'` và tạo
+  bản ghi `payments` trong cùng một transaction (`architecture.md` §11), nếu không Kế toán bấm
+  hai lần sẽ tạo hai bản ghi thanh toán cho cùng một hóa đơn. Giao diện phụ huynh chỉ hiển thị
+  hóa đơn và trạng thái, không có nút thanh toán.
+- **D25** — `message` là câu tiếng Việt hoàn chỉnh do backend sinh sẵn; frontend chỉ hiển thị,
+  không ghép chuỗi.
+
+---
+
+## 9. Tài liệu bắt buộc đọc trước khi code
+
+| File | Nội dung |
+| :---- | :---- |
+| `DECISIONS.md` | Mọi quyết định kỹ thuật của hệ thống — đặc biệt **D20/D48** (xác thực), **D35** (không tự thêm công nghệ), **D37** (delete behavior của khóa ngoại), **D38** (khuôn response), **D43/D44** (phân quyền và dữ liệu từ client) |
+| `docs/api/api-conventions.md` | **Quy ước viết API — bắt buộc đọc trước khi viết Controller đầu tiên** |
+| `docs/database/database-design.md` | Toàn bộ 21 bảng, traceability về Business Rules |
+| `docs/architecture/architecture.md` | Kiến trúc 4 lớp, error handling, logging, ranh giới media/payment |
+| `docs/business/business-rules.md` | Nghiệp vụ chi tiết từng module |
+| `docs/business/user-roles.md` | Ma trận vai trò – quyền, dùng để quyết định `[Authorize(Roles = ...)]` |
+| `docs/requirements/functional-requirements.md` | Mã FR của từng chức năng, dùng để đặt tên task và mô tả PR |
+
+Quản lý task trên **Trello**. Mọi PR nên ghi mã FR tương ứng.
+
+---
+
+## 10. Nguyên tắc chung
+
+1. Không chắc chắn thì **hỏi Lead trước khi tự quyết định** thêm công nghệ, pattern hay package mới (D35).
+2. Ưu tiên code đơn giản, đúng quy mô đồ án. Không tạo abstraction chỉ để "trông chuyên nghiệp" (D35).
+3. Muốn đổi một quyết định đã chốt → nêu lý do, đánh giá ảnh hưởng, thống
+   nhất, cập nhật `DECISIONS.md`, **rồi mới code**.
+4. Không bao giờ commit secret. Không log password / token (NFR-LOG-02).
+5. Kẹt quá 30 phút ở cùng 1 lỗi → hỏi trong group, đừng ngồi im.

@@ -1,0 +1,374 @@
+@startuml Kindergarten_Management_System_ERD
+
+' ERD of the Kindergarten Management System. See docs/database/database-design.md
+' for the full description, security review (§10) and traceability to FR / Business Rules.
+'
+' Authorization (role + scope) is enforced in the backend (DECISIONS.md D43);
+' the relationships below are the data it needs: users.role_id, child_guardians,
+' classes.homeroom_teacher_id, children.class_id.
+'
+' Every required FK is declared ON DELETE RESTRICT explicitly (D37) instead of
+' falling back to the EF Core CASCADE convention; classes.homeroom_teacher_id
+' stays SetNull. CHECK constraints cover enumerated values and measurement
+' ranges (D51). No permission table, no refresh-token table, no general audit log.
+
+hide circle
+skinparam linetype ortho
+
+entity "roles" as roles {
+  * id: smallint <<PK>>
+  --
+  * name: text <<unique>>
+}
+
+entity "users" as users {
+  * id: uuid <<PK>>
+  --
+  * role_id: smallint <<FK>>
+  * full_name: text
+  * login_identifier: text <<unique>>
+  * credential_reference: text
+  * is_active: boolean
+  * token_version: integer
+  * created_at: timestamptz
+}
+note right of users
+  JWT issued by backend (D20).
+  credential_reference = password hash only;
+  never returned by the API (D45).
+  role_id NOT NULL, no default role (D43).
+  Deactivate only, no hard delete (D39.7).
+  token_version: bumped on logout and on the three
+  admin actions; compared against the "tv" claim in
+  the same per-request query as is_active (D48).
+end note
+
+entity "teachers" as teachers {
+  * id: uuid <<PK>>
+  --
+  * user_id: uuid <<FK, unique>>
+  * created_at: timestamptz
+}
+note right of teachers
+  No extra HR fields (FR-TEACHER-01).
+end note
+
+entity "children" as children {
+  * id: uuid <<PK>>
+  --
+  class_id: uuid <<FK, nullable>>
+  * full_name: text
+  * date_of_birth: date
+  * enrollment_date: date
+  health_notes: varchar(1000) <<nullable>>
+}
+note right of children
+  No status column (D39.2): a child who
+  leaves has class_id = null.
+  health_notes: allergies and chronic
+  conditions, written by Medical only
+  (D39.14).
+end note
+
+entity "child_guardians" as child_guardians {
+  * child_id: uuid <<FK, PK>>
+  * guardian_user_id: uuid <<FK, PK>>
+}
+note bottom of child_guardians
+  Source of the Parent "own children" scope (D39.10).
+  guardian_user_id must reference a Parent-role
+  user; enforced at app layer, not by DB constraint.
+end note
+
+entity "classes" as classes {
+  * id: uuid <<PK>>
+  --
+  homeroom_teacher_id: uuid <<FK, nullable>>
+  * name: text <<unique>>
+  min_age_months: integer <<nullable>>
+  max_age_months: integer <<nullable>>
+}
+note right of classes
+  3 fixed classes 36-48 / 48-60 / 60-72 months (D39.3).
+  homeroom_teacher_id is the source of the
+  Teacher "own class" scope (D40.2).
+end note
+
+entity "attendances" as attendances {
+  * id: uuid <<PK>>
+  --
+  * child_id: uuid <<FK>>
+  * recorded_by_teacher_id: uuid <<FK>>
+  * attendance_date: date
+  * check_in_time: timestamptz
+  * status: text
+  --
+  unique (child_id, attendance_date)
+}
+note right of attendances
+  status: Present / AbsentExcused / AbsentUnexcused
+  (D23), validated at app layer, no DB CHECK.
+  check_in_time = time the record was taken.
+end note
+
+entity "pickups" as pickups {
+  * id: uuid <<PK>>
+  --
+  * attendance_id: uuid <<FK, unique>>
+  * recorded_by_teacher_id: uuid <<FK>>
+  * pickup_time: timestamptz
+  * pickup_method: varchar(20)
+  * picker_full_name: text
+  confirmed_by_name: text <<nullable>>
+}
+note right of pickups
+  pickup_method: Primary / Backup /
+  PhoneConfirmed (D24, D39.11, CHECK D51).
+  confirmed_by_name is set only for
+  PhoneConfirmed. No one confirms by
+  phone -> no record is created.
+
+  No FK to registered_pickup_persons:
+  names are copied at pickup time so the
+  history survives when a person is
+  replaced. The backend must check the
+  chosen person belongs to the same child
+  as the attendance (BR-PICKUP-04).
+end note
+
+entity "registered_pickup_persons" as registered_pickup_persons {
+  * id: uuid <<PK>>
+  --
+  * child_id: uuid <<FK>>
+  * priority: smallint
+  * full_name: varchar(100)
+  * relationship: varchar(50)
+  * phone_number: varchar(10)
+  * citizen_id_number: varchar(12)
+  * face_photo_reference: text
+  * consent_confirmed_at: timestamptz
+  * consent_confirmed_by_user_id: uuid <<FK>>
+}
+note right of registered_pickup_persons
+  UNIQUE (child_id, priority):
+  1 = primary, 2 = backup (D24).
+  Backup needs a primary and a different
+  citizen_id_number. Face photo lives in
+  the private bucket (D53).
+  consent_* columns: set by the server on
+  every save; the parent must tick the
+  consent box (consentConfirmed = true).
+end note
+
+entity "quick_health_statuses" as quick_health_statuses {
+  * id: uuid <<PK>>
+  --
+  * child_id: uuid <<FK>>
+  * recorded_by_teacher_id: uuid <<FK>>
+  * recorded_at: timestamptz
+  * mood: varchar(20)
+  temperature_celsius: numeric(4,1) <<nullable>>
+  * notes: text
+}
+note right of quick_health_statuses
+  mood: Happy / Normal / Tired / Fussy (D39.1),
+  validated at app layer, no DB CHECK.
+end note
+
+entity "growth_measurements" as growth_measurements {
+  * id: uuid <<PK>>
+  --
+  * child_id: uuid <<FK>>
+  * recorded_by_user_id: uuid <<FK>>
+  * measured_at: timestamptz
+  height_cm: numeric <<nullable>>
+  weight_kg: numeric <<nullable>>
+  --
+  check (height_cm is not null or weight_kg is not null)
+}
+
+entity "incidents" as incidents {
+  * id: uuid <<PK>>
+  --
+  * child_id: uuid <<FK>>
+  * recorded_by_teacher_id: uuid <<FK>>
+  * occurred_at: timestamptz
+  * description: text
+}
+
+entity "incident_photos" as incident_photos {
+  * id: uuid <<PK>>
+  --
+  * incident_id: uuid <<FK>>
+  * file_reference: text
+}
+note right of incident_photos
+  file_reference = object key in the Supabase
+  Storage bucket, never a full URL (D22).
+end note
+
+entity "activity_photos" as activity_photos {
+  * id: uuid <<PK>>
+  --
+  * class_id: uuid <<FK>>
+  * uploaded_by_teacher_id: uuid <<FK>>
+  * uploaded_at: timestamptz
+  * file_reference: text
+}
+note right of activity_photos
+  Photo only, no video (D22).
+  Max 5 photos / upload, <= 5 MB, JPEG/PNG (D39.5).
+  Private bucket; the backend checks scope and
+  then issues a 5-minute signed URL (D53).
+end note
+
+entity "tuition_fees" as tuition_fees {
+  * id: uuid <<PK>>
+  --
+  * description: text
+  * amount: numeric
+  --
+  check (amount > 0)
+}
+
+entity "invoices" as invoices {
+  * id: uuid <<PK>>
+  --
+  * child_id: uuid <<FK>>
+  tuition_fee_id: uuid <<FK, nullable>>
+  * amount: numeric
+  * issued_at: timestamptz
+  * status: text
+  --
+  check (amount > 0)
+  check (status in ('unpaid','paid'))
+}
+note right of invoices
+  Only unpaid / paid, no due date,
+  no refund (D40.4). New invoice is always
+  unpaid; paid only via payment (BR-TUITION-09/10).
+end note
+
+entity "payments" as payments {
+  * id: uuid <<PK>>
+  --
+  * invoice_id: uuid <<FK>>
+  * recorded_by_user_id: uuid <<FK>>
+  * amount: numeric
+  * paid_at: timestamptz
+  * payment_method: varchar(20)
+  external_reference: varchar(100) <<nullable>>
+  --
+  check (amount > 0)
+  check (payment_method in Cash, BankTransfer)
+}
+note right of payments
+  Only the Accountant records payments (D21):
+  Cash or BankTransfer, after the parent has
+  paid the school. amount, paid_at and
+  recorded_by_user_id are set by the server
+  (BR-TUITION-11). external_reference is the
+  bank transaction code, required for
+  BankTransfer. No unique(invoice_id):
+  double payment is prevented in the backend.
+end note
+
+entity "weekly_menus" as weekly_menus {
+  * id: uuid <<PK>>
+  --
+  * week_start_date: date <<unique>>
+}
+
+entity "menu_entries" as menu_entries {
+  * id: uuid <<PK>>
+  --
+  * weekly_menu_id: uuid <<FK>>
+  * day_of_week: smallint
+  * description: text
+  --
+  unique (weekly_menu_id, day_of_week)
+}
+
+entity "notifications" as notifications {
+  * id: uuid <<PK>>
+  --
+  * recipient_user_id: uuid <<FK>>
+  * message: text
+  * created_at: timestamptz
+}
+note right of notifications
+  In-app only, no is_read column,
+  4 trigger events (D25, D39.6).
+  Recipient is a Parent, or a Medical
+  user for new incidents.
+end note
+
+entity "security_events" as security_events {
+  * id: uuid <<PK>>
+  --
+  * occurred_at: timestamptz
+  * event_type: text
+  actor_user_id: uuid <<FK>>
+  target_user_id: uuid <<FK>>
+  target_reference: text
+  ip_address: text
+  detail: text
+}
+note right of security_events
+  Narrow, append-only event log (D50).
+  Closed list of 8 event_type values, enforced
+  by a CHECK constraint.
+  NOT a general audit log: CRUD on business
+  tables is not recorded (D50).
+  No update, no delete, no read endpoint in
+  Project 1 - query the database directly.
+  Never stores passwords, tokens or secrets
+  (NFR-LOG-02).
+  Both FKs are nullable: a failed login has no
+  identified actor yet.
+end note
+
+' --- Relationships ---
+
+roles ||--o{ users: "role_id"
+users ||--o| teachers: "user_id (1:1)"
+users ||--o{ child_guardians: "guardian_user_id"
+children ||--o{ child_guardians: "child_id"
+
+classes |o--o{ children: "class_id"
+teachers |o--o{ classes: "homeroom_teacher_id"
+
+children ||--o{ attendances: "child_id"
+teachers ||--o{ attendances: "recorded_by_teacher_id"
+
+attendances ||--o| pickups: "attendance_id"
+teachers ||--o{ pickups: "recorded_by_teacher_id"
+children ||--o{ registered_pickup_persons: "child_id"
+users ||--o{ registered_pickup_persons: "consent_confirmed_by_user_id"
+
+children ||--o{ quick_health_statuses: "child_id"
+teachers ||--o{ quick_health_statuses: "recorded_by_teacher_id"
+
+children ||--o{ growth_measurements: "child_id"
+users ||--o{ growth_measurements: "recorded_by_user_id"
+
+children ||--o{ incidents: "child_id"
+teachers ||--o{ incidents: "recorded_by_teacher_id"
+incidents ||--o{ incident_photos: "incident_id"
+
+classes ||--o{ activity_photos: "class_id"
+teachers ||--o{ activity_photos: "uploaded_by_teacher_id"
+
+children ||--o{ invoices: "child_id"
+tuition_fees |o--o{ invoices: "tuition_fee_id"
+invoices ||--o{ payments: "invoice_id"
+users ||--o{ payments: "recorded_by_user_id"
+
+weekly_menus ||--o{ menu_entries: "weekly_menu_id"
+
+users ||--o{ notifications: "recipient_user_id"
+
+users |o--o{ security_events: "actor_user_id"
+users |o--o{ security_events: "target_user_id"
+
+@enduml
