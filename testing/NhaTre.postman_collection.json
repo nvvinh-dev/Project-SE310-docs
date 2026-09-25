@@ -131,6 +131,7 @@
                   "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
                   "const b = pm.response.json();",
                   "pm.test('Có userId', () => pm.expect(b.data.userId).to.be.a('string'));",
+                  "pm.test('Có fullName', () => pm.expect(b.data.fullName).to.be.a('string').and.not.empty);",
                   "pm.test('Có role', () => pm.expect(b.data.role).to.eql('Admin'));"
                 ]
               }
@@ -140,7 +141,7 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
             "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] },
-            "description": "Phải chạy A1 trước để có {{token}}. Giới hạn đã biết: chưa trả fullName."
+            "description": "Phải chạy A1 trước để có {{token}}. Mong đợi 200 + userId + fullName + role."
           }
         },
         {

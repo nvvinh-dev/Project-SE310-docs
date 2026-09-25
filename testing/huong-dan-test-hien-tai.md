@@ -130,7 +130,7 @@ Bấm nút **Authorize** (góc phải, có hình ổ khóa) → dán token vào 
 
 **Bước 3 — Gọi endpoint cần đăng nhập**
 Bấm `GET /api/auth/me` → **Try it out** → **Execute**.
-Mong đợi **Code 200** và body có `userId` + `"role": "Admin"`.
+Mong đợi **Code 200** và body có `userId`, `"fullName": "Quản trị hệ thống"` và `"role": "Admin"`.
 
 Nhìn phần *Curl* mà Swagger hiện ra, phải thấy dòng
 `-H 'Authorization: Bearer eyJ...'` — đó là bằng chứng token đã được đính tự động.
@@ -243,8 +243,7 @@ Chép giá trị `token` ra, thay vào `<TOKEN>` bên dưới.
 curl -s -w "\n[HTTP %{http_code}]\n" http://localhost:5015/api/auth/me -H "Authorization: Bearer <TOKEN>"
 ```
 
-Mong đợi `200` + `"data":{"userId":"...","role":"Admin"}`.
-**Giới hạn đã biết:** chưa trả `fullName` — đang là thẻ của Giang.
+Mong đợi `200` + `"data":{"userId":"...","fullName":"Quản trị hệ thống","role":"Admin"}`.
 
 **B2. Không gửi token → 401**
 
@@ -404,7 +403,7 @@ Thấy `(Pending)` nghĩa là máy bạn có file migration mà database chưa �
 | A2 | Sai mật khẩu | 401, chỉ có `message` | ☐ |
 | A3 | Validate sai | 400 + mảng `errors` 2 phần tử | ☐ |
 | A4 | JSON sai kiểu | 400, **không lộ tên class** | ☐ |
-| B1 | `/me` có token | 200 + userId, role | ☐ |
+| B1 | `/me` có token | 200 + userId, fullName, role | ☐ |
 | B2 | `/me` không token | 401 **có body JSON** | ☐ |
 | B3 | Token rác | 401 | ☐ |
 | C1 | Sai route | 404 đúng khuôn ApiResponse | ☐ |

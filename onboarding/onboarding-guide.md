@@ -374,10 +374,10 @@ export default function SomePage() {
 `AuthProvider` cũng tự đặt **timer đăng xuất đúng lúc token hết hạn**, và timer này sống sót qua
 reload nhờ hạn dùng được lưu kèm trong `localStorage` — bạn không phải tự làm gì cho việc này.
 
-> ⚠️ **Giới hạn đã biết, chưa phải bug**: sau khi reload trang, `user.fullName` hiện đang rỗng
-> (`""`) vì `GET /api/auth/me` bên backend hiện chỉ trả `userId`/`role`, chưa trả `fullName`
-> (thiết kế cố ý ở D20 — JWT không chứa PII). Ai code tới phần cần hiển thị tên đầy đủ sau khi
-> reload, báo Giang bổ sung `fullName` vào response của `/api/auth/me` trước.
+> ⚠️ **Giới hạn đã biết**: sau khi reload trang, `user.fullName` hiện vẫn rỗng (`""`).
+> `GET /api/auth/me` đã trả `fullName` (backend đọc lại từ DB vì JWT không chứa PII — D20),
+> nhưng `AuthContext.tsx` chưa đọc trường này khi khôi phục phiên. Ai code tới phần cần hiển thị
+> tên đầy đủ sau khi reload, báo Lead trước.
 
 ### 4.0.4 `src/app/providers.tsx` — nơi gắn provider toàn cục
 
@@ -456,7 +456,7 @@ viết lại.
 
 Đã có sẵn `apiClient` (xem 4.0.2) tự gắn header cho mọi request, không cần tự viết interceptor.
 
-Endpoint kiểm tra token còn sống: `GET /api/auth/me` → trả `{ userId, role }` trong `data`.
+Endpoint kiểm tra token còn sống: `GET /api/auth/me` → trả `{ userId, fullName, role }` trong `data`.
 
 ### 4.4 Xử lý response — chỉ có MỘT khuôn duy nhất
 
