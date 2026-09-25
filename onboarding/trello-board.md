@@ -173,12 +173,13 @@ endpoint khác không cần (D54).
 | [FR-NOTI-01, FR-NOTI-02] API thông báo | AC-NOTI-01, AC-NOTI-02, AC-NOTI-03, AC-NOTI-04, AC-NOTI-05 | Chỉ in-app, không cột `is_read` (D25). Đúng 4 sự kiện tạo thông báo (D39 mục 6). Phụ huynh và Y tế dùng chung API xem thông báo của chính mình; vai trò khác → **403**. Sự cố gửi thêm cho mọi tài khoản Y tế `is_active = true`, nội dung không ghi lớp; sức khỏe nhanh thì không gửi Y tế |
 | [FR-NOTI-03] API phát thông báo nghỉ học | AC-NOTI-06, AC-NOTI-07 | Chỉ Kế toán. Nội dung bắt buộc, ≤ 500 ký tự. Tạo một thông báo cho mỗi tài khoản vai trò Phụ huynh `is_active = true`, `message` = tiền tố "Nhà trường thông báo nghỉ học: " + nội dung (D25). Không có API sửa hay thu hồi |
 
-### 🟡 Tiền — Frontend Giáo viên + Y tế (**10 thẻ**)
+### 🟡 Tiền — Frontend Giáo viên + Y tế (**11 thẻ**)
 
 | Thẻ | Phụ thuộc |
 | :---- | :---- |
 | **[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế** | **Không phụ thuộc ai — làm ngay.** Menu phải có nút **Đăng xuất** gọi `POST /api/auth/logout` **trước khi** xóa Context và `localStorage` (D48) |
 | **[FE] Chuyển trang đăng nhập sang React Hook Form** | **Không phụ thuộc ai — làm ngay.** Hiện là bản khung dùng `useState`, chưa đúng D12. Xử lý thêm trạng thái 429 khi vượt giới hạn tần suất đăng nhập (D54) |
+| **[FE] Đọc `fullName` từ `GET /api/auth/me` khi khôi phục phiên** | **Không phụ thuộc ai — làm ngay.** Backend đã trả `fullName` trong `GET /api/auth/me`, nhưng `restoreSession` trong `AuthContext.tsx` vẫn gán `fullName: ""` nên header mất họ tên sau khi reload. Đọc `fullName` từ `data` và thêm trường này vào kiểu response của `/me` |
 | [FE][FR-ATT-01] Giao diện điểm danh vào lớp | Chờ Đức xong FR-ATT-01 |
 | [FE][FR-PICKUP-01/02] Giao diện đón về + xác minh người đón | Chờ Đức. Hiện người đón chính trước, dự phòng sau, mỗi người có ảnh khuôn mặt, họ tên, mối liên hệ, SĐT, CCCD. Mỗi người có nút "Giao cho người này". Hệ thống **không** gọi điện: chỉ hiện số để giáo viên tự gọi bằng điện thoại của mình. Người lạ đến đón và đã được xác nhận qua điện thoại thì giáo viên bấm "Người khác đến đón — đã gọi xác nhận", nhập họ tên người đến đón và chọn ai đã đồng ý (người chính hoặc dự phòng). **Không** còn nút "Phụ huynh trực tiếp đón". Ảnh hết hạn thì xin URL mới (D53) |
 | [FE][FR-HEALTH-01, FR-INCIDENT-01/02] Giao diện sức khỏe nhanh + ghi sự cố kèm ảnh | Chờ Đức. Form sức khỏe 3 trường: tâm trạng (dropdown 4 giá trị), nhiệt độ (tùy chọn), ghi chú. Chặn upload quá 5 ảnh hoặc ảnh > 5MB ngay ở FE. Ảnh sự cố hiển thị qua URL xin từ API (D53) |
@@ -232,10 +233,10 @@ endpoint khác không cần (D54).
 | Lead ⚫ | 9 | 6 | 3 |
 | Đức 🔵 | 21 | 18 | 3 |
 | Giang 🟢 | 16 | 16 | 0 |
-| Tiền 🟡 | 10 | 2 | 8 |
+| Tiền 🟡 | 11 | 3 | 8 |
 | Trang 🔴 | 13 | 2 | 11 |
 | Tiên 🟣 | 12 | 4 | 8 |
-| **Tổng** | **81** | **48** | **33** |
+| **Tổng** | **82** | **49** | **33** |
 
 Lead có 3 thẻ ở cột Done, 2 thẻ chờ `[KT] Migration bảo mật gộp`, 1 thẻ kiểm thử chờ giao diện Admin của Tiên. Đức có 3 thẻ chờ:
 `IFileStorageService` chờ Lead đặt bucket private, hai thẻ lưu ý sức khỏe chờ Giang thêm cột
@@ -245,9 +246,9 @@ Lead có 3 thẻ ở cột Done, 2 thẻ chờ `[KT] Migration bảo mật gộp
 
 ## 6. Ba vấn đề về tiến độ cần chú ý
 
-**1. Hai bạn Frontend chỉ có 2 thẻ khởi động mỗi người.** Tiền và Trang mỗi người có 2 thẻ làm
-được ngay, phần còn lại chờ backend. Nếu hết 2 thẻ đó mà backend chưa xong, cho họ làm trước
-giao diện tĩnh với dữ liệu giả rồi nối API sau, đừng để ngồi không.
+**1. Hai bạn Frontend có rất ít thẻ khởi động.** Tiền có 3 thẻ, Trang có 2 thẻ làm được ngay,
+phần còn lại chờ backend. Nếu hết các thẻ đó mà backend chưa xong, cho họ làm trước giao diện
+tĩnh với dữ liệu giả rồi nối API sau, đừng để ngồi không.
 
 **2. Ba API phía phụ huynh dễ bị bỏ sót.** FR-ATT-02, FR-MEDIA-02 (Đức) và FR-TUITION-05
 (Giang) là thẻ backend tương ứng với các màn hình phụ huynh của Trang — thiếu chúng thì Trang

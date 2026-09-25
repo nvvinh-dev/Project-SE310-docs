@@ -376,8 +376,8 @@ reload nhờ hạn dùng được lưu kèm trong `localStorage` — bạn khôn
 
 > ⚠️ **Giới hạn đã biết**: sau khi reload trang, `user.fullName` hiện vẫn rỗng (`""`).
 > `GET /api/auth/me` đã trả `fullName` (backend đọc lại từ DB vì JWT không chứa PII — D20),
-> nhưng `AuthContext.tsx` chưa đọc trường này khi khôi phục phiên. Ai code tới phần cần hiển thị
-> tên đầy đủ sau khi reload, báo Lead trước.
+> nhưng `AuthContext.tsx` chưa đọc trường này khi khôi phục phiên. Việc này thuộc thẻ
+> `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên` của Tiền.
 
 ### 4.0.4 `src/app/providers.tsx` — nơi gắn provider toàn cục
 

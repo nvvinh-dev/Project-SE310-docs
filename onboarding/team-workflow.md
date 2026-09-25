@@ -122,7 +122,7 @@ chưa xong của người kia.
 | `feature/health` | Đức | `[FR-HEALTH-01]` tới `[FR-HEALTH-07]`, `[FR-INCIDENT-01]`, `[FR-INCIDENT-02]`, `[FR-INCIDENT-03]` |
 | `feature/media` | Đức | `[KT] Dựng IFileStorageService`, `[FR-MEDIA-01]`, `[FR-MEDIA-02]` |
 | `feature/fe-teacher` | Tiền | `[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế`, `[FE][FR-ATT-01]`, `[FE][FR-ATT-03]`, `[FE][FR-HEALTH-01, FR-INCIDENT-01/02]`, `[FE][FR-PICKUP-01/02]`, `[FE][FR-HEALTH-07]` |
-| `feature/fe-medical` | Tiền | `[FE] Chuyển trang đăng nhập sang React Hook Form`, `[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]` |
+| `feature/fe-medical` | Tiền | `[FE] Chuyển trang đăng nhập sang React Hook Form`, `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên`, `[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]` |
 | `feature/fe-accounting` | Trang | `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh`, `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]` |
 | `feature/fe-parent` | Trang | `[FE] Bộ component dùng chung`, `[FE][FR-ATT-02]`, `[FE][FR-MENU-02]`, `[FE][FR-HEALTH-05, FR-INCIDENT-03]`, `[FE][FR-TUITION-05]`, `[FE][FR-MEDIA-02]`, `[FE][FR-PICKUP-03, FR-NOTI-01]` |
 | `feature/fe-admin` | Tiên | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]` |
@@ -136,9 +136,9 @@ sinh mà không có trong bảng thì hỏi Lead.
 
 Frontend chia nhánh theo vai trò: màn hình của vai trò nào nằm ở nhánh của vai trò đó. Layout
 chung của hai vai trò nằm ở nhánh đầu tiên (`feature/fe-teacher`, `feature/fe-accounting`); trang
-đăng nhập và bộ component dùng chung không thuộc vai trò nào nên nằm ở nhánh thứ hai
-(`feature/fe-medical`, `feature/fe-parent`). Nhờ vậy, khi PR layout đang chờ review, bạn vẫn làm
-được thẻ khởi động còn lại. Các màn hình khác cần layout và bộ component dùng chung (Tiền cũng
+đăng nhập, phần khôi phục phiên và bộ component dùng chung không thuộc vai trò nào nên nằm ở nhánh
+thứ hai (`feature/fe-medical`, `feature/fe-parent`). Nhờ vậy, khi PR layout đang chờ review, bạn
+vẫn làm được các thẻ khởi động còn lại. Các màn hình khác cần layout và bộ component dùng chung (Tiền cũng
 dùng lại bộ component của Trang), nên chỉ bắt đầu sau khi các PR đó đã merge vào `develop`.
 
 **Thẻ phụ thuộc thẻ ở nhánh khác** chỉ bắt đầu được khi PR của thẻ kia đã merge vào `develop`. Ví
