@@ -646,7 +646,7 @@ Hệ quả:
 
 - ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`) khi chưa hỏi Lead. Database
   hiện có mọi bảng của `database-design.md` trừ `security_events`; phần còn thiếu (bảng
-  `security_events`, cột `users.token_version`, cột người đón, `children.health_notes`, cột
+  `security_events`, cột `users.token_version`, cột người đón, `invoices.description`, cột
   `payments.payment_method`…) được thêm qua bốn migration chưa chạy trong danh sách đã duyệt ở
   `trello-board.md` §7.
   Thấy thiếu cột ngoài danh sách đó là dấu hiệu cần bàn lại thiết kế, không phải tự thêm.

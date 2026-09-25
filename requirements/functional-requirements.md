@@ -221,7 +221,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Một bản ghi sức khỏe nhanh được lưu vào hồ sơ của trẻ.
 - **Ưu tiên:** Trung bình
 - **Quy định (D39 mục 1):** đúng 3 trường — `mood` (4 giá trị), `temperature_celsius` (tùy chọn, °C), `notes`.
-- **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** bản ghi cho trẻ thuộc lớp mình; trẻ khác → 404 (D40 mục 2). `mood` ngoài 4 giá trị → 400. Người ghi nhận lấy từ phiên đăng nhập (D44). Không sửa/xóa sau khi tạo. Giáo viên không xem được lịch sử sức khỏe tổng hợp (thuộc FR-HEALTH-04).
+- **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** bản ghi cho trẻ thuộc lớp mình; trẻ khác → 404 (D40 mục 2). `mood` ngoài 4 giá trị → 400. Người ghi nhận lấy từ phiên đăng nhập (D44). Không sửa/xóa sau khi tạo. Giáo viên không xem được lịch sử sức khỏe tổng hợp (thuộc FR-HEALTH-04). Tạo bản ghi sinh thông báo cho phụ huynh của đúng trẻ đó, không gửi Y tế (D39 mục 6).
 
 ### FR-HEALTH-02 — Theo dõi chiều cao
 - **Tác nhân:** Y tế
@@ -322,7 +322,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Ảnh đã chia sẻ hiển thị được cho phụ huynh của trẻ trong nhóm/lớp đó (xem FR-MEDIA-02).
 - **Ưu tiên:** Trung bình
 - **Quy định:** Nơi lưu ảnh là Supabase Storage, **chỉ ảnh, không video** — xem `DECISIONS.md` D22.
-- **Phân quyền & phạm vi:** Giáo viên chỉ chia sẻ ảnh cho **lớp mình chủ nhiệm**; lớp khác → 404, kể cả khi client gửi id lớp khác (D40 mục 2, D43 mục 1). Cùng giới hạn upload như FR-INCIDENT-02 (D39 mục 5). Người tải lên lấy từ phiên đăng nhập (D44).
+- **Phân quyền & phạm vi:** Giáo viên chỉ chia sẻ ảnh cho **lớp mình chủ nhiệm**; lớp khác → 404, kể cả khi client gửi id lớp khác (D40 mục 2, D43 mục 1). Cùng giới hạn upload như FR-INCIDENT-02 (D39 mục 5). Người tải lên lấy từ phiên đăng nhập (D44). Chia sẻ ảnh sinh thông báo cho phụ huynh của các trẻ trong lớp đó (D39 mục 6).
 
 ### FR-MEDIA-02 — Phụ huynh xem ảnh hoạt động
 - **Tác nhân:** Phụ huynh
@@ -349,8 +349,9 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 ### FR-TUITION-02 — Quản lý hóa đơn
 - **Tác nhân:** Kế toán / Văn phòng
 - **Mô tả:** Kế toán quản lý hóa đơn.
-- **Kết quả mong đợi:** Hóa đơn tồn tại theo từng trẻ/kỳ, phụ huynh xem được (FR-TUITION-05), và Kế toán ghi nhận thanh toán được khi phụ huynh đã nộp tiền (FR-TUITION-06).
+- **Kết quả mong đợi:** Mỗi hóa đơn thuộc một trẻ và có mô tả ghi kỳ thu; phụ huynh xem được (FR-TUITION-05), và Kế toán ghi nhận thanh toán được khi phụ huynh đã nộp tiền (FR-TUITION-06).
 - **Ưu tiên:** Cao
+- **Quy định (D39 mục 4):** số tiền và mô tả lấy mặc định từ biểu phí rồi chép vào hóa đơn; Kế toán ghi kỳ thu vào mô tả (ví dụ "Học phí tháng 10/2026"). Sửa biểu phí không làm đổi hóa đơn đã lập.
 - **Phân quyền & phạm vi:** Chỉ Kế toán tạo, sửa, xem hóa đơn; không xóa (D40 mục 1). Hóa đơn mới luôn `unpaid` do server đặt; Kế toán không tự chọn trạng thái (BR-TUITION-09). Chỉ hóa đơn `unpaid` sửa được; hóa đơn `paid` bị khóa, mọi yêu cầu sửa → 409 (D44 mục 4). Tạo hóa đơn sinh thông báo cho phụ huynh của đúng trẻ đó (D39 mục 6).
 
 ### FR-TUITION-03 — Báo cáo doanh thu
@@ -413,7 +414,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Phụ huynh nhận thông báo từ hệ thống.
 - **Kết quả mong đợi:** Phụ huynh được thông tin về các sự kiện liên quan qua thông báo.
 - **Ưu tiên:** Trung bình
-- **Quy định:** Kênh gửi **chỉ in-app**, không đánh dấu đã đọc (D25). Đúng **4 sự kiện** kích hoạt: hóa đơn mới, sự cố/sức khỏe mới, thông báo nghỉ học do Kế toán phát (FR-NOTI-03), ảnh hoạt động mới (D39 mục 6). Ngoài Phụ huynh, chỉ Y tế nhận thông báo, và chỉ khi có sự cố (FR-NOTI-02); Admin, Giáo viên, Kế toán không nhận thông báo.
+- **Quy định:** Kênh gửi **chỉ in-app**, không đánh dấu đã đọc (D25). Đúng **4 sự kiện** kích hoạt: hóa đơn mới, sự cố/sức khỏe nhanh mới (số đo chiều cao, cân nặng không sinh thông báo), thông báo nghỉ học do Kế toán phát (FR-NOTI-03), ảnh hoạt động mới (D39 mục 6). Ngoài Phụ huynh, chỉ Y tế nhận thông báo, và chỉ khi có sự cố (FR-NOTI-02); Admin, Giáo viên, Kế toán không nhận thông báo.
 - **Phân quyền & phạm vi:** Phụ huynh chỉ **xem** thông báo có người nhận là chính mình. Thông báo do backend sinh khi xảy ra sự kiện; người nhận và nội dung không do client quyết định (D25, D44).
 
 ### FR-NOTI-02 — Y tế nhận thông báo sự cố

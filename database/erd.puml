@@ -237,6 +237,7 @@ entity "invoices" as invoices {
   * child_id: uuid <<FK>>
   tuition_fee_id: uuid <<FK, nullable>>
   * amount: numeric
+  * description: text
   * issued_at: timestamptz
   * status: text
   --

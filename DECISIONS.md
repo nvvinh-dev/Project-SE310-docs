@@ -77,6 +77,16 @@ Không có chức năng tạo lớp tùy ý; Admin xếp trẻ vào 1 trong 3 l�
 Một mức phí chung cho toàn trường, không phân theo lớp, nhóm tuổi hay dịch vụ.
 `tuition_fees` là danh mục phẳng (`description`, `amount`).
 
+Khi tạo hóa đơn, số tiền và mô tả lấy mặc định từ biểu phí rồi **chép vào hóa đơn**
+(`invoices.amount`, `invoices.description`). Kế toán ghi kỳ thu vào mô tả, ví dụ "Học
+phí tháng 10/2026", và sửa được số tiền, mô tả khi hóa đơn còn `unpaid` (BR-TUITION-12).
+Sửa biểu phí sau đó không làm đổi hóa đơn đã lập. Hóa đơn không có cột kỳ riêng.
+
+**Reason:** Hóa đơn đã thanh toán phải giữ đúng nội dung phụ huynh đã nộp tiền theo.
+Đọc mô tả qua `tuition_fee_id` thì mọi hóa đơn trùng một mô tả (chỉ có một mức phí),
+và sửa biểu phí sẽ đổi luôn hóa đơn đã `paid`. Kỳ thu không tham gia tính toán nào:
+doanh thu tính theo thời điểm thanh toán (mục 12).
+
 ### 5. Giới hạn ảnh upload (FR-INCIDENT-02, FR-MEDIA-01, FR-PICKUP-03)
 
 Tối đa 5 ảnh mỗi lần upload, mỗi ảnh ≤ 5 MB, chỉ chấp nhận `image/jpeg` và
@@ -89,8 +99,10 @@ khi** file tới `IFileStorageService`.
 Đúng 4 sự kiện:
 
 1. Có hóa đơn mới cho con → gửi phụ huynh.
-2. Có bản ghi sự cố hoặc sức khỏe mới của con → gửi phụ huynh. Riêng **sự cố**
-   gửi thêm cho mọi tài khoản Y tế đang hoạt động (`is_active = true`).
+2. Có bản ghi sự cố (FR-INCIDENT-01) hoặc bản ghi sức khỏe nhanh (FR-HEALTH-01) mới
+   của con → gửi phụ huynh. Riêng **sự cố** gửi thêm cho mọi tài khoản Y tế đang hoạt
+   động (`is_active = true`). Số đo chiều cao, cân nặng (FR-HEALTH-02, FR-HEALTH-03)
+   không sinh thông báo.
 3. Kế toán / Văn phòng phát thông báo nghỉ học (FR-NOTI-03) → gửi mọi tài khoản
    Phụ huynh đang hoạt động.
 4. Có ảnh hoạt động mới của lớp con → gửi phụ huynh trong lớp.
@@ -98,10 +110,17 @@ khi** file tới `IFileStorageService`.
 Chỉ Phụ huynh và Y tế nhận thông báo. Thông báo gửi Y tế ghi họ tên trẻ và thời
 điểm xảy ra sự cố, không ghi lớp (D40 mục 3).
 
+Mọi thông báo được ghi qua một service dùng chung, `INotificationService`. Chức năng
+phát sinh sự kiện tự soạn nội dung, lưu xong bản ghi của mình rồi gọi service với một
+trong bốn nhóm người nhận: phụ huynh của một trẻ, phụ huynh của một lớp, mọi tài khoản
+Y tế đang hoạt động, mọi tài khoản Phụ huynh đang hoạt động. Chỉ service này ghi bảng
+`notifications`; không có API cho client tạo thông báo (BR-NOTIFICATION-02).
+
 **Reason:** Y tế là người xử lý chuyên môn khi trẻ gặp sự cố nên cần biết ngay, không
 đợi tới lúc tự mở lịch sử. Bản ghi sức khỏe nhanh phát sinh hằng ngày ở mọi lớp;
 gửi cả loại này cho Y tế sẽ làm thông báo sự cố bị lẫn giữa rất nhiều thông báo
-thường.
+thường. Năm chức năng ở năm module cùng tạo thông báo; gom việc chọn người nhận vào
+một service để quy tắc người nhận (BR-NOTIFICATION-01) chỉ hiện thực ở một chỗ.
 
 ### 7. Vòng đời tài khoản (FR-USER-01)
 

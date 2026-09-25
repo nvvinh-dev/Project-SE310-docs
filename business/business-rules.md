@@ -306,7 +306,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
 ### BR-TUITION-03 — Hóa đơn được sinh từ thông tin biểu phí
-- **Quy tắc:** Hóa đơn được sinh ra dựa trên thông tin biểu phí học.
+- **Quy tắc:** Hóa đơn được sinh ra dựa trên thông tin biểu phí học: số tiền và mô tả lấy mặc định từ biểu phí rồi chép vào hóa đơn, Kế toán ghi kỳ thu vào mô tả. Sửa biểu phí sau đó không làm đổi hóa đơn đã lập (D39 mục 4).
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
 ### BR-TUITION-04 — Phụ huynh chỉ xem hóa đơn của con mình

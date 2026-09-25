@@ -139,20 +139,20 @@ endpoint khác không cần (D54).
 | [FR-PICKUP-01] Điểm danh đón về | AC-PICKUP-01, AC-PICKUP-04, AC-PICKUP-09, AC-PICKUP-14, AC-PICKUP-16 | Unique theo `attendance_id` → mỗi bản điểm danh 1 lần đón. Chỉ trẻ có điểm danh hôm nay `Present`; trẻ vắng → **409**. Nhận `pickupMethod` + `pickupPersonId` (người đón hoặc người xác nhận) + `pickerFullName` (chỉ khi `PhoneConfirmed`). Nạp người đón, so `child_id` với bản điểm danh, rồi **chép họ tên** — không nhận họ tên từ client khi `Primary`/`Backup`. Trẻ chưa có người đón chính → **409** |
 | [FR-PICKUP-02] API giáo viên xem thông tin người đón để xác minh | AC-PICKUP-02, AC-PICKUP-05, AC-PICKUP-06 | Trả người đón chính trước, dự phòng sau: họ tên, mối liên hệ, SĐT, CCCD, URL ký hạn 60 phút của ảnh khuôn mặt (D24, D53). Chỉ trẻ lớp mình, lớp khác → **404** |
 | [FR-PICKUP-03] API phụ huynh quản lý người đón (FE do Trang làm) | AC-PICKUP-03, AC-PICKUP-07, AC-PICKUP-08, AC-PICKUP-10, AC-PICKUP-11, AC-PICKUP-12, AC-PICKUP-13, AC-PICKUP-15 | Multipart: 4 trường + đúng 1 ảnh (bắt buộc khi thêm, tùy chọn khi sửa) + `consentConfirmed` phải là `true` ở mọi lần thêm/sửa, thiếu → **400**. `consent_confirmed_at` = giờ server, `consent_confirmed_by_user_id` = `sub`, không nhận từ client. SĐT 10 số bắt đầu bằng 0, CCCD 12 số. Người dự phòng cần người chính và khác CCCD → **409**. Người chính không xóa được; xóa người dự phòng hoặc thay ảnh thì xóa file cũ trên Storage (dùng `DeleteAsync` của `IFileStorageService`). Không log CCCD/SĐT |
-| [FR-HEALTH-01] Ghi nhận sức khỏe nhanh | AC-HEALTH-01, AC-HEALTH-05 | `Mood` dùng `HealthMoods.IsValid()`, `TemperatureCelsius` nullable (30–45 °C), `Notes` bắt buộc. DB có CHECK cho cả hai (D51) |
+| [FR-HEALTH-01] Ghi nhận sức khỏe nhanh | AC-HEALTH-01, AC-HEALTH-05, AC-NOTI-04 | `Mood` dùng `HealthMoods.IsValid()`, `TemperatureCelsius` nullable (30–45 °C), `Notes` bắt buộc. DB có CHECK cho cả hai (D51). Lưu xong gọi `INotificationService` (thẻ `[KT]` của Giang) gửi phụ huynh của trẻ, không gửi Y tế (D39 mục 6) |
 | [FR-HEALTH-02] Theo dõi chiều cao | AC-HEALTH-02, AC-HEALTH-07 | Ít nhất 1 trong 2 giá trị cao/nặng. Miền hợp lệ: cao 0–200 cm (D51) |
 | [FR-HEALTH-03] Theo dõi cân nặng | AC-HEALTH-03 | Chung bảng `growth_measurements`. Miền hợp lệ: nặng 0–100 kg (D51) |
 | [FR-HEALTH-04] Xem lịch sử sức khỏe/sự cố | AC-HEALTH-04, AC-INCIDENT-04 | Gộp **cả 3 nguồn** theo thứ tự thời gian: `incidents` + `growth_measurements` + `quick_health_statuses` (D39) |
 | [FR-HEALTH-05] API phụ huynh xem sức khỏe của con | AC-HEALTH-10, AC-HEALTH-11, AC-HEALTH-12 | Trả `children.health_notes` kèm `quick_health_statuses` + `growth_measurements`, lọc theo `child_guardians`; trẻ khác → **404**; phụ huynh chỉ đọc |
 | [FR-HEALTH-06] API Y tế ghi lưu ý sức khỏe | AC-HEALTH-13, AC-HEALTH-14, AC-HEALTH-15 | Chờ Giang thêm cột `children.health_notes`. Endpoint riêng của Y tế chỉ sửa `health_notes`, ví dụ `PUT /api/children/{id}/health-notes`; cho phép chuỗi rỗng, tối đa 1000 ký tự. Y tế chọn trẻ ở FR-HEALTH-04 thì trả kèm lưu ý (D39 mục 14, D45) |
 | [FR-HEALTH-07] API giáo viên xem lưu ý sức khỏe trẻ lớp mình | AC-HEALTH-16, AC-HEALTH-17 | Chờ Giang thêm cột `children.health_notes`. Chỉ trả họ tên + `health_notes`; phạm vi từ `classes.homeroom_teacher_id`, lớp khác → **404**. Không trả bản ghi sức khỏe hay sự cố (D45) |
-| [FR-INCIDENT-01] Ghi nhận sự cố | AC-INCIDENT-01, AC-NOTI-03 | Người ghi nhận lấy từ phiên đăng nhập, không từ client (D44). Lưu xong thì gọi service thông báo của Giang để gửi phụ huynh của trẻ **và** mọi tài khoản Y tế đang hoạt động (D39 mục 6) |
+| [FR-INCIDENT-01] Ghi nhận sự cố | AC-INCIDENT-01, AC-NOTI-03 | Người ghi nhận lấy từ phiên đăng nhập, không từ client (D44). Lưu xong thì gọi `INotificationService` (thẻ `[KT]` của Giang) để gửi phụ huynh của trẻ **và** mọi tài khoản Y tế đang hoạt động (D39 mục 6) |
 | [FR-INCIDENT-02] Đính ảnh sự cố | AC-INCIDENT-02, AC-INCIDENT-03 | ≤ 5 ảnh/lần, ≤ 5 MB/ảnh, JPEG/PNG — validate ở tầng Api trước khi tới Storage (D39). |
 | [FR-INCIDENT-03] API phụ huynh xem sự cố của con | AC-INCIDENT-07, AC-INCIDENT-08 | Lọc theo `child_guardians`; ảnh trả bằng URL ký hạn 60 phút sau khi kiểm phạm vi (D53), **không** trả `file_reference` thô |
-| [FR-MEDIA-01] Chia sẻ ảnh hoạt động theo lớp | AC-MEDIA-01 | Chỉ ảnh, không video (D22). Cùng giới hạn upload |
+| [FR-MEDIA-01] Chia sẻ ảnh hoạt động theo lớp | AC-MEDIA-01 | Chỉ ảnh, không video (D22). Cùng giới hạn upload. Lưu xong gọi `INotificationService` (thẻ `[KT]` của Giang) gửi phụ huynh của các trẻ trong lớp (D39 mục 6) |
 | [FR-MEDIA-02] API phụ huynh xem ảnh hoạt động | AC-MEDIA-02, AC-SEC-12 | Lọc **chỉ con mình** qua `child_guardians` → `class_id`; lớp khác → **404**. **Không trả `file_reference` thô** — trả URL ký hạn 60 phút sau khi kiểm phạm vi (D53) |
 
-### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin (**16 thẻ**)
+### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin (**17 thẻ**)
 
 | Thẻ | AC liên quan | Ghi chú |
 | :---- | :---- | :---- |
@@ -161,17 +161,18 @@ endpoint khác không cần (D54).
 | [FR-USER-02] Quản lý vai trò/phân quyền | AC-USER-02, AC-USER-08, AC-SEC-15 | Phạm vi = **chỉ đổi vai trò** của một user trong 5 vai trò cố định. Đổi vai trò phải **tăng `token_version`** và ghi `role_changed` (D48, D50). Không đổi vai trò chính mình; không hạ Admin đang hoạt động cuối cùng → **409** (D39 mục 7) |
 | [FR-CLASS-01] Quản lý lớp theo độ tuổi | AC-CLASS-01, AC-CLASS-02 | 3 lớp cố định — 36–48 / 48–60 / 60–72 tháng (D39) |
 | **[KT] Thêm cột `children.health_notes`** | — | **Chặn 2 thẻ lưu ý sức khỏe của Đức.** Entity `Child` + configuration + migration: `varchar(1000)` cho phép rỗng (D39 mục 14). Migration phải được Lead duyệt trước khi chạy. Chỉ thêm cột, không viết API ghi cột này (thuộc Đức) |
+| **[KT] Dựng `INotificationService` dùng chung** | — | **Chặn FR-HEALTH-01 của Đức (hạn 09/10)**, cùng FR-INCIDENT-01, FR-MEDIA-01, FR-TUITION-02 và FR-NOTI-03. Interface ở Application, hiện thực ở Infrastructure, đăng ký DI trong `Program.cs`. Bốn nhóm người nhận: phụ huynh của một trẻ, phụ huynh của một lớp, mọi tài khoản Y tế đang hoạt động, mọi tài khoản Phụ huynh đang hoạt động (D39 mục 6). Module gọi tự soạn nội dung; service chỉ chọn người nhận và ghi `notifications`. Không có API cho client tạo thông báo. Mở PR riêng, không gộp với API xem thông báo |
 | [FR-STU-01] Hồ sơ nhập học trẻ | AC-STU-01, AC-STU-02 | Kế toán chỉ ghi họ tên, ngày sinh, ngày nhập học. DTO nhận vào và trả ra **không** có `health_notes` — trường này của Y tế (D39 mục 2, D45). Không thêm cột trạng thái |
 | [FR-STU-02] API liên kết phụ huynh–trẻ | AC-STU-03, AC-STU-04, AC-STU-05, AC-STU-06 | Chỉ Kế toán. API tìm tài khoản Phụ huynh đang hoạt động theo họ tên/email, chỉ trả họ tên + email (D45). Tạo dòng `child_guardians`: tài khoản không phải Phụ huynh hoặc đã vô hiệu hóa → **400**, trùng → **409**. Gỡ liên kết = xóa dòng (D39 mục 16, D40 mục 1). Tạo và gỡ đều ghi `guardian_link_changed` (target = phụ huynh, `target_reference` = id trẻ, `detail` = `linked`/`unlinked` — D50) |
 | [FR-TEACHER-01] Hồ sơ giáo viên | AC-TEACHER-01 | Quan hệ 1:1 với `users` |
 | [FR-TUITION-01] Quản lý biểu phí | AC-TUITION-01 | **1 mức phí chung toàn trường** (D39) |
-| [FR-TUITION-02] Quản lý hóa đơn | AC-TUITION-02, AC-TUITION-13 | `status` chỉ `unpaid`/`paid`; hóa đơn mới luôn `unpaid` do server đặt (BR-TUITION-09). Sửa hóa đơn `paid` → **409** (BR-TUITION-12) |
+| [FR-TUITION-02] Quản lý hóa đơn | AC-TUITION-02, AC-TUITION-13 | `status` chỉ `unpaid`/`paid`; hóa đơn mới luôn `unpaid` do server đặt (BR-TUITION-09). Sửa hóa đơn `paid` → **409** (BR-TUITION-12). Thêm `Invoice.Description` + configuration + migration cột `invoices.description` text not null (bảng đang trống) — Lead duyệt trước khi chạy. Số tiền và mô tả lấy mặc định từ biểu phí rồi chép vào hóa đơn, Kế toán ghi kỳ thu vào mô tả (D39 mục 4). Tạo xong gọi `INotificationService` gửi phụ huynh của trẻ (D39 mục 6) |
 | [FR-TUITION-03] Báo cáo doanh thu | AC-TUITION-03 | Là nguồn dữ liệu cho Dashboard của Tiên — **ưu tiên làm sớm** |
 | [FR-TUITION-05] API phụ huynh xem hóa đơn | AC-TUITION-05, AC-TUITION-07 | Lọc **chỉ con mình** qua `child_guardians`; hóa đơn trẻ khác → **404** |
 | [FR-TUITION-06] API ghi nhận thanh toán + migration `payments` | AC-TUITION-06, AC-TUITION-08, AC-TUITION-09, AC-TUITION-10, AC-TUITION-11, AC-TUITION-14, AC-TUITION-15, AC-TUITION-16, AC-SEC-15 | Migration: `payments` thêm `payment_method` (CHECK 2 giá trị `Cash`/`BankTransfer`, hằng số `PaymentMethods`) và `recorded_by_user_id` (FK RESTRICT); bản ghi thử nghiệm cũ gán `Cash` — Lead duyệt trước khi chạy. Giữ `external_reference` làm mã giao dịch ngân hàng và sửa chú thích của `Payment.ExternalReference` cho khớp. API chỉ Kế toán, là đường duy nhất để hóa đơn sang `paid` (D21): `Cash` hoặc `BankTransfer` (mã giao dịch bắt buộc, ≤ 100 ký tự). Hóa đơn không tồn tại → **404**, đã `paid` → **409**. Cập nhật có điều kiện `WHERE status='unpaid'` và tạo `payments` trong cùng transaction để bấm hai lần chỉ tạo một bản ghi (D44). Số tiền, thời điểm, người ghi nhận do server đặt. Ghi `invoice_marked_paid` (D50) |
 | [FR-MENU-01, FR-MENU-02] Thực đơn tuần: quản lý + API phụ huynh xem | AC-MENU-01, AC-MENU-02, AC-MENU-03 | Unique (`weekly_menu_id`,`day_of_week`). Chỉ Kế toán tạo/sửa; phụ huynh **chỉ đọc**, không lọc theo trẻ vì thực đơn là dữ liệu toàn trường |
-| [FR-NOTI-01, FR-NOTI-02] API thông báo | AC-NOTI-01, AC-NOTI-02, AC-NOTI-03, AC-NOTI-04, AC-NOTI-05 | Chỉ in-app, không cột `is_read` (D25). Đúng 4 sự kiện tạo thông báo (D39 mục 6). Phụ huynh và Y tế dùng chung API xem thông báo của chính mình; vai trò khác → **403**. Sự cố gửi thêm cho mọi tài khoản Y tế `is_active = true`, nội dung không ghi lớp; sức khỏe nhanh thì không gửi Y tế |
-| [FR-NOTI-03] API phát thông báo nghỉ học | AC-NOTI-06, AC-NOTI-07 | Chỉ Kế toán. Nội dung bắt buộc, ≤ 500 ký tự. Tạo một thông báo cho mỗi tài khoản vai trò Phụ huynh `is_active = true`, `message` = tiền tố "Nhà trường thông báo nghỉ học: " + nội dung (D25). Không có API sửa hay thu hồi |
+| [FR-NOTI-01, FR-NOTI-02] API thông báo | AC-NOTI-01, AC-NOTI-02, AC-NOTI-03, AC-NOTI-04, AC-NOTI-05 | Chỉ in-app, không cột `is_read` (D25). Thông báo do `INotificationService` ghi (thẻ `[KT]` cùng nhánh, D39 mục 6). Phụ huynh và Y tế dùng chung API xem thông báo của chính mình; vai trò khác → **403**. Sự cố gửi thêm cho mọi tài khoản Y tế `is_active = true`, nội dung không ghi lớp; sức khỏe nhanh thì không gửi Y tế |
+| [FR-NOTI-03] API phát thông báo nghỉ học | AC-NOTI-06, AC-NOTI-07 | Chỉ Kế toán. Nội dung bắt buộc, ≤ 500 ký tự. Tạo một thông báo cho mỗi tài khoản vai trò Phụ huynh `is_active = true`, `message` = tiền tố "Nhà trường thông báo nghỉ học: " + nội dung (D25), ghi qua `INotificationService`. Không có API sửa hay thu hồi |
 
 ### 🟡 Tiền — Frontend Giáo viên + Y tế (**11 thẻ**)
 
@@ -231,16 +232,16 @@ endpoint khác không cần (D54).
 | Người | Số thẻ | Bắt đầu được ngay | Chờ người khác |
 | :---- | ----: | ----: | ----: |
 | Lead ⚫ | 9 | 6 | 3 |
-| Đức 🔵 | 21 | 18 | 3 |
-| Giang 🟢 | 16 | 16 | 0 |
+| Đức 🔵 | 21 | 16 | 5 |
+| Giang 🟢 | 17 | 17 | 0 |
 | Tiền 🟡 | 11 | 3 | 8 |
 | Trang 🔴 | 13 | 2 | 11 |
 | Tiên 🟣 | 12 | 4 | 8 |
-| **Tổng** | **82** | **49** | **33** |
+| **Tổng** | **83** | **48** | **35** |
 
-Lead có 3 thẻ ở cột Done, 2 thẻ chờ `[KT] Migration bảo mật gộp`, 1 thẻ kiểm thử chờ giao diện Admin của Tiên. Đức có 3 thẻ chờ:
-`IFileStorageService` chờ Lead đặt bucket private, hai thẻ lưu ý sức khỏe chờ Giang thêm cột
-`children.health_notes`.
+Lead có 3 thẻ `[Done]`, 2 thẻ chờ `[KT] Migration bảo mật gộp`, 1 thẻ kiểm thử chờ giao diện Admin của Tiên. Đức có 5 thẻ chờ
+Giang: hai thẻ lưu ý sức khỏe chờ cột `children.health_notes`; FR-HEALTH-01, FR-INCIDENT-01 và
+FR-MEDIA-01 chờ `INotificationService`.
 
 ---
 
@@ -254,11 +255,12 @@ tĩnh với dữ liệu giả rồi nối API sau, đừng để ngồi không.
 (Giang) là thẻ backend tương ứng với các màn hình phụ huynh của Trang — thiếu chúng thì Trang
 bị chặn.
 
-**3. Năm thẻ kỹ thuật phải làm trước.** `[KT] Migration bảo mật gộp` chặn 2 thẻ khác của Lead;
+**3. Sáu thẻ kỹ thuật phải làm trước.** `[KT] Migration bảo mật gộp` chặn 2 thẻ khác của Lead;
 `[KT] Đặt bucket Storage private` chặn `IFileStorageService` của Đức, mà thẻ này lại chặn
 FR-INCIDENT-02, FR-MEDIA-01 và FR-PICKUP-03; `[KT] Thêm cột children.health_notes` của Giang
 chặn FR-HEALTH-06 và FR-HEALTH-07 của Đức; `[KT] Migration người đón` của Đức chặn cả 3 thẻ
-FR-PICKUP. Đừng nhảy cóc.
+FR-PICKUP; `[KT] Dựng INotificationService dùng chung` của Giang chặn FR-HEALTH-01, FR-INCIDENT-01
+và FR-MEDIA-01 của Đức. Đừng nhảy cóc.
 
 ---
 
@@ -274,14 +276,16 @@ Cách một thẻ đi qua các cột trong một vòng làm việc, kèm lệnh 
   2. `[KT] Đặt bucket Storage private` (Lead) — chặn `IFileStorageService` và 3 thẻ ảnh
   3. `[KT] fullName vào /api/auth/me` (Giang) — Tiền và Trang đều chờ
   4. `[KT] IFileStorageService` (Đức) — chặn FR-INCIDENT-02, FR-MEDIA-01 và FR-PICKUP-03
-  5. FR-ATT-01 (Đức) — Tiền và Tiên chờ
-  6. FR-STU-01 (Giang) — Trang và Tiên chờ
-  7. `[KT] Thêm cột children.health_notes` (Giang) — 2 thẻ của Đức chờ, kéo theo 2 thẻ của Tiền
-  8. `[KT] Migration người đón` (Đức) — chặn 3 thẻ FR-PICKUP, kéo theo 2 thẻ giao diện của Tiền và Trang
-  9. FR-TUITION-03 (Giang) — Tiên chờ
+  5. `[KT] INotificationService` (Giang) — chặn 3 thẻ của Đức, sớm nhất FR-HEALTH-01 hạn 09/10
+  6. FR-ATT-01 (Đức) — Tiền và Tiên chờ
+  7. FR-STU-01 (Giang) — Trang và Tiên chờ
+  8. `[KT] Thêm cột children.health_notes` (Giang) — 2 thẻ của Đức chờ, kéo theo 2 thẻ của Tiền
+  9. `[KT] Migration người đón` (Đức) — chặn 3 thẻ FR-PICKUP, kéo theo 2 thẻ giao diện của Tiền và Trang
+  10. FR-TUITION-03 (Giang) — Tiên chờ
 - **Migration trên DB dùng chung phải được Lead duyệt trước khi chạy** (guide §6). Hiện có
-  **năm** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
+  **sáu** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
   thêm cột `children.health_notes` (thẻ `[KT]` của Giang), migration người đón (thẻ `[KT]`
-  của Đức), và migration `payments` (thẻ FR-TUITION-06 của Giang).
+  của Đức), thêm cột `invoices.description` (thẻ FR-TUITION-02 của Giang), và migration `payments`
+  (thẻ FR-TUITION-06 của Giang).
 - **Thẻ bị chặn quá 3 ngày** → chuyển sang "Chờ quyết định" và báo Lead trong group.
 - Mỗi thẻ khi làm xong ghi số PR vào phần bình luận để truy vết lúc báo cáo.

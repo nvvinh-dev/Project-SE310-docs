@@ -273,13 +273,13 @@ Không load balancer, không đa vùng, không nền tảng điều phối conta
 | Quản lý lớp | `ClassesController` → `ClassService` (BR-CLASS-01/02) → `DbContext` → `classes` |
 | Điểm danh | `AttendanceController` → `AttendanceService` (BR-ATTENDANCE-01/02/03) → `DbContext` → `attendances` |
 | Đón trả trẻ | `PickupController` → `PickupService` (BR-PICKUP-01–09) → `DbContext` + `IFileStorageService` → `pickups`, `registered_pickup_persons` |
-| Sức khỏe | `HealthController` → `HealthService` (BR-HEALTH-01–08) → `DbContext` → `quick_health_statuses`, `growth_measurements`, `children.health_notes` |
-| Sự cố | `IncidentsController` → `IncidentService` (BR-INCIDENT-01–07) → `DbContext` + `IFileStorageService` + `NotificationService` → `incidents`, `incident_photos` |
-| Ảnh hoạt động | `MediaController` → `MediaService` (BR-MEDIA-01/02) → `DbContext` + `IFileStorageService` → `activity_photos` |
-| Học phí | `TuitionController` → `TuitionService` (BR-TUITION-01–03/07/08/12) → `DbContext` → `tuition_fees`, `invoices` |
+| Sức khỏe | `HealthController` → `HealthService` (BR-HEALTH-01–08) → `DbContext` + `INotificationService` → `quick_health_statuses`, `growth_measurements`, `children.health_notes` |
+| Sự cố | `IncidentsController` → `IncidentService` (BR-INCIDENT-01–07) → `DbContext` + `IFileStorageService` + `INotificationService` → `incidents`, `incident_photos` |
+| Ảnh hoạt động | `MediaController` → `MediaService` (BR-MEDIA-01/02) → `DbContext` + `IFileStorageService` + `INotificationService` → `activity_photos` |
+| Học phí | `TuitionController` → `TuitionService` (BR-TUITION-01–03/07/08/12) → `DbContext` + `INotificationService` → `tuition_fees`, `invoices` |
 | Thanh toán | `PaymentsController` → `PaymentService` (BR-TUITION-05/06/10/11/13) → `DbContext` → `payments`, `invoices` |
 | Thực đơn tuần | `MenuController` → `MenuService` (BR-MENU-01/02) → `DbContext` → `weekly_menus`, `menu_entries` |
-| Thông báo | `NotificationsController` → `NotificationService` (BR-NOTIFICATION-01–03) → `DbContext` → `notifications` |
+| Thông báo | `NotificationsController` → `NotificationService` (BR-NOTIFICATION-01–03) → `DbContext` → `notifications`. `NotificationService` hiện thực `INotificationService`, service duy nhất ghi `notifications`; các module khác gọi qua interface này (D39 mục 6) |
 | Dashboard | `DashboardController` → `DashboardService` (BR-DASHBOARD-01/02) → `DbContext` (tính toán trên `children`/`attendances`/`invoices`/`payments`) |
 
 ---

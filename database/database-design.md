@@ -325,9 +325,10 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 ### `invoices`
 - Khóa chính: `id`
 - Khóa ngoại: `child_id` → `children.id` **not null**; `tuition_fee_id` → `tuition_fees.id` **cho phép rỗng**
-- Trường: `amount` numeric(12,2) **not null**; `issued_at` timestamptz **not null**; `status` text **not null**
+- Trường: `amount` numeric(12,2) **not null**; `description` text **not null**; `issued_at` timestamptz **not null**; `status` text **not null**
 - Check: `amount > 0`; `status in ('unpaid', 'paid')` — đúng hai giá trị đã chốt (D40 mục 4)
 - Index: `child_id`, `status`
+- **Ghi chú (D39 mục 4):** `amount` và `description` chép từ biểu phí lúc tạo; Kế toán ghi kỳ thu vào `description` (ví dụ "Học phí tháng 10/2026"). Sửa `tuition_fees` không làm đổi hóa đơn đã lập. Không có cột kỳ riêng.
 
 ### `payments`
 - Khóa chính: `id`

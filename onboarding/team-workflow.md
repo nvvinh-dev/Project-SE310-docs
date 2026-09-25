@@ -117,7 +117,7 @@ chưa xong của người kia.
 | `feature/teacher` | Giang | `[FR-TEACHER-01]` |
 | `feature/tuition` | Giang | `[FR-TUITION-01]`, `[FR-TUITION-02]`, `[FR-TUITION-03]`, `[FR-TUITION-05]`, `[FR-TUITION-06]` |
 | `feature/menu` | Giang | `[FR-MENU-01, FR-MENU-02]` |
-| `feature/notification` | Giang | `[FR-NOTI-01, FR-NOTI-02]`, `[FR-NOTI-03]` |
+| `feature/notification` | Giang | `[KT] Dựng INotificationService dùng chung`, `[FR-NOTI-01, FR-NOTI-02]`, `[FR-NOTI-03]` |
 | `feature/attendance` | Đức | `[FR-ATT-01]`, `[FR-ATT-02]`, `[FR-ATT-03]`, `[KT] Migration người đón`, `[FR-PICKUP-01]`, `[FR-PICKUP-02]`, `[FR-PICKUP-03]` |
 | `feature/health` | Đức | `[FR-HEALTH-01]` tới `[FR-HEALTH-07]`, `[FR-INCIDENT-01]`, `[FR-INCIDENT-02]`, `[FR-INCIDENT-03]` |
 | `feature/media` | Đức | `[KT] Dựng IFileStorageService`, `[FR-MEDIA-01]`, `[FR-MEDIA-02]` |
@@ -144,7 +144,8 @@ dùng lại bộ component của Trang), nên chỉ bắt đầu sau khi các PR
 **Thẻ phụ thuộc thẻ ở nhánh khác** chỉ bắt đầu được khi PR của thẻ kia đã merge vào `develop`. Ví
 dụ `[FR-INCIDENT-02]` (nhánh `feature/health`) và `[FR-PICKUP-03]` (nhánh `feature/attendance`)
 đều cần `IFileStorageService` ở nhánh `feature/media`: chờ PR đó merge, rồi merge `develop` vào
-nhánh của mình (mục 3.2) là có code.
+nhánh của mình (mục 3.2) là có code. Tương tự, mọi thẻ gửi thông báo (FR-HEALTH-01, FR-INCIDENT-01,
+FR-MEDIA-01, FR-TUITION-02) cần `INotificationService` ở nhánh `feature/notification`.
 
 **Khi một nhánh đang có PR chờ review**, mọi commit push thêm lên nhánh đó sẽ tự vào PR đang mở.
 Vì vậy trong lúc chờ review, làm thẻ tiếp theo ở một nhánh khác của mình.
