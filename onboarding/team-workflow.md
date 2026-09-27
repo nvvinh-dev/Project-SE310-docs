@@ -240,7 +240,8 @@ backend trực tiếp lên repo này, trừ Giang trên nhánh `feature/dashboar
 - Khi PR backend đã merge vào `develop` của `Project-SE347`, Lead chép các commit backend đó sang
   một nhánh `sync/se347-<ngày>` của repo này (giữ nguyên tác giả) rồi mở PR vào `develop`.
   `@broccoli2609` duyệt PR đồng bộ.
-- PR đồng bộ có migration thì Lead chạy migration lên database sau khi merge.
+- PR đồng bộ có migration thì Lead chạy migration lên database sau khi merge, rồi bật RLS cho bảng
+  mới nếu có (mọi bảng của database đều bật RLS để chặn truy cập qua Data API của Supabase).
 - Chỉ chép commit backend của Lead, Đức và Giang. Giao diện và dashboard của `Project-SE347` không
   chép sang.
 - Cần sửa backend (lỗi, thiếu trường) thì sửa ở repo `Project-SE347` trước rồi đồng bộ sang, để
