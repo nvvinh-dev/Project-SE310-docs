@@ -51,14 +51,12 @@ Mỗi thẻ còn được gán đúng một thành viên là người phụ trá
 **Hạn:** 23:59 ngày <dd/mm/yyyy>
 
 **Tiêu chí nghiệm thu:** AC-XXX-YY, ... — chép Cho trước / Khi / Thì từ `acceptance-criteria.md`
-**Nguồn code:** repo `Project-SE347`, vào repo này qua PR đồng bộ
 
 **Ghi chú:**
 <nội dung cột Ghi chú / Phụ thuộc ở mục 4>
 ```
 
-Dòng "Tiêu chí nghiệm thu" chỉ có ở thẻ mà mục 4 ghi mã AC. Dòng "Nguồn code" chỉ có ở thẻ backend
-dùng chung (§3.4). Thẻ `[Done]` không có dòng hạn.
+Dòng "Tiêu chí nghiệm thu" chỉ có ở thẻ mà mục 4 ghi mã AC. Thẻ `[Done]` không có dòng hạn.
 
 ### 3.3 Checklist "Definition of Done"
 
@@ -113,8 +111,7 @@ endpoint khác không cần (D54).
 Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sang private`, làm ở repo
 `Project-SE347` rồi vào repo này qua PR đồng bộ (`team-workflow.md` §3.4). Trên board này:
 
-- Thẻ backend có tiêu đề, người phụ trách, hạn và ghi chú như ở mục 4, không có checklist; mô tả
-  có dòng "Nguồn code".
+- Thẻ backend có tiêu đề, người phụ trách, hạn và ghi chú như ở mục 4, không có checklist.
 - Thẻ sang **Chờ Review (PR)** khi PR đồng bộ chứa code của thẻ đã mở, sang **Done** khi PR đó
   merge. Bình luận số PR đồng bộ vào thẻ.
 - `[KT] Đặt bucket Storage sang private` là cấu hình trên Supabase của repo này, không dùng chung.
