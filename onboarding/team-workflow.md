@@ -117,8 +117,8 @@ chưa xong của người kia.
 | `sync/se347-<ngày>` | Lead | PR đồng bộ backend (§3.4); mỗi lần đồng bộ tạo một nhánh mới |
 
 **Thẻ không cần nhánh trên repo này:** thẻ backend dùng chung (code ở repo `Project-SE347`, §3.4),
-`[KT] Đặt bucket Storage sang private` (cấu hình trên Supabase, không có code) và mọi thẻ `[Test]`
-(Postman Collection nằm ở repo tài liệu).
+`[KT] Đặt bucket Storage sang private` (cấu hình trên Supabase, không có code), `[KT] Gửi connection
+string và khóa JWT cho nhóm` và mọi thẻ `[Test]` (Postman Collection nằm ở repo tài liệu).
 
 Sáu nhánh `feature/*` trong bảng đã có trên GitHub, đều tạo từ `develop`. Không tự tạo nhánh; thẻ
 mới phát sinh mà không có trong bảng thì hỏi Lead.
