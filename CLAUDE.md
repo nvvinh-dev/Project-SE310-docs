@@ -182,7 +182,10 @@ kiểm thử của repo này do nhóm SE310 tự làm.
   dashboard của SE347; commit vừa có backend vừa có phần đó thì chỉ lấy phần backend.
 - PR đồng bộ có migration mới: sinh script SQL, Lead duyệt, rồi mới chạy lên database SE310
   (Supabase project `Project-SE310`). Không `database update` về migration cũ.
-- Sửa backend thì sửa ở SE347 trước rồi đồng bộ sang; không sửa backend trực tiếp ở đây.
+- Sửa backend thì sửa ở SE347 trước rồi đồng bộ sang; không sửa backend trực tiếp ở đây. Ngoại lệ
+  duy nhất: `UserSecretsId` trong `backend/NhaTre.API/NhaTre.API.csproj` của repo này khác SE347
+  để hai repo không đọc chung secret (trùng ID thì app SE310 kết nối nhầm database SE347). Đồng bộ
+  mà file này xung đột thì giữ ID của repo này.
 - **Đồng bộ tài liệu:** trong `docs/`, remote `se347` trỏ tới `Project-SE347-docs`;
   `git -C docs fetch se347` rồi merge `se347/main` vào một nhánh riêng và mở PR vào `main`. Xung
   đột ở `onboarding/`, `CLAUDE.md`, `README.md` thì giữ bản của repo này. File nghiệp vụ (FR, BR,
