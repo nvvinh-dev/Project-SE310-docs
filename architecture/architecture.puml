@@ -1,0 +1,78 @@
+@startuml Kindergarten_Management_System_Architecture
+
+' System architecture. See docs/architecture/architecture.md for the full description.
+
+skinparam componentStyle rectangle
+skinparam linetype ortho
+
+package "Frontend (Next.js / React / TypeScript)" {
+  [Pages / Routes\n(by role)] as Pages
+  [Reusable Components] as Components
+  [TanStack Query hooks] as Query
+  [Axios client] as Axios
+  Pages --> Components
+  Pages --> Query
+  Query --> Axios
+}
+
+package "Backend (ASP.NET Core Web API)" {
+
+  package "Request pipeline\n(wrapped by Global Exception Middleware)" as Pipeline {
+    [Rate limiter\n(login only, D54)] as RateLimit
+    [JWT authentication\n(HS256, D20)] as AuthN
+    [ActiveUserMiddleware\n(re-reads account state, D20/D48)] as Active
+    [Authorization\n(role-based)] as AuthZ
+    [Controllers + DTOs\n(Api layer)] as Api
+    [Services\n(Application / business rules)] as Services
+
+    RateLimit --> AuthN
+    AuthN --> Active
+    Active --> AuthZ
+    AuthZ --> Api
+    Api --> Services
+  }
+
+  note top of Pipeline
+    Global Exception Middleware wraps this
+    entire pipeline (authentication through
+    services) and intercepts any exception
+    raised at any stage — it is not called
+    directly by Controllers.
+  end note
+
+  [Domain models] as Domain
+  [Repositories\n(Infrastructure)] as Repos
+  [EF Core DbContext\n(Infrastructure)] as EfCore
+  [Serilog] as Logging
+  [IFileStorageService\n(Infrastructure)] as Storage
+
+  Services --> Domain
+  Services --> Repos
+  Repos --> EfCore
+  Services --> Storage
+  Pipeline..> Logging
+}
+
+database "PostgreSQL\n(Supabase-hosted)" as DB {
+}
+
+cloud "Supabase Storage\n(private bucket, D22/D53)" as StorageProvider
+
+Axios --> RateLimit: REST / JSON (HTTPS)
+EfCore --> DB: SQL (only backend\naccesses the database)
+Storage --> StorageProvider: signed URLs,\n60 minutes (D53)
+
+note bottom of DB
+  Frontend never connects
+  to PostgreSQL/Supabase
+  directly.
+end note
+
+note bottom of AuthZ
+  Role-based only: five fixed
+  roles (D40, D43). Data scope
+  (own child, own class) is
+  checked in Services.
+end note
+
+@enduml

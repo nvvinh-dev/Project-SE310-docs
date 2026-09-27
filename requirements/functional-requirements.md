@@ -1,0 +1,466 @@
+# Yêu cầu Chức năng — Hệ thống Quản lý Nhà trẻ
+
+## 0. Về tài liệu này
+
+Các yêu cầu chức năng của hệ thống, nhóm theo module. Mỗi yêu cầu nêu tác nhân, mô tả,
+luồng chính, quy tắc nghiệp vụ liên quan và — với các chức năng nhạy cảm — phạm vi dữ liệu
+mà tác nhân được thao tác.
+
+Yêu cầu phi chức năng ở `non-functional-requirements.md`; quy tắc nghiệp vụ đầy đủ ở
+`business-rules.md`; tiêu chí nghiệm thu ở `acceptance-criteria.md`.
+
+**Ưu tiên** (Cao / Trung bình / Thấp) phục vụ lập kế hoạch, không phải quy tắc nghiệp vụ.
+
+---
+
+## 1. Các tác nhân
+
+| Tác nhân | Trách nhiệm |
+|---|---|
+| Admin / Ban giám hiệu | Quản lý người dùng, phân quyền, phân lớp theo độ tuổi, và xem dashboard/thống kê toàn trường. |
+| Giáo viên | Điểm danh hằng ngày, xử lý đón trả trẻ, ghi nhận sức khỏe nhanh và sự cố, xem lưu ý sức khỏe của trẻ lớp mình, chia sẻ ảnh hoạt động. |
+| Kế toán / Văn phòng | Quản lý học phí, hóa đơn, thực đơn tuần, hồ sơ nhập học của trẻ, liên kết phụ huynh với trẻ, hồ sơ nhân sự giáo viên, và báo cáo doanh thu; ghi nhận thanh toán tiền mặt/chuyển khoản; phát thông báo nghỉ học. |
+| Y tế | Theo dõi chiều cao và cân nặng của trẻ, ghi lưu ý sức khỏe (dị ứng, bệnh nền), nhận thông báo sự cố, xem lại lịch sử sức khỏe/sự cố trong phạm vi đã quy định. |
+| Phụ huynh | Xem điểm danh, sức khỏe, sự cố, ảnh hoạt động, hóa đơn của con và thực đơn tuần; nhận thông báo; quản lý người đón trẻ đã đăng ký. |
+
+Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền của mình. Ma trận phân quyền đầy đủ ở `user-roles.md` §7.
+
+---
+
+## 2. Quy tắc xuyên suốt
+
+- **CC-01 — Truy cập theo vai trò:** Mọi yêu cầu chức năng dưới đây đều giới hạn ở (các) tác nhân liệt kê cho nó. Người dùng không được thực hiện hành động thuộc vai trò khác (sai vai trò → 403).
+- **CC-02 — Không tự mở rộng phạm vi:** Chức năng không được liệt kê ở tài liệu này thì không được thêm vào.
+- **CC-03 — Quyết định kỹ thuật nằm ở `DECISIONS.md`:** cơ chế xác thực (D20), luồng thanh toán (D21), nơi lưu ảnh (D22, D53) và cơ chế thông báo (D25) được tham chiếu ở đây, không được quyết lại trong tài liệu này.
+- **CC-04 — Backend là nơi enforce (Complete Mediation):** Xác thực, vai trò và phạm vi dữ liệu của mọi yêu cầu dưới đây được backend kiểm tra lại ở **mỗi** request, bất kể request đến từ giao diện hay công cụ khác. Giao diện ẩn một chức năng không được coi là đã chặn nó. Khi không xác định được quyền thì từ chối (D43, D46).
+- **CC-05 — Phạm vi dữ liệu:** Phụ huynh chỉ thao tác trên trẻ có liên kết với mình (`child_guardians`); giáo viên chỉ thao tác trên trẻ thuộc lớp mình chủ nhiệm; Admin chỉ xem số liệu tổng hợp, trừ họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01); Kế toán/Y tế không xem chéo dữ liệu của nhau. Đúng vai trò nhưng tài nguyên ngoài phạm vi → **404** (`business-rules.md` BR-SCOPE).
+- **CC-06 — Dữ liệu client không đáng tin:** Mọi input được validate ở backend. Các giá trị hệ thống phải tự xác định — người thực hiện/người ghi nhận, ngày và giờ điểm danh, trạng thái hóa đơn, số tiền và thời điểm thanh toán, người nhận thông báo — không được nhận từ client (D44).
+
+---
+
+## 3. Module: Xác thực & Truy cập (FR-AUTH)
+
+### FR-AUTH-01 — Đăng nhập
+- **Tác nhân:** Mọi vai trò
+- **Mô tả:** Hệ thống phải cho phép người dùng đã đăng ký đăng nhập và được nhận diện theo vai trò, để phơi bày đúng chức năng tương ứng.
+- **Luồng chính:** Người dùng gửi thông tin đăng nhập → hệ thống xác thực → hệ thống thiết lập danh tính/phiên và vai trò của người dùng.
+- **Kết quả mong đợi:** Người dùng truy cập được các chức năng cho phép với vai trò của mình.
+- **Ưu tiên:** Cao
+- **Cơ chế:** JWT do backend phát hành, hạn 10 giờ, không refresh token (D20). Admin đặt mật khẩu ban đầu; không có chức năng tự đặt lại mật khẩu.
+- **Phân quyền & phạm vi:** Đây là chức năng **duy nhất** không yêu cầu đã xác thực. Tài khoản bị vô hiệu hóa không đăng nhập được. Sai thông tin → một thông báo chung, không cho biết sai email hay sai mật khẩu; tối đa 5 lần thử/phút/IP (BR-AUTH-05). Không có đăng ký tài khoản công khai.
+
+### FR-AUTH-03 — Đăng xuất
+- **Tác nhân:** Mọi vai trò
+- **Mô tả:** Hệ thống phải cho phép người dùng chủ động kết thúc phiên làm việc của mình.
+- **Luồng chính:** Người dùng bấm Đăng xuất → hệ thống vô hiệu hóa mọi token đang có hiệu lực của người đó → giao diện xóa phiên và quay về màn hình đăng nhập.
+- **Kết quả mong đợi:** Token cũ dùng lại (kể cả bằng Postman) đều bị từ chối ngay ở request kế tiếp.
+- **Ưu tiên:** Cao
+- **Cơ chế (D48):** đăng xuất tăng `users.token_version`; hiệu lực trên **mọi** thiết bị. Ba thao tác của Admin — đặt lại mật khẩu, đổi vai trò, vô hiệu hóa tài khoản — cũng có hiệu lực tương tự với tài khoản bị tác động.
+- **Phân quyền & phạm vi:** Yêu cầu đã xác thực. Người dùng chỉ kết thúc được phiên của **chính mình**; không có chức năng "ép đăng xuất người khác" tách riêng (Admin dùng vô hiệu hóa tài khoản hoặc đổi vai trò).
+
+### FR-AUTH-02 — Giới hạn truy cập theo vai trò
+- **Tác nhân:** Mọi vai trò
+- **Mô tả:** Hệ thống phải giới hạn mỗi người dùng đã xác thực trong phạm vi chức năng gán cho vai trò của họ.
+- **Quy tắc nghiệp vụ:**
+ - Một vai trò chỉ được truy cập chức năng liệt kê cho vai trò đó trong đặc tả.
+- **Ưu tiên:** Cao
+- **Mô hình phân quyền (D40, D43):** phân quyền **chỉ theo vai trò**, không có quyền tùy biến theo từng người.
+- **Phân quyền & phạm vi:** Mọi request (trừ đăng nhập) phải mang phiên hợp lệ; backend đọc lại vai trò và trạng thái tài khoản ở mỗi request, nên đổi vai trò/vô hiệu hóa có hiệu lực ngay. Không có chức năng nào chỉ yêu cầu "đã đăng nhập" mà không giới hạn vai trò (D20, D43 mục 4).
+
+---
+
+## 4. Module: Quản lý Người dùng & Phân quyền (FR-USER)
+
+### FR-USER-01 — Quản lý tài khoản người dùng
+- **Tác nhân:** Admin / Ban giám hiệu
+- **Mô tả:** Admin quản lý tài khoản người dùng trong hệ thống.
+- **Luồng chính:** Admin xem, tạo và quản lý tài khoản cho người dùng của hệ thống.
+- **Kết quả mong đợi:** Tài khoản người dùng tồn tại và gắn với một vai trò.
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 7):** chỉ **vô hiệu hóa** (`is_active = false`), **không xóa cứng** tài khoản.
+- **Phân quyền & phạm vi:** Chỉ Admin tạo, sửa, vô hiệu hóa **mọi** tài khoản. Vai trò phải được chọn tường minh khi tạo, không có vai trò mặc định (D43 mục 5). Email chuẩn hóa chữ thường và không trùng (D20). Mật khẩu hash ngay khi nhận; danh sách/chi tiết tài khoản **không bao giờ** trả mật khẩu hay hash (D45). Tài khoản bị vô hiệu hóa mất quyền ngay ở request kế tiếp (D20). Admin không vô hiệu hóa được chính tài khoản mình, và không thao tác nào được làm hệ thống không còn Admin đang hoạt động → 409 (D39 mục 7).
+
+### FR-USER-02 — Quản lý vai trò / phân quyền
+- **Tác nhân:** Admin / Ban giám hiệu
+- **Mô tả:** Admin quản lý quyền trong hệ thống.
+- **Quy tắc nghiệp vụ:**
+ - Quyền phải theo vai trò; không được hard-code quyền ở nhiều nơi.
+ - Không vai trò nào được cấp chức năng vượt quá đặc tả nếu chưa được duyệt.
+- **Ưu tiên:** Cao
+- **Quy định (D40 mục 1):** chỉ 5 vai trò cố định. "Quản lý quyền" = đổi vai trò của một user, không tạo/sửa quyền chi tiết.
+- **Phân quyền & phạm vi:** Chỉ Admin đổi vai trò của một user sang một trong 5 giá trị; giá trị khác bị từ chối. Người bị đổi vai trò mất quyền vai trò cũ ngay ở request kế tiếp (D20). Admin không đổi được vai trò của chính mình, và không được hạ vai trò Admin đang hoạt động cuối cùng → 409 (D39 mục 7).
+
+---
+
+## 5. Module: Quản lý Lớp (FR-CLASS)
+
+### FR-CLASS-01 — Quản lý lớp theo nhóm tuổi
+- **Tác nhân:** Admin / Ban giám hiệu
+- **Mô tả:** Admin phân loại/tổ chức trẻ vào lớp theo nhóm tuổi.
+- **Luồng chính:** Admin định nghĩa lớp và xếp trẻ vào lớp dựa trên độ tuổi.
+- **Kết quả mong đợi:** Mỗi trẻ gắn với một lớp phù hợp nhóm tuổi của mình.
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 3):** 3 lớp cố định — Mầm 36–48 tháng, Chồi 48–60, Lá 60–72. Phân công giáo viên **thuộc** phạm vi này, qua `classes.homeroom_teacher_id`.
+- **Phân quyền & phạm vi:** Chỉ Admin xếp trẻ vào lớp và gán giáo viên chủ nhiệm. Backend tính tuổi từ ngày sinh đã lưu và từ chối lớp không khớp độ tuổi (BR-CLASS-03). Việc gán giáo viên chủ nhiệm quyết định luôn phạm vi dữ liệu của giáo viên đó (CC-05). Khi xếp lớp, Admin chỉ nhận thông tin tối thiểu của trẻ (họ tên, ngày sinh, lớp hiện tại).
+
+---
+
+## 6. Module: Quản lý Trẻ (FR-STU)
+
+### FR-STU-01 — Quản lý hồ sơ nhập học của trẻ
+- **Tác nhân:** Kế toán / Văn phòng
+- **Mô tả:** Kế toán quản lý hồ sơ nhập học của trẻ.
+- **Luồng chính:** Kế toán tạo và duy trì hồ sơ nhập học của trẻ khi trẻ vào trường.
+- **Kết quả mong đợi:** Mỗi trẻ có một hồ sơ nhập học, dùng được cho các module khác (phân lớp, điểm danh, sức khỏe, học phí).
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 2):** Kế toán nhập 3 trường của `children`: họ tên, ngày sinh, ngày nhập học. Lớp do Admin xếp (FR-CLASS-01); lưu ý sức khỏe do Y tế ghi (FR-HEALTH-06). Không giấy tờ đính kèm, không cột trạng thái. Quan hệ phụ huynh–trẻ qua `child_guardians`, không lưu loại quan hệ.
+- **Phân quyền & phạm vi:** Chỉ Kế toán tạo và sửa hồ sơ trẻ; không xóa (D40 mục 1). Kế toán không xem, không sửa lưu ý sức khỏe: API hồ sơ trẻ không nhận và không trả `health_notes` (D45).
+
+### FR-STU-02 — Kế toán liên kết phụ huynh với trẻ
+- **Tác nhân:** Kế toán / Văn phòng
+- **Mô tả:** Kế toán tạo và gỡ liên kết giữa tài khoản Phụ huynh và hồ sơ trẻ.
+- **Điều kiện tiên quyết:** Trẻ đã có hồ sơ nhập học (FR-STU-01); Admin đã tạo tài khoản Phụ huynh (FR-USER-01).
+- **Luồng chính:** Trong màn hình hồ sơ trẻ, Kế toán tìm tài khoản Phụ huynh theo họ tên hoặc email, đối chiếu rồi lưu liên kết; gỡ liên kết khi gán sai hoặc không còn đúng.
+- **Kết quả mong đợi:** Phụ huynh xem được dữ liệu của con mình ngay từ request kế tiếp sau khi được liên kết, và mất quyền ngay sau khi bị gỡ.
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 16):** Một trẻ có thể liên kết với nhiều phụ huynh, một phụ huynh với nhiều trẻ. Kế toán không tạo hay sửa tài khoản. Gỡ liên kết là ngoại lệ Xóa (D40 mục 1).
+- **Phân quyền & phạm vi:** Chỉ Kế toán tạo và gỡ liên kết; vai trò khác → 403. Khi chọn tài khoản, Kế toán chỉ nhận họ tên và email của tài khoản vai trò Phụ huynh đang hoạt động (D45). Tài khoản không phải Phụ huynh hoặc đang bị vô hiệu hóa → 400; liên kết đã có → 409; trẻ không tồn tại → 404. Mỗi lần tạo hay gỡ liên kết ghi `security_events` loại `guardian_link_changed` (D50).
+
+---
+
+## 7. Module: Quản lý Nhân sự Giáo viên (FR-TEACHER)
+
+### FR-TEACHER-01 — Quản lý hồ sơ giáo viên
+- **Tác nhân:** Kế toán / Văn phòng
+- **Mô tả:** Kế toán quản lý hồ sơ nhân sự giáo viên.
+- **Luồng chính:** Kế toán tạo và duy trì hồ sơ cá nhân/lao động của giáo viên.
+- **Kết quả mong đợi:** Hồ sơ giáo viên tồn tại, dùng được cho việc phân công lớp.
+- **Ưu tiên:** Trung bình
+- **Quy định (D40, cùng nguyên tắc mục 4):** dùng đúng schema `teachers` hiện có (liên kết 1:1 với `users`). **Không** thêm trường hợp đồng, bằng cấp — không cần migration.
+- **Phân quyền & phạm vi:** Chỉ Kế toán tạo và sửa hồ sơ giáo viên; không xóa (D40 mục 1). Hồ sơ giáo viên không cấp thêm quyền nào — quyền vẫn đến từ vai trò của tài khoản (FR-USER-02).
+
+---
+
+## 8. Module: Điểm danh (FR-ATT)
+
+### FR-ATT-01 — Giáo viên điểm danh vào lớp
+- **Tác nhân:** Giáo viên
+- **Mô tả:** Giáo viên điểm danh học sinh khi trẻ đến lớp.
+- **Điều kiện tiên quyết:** Trẻ có hồ sơ nhập học và đã được xếp vào lớp của giáo viên đó.
+- **Luồng chính:** Giáo viên đánh dấu trạng thái điểm danh của từng trẻ khi đến.
+- **Đầu vào:** Định danh trẻ, trạng thái điểm danh. Ngày và thời điểm ghi nhận do server đặt.
+- **Kết quả mong đợi:** Một bản ghi điểm danh được tạo cho trẻ trong ngày hôm đó.
+- **Ưu tiên:** Cao
+- **Quy định:** Trạng thái điểm danh là `Present` / `AbsentExcused` / `AbsentUnexcused` — xem `DECISIONS.md` D23. Không có trạng thái "Đi muộn"; việc đi muộn suy ra từ `check_in_time`.
+- **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** điểm danh cho trẻ thuộc **lớp mình chủ nhiệm** (D40 mục 2); trẻ lớp khác → 404. Người ghi nhận lấy từ phiên đăng nhập, không từ client (D44). Chỉ điểm danh cho **hôm nay**: ngày điểm danh là ngày hiện tại theo giờ Việt Nam, `check_in_time` là giờ server; ngày hay giờ client gửi bị bỏ qua (D23). Mỗi trẻ một bản ghi mỗi ngày; gửi lần hai bị từ chối, không ghi đè (BR-ATTENDANCE-04). Không sửa/xóa sau khi tạo.
+
+### FR-ATT-02 — Phụ huynh xem lịch sử điểm danh
+- **Tác nhân:** Phụ huynh
+- **Mô tả:** Phụ huynh xem lịch sử điểm danh của con mình.
+- **Điều kiện tiên quyết:** Phụ huynh có liên kết với hồ sơ của trẻ.
+- **Luồng chính:** Phụ huynh yêu cầu và xem lịch sử điểm danh đã ghi nhận của trẻ.
+- **Kết quả mong đợi:** Phụ huynh thấy các lần điểm danh trước đó **chỉ của con mình**.
+- **Quy tắc nghiệp vụ:** Phụ huynh chỉ được xem lịch sử điểm danh của (các) con mình đã liên kết — căn cứ chữ "của con" trong đặc tả.
+- **Ưu tiên:** Cao
+- **Phân quyền & phạm vi:** Phụ huynh chỉ **xem** điểm danh của trẻ có liên kết trong `child_guardians`; trẻ khác → 404 kể cả khi đổi id trên URL (D39 mục 10). Chỉ trả các trường cần để hiển thị lịch sử (D45).
+
+### FR-ATT-03 — Giáo viên xem lịch sử điểm danh lớp mình
+- **Tác nhân:** Giáo viên
+- **Mô tả:** Giáo viên xem lịch sử điểm danh của trẻ trong lớp mình chủ nhiệm.
+- **Điều kiện tiên quyết:** Giáo viên đã được gán làm chủ nhiệm một lớp.
+- **Luồng chính:** Giáo viên chọn một trẻ hoặc một ngày trong lớp mình và xem các bản ghi điểm danh đã có.
+- **Kết quả mong đợi:** Giáo viên thấy lịch sử điểm danh của trẻ thuộc lớp mình.
+- **Ưu tiên:** Trung bình
+- **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa, không xóa (bản ghi điểm danh không sửa được sau khi tạo — BR-ATTENDANCE-04). Phạm vi tính từ `classes.homeroom_teacher_id`, không từ id lớp client gửi; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chưa được gán lớp không thấy bản ghi nào. Chỉ trả các trường cần để hiển thị lịch sử (D45).
+
+---
+
+## 9. Module: Điểm danh đón trả trẻ & Người đón đã đăng ký (FR-PICKUP)
+
+### FR-PICKUP-01 — Giáo viên điểm danh đón về
+- **Tác nhân:** Giáo viên
+- **Mô tả:** Giáo viên ghi nhận việc trẻ được đón về, và ai đã đón.
+- **Luồng chính:** Sau khi xác minh người đến đón (FR-PICKUP-02), giáo viên giao trẻ và ghi nhận một trong ba cách đón: người đón chính, người dự phòng, hoặc người khác đã được xác nhận qua điện thoại.
+- **Kết quả mong đợi:** Một bản ghi đón về được tạo, gắn với bản điểm danh của ngày hôm đó, lưu cách đón và họ tên người thực tế đón trẻ.
+- **Ưu tiên:** Cao
+- **Quy định (D24, D39 mục 11):** `pickup_method` là `Primary`, `Backup` hoặc `PhoneConfirmed`. Với `Primary`/`Backup`, họ tên người đón do backend chép từ người đón đã đăng ký. Với `PhoneConfirmed`, giáo viên nhập họ tên người đến đón và chọn người đã xác nhận (người đón chính hoặc dự phòng); backend chép họ tên người xác nhận. Bản ghi đón lưu họ tên tại thời điểm đón, nên phụ huynh thay người đón sau đó không làm đổi lịch sử.
+- **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** bản ghi đón về cho trẻ thuộc **lớp mình**, trên bản điểm danh trong ngày của chính trẻ đó (D40 mục 2); một lần đón cho mỗi bản điểm danh (BR-PICKUP-06). Người đón hoặc người xác nhận chọn phải là người đã đăng ký **cho đúng trẻ đó** (BR-PICKUP-04). Trẻ chưa có người đón chính → 409. Trẻ có trạng thái điểm danh vắng → 409 (D24). Không ai xác nhận → không tạo bản ghi (D39 mục 11). Người ghi nhận lấy từ phiên đăng nhập (D44).
+
+### FR-PICKUP-02 — Hỗ trợ người đón đã đăng ký trước
+- **Tác nhân:** Giáo viên
+- **Mô tả:** Hệ thống phải hỗ trợ giáo viên xác minh người đến đón trẻ bằng thông tin mà phụ huynh đã đăng ký trước.
+- **Điều kiện tiên quyết:** Phụ huynh của trẻ đã đăng ký người đón chính (FR-PICKUP-03).
+- **Luồng chính:**
+  1. Giáo viên mở thông tin người đón của trẻ: người đón chính trước, người dự phòng sau; mỗi người có ảnh khuôn mặt, họ tên, mối liên hệ với trẻ, số điện thoại, số CCCD.
+  2. Giáo viên so khuôn mặt người đến đón với ảnh đã đăng ký, khi cần thì so số CCCD người đó xuất trình.
+  3. Khớp một trong hai người → giao trẻ, ghi nhận theo FR-PICKUP-01.
+  4. Không khớp → giáo viên gọi người đón chính; người chính không nghe máy thì gọi người dự phòng. Một trong hai xác nhận → giao trẻ, ghi nhận `PhoneConfirmed`. Không ai xác nhận → không giao trẻ.
+- **Kết quả mong đợi:** Trẻ chỉ được giao cho người đã đăng ký, hoặc người được một trong hai người đã đăng ký xác nhận qua điện thoại.
+- **Ưu tiên:** Cao
+- **Quy định:** Giáo viên **so khuôn mặt bằng mắt**; hệ thống không nhận diện khuôn mặt tự động (D24). Hệ thống không thực hiện hay kiểm tra cuộc gọi; thứ tự ưu tiên do giao diện luôn hiện người đón chính trước (D39 mục 11).
+- **Phân quyền & phạm vi:** Giáo viên chỉ **xem** thông tin người đón của trẻ thuộc lớp mình; trẻ lớp khác → 404 (D40 mục 2). Ảnh khuôn mặt mở qua URL ký hạn 60 phút do backend cấp sau khi kiểm phạm vi (D53). Giáo viên không tạo, sửa, xóa người đón.
+
+### FR-PICKUP-03 — Phụ huynh quản lý người đón đã đăng ký
+- **Tác nhân:** Phụ huynh
+- **Mô tả:** Phụ huynh đăng ký người đón chính và người đón dự phòng của con mình.
+- **Luồng chính:** Phụ huynh đăng ký người đón chính, có thể thêm một người dự phòng, và thay thông tin của họ khi cần.
+- **Kết quả mong đợi:** Mỗi trẻ có đúng một người đón chính và tối đa một người dự phòng, đủ thông tin để giáo viên xác minh (FR-PICKUP-02).
+- **Ưu tiên:** Cao
+- **Quy định (D24):** Mỗi người đón có đủ 5 thông tin bắt buộc: họ tên (≤ 100 ký tự), mối liên hệ với trẻ (≤ 50 ký tự), số điện thoại (10 chữ số, bắt đầu bằng 0), số CCCD (12 chữ số), đúng 1 ảnh khuôn mặt (JPEG/PNG, ≤ 5 MB — D39 mục 5). Phải có người đón chính trước mới thêm được người dự phòng; người dự phòng không được trùng số CCCD với người đón chính. Phụ huynh muốn tự đón con thì đăng ký chính mình làm một trong hai người. Thay ảnh, thay người hay xóa người dự phòng thì file ảnh cũ bị xóa khỏi Storage.
+- **Xác nhận đồng ý (D24):** Form có một ô xác nhận bắt buộc, chưa đánh dấu sẵn: người được đăng ký (hoặc chính phụ huynh, nếu tự đăng ký) đồng ý cung cấp các thông tin trên để nhà trường xác minh khi đón trẻ. Ô này phải được đánh dấu ở mỗi lần thêm hoặc sửa; backend từ chối (400) nếu `consentConfirmed` khác `true`, không lưu gì kể cả ảnh. Mỗi lần lưu, backend ghi thời điểm xác nhận (giờ server) và phụ huynh đã xác nhận (lấy từ phiên đăng nhập).
+- **Phân quyền & phạm vi:** Phụ huynh chỉ **thêm, xem, sửa** người đón của trẻ có liên kết với mình; trẻ khác → 404 (D39 mục 10). **Xóa** chỉ áp dụng cho người dự phòng; người đón chính chỉ thay được, không xóa được (D40 mục 1). Thêm người đón chính thứ hai, thêm người dự phòng khi chưa có người chính, hay người dự phòng trùng CCCD người chính → 409. Số CCCD, số điện thoại và ảnh khuôn mặt chỉ phụ huynh của trẻ và giáo viên chủ nhiệm lớp của trẻ xem được (D24).
+
+---
+
+## 10. Module: Theo dõi Sức khỏe (FR-HEALTH)
+
+### FR-HEALTH-01 — Giáo viên ghi nhận sức khỏe nhanh
+- **Tác nhân:** Giáo viên
+- **Mô tả:** Giáo viên ghi nhanh một ghi chú về tình trạng sức khỏe của trẻ.
+- **Luồng chính:** Giáo viên ghi lại một quan sát ngắn về tình trạng sức khỏe của trẻ.
+- **Kết quả mong đợi:** Một bản ghi sức khỏe nhanh được lưu vào hồ sơ của trẻ.
+- **Ưu tiên:** Trung bình
+- **Quy định (D39 mục 1):** đúng 3 trường — `mood` (4 giá trị), `temperature_celsius` (tùy chọn, °C), `notes`.
+- **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** bản ghi cho trẻ thuộc lớp mình; trẻ khác → 404 (D40 mục 2). `mood` ngoài 4 giá trị → 400. Người ghi nhận lấy từ phiên đăng nhập (D44). Không sửa/xóa sau khi tạo. Giáo viên không xem được lịch sử sức khỏe tổng hợp (thuộc FR-HEALTH-04). Tạo bản ghi sinh thông báo cho phụ huynh của đúng trẻ đó, không gửi Y tế (D39 mục 6).
+
+### FR-HEALTH-02 — Theo dõi chiều cao
+- **Tác nhân:** Y tế
+- **Mô tả:** Y tế theo dõi chiều cao của trẻ theo thời gian.
+- **Luồng chính:** Y tế ghi nhận số đo chiều cao của trẻ tại các thời điểm.
+- **Kết quả mong đợi:** Mỗi trẻ có một lịch sử số đo chiều cao.
+- **Ưu tiên:** Trung bình
+- **Quy định (D40 mục 4):** không có lịch đo cố định, hệ thống không nhắc hạn.
+- **Phân quyền & phạm vi:** Chỉ Y tế **tạo** số đo. Y tế xem số đo của trẻ toàn trường; phụ huynh xem số đo của con mình (FR-HEALTH-05). Y tế không bị giới hạn theo lớp (D43 mục 2). Mỗi lần đo phải có ít nhất chiều cao hoặc cân nặng. Người ghi nhận lấy từ phiên đăng nhập (D44). Miền giá trị hợp lệ đã chốt ở D51: chiều cao 0–200 cm, cân nặng 0–100 kg; validator chặn, database chặn thêm một lớp bằng CHECK.
+
+### FR-HEALTH-03 — Theo dõi cân nặng
+- **Tác nhân:** Y tế
+- **Mô tả:** Y tế theo dõi cân nặng của trẻ theo thời gian.
+- **Luồng chính:** Y tế ghi nhận số đo cân nặng của trẻ tại các thời điểm.
+- **Kết quả mong đợi:** Mỗi trẻ có một lịch sử số đo cân nặng.
+- **Ưu tiên:** Trung bình
+- **Quy định (D40 mục 4):** không có lịch đo cố định, hệ thống không nhắc hạn.
+- **Phân quyền & phạm vi:** Như FR-HEALTH-02.
+
+### FR-HEALTH-04 — Xem lịch sử sức khỏe / sự cố
+- **Tác nhân:** Y tế
+- **Mô tả:** Y tế xem lại lịch sử sự cố và vấn đề sức khỏe liên quan tới một trẻ, trong phạm vi đặc tả quy định.
+- **Luồng chính:** Y tế xem lịch sử sự cố đã ghi nhận (tạo theo FR-INCIDENT-01) và các bản ghi sức khỏe của trẻ.
+- **Kết quả mong đợi:** Y tế thấy được lịch sử sự cố/vấn đề sức khỏe của trẻ theo thứ tự thời gian.
+- **Quy tắc nghiệp vụ:** Chức năng liên quan sức khỏe không được mở rộng vượt quá đặc tả nếu chưa được duyệt.
+- **Ưu tiên:** Trung bình
+- **Quy định (D39 mục 9):** lịch sử gộp `incidents`, `growth_measurements`, `quick_health_statuses`.
+- **Phân quyền & phạm vi:** Chỉ Y tế xem **lịch sử gộp toàn trường** này; Admin, Kế toán, Giáo viên → 403 (D40 mục 3). Phụ huynh có đường xem riêng, giới hạn ở con mình (FR-HEALTH-05, FR-INCIDENT-03). Khi chọn trẻ, Y tế nhận thông tin nhận diện trẻ và lưu ý sức khỏe (FR-HEALTH-06), nhưng không nhận thông tin phân lớp hay điểm danh (D40 mục 3, D45).
+
+### FR-HEALTH-05 — Phụ huynh xem sức khỏe của con
+- **Tác nhân:** Phụ huynh
+- **Mô tả:** Phụ huynh xem lưu ý sức khỏe, các bản ghi sức khỏe nhanh và số đo chiều cao/cân nặng của con mình.
+- **Điều kiện tiên quyết:** Phụ huynh có liên kết với hồ sơ của trẻ.
+- **Luồng chính:** Phụ huynh chọn con mình và xem lưu ý sức khỏe mà Y tế đã ghi, cùng các bản ghi sức khỏe nhanh và lịch sử số đo tăng trưởng theo thứ tự thời gian.
+- **Kết quả mong đợi:** Phụ huynh nắm được tình trạng sức khỏe và chỉ số tăng trưởng của con, và kiểm tra được nhà trường đã ghi đúng dị ứng, bệnh nền của con hay chưa.
+- **Ưu tiên:** Trung bình
+- **Phân quyền & phạm vi:** Phụ huynh chỉ **xem**, không tạo, không sửa. Lưu ý sức khỏe sai hoặc thiếu thì phụ huynh báo Y tế để Y tế sửa (FR-HEALTH-06). Phạm vi tính từ `child_guardians`; trẻ khác → 404 kể cả khi đổi id trên URL (D39 mục 10). Chỉ trả các trường cần để hiển thị (D45).
+
+### FR-HEALTH-06 — Y tế ghi lưu ý sức khỏe của trẻ
+- **Tác nhân:** Y tế
+- **Mô tả:** Y tế ghi và cập nhật lưu ý sức khỏe của trẻ: dị ứng (thức ăn, thuốc), bệnh nền và những điều cần chú ý khi chăm sóc.
+- **Điều kiện tiên quyết:** Trẻ đã có hồ sơ nhập học (FR-STU-01).
+- **Luồng chính:** Y tế chọn trẻ, nhập hoặc sửa lưu ý theo thông tin phụ huynh cung cấp, rồi lưu.
+- **Kết quả mong đợi:** Lưu ý hiện cho giáo viên chủ nhiệm của trẻ (FR-HEALTH-07) và phụ huynh của trẻ (FR-HEALTH-05).
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 14):** Một trường văn bản tự do `children.health_notes`, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục dị nguyên; hệ thống không tự đối chiếu lưu ý với thực đơn tuần. Trẻ không còn lưu ý thì Y tế xóa trắng nội dung.
+- **Phân quyền & phạm vi:** Chỉ Y tế ghi và sửa; vai trò khác → 403. Y tế không bị giới hạn theo lớp (D43 mục 2). Trẻ không tồn tại → 404. Nội dung quá 1000 ký tự → 400. Endpoint chỉ nhận `health_notes`, không sửa được họ tên, ngày sinh hay lớp của trẻ.
+
+### FR-HEALTH-07 — Giáo viên xem lưu ý sức khỏe của trẻ lớp mình
+- **Tác nhân:** Giáo viên
+- **Mô tả:** Giáo viên xem lưu ý sức khỏe của trẻ thuộc lớp mình chủ nhiệm.
+- **Điều kiện tiên quyết:** Giáo viên đã được gán làm chủ nhiệm một lớp.
+- **Luồng chính:** Giáo viên mở danh sách trẻ của lớp; trẻ có lưu ý được đánh dấu, và giáo viên xem được nội dung lưu ý ngay tại đó.
+- **Kết quả mong đợi:** Giáo viên biết trước trẻ nào dị ứng gì hoặc có bệnh nền, trước khi cho trẻ ăn hay cho trẻ hoạt động.
+- **Ưu tiên:** Cao
+- **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa. Phạm vi tính từ `classes.homeroom_teacher_id`; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chỉ nhận họ tên trẻ và lưu ý, không nhận lịch sử sức khỏe gộp (FR-HEALTH-04) (D45).
+
+---
+
+## 11. Module: Ghi nhận Sự cố (FR-INCIDENT)
+
+### FR-INCIDENT-01 — Ghi nhận sự cố / tai nạn
+- **Tác nhân:** Giáo viên
+- **Mô tả:** Giáo viên ghi nhận một sự cố hoặc tai nạn liên quan tới trẻ.
+- **Luồng chính:** Giáo viên tạo một bản ghi sự cố mô tả điều đã xảy ra.
+- **Kết quả mong đợi:** Một bản ghi sự cố được tạo và trở thành một phần lịch sử sự cố của trẻ (Y tế xem theo FR-HEALTH-04, phụ huynh của trẻ xem theo FR-INCIDENT-03).
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 15):** Ghi sự cố là ghi nhận sau khi đã xử lý. Sơ cứu, gọi cấp cứu và gọi điện cho phụ huynh khi trẻ bị dị ứng cấp, ngộ độc hay tai nạn làm theo quy trình của nhà trường, bên ngoài hệ thống. Một sự việc ảnh hưởng nhiều trẻ (ví dụ ngộ độc thực phẩm) được ghi thành một sự cố cho mỗi trẻ.
+- **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** sự cố cho trẻ thuộc lớp mình; trẻ khác → 404 (D40 mục 2). Người ghi nhận lấy từ phiên đăng nhập (D44). Không sửa mô tả, không xóa sau khi tạo. Tạo sự cố sinh thông báo cho phụ huynh của đúng trẻ đó và cho mọi tài khoản Y tế đang hoạt động (D39 mục 6, FR-NOTI-02).
+
+### FR-INCIDENT-02 — Đính kèm ảnh sự cố
+- **Tác nhân:** Giáo viên
+- **Mô tả:** Giáo viên có thể đính kèm ảnh vào bản ghi sự cố.
+- **Điều kiện tiên quyết:** Đã có một bản ghi sự cố (FR-INCIDENT-01).
+- **Luồng chính:** Giáo viên tùy chọn đính kèm một hoặc nhiều ảnh vào bản ghi sự cố.
+- **Kết quả mong đợi:** (Các) ảnh được gắn với bản ghi sự cố.
+- **Ưu tiên:** Trung bình
+- **Quy định:** Nơi lưu ảnh là Supabase Storage, **chỉ ảnh** (D22). Giới hạn: tối đa **5 ảnh/lần**, mỗi ảnh **≤ 5 MB**, chỉ `image/jpeg` và `image/png` (D39 mục 5).
+- **Phân quyền & phạm vi:** Giáo viên chỉ đính ảnh vào sự cố của trẻ thuộc lớp mình (D40 mục 2). Kiểm tra số lượng/dung lượng/định dạng ở backend **trước** khi đẩy lên Storage; vi phạm → 400, không lưu file nào (D39 mục 5). Ảnh sự cố là dữ liệu nhạy cảm: bucket private, mỗi lượt xem phải gọi API để backend kiểm phạm vi rồi cấp URL ký hạn 60 phút (D53, NFR-SEC-19).
+
+### FR-INCIDENT-03 — Phụ huynh xem sự cố của con
+- **Tác nhân:** Phụ huynh
+- **Mô tả:** Phụ huynh xem bản ghi sự cố và ảnh sự cố của con mình.
+- **Điều kiện tiên quyết:** Phụ huynh có liên kết với hồ sơ của trẻ; đã có bản ghi sự cố (FR-INCIDENT-01).
+- **Luồng chính:** Phụ huynh mở thông báo sự cố hoặc danh sách sự cố của con và xem mô tả cùng ảnh đính kèm.
+- **Kết quả mong đợi:** Phụ huynh biết điều gì đã xảy ra với con mình.
+- **Ưu tiên:** Trung bình
+- **Phân quyền & phạm vi:** Phụ huynh chỉ **xem**, không tạo, không sửa, không xóa. Phạm vi tính từ `child_guardians`; sự cố của trẻ khác → 404 (D39 mục 10). Ảnh sự cố đi qua đúng cơ chế của FR-INCIDENT-02: bucket private, mỗi lượt xem gọi API để backend kiểm phạm vi rồi cấp URL ký hạn 60 phút (D53, NFR-SEC-19).
+
+---
+
+## 12. Module: Chia sẻ Ảnh hoạt động (FR-MEDIA)
+
+### FR-MEDIA-01 — Giáo viên chia sẻ ảnh hoạt động theo nhóm / lớp
+- **Tác nhân:** Giáo viên
+- **Mô tả:** Giáo viên chia sẻ ảnh hoạt động với một nhóm hoặc lớp.
+- **Luồng chính:** Giáo viên tải lên/chia sẻ một hoặc nhiều ảnh hoạt động trong phạm vi một nhóm hoặc lớp cụ thể.
+- **Kết quả mong đợi:** Ảnh đã chia sẻ hiển thị được cho phụ huynh của trẻ trong nhóm/lớp đó (xem FR-MEDIA-02).
+- **Ưu tiên:** Trung bình
+- **Quy định:** Nơi lưu ảnh là Supabase Storage, **chỉ ảnh, không video** — xem `DECISIONS.md` D22.
+- **Phân quyền & phạm vi:** Giáo viên chỉ chia sẻ ảnh cho **lớp mình chủ nhiệm**; lớp khác → 404, kể cả khi client gửi id lớp khác (D40 mục 2, D43 mục 1). Cùng giới hạn upload như FR-INCIDENT-02 (D39 mục 5). Người tải lên lấy từ phiên đăng nhập (D44). Chia sẻ ảnh sinh thông báo cho phụ huynh của các trẻ trong lớp đó (D39 mục 6).
+
+### FR-MEDIA-02 — Phụ huynh xem ảnh hoạt động
+- **Tác nhân:** Phụ huynh
+- **Mô tả:** Phụ huynh xem ảnh hoạt động của lớp con mình.
+- **Luồng chính:** Phụ huynh xem ảnh hoạt động liên quan tới lớp/nhóm của con mình.
+- **Điều kiện tiên quyết:** Phụ huynh có liên kết với trẻ thuộc lớp/nhóm đang xem.
+- **Kết quả mong đợi:** Phụ huynh thấy ảnh được chia sẻ cho lớp của con mình.
+- **Ưu tiên:** Trung bình
+- **Quy định:** **Chỉ ảnh, không video** — xem `DECISIONS.md` D22.
+- **Phân quyền & phạm vi:** Phụ huynh chỉ **xem** ảnh của lớp mà con mình (liên kết trong `child_guardians`) đang thuộc; lớp khác → 404 (D39 mục 10). Người ngoài phạm vi không xem được ảnh chỉ bằng cách biết đường dẫn file: bucket private, backend kiểm phạm vi rồi cấp URL ký hạn 60 phút (D53, NFR-SEC-19).
+
+---
+
+## 13. Module: Học phí, Hóa đơn & Thanh toán (FR-TUITION)
+
+### FR-TUITION-01 — Quản lý biểu phí học
+- **Tác nhân:** Kế toán / Văn phòng
+- **Mô tả:** Kế toán quản lý học phí.
+- **Kết quả mong đợi:** Thông tin biểu phí tồn tại và dùng được để sinh hóa đơn.
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 4):** một mức phí chung toàn trường, không phân theo lớp/tuổi/dịch vụ.
+- **Phân quyền & phạm vi:** Chỉ Kế toán tạo và sửa biểu phí; không xóa (D40 mục 1). Số tiền phải dương.
+
+### FR-TUITION-02 — Quản lý hóa đơn
+- **Tác nhân:** Kế toán / Văn phòng
+- **Mô tả:** Kế toán quản lý hóa đơn.
+- **Kết quả mong đợi:** Mỗi hóa đơn thuộc một trẻ và có mô tả ghi kỳ thu; phụ huynh xem được (FR-TUITION-05), và Kế toán ghi nhận thanh toán được khi phụ huynh đã nộp tiền (FR-TUITION-06).
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 4):** số tiền và mô tả lấy mặc định từ biểu phí rồi chép vào hóa đơn; Kế toán ghi kỳ thu vào mô tả (ví dụ "Học phí tháng 10/2026"). Sửa biểu phí không làm đổi hóa đơn đã lập.
+- **Phân quyền & phạm vi:** Chỉ Kế toán tạo, sửa, xem hóa đơn; không xóa (D40 mục 1). Hóa đơn mới luôn `unpaid` do server đặt; Kế toán không tự chọn trạng thái (BR-TUITION-09). Chỉ hóa đơn `unpaid` sửa được; hóa đơn `paid` bị khóa, mọi yêu cầu sửa → 409 (D44 mục 4). Tạo hóa đơn sinh thông báo cho phụ huynh của đúng trẻ đó (D39 mục 6).
+
+### FR-TUITION-03 — Báo cáo doanh thu
+- **Tác nhân:** Kế toán / Văn phòng
+- **Mô tả:** Kế toán lập báo cáo doanh thu.
+- **Kết quả mong đợi:** Một báo cáo doanh thu được tạo ra, đồng thời là nguồn cho thống kê doanh thu trên dashboard của Admin (FR-DASH-04).
+- **Ưu tiên:** Trung bình
+- **Quy định (D39 mục 12):** kỳ báo cáo là **tháng hiện tại**; doanh thu gồm tổng thu trong tháng + số hóa đơn chưa thanh toán.
+- **Phân quyền & phạm vi:** Chỉ Kế toán sinh và xem báo cáo; vai trò khác → 403 (Admin xem số liệu doanh thu qua dashboard, FR-DASH-04).
+
+### FR-TUITION-04 — Xuất báo cáo (Excel/PDF)
+- **Tác nhân:** Kế toán / Văn phòng
+- **Mô tả:** Kế toán xuất báo cáo ra Excel/PDF.
+- **Kết quả mong đợi:** Báo cáo được tạo ra ở định dạng Excel và/hoặc PDF.
+- **Ưu tiên:** Thấp
+- **Quy định (D39 mục 8):** **chỉ báo cáo doanh thu** hỗ trợ xuất Excel/PDF.
+- **Phân quyền & phạm vi:** Như FR-TUITION-03.
+
+### FR-TUITION-05 — Phụ huynh xem hóa đơn
+- **Tác nhân:** Phụ huynh
+- **Mô tả:** Phụ huynh xem hóa đơn học phí của con mình.
+- **Điều kiện tiên quyết:** Phụ huynh có liên kết với trẻ của hóa đơn đang xem.
+- **Ưu tiên:** Cao
+- **Phân quyền & phạm vi:** Phụ huynh chỉ **xem** hóa đơn của trẻ có liên kết với mình; hóa đơn của trẻ khác → 404 kể cả khi đổi id trên URL (D39 mục 10). Phụ huynh không thanh toán trong hệ thống; hóa đơn chuyển sang `paid` khi Kế toán ghi nhận khoản phụ huynh đã nộp (FR-TUITION-06).
+
+### FR-TUITION-06 — Kế toán ghi nhận thanh toán
+- **Tác nhân:** Kế toán / Văn phòng
+- **Mô tả:** Kế toán ghi nhận khoản học phí phụ huynh đã nộp bằng tiền mặt hoặc chuyển khoản. Đây là cách duy nhất để hóa đơn chuyển sang `paid`.
+- **Điều kiện tiên quyết:** Hóa đơn đang `unpaid`; phụ huynh đã nộp đủ số tiền của hóa đơn.
+- **Luồng chính:** Kế toán mở hóa đơn, chọn hình thức (tiền mặt hoặc chuyển khoản), nhập mã giao dịch nếu là chuyển khoản, xem lại hóa đơn và số tiền rồi xác nhận.
+- **Kết quả mong đợi:** Một bản ghi thanh toán được tạo và hóa đơn chuyển sang `paid`; phụ huynh thấy hóa đơn đã thanh toán.
+- **Ưu tiên:** Cao
+- **Quy định (D21):** `payment_method` là `Cash` hoặc `BankTransfer`; mã giao dịch bắt buộc với chuyển khoản (≤ 100 ký tự), để rỗng với tiền mặt. Thu đủ số tiền hóa đơn, không thu một phần. Không hoàn tác: ghi nhận nhầm không sửa, không xóa được, nên giao diện phải có bước xác nhận lại. Ghi `security_events` loại `invoice_marked_paid` (D50).
+- **Phân quyền & phạm vi:** Chỉ Kế toán; vai trò khác → 403. Hóa đơn không tồn tại → 404. Hóa đơn đã `paid` → 409 và không tạo thêm bản ghi thanh toán, kể cả khi hai yêu cầu ghi nhận đến cùng lúc (D44 mục 4). Hình thức ngoài 2 giá trị, hoặc chuyển khoản thiếu mã giao dịch → 400. Số tiền, thời điểm và người ghi nhận do server đặt; giá trị client gửi bị bỏ qua (BR-TUITION-11, D44).
+
+---
+
+## 14. Module: Quản lý Thực đơn tuần (FR-MENU)
+
+### FR-MENU-01 — Quản lý thực đơn tuần
+- **Tác nhân:** Kế toán / Văn phòng
+- **Mô tả:** Kế toán quản lý thực đơn tuần.
+- **Kết quả mong đợi:** Nhà trường có một thực đơn tuần.
+- **Ưu tiên:** Trung bình
+- **Quy định:** Kế toán là vai trò duy nhất tạo và sửa thực đơn tuần. Không có thao tác xóa (D40 mục 1).
+
+### FR-MENU-02 — Phụ huynh xem thực đơn tuần
+- **Tác nhân:** Phụ huynh
+- **Mô tả:** Phụ huynh xem thực đơn tuần của nhà trường.
+- **Kết quả mong đợi:** Phụ huynh biết các bữa ăn trong tuần của trẻ.
+- **Ưu tiên:** Trung bình
+- **Quy định:** Chỉ đọc, không sửa. Thực đơn áp dụng chung cho toàn trường nên không lọc theo trẻ hay theo lớp; đây là dữ liệu duy nhất phụ huynh xem được mà không giới hạn theo phạm vi "con mình".
+
+---
+
+## 15. Module: Thông báo (FR-NOTI)
+
+### FR-NOTI-01 — Phụ huynh nhận thông báo
+- **Tác nhân:** Phụ huynh
+- **Mô tả:** Phụ huynh nhận thông báo từ hệ thống.
+- **Kết quả mong đợi:** Phụ huynh được thông tin về các sự kiện liên quan qua thông báo.
+- **Ưu tiên:** Trung bình
+- **Quy định:** Kênh gửi **chỉ in-app**, không đánh dấu đã đọc (D25). Đúng **4 sự kiện** kích hoạt: hóa đơn mới, sự cố/sức khỏe nhanh mới (số đo chiều cao, cân nặng không sinh thông báo), thông báo nghỉ học do Kế toán phát (FR-NOTI-03), ảnh hoạt động mới (D39 mục 6). Ngoài Phụ huynh, chỉ Y tế nhận thông báo, và chỉ khi có sự cố (FR-NOTI-02); Admin, Giáo viên, Kế toán không nhận thông báo.
+- **Phân quyền & phạm vi:** Phụ huynh chỉ **xem** thông báo có người nhận là chính mình. Thông báo do backend sinh khi xảy ra sự kiện; người nhận và nội dung không do client quyết định (D25, D44).
+
+### FR-NOTI-02 — Y tế nhận thông báo sự cố
+- **Tác nhân:** Y tế
+- **Mô tả:** Y tế nhận thông báo khi giáo viên ghi một sự cố mới.
+- **Điều kiện tiên quyết:** Giáo viên vừa tạo một bản ghi sự cố (FR-INCIDENT-01).
+- **Luồng chính:** Hệ thống sinh một thông báo cho mỗi tài khoản Y tế đang hoạt động; Y tế mở danh sách thông báo của mình, rồi xem chi tiết sự cố trong lịch sử của trẻ (FR-HEALTH-04).
+- **Kết quả mong đợi:** Y tế biết có sự cố ngay, không phải tự mở lịch sử để kiểm tra.
+- **Ưu tiên:** Trung bình
+- **Quy định (D39 mục 6, D25):** Chỉ sự cố; bản ghi sức khỏe nhanh không sinh thông báo cho Y tế. Cùng kênh in-app, không đánh dấu đã đọc, nên thông báo không thay thế việc gọi điện báo Y tế khi khẩn cấp (D39 mục 15). Nội dung ghi họ tên trẻ và thời điểm xảy ra sự cố, không ghi lớp (D40 mục 3).
+- **Phân quyền & phạm vi:** Y tế chỉ **xem** thông báo có người nhận là chính mình. Người nhận do backend xác định từ các tài khoản Y tế có `is_active = true` lúc tạo sự cố, không do client gửi (D44).
+
+### FR-NOTI-03 — Kế toán phát thông báo nghỉ học
+- **Tác nhân:** Kế toán / Văn phòng
+- **Mô tả:** Kế toán phát thông báo nghỉ học tới toàn bộ phụ huynh.
+- **Luồng chính:** Kế toán nhập nội dung (ví dụ ngày nghỉ và lý do), xem lại rồi gửi; hệ thống tạo một thông báo cho mỗi tài khoản Phụ huynh đang hoạt động.
+- **Kết quả mong đợi:** Mọi phụ huynh đang hoạt động thấy thông báo nghỉ học trong danh sách thông báo của mình (FR-NOTI-01).
+- **Ưu tiên:** Trung bình
+- **Quy định (D39 mục 6, D25):** Nội dung bắt buộc, tối đa 500 ký tự. Backend ghép tiền tố cố định "Nhà trường thông báo nghỉ học: " với nội dung; frontend hiển thị dạng văn bản thuần. Thông báo đã gửi không sửa, không thu hồi được. Kế toán không nhận thông báo và không có danh sách thông báo đã gửi.
+- **Phân quyền & phạm vi:** Chỉ Kế toán phát; vai trò khác → 403. Nội dung rỗng hoặc quá 500 ký tự → 400. Người nhận do backend xác định từ các tài khoản vai trò Phụ huynh có `is_active = true` lúc gửi, không do client gửi (D44).
+
+---
+
+## 16. Module: Dashboard & Thống kê cho Admin (FR-DASH)
+
+> **Phân quyền & phạm vi chung cho FR-DASH-01..04:** chỉ Admin xem; vai trò khác → 403. Dashboard
+> chỉ chứa số liệu **tổng hợp** (tổng, tỷ lệ, tách theo lớp), không chứa danh sách trẻ hay bản ghi
+> chi tiết (D40 mục 3, D45).
+
+### FR-DASH-01 — Dashboard tổng quan
+- **Tác nhân:** Admin / Ban giám hiệu
+- **Mô tả:** Admin xem một dashboard tổng quan.
+- **Ưu tiên:** Trung bình
+
+### FR-DASH-02 — Thống kê số lượng trẻ
+- **Tác nhân:** Admin / Ban giám hiệu
+- **Mô tả:** Admin xem thống kê về số lượng trẻ.
+- **Ưu tiên:** Trung bình
+
+### FR-DASH-03 — Thống kê điểm danh
+- **Tác nhân:** Admin / Ban giám hiệu
+- **Mô tả:** Admin xem thống kê điểm danh.
+- **Ưu tiên:** Trung bình
+
+### FR-DASH-04 — Thống kê doanh thu
+- **Tác nhân:** Admin / Ban giám hiệu
+- **Mô tả:** Admin xem thống kê doanh thu, lấy nguồn từ FR-TUITION-03.
+- **Ưu tiên:** Trung bình
+- **Quy định (D39 mục 12):** tháng hiện tại, tách theo 3 lớp. Không có bộ lọc khoảng ngày tùy chọn.
