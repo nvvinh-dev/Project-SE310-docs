@@ -101,6 +101,11 @@ Authentication để preflight không bị 401. Rate limit chỉ gắn cho login
 - Giá trị liệt kê lưu chuỗi tiếng Anh, định nghĩa một chỗ trong `NhaTre.Domain.Constants`
   (`Roles`, `HealthMoods`, ...), frontend hiển thị tiếng Việt. Không gõ chuỗi tay ở Service/Controller.
 - `DateTime` trả ra luôn là UTC, tên trường kết thúc bằng `Utc`. JSON camelCase mặc định.
+- Mọi bảng trong schema `public` bật RLS, không có policy: chặn Data API của Supabase (vai trò
+  `anon`, `authenticated`; Data API cũng không mở schema nào). Backend kết nối bằng `postgres`
+  (BYPASSRLS) nên không bị ảnh hưởng. Migration tạo bảng mới thì bật RLS cho bảng đó ngay sau khi
+  chạy (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`), rồi kiểm cảnh báo bảo mật của Supabase: mức
+  ERROR phải về 0, mức INFO "RLS enabled no policy" là chủ ý.
 
 ## Kiến trúc frontend
 
