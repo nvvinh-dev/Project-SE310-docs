@@ -272,7 +272,7 @@ frontend/
 | Route Group | Của ai | Ví dụ trang đầu tiên |
 | :---- | :---- | :---- |
 | `(teacher)/` | Kiệt | `(teacher)/attendance/page.tsx` |
-| `(accountant)/` | Vinh | `(accountant)/invoices/page.tsx` |
+| `(accountant)/` | Lead | `(accountant)/invoices/page.tsx` |
 | `(medical)/` | Kiệt | `(medical)/health/page.tsx` |
 | `(parent)/` | Kiệt | `(parent)/my-children/page.tsx` |
 | `(admin)/` | Giang | `(admin)/dashboard/page.tsx`, `(admin)/users/page.tsx`, `(admin)/classes/page.tsx` |

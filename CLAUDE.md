@@ -151,8 +151,9 @@ bộ nhiều file (FR, BR, use case, user-roles, acceptance criteria, database d
 - Nội dung file này nằm ở `docs/CLAUDE.md` trong repo tài liệu (repo này không đưa thầy đọc).
   `CLAUDE.md` ở gốc dự án chỉ có một dòng `@docs/CLAUDE.md` và bị bỏ qua qua `.git/info/exclude`.
   Sửa hướng dẫn thì sửa `docs/CLAUDE.md`, commit trong repo tài liệu.
-- Sửa tài liệu thì commit và push trong repo tài liệu (`git -C docs ...`), chỉ khi người dùng yêu
-  cầu; thành viên nhận bản mới bằng `git -C docs pull`, không gửi file qua chat nữa.
+- Sửa tài liệu thì làm trên một nhánh riêng trong repo tài liệu (`git -C docs ...`), mở PR vào
+  `main` rồi merge bằng merge commit, chỉ khi người dùng yêu cầu; thành viên nhận bản mới bằng
+  `git -C docs pull`, không gửi file qua chat nữa.
 - Không commit thẳng lên `develop`; làm trên `feature/<module>` rồi mở PR vào `develop`. Không ai
   mở PR vào `main`. Bảng ghép thẻ Trello vào nhánh ở `docs/onboarding/team-workflow.md` §3.1;
   mỗi nhánh chỉ một người làm.
@@ -199,9 +200,10 @@ Người dùng trong các phiên làm việc là nhóm trưởng (`@nvvinh-dev`,
   `"/c/Program Files/GitHub CLI/gh.exe"`. Không dùng `--jq` trong PowerShell 5.1 (hỏng dấu nháy).
 - Repo chỉ cho merge commit: `gh pr merge <n> --merge`. Không squash, không rebase, không xóa
   nhánh sau khi merge (nhánh module dùng suốt module).
-- `develop` cần approve của code owner. PR backend của lead không tự approve được, merge bằng
-  `--admin` và chỉ khi người dùng xác nhận. PR sửa `frontend/` cần `@QuangGiang06` hoặc
-  `@Ender-Via` approve.
+- `develop` cần approve của code owner, không ai tự approve PR của mình. PR backend của lead (kể
+  cả PR đồng bộ) do `@broccoli2609` approve; PR sửa `frontend/` cần `@QuangGiang06` hoặc
+  `@Ender-Via` approve. PR sửa file ở gốc repo chỉ có lead là code owner nên merge bằng `--admin`,
+  và chỉ khi người dùng xác nhận.
 - Review PR của thành viên thì làm trong `git worktree` riêng, không checkout trên thư mục chính
   (người dùng có thể đang làm dở thẻ ở đó). Tài liệu vẫn đọc từ `docs/` của thư mục chính.
 - Chạy thử trên DB dùng chung: ưu tiên ca không ghi dữ liệu (GET, 400/401/403/404). Ca tạo dữ
