@@ -66,7 +66,7 @@ Mỗi thẻ frontend, mỗi thẻ dashboard và thẻ `[KT] Đặt bucket Storag
 checklist tên **Definition of Done**. Thẻ backend dùng chung (§3.4), thẻ `[Test]` và `[Done]` không
 có checklist.
 
-**Thẻ backend (11 mục):**
+**Danh sách backend (11 mục)** — phần backend của ba thẻ dashboard dùng 10 mục đầu (xem dưới):
 
 - [ ] DTO request/response (record, không dùng Entity làm DTO)
 - [ ] Validator FluentValidation, message tiếng Việt
@@ -91,22 +91,18 @@ có checklist.
 - [ ] npm run build sạch
 - [ ] Mở PR vào develop, ghi số PR vào bình luận của thẻ
 
-**Thẻ `[KT]` (5 mục):**
+**Thẻ `[KT] Đặt bucket Storage sang private` (5 mục)** — cấu hình trên Supabase, không có code
+nên không có PR:
 
 - [ ] Làm đúng phạm vi ghi ở trên, không thêm package mới (D35)
 - [ ] Migration trên DB dùng chung: Lead duyệt trước khi chạy (nếu thẻ có migration)
 - [ ] Không commit secret (service key, connection string, Jwt:Key)
-- [ ] dotnet build sạch 0 warning
-- [ ] Mở PR vào develop, ghi số PR vào bình luận của thẻ
+- [ ] Bucket ở chế độ private: mở thẳng đường dẫn file không xem được ảnh (D53)
+- [ ] Gửi service key riêng cho từng thành viên chạy backend, ghi vào bình luận của thẻ ngày đã gửi
 
 Ba thẻ dashboard của Giang (`[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` + `[FR-TUITION-04]`)
-làm cả backend lẫn giao diện nên có **17 mục**: 10 mục backend đầu tiên, rồi 6 mục frontend
-(bỏ mục ảnh vì dashboard không có ảnh), cuối cùng là mục mở PR.
-
-Riêng `[KT] Đặt bucket Storage sang private` là cấu hình trên Supabase, không có code nên không có
-PR; hai mục cuối của thẻ này là "Bucket ở chế độ private: mở thẳng đường dẫn file không xem được
-ảnh (D53)" và "Gửi service key riêng cho từng thành viên chạy backend, ghi vào bình luận của thẻ
-ngày đã gửi".
+làm cả backend lẫn giao diện nên có **17 mục**: 10 mục đầu của danh sách backend, rồi 6 mục
+frontend (bỏ mục ảnh vì dashboard không có ảnh), cuối cùng là mục mở PR.
 
 Mục nào không áp dụng cho thẻ (ví dụ thẻ không đụng dữ liệu một trẻ cụ thể) thì vẫn tick, và ghi
 "không áp dụng" trong mô tả PR. Về rate limit: chỉ endpoint đăng nhập gắn `LoginPolicy`, các
@@ -255,7 +251,7 @@ Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sa
 
 ## 5. Tổng số thẻ
 
-| Người | Số thẻ | Backend dùng chung | Riêng repo này |
+| Người | Số thẻ | Dùng chung | Riêng repo này |
 | :---- | ----: | ----: | ----: |
 | Lead 🔴 | 15 | 7 | 8 |
 | Đức 🔵 | 25 | 21 | 4 |
@@ -263,7 +259,7 @@ Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sa
 | Kiệt 🟡 | 19 | 0 | 19 |
 | **Tổng** | **83** | **45** | **38** |
 
-Thẻ backend dùng chung đi theo tiến độ của repo `Project-SE347` (§3.4). Việc riêng của repo này
+Thẻ dùng chung đi theo tiến độ của repo `Project-SE347` (§3.4). Việc riêng của repo này
 tập trung ở giao diện và kiểm thử: Kiệt 19 thẻ giao diện; Lead 5 thẻ giao diện Kế toán, thẻ bucket
 Storage và 2 thẻ kiểm thử; Giang 3 thẻ giao diện Admin, 3 thẻ dashboard và 1 thẻ kiểm thử; Đức 4
 thẻ kiểm thử.
@@ -303,7 +299,7 @@ Cách một thẻ đi qua các cột trong một vòng làm việc, kèm lệnh 
   3. `[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế` (Kiệt) — mọi màn hình Giáo viên,
      Y tế chờ
   4. `[FE] Layout + menu điều hướng cho vai trò Admin` (Giang) — dashboard và màn hình Admin chờ
-  5. Đồng bộ FR-ATT-01, FR-STU-01/02 và FR-TUITION-03 sớm — giao diện và dashboard chờ nhiều nhất
+  5. Đồng bộ FR-ATT-01, FR-STU-02 và FR-TUITION-03 sớm — giao diện và dashboard chờ nhiều nhất
 - **Migration trên DB dùng chung phải được Lead duyệt trước khi chạy** (guide §6). Migration đến
   qua PR đồng bộ; Lead chạy lên database của repo này sau khi PR đó merge. Hiện có
   **sáu** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
