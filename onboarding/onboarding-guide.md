@@ -696,6 +696,17 @@ PR backend do `@nvvinh-dev` hoặc `@broccoli2609` duyệt, PR frontend do `@Qua
 **Commit message:** `<loại>: <mô tả ngắn tiếng Việt>` — loại gồm `feat` / `fix` / `refactor` /
 `docs` / `chore`. Ví dụ: `feat: thêm API điểm danh buổi sáng cho giáo viên`.
 
+### 7.1 Definition of Done — PR chỉ được review khi đủ các mục này
+
+- [ ] `dotnet build` sạch, **0 warning** (backend) / `npm run build` sạch (frontend).
+- [ ] Đã tự test bằng Postman: 1 case thành công + 1 case validate lỗi + 1 case sai role.
+- [ ] Response đúng khuôn `ApiResponse<T>` và đúng bảng status code ở 5.3.
+- [ ] Đã đăng ký đủ DI (repository + service + validator).
+- [ ] Không hard-code secret, không commit connection string / token.
+- [ ] Không thêm package mới (D35 — muốn thêm phải hỏi Lead trước).
+- [ ] Không sửa file của module người khác; đụng `Program.cs` thì chỉ thêm dòng DI của mình.
+- [ ] Mô tả PR ghi rõ: làm gì, endpoint nào, mã FR tương ứng, đã test ra sao.
+
 ### 7.2 Repo của nhóm — chỉ chứa mã nguồn
 
 - Repo là `github.com/nvvinh-dev/Project-SE310`, nhánh làm việc chung là `develop`.
@@ -708,17 +719,6 @@ PR backend do `@nvvinh-dev` hoặc `@broccoli2609` duyệt, PR frontend do `@Qua
 **Quy tắc git cho cả nhóm:** không bao giờ chạy `git reset --hard`, `git push --force` hay bất kỳ
 script git hàng loạt nào trên repo chung. Không chắc lệnh git sẽ làm gì → **hỏi trước khi Enter**.
 Push sớm và push thường xuyên: code chỉ thực sự an toàn khi đã nằm trên GitHub.
-
-### 7.1 Definition of Done — PR chỉ được review khi đủ các mục này
-
-- [ ] `dotnet build` sạch, **0 warning** (backend) / `npm run build` sạch (frontend).
-- [ ] Đã tự test bằng Postman: 1 case thành công + 1 case validate lỗi + 1 case sai role.
-- [ ] Response đúng khuôn `ApiResponse<T>` và đúng bảng status code ở 5.3.
-- [ ] Đã đăng ký đủ DI (repository + service + validator).
-- [ ] Không hard-code secret, không commit connection string / token.
-- [ ] Không thêm package mới (D35 — muốn thêm phải hỏi Lead trước).
-- [ ] Không sửa file của module người khác; đụng `Program.cs` thì chỉ thêm dòng DI của mình.
-- [ ] Mô tả PR ghi rõ: làm gì, endpoint nào, mã FR tương ứng, đã test ra sao.
 
 ---
 
