@@ -656,6 +656,8 @@ Hệ quả:
   (VD: `Bé Test Đức 01`) và tự dọn khi xong.
 - Ứng dụng **không** tự chạy migration lúc khởi động; nó chỉ seed tài khoản Admin khi bảng
   `users` hoàn toàn trống. Chạy app lần đầu không làm hỏng gì.
+- Mọi bảng bật RLS để chặn truy cập qua Data API của Supabase; backend không bị ảnh hưởng.
+  Migration tạo bảng mới (ví dụ `security_events`) thì sau khi chạy, Lead bật RLS cho bảng đó.
 
 ---
 

@@ -101,6 +101,11 @@ Authentication để preflight không bị 401. Rate limit chỉ gắn cho login
 - Giá trị liệt kê lưu chuỗi tiếng Anh, định nghĩa một chỗ trong `NhaTre.Domain.Constants`
   (`Roles`, `HealthMoods`, ...), frontend hiển thị tiếng Việt. Không gõ chuỗi tay ở Service/Controller.
 - `DateTime` trả ra luôn là UTC, tên trường kết thúc bằng `Utc`. JSON camelCase mặc định.
+- Mọi bảng trong schema `public` bật RLS, không có policy: chặn Data API của Supabase (vai trò
+  `anon`, `authenticated`; Data API cũng không mở schema nào). Backend kết nối bằng `postgres`
+  (BYPASSRLS) nên không bị ảnh hưởng. Migration tạo bảng mới thì bật RLS cho bảng đó ngay sau khi
+  chạy (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`), rồi kiểm cảnh báo bảo mật của Supabase: mức
+  ERROR phải về 0, mức INFO "RLS enabled no policy" là chủ ý.
 
 ## Kiến trúc frontend
 
@@ -181,11 +186,8 @@ kiểm thử của repo này do nhóm SE310 tự làm.
   `@broccoli2609` duyệt. Bỏ commit của tác giả khác, commit sửa giao diện theo vai trò hay
   dashboard của SE347; commit vừa có backend vừa có phần đó thì chỉ lấy phần backend.
 - PR đồng bộ có migration mới: sinh script SQL, Lead duyệt, rồi mới chạy lên database SE310
-  (Supabase project `Project-SE310`). Không `database update` về migration cũ.
-- Mọi bảng trong schema `public` của database SE310 bật RLS, không có policy: chặn Data API của
-  Supabase (vai trò `anon`, `authenticated`); backend kết nối bằng `postgres` (BYPASSRLS) nên không
-  bị ảnh hưởng. Migration tạo bảng mới thì bật RLS cho bảng đó ngay sau khi chạy, rồi kiểm cảnh báo
-  bảo mật của Supabase (mức ERROR phải về 0; mức INFO "RLS enabled no policy" là chủ ý).
+  (Supabase project `Project-SE310`). Không `database update` về migration cũ. Bảng mới tạo ra thì
+  bật RLS ngay sau khi chạy (quy tắc RLS ở mục "Kiến trúc backend" → EF Core / dữ liệu).
 - Sửa backend thì sửa ở SE347 trước rồi đồng bộ sang; không sửa backend trực tiếp ở đây. Ngoại lệ
   duy nhất: `UserSecretsId` trong `backend/NhaTre.API/NhaTre.API.csproj` của repo này khác SE347
   để hai repo không đọc chung secret (trùng ID thì app SE310 kết nối nhầm database SE347). Đồng bộ
