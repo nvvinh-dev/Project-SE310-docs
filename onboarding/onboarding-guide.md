@@ -22,7 +22,7 @@ lãng phí thời gian:
 - [x] ~~Viết `docs/api/api-conventions.md`~~ — **đã xong**.
 - [x] ~~Dọn rác `dotnet new`~~ — **đã xong**, xem 2.1.
 - [x] Dự án `frontend/` đã được khởi tạo và push (xem 4.0).
-- [ ] Database đã chạy đủ migration hiện có (mục 6).
+- [x] Database đã chạy đủ migration hiện có (mục 6).
 - [ ] Connection string + JWT Key đã gửi riêng cho từng thành viên qua chat cá nhân
       (**không nằm trong file này, không commit vào repo**).
 
@@ -126,7 +126,8 @@ Lead gửi riêng cho bạn 2 giá trị qua chat cá nhân:
 
 ### 3.3 Lưu vào user-secrets của riêng máy bạn
 
-`UserSecretsId` đã nằm sẵn trong `NhaTre.API.csproj`, nên chỉ cần set giá trị:
+`UserSecretsId` đã nằm sẵn trong `NhaTre.API.csproj`, nên chỉ cần set giá trị. ID này khác repo
+`Project-SE347`: máy đã cài secret cho repo đó vẫn phải set lại hai giá trị dưới đây cho repo này.
 
 ```bash
 cd backend && dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<chuỗi Lead gửi>" --project NhaTre.API
