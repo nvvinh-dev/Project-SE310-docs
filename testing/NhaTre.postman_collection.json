@@ -1,0 +1,361 @@
+{
+  "info": {
+    "name": "Nhà Trẻ API — Bộ test hiện tại",
+    "description": "Bộ test cho các chức năng đã có (Auth + khuôn ApiResponse + CORS + rate limit).\n\nCÁCH DÙNG:\n1. Chạy backend: cd backend && dotnet run --project NhaTre.API\n2. Chạy request 'A1 - Đăng nhập đúng' TRƯỚC — nó tự lưu token vào biến {{token}}, các request nhóm B dùng lại.\n3. Nhóm E (rate limit) làm CUỐI CÙNG, vì nó dùng hết 5 lượt/phút.\n\nLƯU Ý: /api/auth/login bị giới hạn 5 request/phút/IP. Mọi request tới đó đều bị tính, kể cả request sai định dạng. Gặp 429 bất ngờ thì đợi 1 phút.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5015", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "email", "value": "admin@nhatre.local", "type": "string" },
+    { "key": "password", "value": "Admin@123456", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "A — Đăng nhập",
+      "item": [
+        {
+          "name": "A1 - Đăng nhập đúng (200, tự lưu token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('success = true', () => pm.expect(b.success).to.eql(true));",
+                  "pm.test('Có token', () => pm.expect(b.data.token).to.be.a('string').and.not.empty);",
+                  "pm.test('Có expiresAtUtc', () => pm.expect(b.data.expiresAtUtc).to.be.a('string'));",
+                  "pm.test('role là 1 trong 5 giá trị cố định', () => pm.expect(['Admin','Teacher','Accountant','Medical','Parent']).to.include(b.data.role));",
+                  "pm.collectionVariables.set('token', b.data.token);",
+                  "console.log('Đã lưu token vào biến {{token}}');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+            "description": "AC-AUTH-01. Mong đợi 200 + token + expiresAtUtc + fullName + role."
+          }
+        },
+        {
+          "name": "A2 - Sai mật khẩu (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 401', () => pm.response.to.have.status(401));",
+                  "const b = pm.response.json();",
+                  "pm.test('Đúng khuôn ApiResponse', () => pm.expect(b).to.have.all.keys('success','data','message','errors'));",
+                  "pm.test('message tiếng Việt', () => pm.expect(b.message).to.eql('Email hoặc mật khẩu không đúng.'));",
+                  "pm.test('errors phải null (lỗi đơn, không phải lỗi validate)', () => pm.expect(b.errors).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"SaiRoi@1\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "A3 - Validate sai (400 + mảng errors)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 400', () => pm.response.to.have.status(400));",
+                  "const b = pm.response.json();",
+                  "pm.test('errors là mảng 2 phần tử', () => { pm.expect(b.errors).to.be.an('array'); pm.expect(b.errors).to.have.lengthOf(2); });",
+                  "pm.test('Báo lỗi định dạng email', () => pm.expect(b.errors.join(' ')).to.include('Email không đúng định dạng'));",
+                  "pm.test('Báo lỗi mật khẩu rỗng', () => pm.expect(b.errors.join(' ')).to.include('Mật khẩu không được để trống'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"khong-phai-email\",\n  \"password\": \"\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "A4 - JSON sai kiểu (400, KHÔNG lộ tên class)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 400', () => pm.response.to.have.status(400));",
+                  "const raw = pm.response.text();",
+                  "pm.test('KHÔNG lộ tên class DTO (NFR-SEC-03)', () => pm.expect(raw).to.not.include('LoginRequest'));",
+                  "pm.test('KHÔNG lộ namespace (NFR-SEC-03)', () => pm.expect(raw).to.not.include('NhaTre.Application'));",
+                  "pm.test('KHÔNG lộ vị trí byte', () => pm.expect(raw).to.not.include('BytePositionInLine'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": 123,\n  \"password\": true\n}" },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+            "description": "Bài test giá trị nhất: kiểm chứng AC-NFR-02 — không lộ chi tiết nội bộ ra client."
+          }
+        }
+      ]
+    },
+    {
+      "name": "B — Token (không tốn lượt rate limit)",
+      "item": [
+        {
+          "name": "B1 - /me có token (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Có userId', () => pm.expect(b.data.userId).to.be.a('string'));",
+                  "pm.test('Có fullName', () => pm.expect(b.data.fullName).to.be.a('string').and.not.empty);",
+                  "pm.test('Có role', () => pm.expect(b.data.role).to.eql('Admin'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] },
+            "description": "Phải chạy A1 trước để có {{token}}. Mong đợi 200 + userId + fullName + role."
+          }
+        },
+        {
+          "name": "B2 - /me không token (401, PHẢI có body)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Body KHÔNG rỗng (D38)', () => pm.expect(pm.response.text().length).to.be.above(0));",
+                  "const b = pm.response.json();",
+                  "pm.test('Đúng khuôn ApiResponse', () => pm.expect(b).to.have.all.keys('success','data','message','errors'));",
+                  "pm.test('message đúng', () => pm.expect(b.message).to.eql('Chưa đăng nhập hoặc token không hợp lệ.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] },
+            "description": "Mặc định JWT middleware trả 401 body RỖNG. D38 ép nó về khuôn ApiResponse."
+          }
+        },
+        {
+          "name": "B3 - Token rác (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 401', () => pm.response.to.have.status(401));",
+                  "const b = pm.response.json();",
+                  "pm.test('message đúng', () => pm.expect(b.message).to.eql('Chưa đăng nhập hoặc token không hợp lệ.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer abc.def.ghi" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "C — Các mã lỗi do framework sinh",
+      "item": [
+        {
+          "name": "C1 - Sai đường dẫn (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 404', () => pm.response.to.have.status(404));",
+                  "const b = pm.response.json();",
+                  "pm.test('Đúng khuôn ApiResponse, không phải body rỗng', () => pm.expect(b).to.have.all.keys('success','data','message','errors'));",
+                  "pm.test('message đúng', () => pm.expect(b.message).to.eql('Không tìm thấy đường dẫn yêu cầu.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/khong-ton-tai", "host": ["{{baseUrl}}"], "path": ["api", "khong-ton-tai"] }
+          }
+        },
+        {
+          "name": "C2 - Sai HTTP method (405)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 405', () => pm.response.to.have.status(405));",
+                  "const b = pm.response.json();",
+                  "pm.test('Đúng khuôn ApiResponse', () => pm.expect(b).to.have.all.keys('success','data','message','errors'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "C3 - Sai Content-Type (415) — tốn 1 lượt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 429) {",
+                  "  pm.test.skip('Bị rate limit — đợi 1 phút rồi chạy lại riêng bài này');",
+                  "} else {",
+                  "  pm.test('Trả về 415', () => pm.response.to.have.status(415));",
+                  "  const b = pm.response.json();",
+                  "  pm.test('Đúng khuôn ApiResponse', () => pm.expect(b).to.have.all.keys('success','data','message','errors'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "text/plain" }],
+            "body": { "mode": "raw", "raw": "abc" },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "D — CORS",
+      "item": [
+        {
+          "name": "D1 - Preflight origin hợp lệ (204 + header)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 204', () => pm.response.to.have.status(204));",
+                  "pm.test('Có Allow-Origin đúng', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('http://localhost:3000'));",
+                  "pm.test('Cho phép header Authorization', () => pm.expect((pm.response.headers.get('Access-Control-Allow-Headers') || '').toLowerCase()).to.include('authorization'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              { "key": "Origin", "value": "http://localhost:3000" },
+              { "key": "Access-Control-Request-Method", "value": "POST" },
+              { "key": "Access-Control-Request-Headers", "value": "content-type,authorization" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "D2 - Preflight origin lạ (KHÔNG được có header)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('KHÔNG có Access-Control-Allow-Origin — CORS đang chặn đúng', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.be.oneOf([null, undefined]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              { "key": "Origin", "value": "http://ke-la.com" },
+              { "key": "Access-Control-Request-Method", "value": "POST" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+            "description": "Bài dễ bị bỏ sót nhất. Nhiều người chỉ test origin hợp lệ rồi kết luận CORS chạy."
+          }
+        }
+      ]
+    },
+    {
+      "name": "E — Rate limit (CHẠY CUỐI CÙNG)",
+      "item": [
+        {
+          "name": "E1 - Bắn liên tục tới khi gặp 429",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let n = pm.collectionVariables.get('rl_count');",
+                  "n = n ? parseInt(n) : 0;",
+                  "n = n + 1;",
+                  "pm.collectionVariables.set('rl_count', n);",
+                  "console.log('Lần thử thứ ' + n + ' → HTTP ' + pm.response.code);",
+                  "if (pm.response.code === 429) {",
+                  "  const b = pm.response.json();",
+                  "  pm.test('429 đúng khuôn ApiResponse', () => pm.expect(b).to.have.all.keys('success','data','message','errors'));",
+                  "  pm.test('message báo thử quá nhiều lần', () => pm.expect(b.message).to.include('quá nhiều lần'));",
+                  "  pm.collectionVariables.set('rl_count', 0);",
+                  "} else {",
+                  "  pm.test('Chưa chạm ngưỡng, trả 401', () => pm.response.to.have.status(401));",
+                  "  if (n < 8) { postman.setNextRequest('E1 - Bắn liên tục tới khi gặp 429'); }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"Sai@123\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+            "description": "Chạy bằng Collection Runner. Tự lặp tới khi gặp 429 (tối đa 8 lần). Mong đợi: 5 lần đầu 401, lần 6 trở đi 429."
+          }
+        }
+      ]
+    }
+  ]
+}
