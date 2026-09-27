@@ -63,8 +63,8 @@ dùng chung (§3.4). Thẻ `[Done]` không có dòng hạn.
 ### 3.3 Checklist "Definition of Done"
 
 Mỗi thẻ frontend, mỗi thẻ dashboard và thẻ `[KT] Đặt bucket Storage sang private` có đúng một
-checklist tên **Definition of Done**. Thẻ backend dùng chung (§3.4), thẻ `[Test]` và `[Done]` không
-có checklist.
+checklist tên **Definition of Done**. Thẻ backend dùng chung (§3.4), thẻ `[KT] Gửi connection string
+và khóa JWT cho nhóm`, thẻ `[Test]` và `[Done]` không có checklist.
 
 **Danh sách backend (11 mục)** — phần backend của ba thẻ dashboard dùng 10 mục đầu (xem dưới):
 
@@ -123,7 +123,17 @@ Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sa
 
 ## 4. Thẻ theo người
 
-### 🔴 Lead — Xác thực, bảo mật nền, giao diện Kế toán, Postman (**15 thẻ**)
+### 🔴 Lead — Dựng dự án, xác thực, bảo mật nền, giao diện Kế toán, Postman (**20 thẻ**)
+
+#### Dựng dự án
+
+| Thẻ | AC liên quan | Ghi chú |
+| :---- | :---- | :---- |
+| [Done] Dựng repo GitHub SE310 | — | Repo `Project-SE310`: nhánh mặc định `develop` được bảo vệ (bắt buộc pull request, code owner duyệt, cấm force push và xóa nhánh), chỉ cho merge commit. `CODEOWNERS`: backend do Vinh hoặc Đức duyệt, frontend do Giang hoặc Kiệt duyệt |
+| [Done] Tạo repo tài liệu SE310 | — | Repo private `Project-SE310-docs`, clone vào thư mục `docs/` của repo mã nguồn (`onboarding-guide.md` §3.1) |
+| [Done] Dựng board Trello SE310 | — | 5 cột, nhãn theo người và theo tầng (mục 2), thẻ theo mục 4 |
+| [Done] Tạo database SE310 trên Supabase | — | Project `Project-SE310` (Singapore). Đã chạy 5 migration hiện có, bật RLS cho mọi bảng, Data API không mở schema nào; tài khoản Admin đã được seed |
+| [KT] Gửi connection string và khóa JWT cho nhóm | — | Gửi riêng từng người, Giang trước; không gửi vào nhóm chung, không đưa vào repo. Mỗi người `git pull` nhánh `develop`, kiểm `dotnet user-secrets list` trống rồi mới đặt secret (`onboarding-guide.md` §3.3) |
 
 #### Backend và hạ tầng
 
@@ -253,15 +263,15 @@ Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sa
 
 | Người | Số thẻ | Dùng chung | Riêng repo này |
 | :---- | ----: | ----: | ----: |
-| Lead 🔴 | 15 | 7 | 8 |
+| Lead 🔴 | 20 | 7 | 13 |
 | Đức 🔵 | 25 | 21 | 4 |
 | Giang 🟢 | 24 | 17 | 7 |
 | Kiệt 🟡 | 19 | 0 | 19 |
-| **Tổng** | **83** | **45** | **38** |
+| **Tổng** | **88** | **45** | **43** |
 
 Thẻ dùng chung đi theo tiến độ của repo `Project-SE347` (§3.4). Việc riêng của repo này
-tập trung ở giao diện và kiểm thử: Kiệt 19 thẻ giao diện; Lead 5 thẻ giao diện Kế toán, thẻ bucket
-Storage và 2 thẻ kiểm thử; Giang 3 thẻ giao diện Admin, 3 thẻ dashboard và 1 thẻ kiểm thử; Đức 4
+tập trung ở giao diện và kiểm thử: Kiệt 19 thẻ giao diện; Lead 5 thẻ dựng dự án, 5 thẻ giao diện Kế
+toán, thẻ bucket Storage và 2 thẻ kiểm thử; Giang 3 thẻ giao diện Admin, 3 thẻ dashboard và 1 thẻ kiểm thử; Đức 4
 thẻ kiểm thử.
 
 ---
