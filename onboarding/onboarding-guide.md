@@ -23,7 +23,7 @@ lãng phí thời gian:
 - [x] ~~Dọn rác `dotnet new`~~ — **đã xong**, xem 2.1.
 - [x] Dự án `frontend/` đã được khởi tạo và push (xem 4.0).
 - [x] Database đã chạy đủ migration hiện có (mục 6).
-- [ ] Connection string + JWT Key đã gửi riêng cho từng thành viên qua chat cá nhân
+- [x] Connection string + JWT Key đã gửi riêng cho từng thành viên qua chat cá nhân
       (**không nằm trong file này, không commit vào repo**).
 
 ---
