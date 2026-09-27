@@ -120,7 +120,7 @@ Authentication để preflight không bị 401. Rate limit chỉ gắn cho login
 
 ## Tài liệu và quyết định
 
-`docs/` là **một repo git riêng, private**: `nvvinh-dev/Project-SE347-docs`, nhánh `main`, clone
+`docs/` là **một repo git riêng, private**: `nvvinh-dev/Project-SE310-docs`, nhánh `main`, clone
 lồng vào thư mục `docs/` của dự án (repo mã nguồn bỏ qua `docs/` qua `.gitignore`). `DECISIONS.md`
 nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 mục 1` trong code trỏ tới mục
 `## Dxx — ...` của file này.
@@ -146,7 +146,7 @@ bộ nhiều file (FR, BR, use case, user-roles, acceptance criteria, database d
 
 ## Quy tắc repo
 
-- Repo `nvvinh-dev/Project-SE347` **chỉ chứa mã nguồn**. Không bao giờ `git add` vào repo này (kể
+- Repo `nvvinh-dev/Project-SE310` **chỉ chứa mã nguồn**. Không bao giờ `git add` vào repo này (kể
   cả `-f`): `docs/`, `*.docx`, `.postman/`, `postman/`, `.codegraph/`, `.claude/`, `CLAUDE.md`.
 - Nội dung file này nằm ở `docs/CLAUDE.md` trong repo tài liệu (repo này không đưa thầy đọc).
   `CLAUDE.md` ở gốc dự án chỉ có một dòng `@docs/CLAUDE.md` và bị bỏ qua qua `.git/info/exclude`.
@@ -156,9 +156,10 @@ bộ nhiều file (FR, BR, use case, user-roles, acceptance criteria, database d
 - Không commit thẳng lên `develop`; làm trên `feature/<module>` rồi mở PR vào `develop`. Không ai
   mở PR vào `main`. Bảng ghép thẻ Trello vào nhánh ở `docs/onboarding/team-workflow.md` §3.1;
   mỗi nhánh chỉ một người làm.
-- Người review do `.github/CODEOWNERS` quyết: `backend/` và file ở gốc → `@nvvinh-dev` (lead tổng
-  kiêm lead backend), `frontend/` → `@QuangGiang06` (lead frontend). "Lead" trong tài liệu, không
-  kèm chữ nào khác, là lead tổng.
+- Người review do `.github/CODEOWNERS` quyết: file ở gốc → `@nvvinh-dev`; `backend/` →
+  `@nvvinh-dev` hoặc `@broccoli2609` (Đức); `frontend/` → `@QuangGiang06` (Giang) hoặc
+  `@Ender-Via` (Kiệt). Không ai tự duyệt PR của mình. "Lead" trong tài liệu là nhóm trưởng.
+- Backend (trừ dashboard) chỉ vào repo này qua PR đồng bộ (mục "Đồng bộ với Project-SE347").
 - Commit theo Conventional Commits, mô tả tiếng Việt: `feat(scope): ...`. Không thêm trailer
   `Co-Authored-By` hay bất kỳ dấu vết AI nào trong file lẫn commit.
 - Không thêm package mới khi chưa hỏi Lead (D35).
@@ -166,11 +167,32 @@ bộ nhiều file (FR, BR, use case, user-roles, acceptance criteria, database d
   về migration cũ — DB dùng chung, một lệnh sai mất dữ liệu cả nhóm.
 - Không sửa file thuộc module của người khác; đụng `Program.cs` thì chỉ thêm dòng DI của module mình.
 
+## Đồng bộ với Project-SE347
+
+Backend (trừ dashboard) và tài liệu nghiệp vụ dùng chung với repo `nvvinh-dev/Project-SE347` và
+`nvvinh-dev/Project-SE347-docs`. Vinh, Giang và Đức làm backend ở SE347; giao diện, dashboard và
+kiểm thử của repo này do nhóm SE310 tự làm.
+
+- **"Đồng bộ SE347" (code):** lấy các commit không phải merge trên `develop` của SE347 chưa có
+  ở đây, chỉ của Vinh (`VietVinh`, `nvvinh-dev`), Giang (`QuangGiang06`), Đức (`broccoli2609`).
+  Cherry-pick giữ nguyên tác giả vào nhánh `sync/se347-<yyyymmdd>` tạo từ `develop`, build 0
+  warning, mở PR vào `develop`, ghi trong mô tả PR commit SE347 cuối cùng đã đồng bộ tới.
+  `@broccoli2609` duyệt. Bỏ commit của tác giả khác, commit sửa giao diện theo vai trò hay
+  dashboard của SE347; commit vừa có backend vừa có phần đó thì chỉ lấy phần backend.
+- PR đồng bộ có migration mới: sinh script SQL, Lead duyệt, rồi mới chạy lên database SE310
+  (Supabase project `Project-SE310`). Không `database update` về migration cũ.
+- Sửa backend thì sửa ở SE347 trước rồi đồng bộ sang; không sửa backend trực tiếp ở đây.
+- **Đồng bộ tài liệu:** trong `docs/`, remote `se347` trỏ tới `Project-SE347-docs`;
+  `git -C docs fetch se347` rồi merge `se347/main` vào một nhánh riêng và mở PR vào `main`. Xung
+  đột ở `onboarding/`, `CLAUDE.md`, `README.md` thì giữ bản của repo này. File nghiệp vụ (FR, BR,
+  UC, AC, database, API, `DECISIONS.md`) không sửa ở repo này.
+- README hai repo chỉ nói về phần mềm: không ghi nguồn gốc hay việc dùng chung vào README.
+
 ## Trello và GitHub
 
-Người dùng trong các phiên làm việc là lead tổng (`@nvvinh-dev`, nhãn Trello `vinh - lead`).
+Người dùng trong các phiên làm việc là nhóm trưởng (`@nvvinh-dev`, nhãn Trello `vinh - lead`).
 
-- Board Trello: `ari:cloud:trello::board/workspace/6aa3d2ce9e49c234b450c061/6aa3d329fff82dbd1ddca063`.
+- Board Trello: `ari:cloud:trello::board/workspace/6aa3d2ce9e49c234b450c061/6ab686b61dd3681ff85c4992`.
   Cột: Backlog, Chờ quyết định, Đang làm, Chờ Review (PR), Done. Thẻ code có checklist
   **Definition of Done**. Vòng đời thẻ theo `team-workflow.md` §7 và §9.
 - `gh` đã đăng nhập bằng `nvvinh-dev`. Nếu không có trong PATH, gọi qua Bash bằng
@@ -178,7 +200,8 @@ Người dùng trong các phiên làm việc là lead tổng (`@nvvinh-dev`, nh�
 - Repo chỉ cho merge commit: `gh pr merge <n> --merge`. Không squash, không rebase, không xóa
   nhánh sau khi merge (nhánh module dùng suốt module).
 - `develop` cần approve của code owner. PR backend của lead không tự approve được, merge bằng
-  `--admin` và chỉ khi người dùng xác nhận. PR sửa `frontend/` cần `@QuangGiang06` approve.
+  `--admin` và chỉ khi người dùng xác nhận. PR sửa `frontend/` cần `@QuangGiang06` hoặc
+  `@Ender-Via` approve.
 - Review PR của thành viên thì làm trong `git worktree` riêng, không checkout trên thư mục chính
   (người dùng có thể đang làm dở thẻ ở đó). Tài liệu vẫn đọc từ `docs/` của thư mục chính.
 - Chạy thử trên DB dùng chung: ưu tiên ca không ghi dữ liệu (GET, 400/401/403/404). Ca tạo dữ

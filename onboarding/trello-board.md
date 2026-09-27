@@ -13,19 +13,20 @@ mã `Dxx` đối chiếu với `DECISIONS.md`.
 | **Backlog** | Thẻ đã tạo, chưa ai bắt đầu |
 | **Chờ quyết định** | Thẻ bị chặn bởi một câu hỏi chưa chốt |
 | **Đang làm** | Mỗi người **tối đa 2 thẻ** cùng lúc, để tránh làm dở dang nhiều việc |
-| **Chờ Review (PR)** | Đã mở Pull Request vào `develop`, chờ lead backend hoặc lead frontend review |
+| **Chờ Review (PR)** | Đã mở Pull Request vào `develop`, chờ người review backend hoặc frontend |
 | **Done** | PR đã merge vào `develop` |
 
 ---
 
 ## 2. Nhãn (Label) và thành viên
 
-**Theo người:** `Đức` 🔵 · `Giang` 🟢 · `Tiền` 🟡 · `Trang` 🔴 · `Tiên` 🟣 · `vinh - lead` ⚫
+**Theo người:** `Đức` 🔵 · `Giang` 🟢 · `Kiệt` 🟡 · `vinh - lead` 🔴
 
 **Theo tầng** (nhãn thứ hai, để lọc nhanh): `BE` · `FE` · `test` · `docs`
 
 Một thẻ luôn có **đúng 2 nhãn**: một người + một tầng. Lọc theo `BE` là thấy toàn bộ việc
-backend bất kể của ai — lead backend lọc `BE`, lead frontend lọc `FE` để theo dõi tầng của mình.
+backend bất kể của ai — người review backend lọc `BE`, người review frontend lọc `FE` để theo dõi
+tầng của mình.
 Mỗi thẻ còn được gán đúng một thành viên là người phụ trách, trùng với nhãn người.
 
 ---
@@ -50,17 +51,20 @@ Mỗi thẻ còn được gán đúng một thành viên là người phụ trá
 **Hạn:** 23:59 ngày <dd/mm/yyyy>
 
 **Tiêu chí nghiệm thu:** AC-XXX-YY, ... — chép Cho trước / Khi / Thì từ `acceptance-criteria.md`
+**Nguồn code:** repo `Project-SE347`, vào repo này qua PR đồng bộ
 
 **Ghi chú:**
 <nội dung cột Ghi chú / Phụ thuộc ở mục 4>
 ```
 
-Dòng "Tiêu chí nghiệm thu" chỉ có ở thẻ mà mục 4 ghi mã AC. Thẻ `[Done]` không có dòng hạn.
+Dòng "Tiêu chí nghiệm thu" chỉ có ở thẻ mà mục 4 ghi mã AC. Dòng "Nguồn code" chỉ có ở thẻ backend
+dùng chung (§3.4). Thẻ `[Done]` không có dòng hạn.
 
 ### 3.3 Checklist "Definition of Done"
 
-Mỗi thẻ backend, frontend và `[KT]` có đúng một checklist tên **Definition of Done**. Thẻ
-`[Test]` và `[Done]` không có checklist.
+Mỗi thẻ frontend, mỗi thẻ dashboard và thẻ `[KT] Đặt bucket Storage sang private` có đúng một
+checklist tên **Definition of Done**. Thẻ backend dùng chung (§3.4), thẻ `[Test]` và `[Done]` không
+có checklist.
 
 **Thẻ backend (11 mục):**
 
@@ -95,24 +99,37 @@ Mỗi thẻ backend, frontend và `[KT]` có đúng một checklist tên **Defin
 - [ ] dotnet build sạch 0 warning
 - [ ] Mở PR vào develop, ghi số PR vào bình luận của thẻ
 
-Ba thẻ dashboard của Tiên (`[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` + `[FR-TUITION-04]`)
+Ba thẻ dashboard của Giang (`[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` + `[FR-TUITION-04]`)
 làm cả backend lẫn giao diện nên có **17 mục**: 10 mục backend đầu tiên, rồi 6 mục frontend
 (bỏ mục ảnh vì dashboard không có ảnh), cuối cùng là mục mở PR.
 
 Riêng `[KT] Đặt bucket Storage sang private` là cấu hình trên Supabase, không có code nên không có
 PR; hai mục cuối của thẻ này là "Bucket ở chế độ private: mở thẳng đường dẫn file không xem được
-ảnh (D53)" và "Gửi service key riêng cho người làm IFileStorageService, ghi vào bình luận của
-thẻ ngày đã gửi".
+ảnh (D53)" và "Gửi service key riêng cho từng thành viên chạy backend, ghi vào bình luận của thẻ
+ngày đã gửi".
 
 Mục nào không áp dụng cho thẻ (ví dụ thẻ không đụng dữ liệu một trẻ cụ thể) thì vẫn tick, và ghi
 "không áp dụng" trong mô tả PR. Về rate limit: chỉ endpoint đăng nhập gắn `LoginPolicy`, các
 endpoint khác không cần (D54).
 
+### 3.4 Thẻ backend dùng chung
+
+Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sang private`, làm ở repo
+`Project-SE347` rồi vào repo này qua PR đồng bộ (`team-workflow.md` §3.4). Trên board này:
+
+- Thẻ backend có tiêu đề, người phụ trách, hạn và ghi chú như ở mục 4, không có checklist; mô tả
+  có dòng "Nguồn code".
+- Thẻ sang **Chờ Review (PR)** khi PR đồng bộ chứa code của thẻ đã mở, sang **Done** khi PR đó
+  merge. Bình luận số PR đồng bộ vào thẻ.
+- `[KT] Đặt bucket Storage sang private` là cấu hình trên Supabase của repo này, không dùng chung.
+
 ---
 
 ## 4. Thẻ theo người
 
-### ⚫ Lead — Xác thực, bảo mật nền, migration, kiểm thử phần Admin (**9 thẻ**)
+### 🔴 Lead — Xác thực, bảo mật nền, giao diện Kế toán, Postman (**15 thẻ**)
+
+#### Backend và hạ tầng
 
 | Thẻ | AC liên quan | Ghi chú |
 | :---- | :---- | :---- |
@@ -120,13 +137,26 @@ endpoint khác không cần (D54).
 | [Done] CORS + rate limit login | AC-AUTH-04, AC-SEC-07 | Đã xong |
 | [Done] Ghi D48–D56 vào `DECISIONS.md` và cập nhật 8 tài liệu | — | Đã xong |
 | **[KT] Migration bảo mật gộp** | — | **Chặn 2 thẻ `[FR-AUTH-03]` và `[KT] Ghi security_events` bên dưới — làm trước.** Một migration duy nhất gồm: cột `users.token_version`, bảng `security_events`, các CHECK của D51 trên **cột đang có** (`attendances.status`, `mood`, nhiệt độ, chiều cao, cân nặng, `invoices.status`, `amount`, khoảng tuổi của lớp, `event_type`), và đổi `OnDelete` sang `Restrict` cho mọi FK bắt buộc đang có (D37). CHECK và FK của cột mới (`pickups`, `registered_pickup_persons`, `payments`) nằm trong migration của thẻ thêm cột đó, không làm ở đây. Lead duyệt trước khi chạy trên DB dùng chung |
-| **[KT] Đặt bucket Storage sang private** | — | **Làm trước `IFileStorageService` của Đức.** Bucket private + cấp service key cho backend (D53). Không có service key nào ra tới frontend |
+| **[KT] Đặt bucket Storage sang private** | — | **Làm trước khi đồng bộ `IFileStorageService` của Đức.** Bucket trên Supabase của repo này đặt private + cấp service key cho backend (D53). Không có service key nào ra tới frontend |
 | [FR-AUTH-03] API đăng xuất + thu hồi token | AC-AUTH-08 | `POST /api/auth/logout` tăng `token_version`; `ActiveUserMiddleware` so `tv` trong token với DB — thêm 1 cột vào câu query đã có, không thêm truy vấn mới (D48) |
 | [KT] Ghi `security_events` — service + 3 sự kiện Auth | AC-SEC-15 | Service dùng chung; Lead ghi `login_succeeded`, `login_failed`, `logout`. Lỗi khi ghi thì log Serilog và đi tiếp, **không** chặn nghiệp vụ (D50) |
 | [KT] Middleware header bảo mật | AC-SEC-13, AC-SEC-14 | Hai header `X-Content-Type-Options: nosniff` và `X-Frame-Options: DENY` (D55); giữ `UseHttpsRedirection` (D56). **Không chờ migration** |
-| [Test] Kịch bản người dùng — Admin | AC-USER-01 … AC-USER-08, AC-CLASS-01 … AC-CLASS-04, AC-DASH-01 … AC-DASH-06 | Chờ Tiên (giao diện Admin, dashboard) và Giang (FR-USER, FR-CLASS). Lead chạy thay Tiên vì Tiên làm giao diện Admin, tự kiểm thử thì không khách quan. Gồm: tạo, vô hiệu hóa, đặt lại mật khẩu tài khoản; đổi vai trò; Admin tự vô hiệu hóa hay tự đổi vai trò → **409**; xếp trẻ sai nhóm tuổi bị từ chối; dashboard chỉ có số liệu tổng hợp |
 
-### 🔵 Đức — Backend Giáo viên + Y tế (**21 thẻ**)
+#### Giao diện Kế toán và kiểm thử
+
+| Thẻ | Phụ thuộc |
+| :---- | :---- |
+| [FE][FR-STU-01/02] Giao diện hồ sơ trẻ + liên kết phụ huynh | Chờ Giang. 3 trường họ tên, ngày sinh, ngày nhập học; **không** có ô lưu ý sức khỏe (của Y tế). Khung "Phụ huynh": tìm tài khoản theo họ tên/email, hiện họ tên + email để đối chiếu trước khi lưu; nút gỡ liên kết có hộp thoại xác nhận |
+| [FE][FR-TEACHER-01] Giao diện hồ sơ giáo viên | Chờ Giang |
+| [FE][FR-TUITION-01/02/06] Giao diện học phí + hóa đơn + ghi nhận thanh toán | Chờ Giang. Biểu phí chỉ 1 mức chung. Hóa đơn `paid` không có nút sửa. Nút "Ghi nhận đã thu" cho hóa đơn `unpaid`: chọn tiền mặt/chuyển khoản (ô mã giao dịch khi chuyển khoản), rồi hộp thoại xác nhận lại hóa đơn, số tiền, hình thức — ghi nhận không hủy được |
+| [FE][FR-NOTI-03] Kế toán phát thông báo nghỉ học | Chờ Giang. Ô nội dung ≤ 500 ký tự có đếm ký tự; hộp thoại xác nhận trước khi gửi vì không thu hồi được |
+| [FE][FR-MENU-01] Giao diện thực đơn tuần cho Kế toán (tạo/sửa) | Chờ Giang |
+| **[Test] Dựng Postman Collection dùng chung** | **Làm ngay, không phụ thuộc ai.** Bắt đầu từ 2 request Auth đã chạy được |
+| [Test] Kịch bản người dùng — Y tế / Phụ huynh | Chạy song song khi Đức và Giang xong từng module. Nhớ test cả 3 luồng phụ huynh xem trẻ khác → phải ra **404**. Với lưu ý sức khỏe: Kế toán không thấy, giáo viên lớp khác ra **404**, chỉ Y tế sửa được; tạo sự cố thì Y tế đang hoạt động nhận thông báo, Y tế bị vô hiệu hóa thì không |
+
+### 🔵 Đức — Backend Giáo viên + Y tế, kiểm thử (**25 thẻ**)
+
+#### Backend
 
 | Thẻ | AC liên quan | Ghi chú |
 | :---- | :---- | :---- |
@@ -138,7 +168,7 @@ endpoint khác không cần (D54).
 | **[KT] Migration người đón** | — | **Làm trước 3 thẻ FR-PICKUP.** `registered_pickup_persons` thêm `priority`, `relationship`, `phone_number`, `citizen_id_number`, `face_photo_reference`, `consent_confirmed_at`, `consent_confirmed_by_user_id` (FK RESTRICT tới `users`) + UNIQUE (`child_id`,`priority`) + CHECK `priority`; `pickups` bỏ `pickup_person_id`, thêm `pickup_method`, `picker_full_name`, `confirmed_by_name` + 2 CHECK (D24, D51). Hằng số `PickupMethods`. Dữ liệu người đón thử nghiệm hiện có chỉ có họ tên, không thỏa cột NOT NULL mới — Lead duyệt cách xử lý trước khi chạy |
 | [FR-PICKUP-01] Điểm danh đón về | AC-PICKUP-01, AC-PICKUP-04, AC-PICKUP-09, AC-PICKUP-14, AC-PICKUP-16 | Unique theo `attendance_id` → mỗi bản điểm danh 1 lần đón. Chỉ trẻ có điểm danh hôm nay `Present`; trẻ vắng → **409**. Nhận `pickupMethod` + `pickupPersonId` (người đón hoặc người xác nhận) + `pickerFullName` (chỉ khi `PhoneConfirmed`). Nạp người đón, so `child_id` với bản điểm danh, rồi **chép họ tên** — không nhận họ tên từ client khi `Primary`/`Backup`. Trẻ chưa có người đón chính → **409** |
 | [FR-PICKUP-02] API giáo viên xem thông tin người đón để xác minh | AC-PICKUP-02, AC-PICKUP-05, AC-PICKUP-06 | Trả người đón chính trước, dự phòng sau: họ tên, mối liên hệ, SĐT, CCCD, URL ký hạn 60 phút của ảnh khuôn mặt (D24, D53). Chỉ trẻ lớp mình, lớp khác → **404** |
-| [FR-PICKUP-03] API phụ huynh quản lý người đón (FE do Trang làm) | AC-PICKUP-03, AC-PICKUP-07, AC-PICKUP-08, AC-PICKUP-10, AC-PICKUP-11, AC-PICKUP-12, AC-PICKUP-13, AC-PICKUP-15 | Multipart: 4 trường + đúng 1 ảnh (bắt buộc khi thêm, tùy chọn khi sửa) + `consentConfirmed` phải là `true` ở mọi lần thêm/sửa, thiếu → **400**. `consent_confirmed_at` = giờ server, `consent_confirmed_by_user_id` = `sub`, không nhận từ client. SĐT 10 số bắt đầu bằng 0, CCCD 12 số. Người dự phòng cần người chính và khác CCCD → **409**. Người chính không xóa được; xóa người dự phòng hoặc thay ảnh thì xóa file cũ trên Storage (dùng `DeleteAsync` của `IFileStorageService`). Không log CCCD/SĐT |
+| [FR-PICKUP-03] API phụ huynh quản lý người đón (FE do Kiệt làm) | AC-PICKUP-03, AC-PICKUP-07, AC-PICKUP-08, AC-PICKUP-10, AC-PICKUP-11, AC-PICKUP-12, AC-PICKUP-13, AC-PICKUP-15 | Multipart: 4 trường + đúng 1 ảnh (bắt buộc khi thêm, tùy chọn khi sửa) + `consentConfirmed` phải là `true` ở mọi lần thêm/sửa, thiếu → **400**. `consent_confirmed_at` = giờ server, `consent_confirmed_by_user_id` = `sub`, không nhận từ client. SĐT 10 số bắt đầu bằng 0, CCCD 12 số. Người dự phòng cần người chính và khác CCCD → **409**. Người chính không xóa được; xóa người dự phòng hoặc thay ảnh thì xóa file cũ trên Storage (dùng `DeleteAsync` của `IFileStorageService`). Không log CCCD/SĐT |
 | [FR-HEALTH-01] Ghi nhận sức khỏe nhanh | AC-HEALTH-01, AC-HEALTH-05, AC-NOTI-04 | `Mood` dùng `HealthMoods.IsValid()`, `TemperatureCelsius` nullable (30–45 °C), `Notes` bắt buộc. DB có CHECK cho cả hai (D51). Lưu xong gọi `INotificationService` (thẻ `[KT]` của Giang) gửi phụ huynh của trẻ, không gửi Y tế (D39 mục 6) |
 | [FR-HEALTH-02] Theo dõi chiều cao | AC-HEALTH-02, AC-HEALTH-07 | Ít nhất 1 trong 2 giá trị cao/nặng. Miền hợp lệ: cao 0–200 cm (D51) |
 | [FR-HEALTH-03] Theo dõi cân nặng | AC-HEALTH-03 | Chung bảng `growth_measurements`. Miền hợp lệ: nặng 0–100 kg (D51) |
@@ -152,11 +182,22 @@ endpoint khác không cần (D54).
 | [FR-MEDIA-01] Chia sẻ ảnh hoạt động theo lớp | AC-MEDIA-01 | Chỉ ảnh, không video (D22). Cùng giới hạn upload. Lưu xong gọi `INotificationService` (thẻ `[KT]` của Giang) gửi phụ huynh của các trẻ trong lớp (D39 mục 6) |
 | [FR-MEDIA-02] API phụ huynh xem ảnh hoạt động | AC-MEDIA-02, AC-SEC-12 | Lọc **chỉ con mình** qua `child_guardians` → `class_id`; lớp khác → **404**. **Không trả `file_reference` thô** — trả URL ký hạn 60 phút sau khi kiểm phạm vi (D53) |
 
-### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin (**17 thẻ**)
+#### Kiểm thử
+
+| Thẻ | Ghi chú |
+| :---- | :---- |
+| **[Test] Kiểm thử 5 tiêu chí phi chức năng** | **Làm được sớm.** AC-NFR-01 tới AC-NFR-05 — test được ngay trên phần Auth hiện có |
+| **[Test] Kiểm thử tiêu chí bảo mật** | AC-AUTH-08 và AC-SEC-11..15. Gồm: dùng lại token sau khi đăng xuất phải ra 401; ghi thẳng DB giá trị sai phải bị CHECK chặn; ghép link ảnh không mở được; hai header bảo mật; 429 khi vượt giới hạn đăng nhập; `security_events` có đủ 8 loại sự kiện |
+| [Test] Kịch bản người dùng — Kế toán/Văn phòng | Chạy song song khi Giang xong từng module và Lead xong giao diện Kế toán. Gồm: liên kết/gỡ liên kết phụ huynh rồi kiểm tra phụ huynh thấy/mất dữ liệu con ngay; Kế toán bấm ghi nhận hai lần cho cùng hóa đơn (chỉ 1 thanh toán), rồi phụ huynh thấy hóa đơn đã thanh toán; phát thông báo nghỉ học |
+| [Test] Kịch bản người dùng — Admin | AC-USER-01 … AC-USER-08, AC-CLASS-01 … AC-CLASS-04, AC-DASH-01 … AC-DASH-06. Chờ Giang (FR-USER, FR-CLASS, giao diện Admin, dashboard). Gồm: tạo, vô hiệu hóa, đặt lại mật khẩu tài khoản; đổi vai trò; Admin tự vô hiệu hóa hay tự đổi vai trò → **409**; xếp trẻ sai nhóm tuổi bị từ chối; dashboard chỉ có số liệu tổng hợp |
+
+### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, giao diện Admin, dashboard (**24 thẻ**)
+
+#### Backend
 
 | Thẻ | AC liên quan | Ghi chú |
 | :---- | :---- | :---- |
-| **[KT] Bổ sung `fullName` vào `GET /api/auth/me`** | — | **Làm sớm.** Hiện FE hiển thị tên rỗng sau khi reload — chặn phần header của mọi màn hình, cả Tiền lẫn Trang đều chờ |
+| **[KT] Bổ sung `fullName` vào `GET /api/auth/me`** | — | **Làm sớm.** Hiện FE hiển thị tên rỗng sau khi reload — chặn phần header của mọi màn hình, cả Kiệt lẫn Lead đều chờ |
 | [FR-USER-01] Quản lý tài khoản | AC-USER-01, AC-USER-03, AC-USER-08, AC-SEC-15 | Admin tự nhập mật khẩu khi tạo (D20). Chỉ **vô hiệu hóa**, không xóa cứng (D39). Vô hiệu hóa và đặt lại mật khẩu đều phải **tăng `token_version`** và ghi `security_events` (D48, D50). Không vô hiệu hóa chính mình; đếm lại số Admin đang hoạt động trong cùng transaction, về 0 → **409** (D39 mục 7) |
 | [FR-USER-02] Quản lý vai trò/phân quyền | AC-USER-02, AC-USER-08, AC-SEC-15 | Phạm vi = **chỉ đổi vai trò** của một user trong 5 vai trò cố định. Đổi vai trò phải **tăng `token_version`** và ghi `role_changed` (D48, D50). Không đổi vai trò chính mình; không hạ Admin đang hoạt động cuối cùng → **409** (D39 mục 7) |
 | [FR-CLASS-01] Quản lý lớp theo độ tuổi | AC-CLASS-01, AC-CLASS-02 | 3 lớp cố định — 36–48 / 48–60 / 60–72 tháng (D39) |
@@ -167,14 +208,26 @@ endpoint khác không cần (D54).
 | [FR-TEACHER-01] Hồ sơ giáo viên | AC-TEACHER-01 | Quan hệ 1:1 với `users` |
 | [FR-TUITION-01] Quản lý biểu phí | AC-TUITION-01 | **1 mức phí chung toàn trường** (D39) |
 | [FR-TUITION-02] Quản lý hóa đơn | AC-TUITION-02, AC-TUITION-13 | `status` chỉ `unpaid`/`paid`; hóa đơn mới luôn `unpaid` do server đặt (BR-TUITION-09). Sửa hóa đơn `paid` → **409** (BR-TUITION-12). Thêm `Invoice.Description` + configuration + migration cột `invoices.description` text not null (bảng đang trống) — Lead duyệt trước khi chạy. Số tiền và mô tả lấy mặc định từ biểu phí rồi chép vào hóa đơn, Kế toán ghi kỳ thu vào mô tả (D39 mục 4). Tạo xong gọi `INotificationService` gửi phụ huynh của trẻ (D39 mục 6) |
-| [FR-TUITION-03] Báo cáo doanh thu | AC-TUITION-03 | Là nguồn dữ liệu cho Dashboard của Tiên — **ưu tiên làm sớm** |
+| [FR-TUITION-03] Báo cáo doanh thu | AC-TUITION-03 | Là nguồn dữ liệu cho dashboard doanh thu (FR-DASH-04) — **ưu tiên làm sớm** |
 | [FR-TUITION-05] API phụ huynh xem hóa đơn | AC-TUITION-05, AC-TUITION-07 | Lọc **chỉ con mình** qua `child_guardians`; hóa đơn trẻ khác → **404** |
 | [FR-TUITION-06] API ghi nhận thanh toán + migration `payments` | AC-TUITION-06, AC-TUITION-08, AC-TUITION-09, AC-TUITION-10, AC-TUITION-11, AC-TUITION-14, AC-TUITION-15, AC-TUITION-16, AC-SEC-15 | Migration: `payments` thêm `payment_method` (CHECK 2 giá trị `Cash`/`BankTransfer`, hằng số `PaymentMethods`) và `recorded_by_user_id` (FK RESTRICT); bản ghi thử nghiệm cũ gán `Cash` — Lead duyệt trước khi chạy. Giữ `external_reference` làm mã giao dịch ngân hàng và sửa chú thích của `Payment.ExternalReference` cho khớp. API chỉ Kế toán, là đường duy nhất để hóa đơn sang `paid` (D21): `Cash` hoặc `BankTransfer` (mã giao dịch bắt buộc, ≤ 100 ký tự). Hóa đơn không tồn tại → **404**, đã `paid` → **409**. Cập nhật có điều kiện `WHERE status='unpaid'` và tạo `payments` trong cùng transaction để bấm hai lần chỉ tạo một bản ghi (D44). Số tiền, thời điểm, người ghi nhận do server đặt. Ghi `invoice_marked_paid` (D50) |
 | [FR-MENU-01, FR-MENU-02] Thực đơn tuần: quản lý + API phụ huynh xem | AC-MENU-01, AC-MENU-02, AC-MENU-03 | Unique (`weekly_menu_id`,`day_of_week`). Chỉ Kế toán tạo/sửa; phụ huynh **chỉ đọc**, không lọc theo trẻ vì thực đơn là dữ liệu toàn trường |
 | [FR-NOTI-01, FR-NOTI-02] API thông báo | AC-NOTI-01, AC-NOTI-02, AC-NOTI-03, AC-NOTI-04, AC-NOTI-05 | Chỉ in-app, không cột `is_read` (D25). Thông báo do `INotificationService` ghi (thẻ `[KT]` cùng nhánh, D39 mục 6). Phụ huynh và Y tế dùng chung API xem thông báo của chính mình; vai trò khác → **403**. Sự cố gửi thêm cho mọi tài khoản Y tế `is_active = true`, nội dung không ghi lớp; sức khỏe nhanh thì không gửi Y tế |
 | [FR-NOTI-03] API phát thông báo nghỉ học | AC-NOTI-06, AC-NOTI-07 | Chỉ Kế toán. Nội dung bắt buộc, ≤ 500 ký tự. Tạo một thông báo cho mỗi tài khoản vai trò Phụ huynh `is_active = true`, `message` = tiền tố "Nhà trường thông báo nghỉ học: " + nội dung (D25), ghi qua `INotificationService`. Không có API sửa hay thu hồi |
 
-### 🟡 Tiền — Frontend Giáo viên + Y tế (**11 thẻ**)
+#### Giao diện Admin, dashboard, kiểm thử
+
+| Thẻ | Ghi chú |
+| :---- | :---- |
+| **[FE] Layout + menu điều hướng cho vai trò Admin** | **Không phụ thuộc ai — làm ngay.** Nhóm route `(admin)/`, dùng chung cho dashboard và các màn hình quản lý. Menu phải có nút **Đăng xuất** gọi `POST /api/auth/logout` **trước khi** xóa Context và `localStorage` (D48) |
+| [FE][FR-USER-01/02] Giao diện quản lý tài khoản + đổi vai trò | Chờ backend FR-USER-01, FR-USER-02. Tạo tài khoản bắt buộc chọn 1 trong 5 vai trò, không có giá trị chọn sẵn (D43 mục 5). Danh sách không bao giờ hiện mật khẩu. Ẩn nút vô hiệu hóa và đổi vai trò trên chính tài khoản đang đăng nhập — backend vẫn chặn (409, D39 mục 7). Vô hiệu hóa, đổi vai trò, đặt lại mật khẩu đều có hộp thoại xác nhận |
+| [FE][FR-CLASS-01] Giao diện xếp trẻ vào lớp + gán giáo viên chủ nhiệm | Chờ backend FR-CLASS-01. 3 lớp cố định, không có nút tạo lớp (D39 mục 3). Danh sách trẻ chỉ hiện họ tên, ngày sinh, lớp hiện tại (D45). Xếp sai nhóm tuổi thì hiện nguyên message từ backend |
+| [FR-DASH-01/02] Dashboard tổng quan + thống kê số trẻ | Cần FR-STU-01. Tổng số trẻ + tách theo 3 lớp |
+| [FR-DASH-03] Thống kê điểm danh | Chờ Đức xong FR-ATT-01. Tỷ lệ có mặt **theo tháng hiện tại**, tách theo lớp. Nhớ lọc `status = 'Present'` (xem ghi chú `check_in_time` ở D23) |
+| [FR-DASH-04] Thống kê doanh thu + [FR-TUITION-04] Xuất Excel/PDF | Chờ FR-TUITION-03. Tổng thu **tháng hiện tại** + số hóa đơn chưa thanh toán. Xuất file **chỉ cho báo cáo doanh thu** |
+| [Test] Kịch bản người dùng — Giáo viên | Chạy song song khi Đức xong từng module và Kiệt xong giao diện Giáo viên (D31). Với đón trả: khớp người chính, khớp người dự phòng, không khớp nhưng gọi xác nhận được, không ai xác nhận (không có bản ghi), trẻ chưa có người đón chính (409) |
+
+### 🟡 Kiệt — Giao diện Giáo viên + Y tế + Phụ huynh (**19 thẻ**)
 
 | Thẻ | Phụ thuộc |
 | :---- | :---- |
@@ -189,18 +242,8 @@ endpoint khác không cần (D54).
 | [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | Chờ Đức |
 | [FE][FR-HEALTH-07] Đánh dấu lưu ý sức khỏe trong danh sách lớp của giáo viên | Chờ Đức (FR-HEALTH-07). Trẻ có lưu ý phải **nổi bật** (biểu tượng hoặc màu) ngay trên màn hình điểm danh; bấm vào xem nội dung. Giáo viên chỉ xem, không có nút sửa |
 | [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | Chờ Đức (lưu ý) và Giang (thông báo). Ô văn bản tối đa 1000 ký tự, có đếm ký tự, cho phép xóa trắng. Thông báo sự cố mở sang lịch sử của trẻ (FR-HEALTH-04) |
-
-### 🔴 Trang — Frontend Kế toán/Văn phòng + Phụ huynh (**13 thẻ**)
-
-| Thẻ | Phụ thuộc |
-| :---- | :---- |
 | **[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh** | **Không phụ thuộc ai — làm ngay.** Menu phải có nút **Đăng xuất** gọi `POST /api/auth/logout` **trước khi** xóa Context và `localStorage` (D48) |
-| **[FE] Bộ component dùng chung: bảng, form, phân trang, hộp thoại xác nhận** | **Không phụ thuộc ai — làm ngay.** Cả Tiền cũng dùng lại |
-| [FE][FR-STU-01/02] Giao diện hồ sơ trẻ + liên kết phụ huynh | Chờ Giang. 3 trường họ tên, ngày sinh, ngày nhập học; **không** có ô lưu ý sức khỏe (của Y tế). Khung "Phụ huynh": tìm tài khoản theo họ tên/email, hiện họ tên + email để đối chiếu trước khi lưu; nút gỡ liên kết có hộp thoại xác nhận |
-| [FE][FR-TEACHER-01] Giao diện hồ sơ giáo viên | Chờ Giang |
-| [FE][FR-TUITION-01/02/06] Giao diện học phí + hóa đơn + ghi nhận thanh toán | Chờ Giang. Biểu phí chỉ 1 mức chung. Hóa đơn `paid` không có nút sửa. Nút "Ghi nhận đã thu" cho hóa đơn `unpaid`: chọn tiền mặt/chuyển khoản (ô mã giao dịch khi chuyển khoản), rồi hộp thoại xác nhận lại hóa đơn, số tiền, hình thức — ghi nhận không hủy được |
-| [FE][FR-NOTI-03] Kế toán phát thông báo nghỉ học | Chờ Giang. Ô nội dung ≤ 500 ký tự có đếm ký tự; hộp thoại xác nhận trước khi gửi vì không thu hồi được |
-| [FE][FR-MENU-01] Giao diện thực đơn tuần cho Kế toán (tạo/sửa) | Chờ Giang |
+| **[FE] Bộ component dùng chung: bảng, form, phân trang, hộp thoại xác nhận** | **Không phụ thuộc ai — làm ngay.** Lead và Giang cũng dùng lại |
 | [FE][FR-MENU-02] Giao diện thực đơn tuần cho phụ huynh (chỉ đọc) | Chờ Giang |
 | [FE][FR-ATT-02] Phụ huynh xem lịch sử điểm danh | Chờ **Đức** (FR-ATT-02) |
 | [FE][FR-MEDIA-02] Phụ huynh xem ảnh hoạt động | Chờ **Đức** (FR-MEDIA-02). Ảnh hiển thị bằng URL xin từ API, hạn 60 phút — hết hạn thì xin lại, **không** cache URL (D53) |
@@ -208,59 +251,41 @@ endpoint khác không cần (D54).
 | [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | Chờ Giang. Hiện trạng thái chưa thanh toán / đã thanh toán bằng tiếng Việt. **Không** có nút thanh toán — phụ huynh nộp tiền trực tiếp cho nhà trường, Kế toán ghi nhận (D21) |
 | [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | Chờ Đức (người đón) và Giang (thông báo). Hai khung: người đón chính (bắt buộc) và người dự phòng (tùy chọn, chỉ mở khi đã có người chính). Mỗi khung đủ họ tên, mối liên hệ, SĐT, CCCD, 1 ảnh khuôn mặt, và **ô xác nhận đồng ý** chưa đánh dấu sẵn, dùng đúng câu chữ ở D24; nút Lưu chỉ bật khi đã đánh dấu. Kiểm tra định dạng và ảnh ≤ 5 MB ngay ở FE. Người chính không có nút xóa |
 
-### 🟣 Tiên — Tester + Dashboard + Giao diện Admin (**12 thẻ**)
-
-| Thẻ | Ghi chú |
-| :---- | :---- |
-| **[Test] Dựng Postman Collection dùng chung** | **Làm ngay, không phụ thuộc ai.** Bắt đầu từ 2 request Auth đã chạy được |
-| **[Test] Kiểm thử 5 tiêu chí phi chức năng** | **Làm được sớm.** AC-NFR-01 tới AC-NFR-05 — test được ngay trên phần Auth hiện có |
-| **[Test] Kiểm thử tiêu chí bảo mật** | AC-AUTH-08 và AC-SEC-11..15. Gồm: dùng lại token sau khi đăng xuất phải ra 401; ghi thẳng DB giá trị sai phải bị CHECK chặn; ghép link ảnh không mở được; hai header bảo mật; 429 khi vượt giới hạn đăng nhập; `security_events` có đủ 8 loại sự kiện |
-| [Test] Kịch bản người dùng — Giáo viên | Chạy song song khi Đức xong từng module (D31). Với đón trả: khớp người chính, khớp người dự phòng, không khớp nhưng gọi xác nhận được, không ai xác nhận (không có bản ghi), trẻ chưa có người đón chính (409) |
-| [Test] Kịch bản người dùng — Kế toán/Văn phòng | Chạy song song khi Giang xong từng module. Gồm: liên kết/gỡ liên kết phụ huynh rồi kiểm tra phụ huynh thấy/mất dữ liệu con ngay; Kế toán bấm ghi nhận hai lần cho cùng hóa đơn (chỉ 1 thanh toán), rồi phụ huynh thấy hóa đơn đã thanh toán; phát thông báo nghỉ học |
-| [Test] Kịch bản người dùng — Y tế / Phụ huynh | Chạy song song. Kịch bản Admin do Lead chạy. Nhớ test cả 3 luồng phụ huynh xem trẻ khác → phải ra **404**. Với lưu ý sức khỏe: Kế toán không thấy, giáo viên lớp khác ra **404**, chỉ Y tế sửa được; tạo sự cố thì Y tế đang hoạt động nhận thông báo, Y tế bị vô hiệu hóa thì không |
-| [FR-DASH-01/02] Dashboard tổng quan + thống kê số trẻ | Chờ Giang xong FR-STU-01. Tổng số trẻ + tách theo 3 lớp |
-| [FR-DASH-03] Thống kê điểm danh | Chờ Đức xong FR-ATT-01. Tỷ lệ có mặt **theo tháng hiện tại**, tách theo lớp. Nhớ lọc `status = 'Present'` (xem ghi chú `check_in_time` ở D23) |
-| **[FE] Layout + menu điều hướng cho vai trò Admin** | **Không phụ thuộc ai — làm ngay.** Nhóm route `(admin)/`, dùng chung cho dashboard và các màn hình quản lý. Menu phải có nút **Đăng xuất** gọi `POST /api/auth/logout` **trước khi** xóa Context và `localStorage` (D48) |
-| [FE][FR-USER-01/02] Giao diện quản lý tài khoản + đổi vai trò | Chờ Giang (FR-USER-01, FR-USER-02). Tạo tài khoản bắt buộc chọn 1 trong 5 vai trò, không có giá trị chọn sẵn (D43 mục 5). Danh sách không bao giờ hiện mật khẩu. Ẩn nút vô hiệu hóa và đổi vai trò trên chính tài khoản đang đăng nhập — backend vẫn chặn (409, D39 mục 7). Vô hiệu hóa, đổi vai trò, đặt lại mật khẩu đều có hộp thoại xác nhận |
-| [FE][FR-CLASS-01] Giao diện xếp trẻ vào lớp + gán giáo viên chủ nhiệm | Chờ Giang (FR-CLASS-01). 3 lớp cố định, không có nút tạo lớp (D39 mục 3). Danh sách trẻ chỉ hiện họ tên, ngày sinh, lớp hiện tại (D45). Xếp sai nhóm tuổi thì hiện nguyên message từ backend |
-| [FR-DASH-04] Thống kê doanh thu + [FR-TUITION-04] Xuất Excel/PDF | Chờ Giang xong FR-TUITION-03. Tổng thu **tháng hiện tại** + số hóa đơn chưa thanh toán. Xuất file **chỉ cho báo cáo doanh thu** |
-
 ---
 
 ## 5. Tổng số thẻ
 
-| Người | Số thẻ | Bắt đầu được ngay | Chờ người khác |
+| Người | Số thẻ | Backend dùng chung | Riêng repo này |
 | :---- | ----: | ----: | ----: |
-| Lead ⚫ | 9 | 6 | 3 |
-| Đức 🔵 | 21 | 16 | 5 |
-| Giang 🟢 | 17 | 17 | 0 |
-| Tiền 🟡 | 11 | 3 | 8 |
-| Trang 🔴 | 13 | 2 | 11 |
-| Tiên 🟣 | 12 | 4 | 8 |
-| **Tổng** | **83** | **48** | **35** |
+| Lead 🔴 | 15 | 7 | 8 |
+| Đức 🔵 | 25 | 21 | 4 |
+| Giang 🟢 | 24 | 17 | 7 |
+| Kiệt 🟡 | 19 | 0 | 19 |
+| **Tổng** | **83** | **45** | **38** |
 
-Lead có 3 thẻ `[Done]`, 2 thẻ chờ `[KT] Migration bảo mật gộp`, 1 thẻ kiểm thử chờ giao diện Admin của Tiên. Đức có 5 thẻ chờ
-Giang: hai thẻ lưu ý sức khỏe chờ cột `children.health_notes`; FR-HEALTH-01, FR-INCIDENT-01 và
-FR-MEDIA-01 chờ `INotificationService`.
+Thẻ backend dùng chung đi theo tiến độ của repo `Project-SE347` (§3.4). Việc riêng của repo này
+tập trung ở giao diện và kiểm thử: Kiệt 19 thẻ giao diện; Lead 5 thẻ giao diện Kế toán, thẻ bucket
+Storage và 2 thẻ kiểm thử; Giang 3 thẻ giao diện Admin, 3 thẻ dashboard và 1 thẻ kiểm thử; Đức 4
+thẻ kiểm thử.
 
 ---
 
 ## 6. Ba vấn đề về tiến độ cần chú ý
 
-**1. Hai bạn Frontend có rất ít thẻ khởi động.** Tiền có 3 thẻ, Trang có 2 thẻ làm được ngay,
-phần còn lại chờ backend. Nếu hết các thẻ đó mà backend chưa xong, cho họ làm trước giao diện
-tĩnh với dữ liệu giả rồi nối API sau, đừng để ngồi không.
+**1. Giao diện chờ backend đồng bộ.** Kiệt có 5 thẻ làm được ngay (hai layout, trang đăng nhập,
+khôi phục phiên, bộ component dùng chung), phần còn lại chờ backend đã vào repo này. Lead đồng bộ
+ngay sau mỗi PR backend merge bên `Project-SE347`, đừng dồn nhiều tuần. Hết thẻ khởi động mà
+backend chưa có thì làm giao diện với dữ liệu giả rồi nối API sau, đừng để ngồi không.
 
-**2. Ba API phía phụ huynh dễ bị bỏ sót.** FR-ATT-02, FR-MEDIA-02 (Đức) và FR-TUITION-05
-(Giang) là thẻ backend tương ứng với các màn hình phụ huynh của Trang — thiếu chúng thì Trang
-bị chặn.
+**2. Kiệt có nhiều thẻ giao diện nhất.** 19 thẻ, phần lớn dồn vào lúc backend Giáo viên, Y tế và
+Phụ huynh xong. Giang review PR của Kiệt sớm để Kiệt không bị kẹt nhiều PR cùng lúc; ba API phía
+phụ huynh FR-ATT-02, FR-MEDIA-02 (Đức) và FR-TUITION-05 (Giang) cần được đồng bộ sớm vì các màn
+hình phụ huynh của Kiệt chờ chúng.
 
-**3. Sáu thẻ kỹ thuật phải làm trước.** `[KT] Migration bảo mật gộp` chặn 2 thẻ khác của Lead;
-`[KT] Đặt bucket Storage private` chặn `IFileStorageService` của Đức, mà thẻ này lại chặn
-FR-INCIDENT-02, FR-MEDIA-01 và FR-PICKUP-03; `[KT] Thêm cột children.health_notes` của Giang
-chặn FR-HEALTH-06 và FR-HEALTH-07 của Đức; `[KT] Migration người đón` của Đức chặn cả 3 thẻ
-FR-PICKUP; `[KT] Dựng INotificationService dùng chung` của Giang chặn FR-HEALTH-01, FR-INCIDENT-01
-và FR-MEDIA-01 của Đức. Đừng nhảy cóc.
+**3. Bucket Storage phải đặt trước khi đồng bộ chức năng ảnh.** `[KT] Đặt bucket Storage sang
+private` là cấu hình trên Supabase của repo này. Chưa làm thẻ này thì `IFileStorageService` đồng
+bộ sang vẫn không chạy được, kéo theo FR-INCIDENT-02, FR-MEDIA-01 và FR-PICKUP-03. Thứ tự các thẻ
+`[KT]` backend còn lại theo tài liệu của repo `Project-SE347`.
 
 ---
 
@@ -272,17 +297,15 @@ Cách một thẻ đi qua các cột trong một vòng làm việc, kèm lệnh 
 - **Thẻ chỉ được kéo sang "Chờ Review"** khi đã đủ checklist Definition of Done ở
   `onboarding-guide.md` §7.1.
 - **Thứ tự ưu tiên theo số người đang chờ:**
-  1. `[KT] Migration bảo mật gộp` (Lead) — chặn 2 thẻ bảo mật
-  2. `[KT] Đặt bucket Storage private` (Lead) — chặn `IFileStorageService` và 3 thẻ ảnh
-  3. `[KT] fullName vào /api/auth/me` (Giang) — Tiền và Trang đều chờ
-  4. `[KT] IFileStorageService` (Đức) — chặn FR-INCIDENT-02, FR-MEDIA-01 và FR-PICKUP-03
-  5. `[KT] INotificationService` (Giang) — chặn 3 thẻ của Đức, sớm nhất FR-HEALTH-01 hạn 09/10
-  6. FR-ATT-01 (Đức) — Tiền và Tiên chờ
-  7. FR-STU-01 (Giang) — Trang và Tiên chờ
-  8. `[KT] Thêm cột children.health_notes` (Giang) — 2 thẻ của Đức chờ, kéo theo 2 thẻ của Tiền
-  9. `[KT] Migration người đón` (Đức) — chặn 3 thẻ FR-PICKUP, kéo theo 2 thẻ giao diện của Tiền và Trang
-  10. FR-TUITION-03 (Giang) — Tiên chờ
-- **Migration trên DB dùng chung phải được Lead duyệt trước khi chạy** (guide §6). Hiện có
+  1. `[KT] Đặt bucket Storage private` (Lead) — chức năng ảnh đồng bộ sang cần nó
+  2. `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh` và `[FE] Bộ component dùng
+     chung` (Kiệt) — giao diện Kế toán của Lead chờ
+  3. `[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế` (Kiệt) — mọi màn hình Giáo viên,
+     Y tế chờ
+  4. `[FE] Layout + menu điều hướng cho vai trò Admin` (Giang) — dashboard và màn hình Admin chờ
+  5. Đồng bộ FR-ATT-01, FR-STU-01/02 và FR-TUITION-03 sớm — giao diện và dashboard chờ nhiều nhất
+- **Migration trên DB dùng chung phải được Lead duyệt trước khi chạy** (guide §6). Migration đến
+  qua PR đồng bộ; Lead chạy lên database của repo này sau khi PR đó merge. Hiện có
   **sáu** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
   thêm cột `children.health_notes` (thẻ `[KT]` của Giang), migration người đón (thẻ `[KT]`
   của Đức), thêm cột `invoices.description` (thẻ FR-TUITION-02 của Giang), và migration `payments`

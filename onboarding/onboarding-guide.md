@@ -16,13 +16,14 @@ Nếu bất kỳ dòng nào dưới đây chưa được tick, **báo Lead trư�
 lãng phí thời gian:
 
 - [x] ~~Toàn bộ `backend/` và `frontend/` đã push lên nhánh `develop` của repo nhóm~~ — **đã xong**.
-- [x] Mọi thành viên đã được mời vào repo tài liệu private `Project-SE347-docs` (thư mục `docs/`, gồm cả `DECISIONS.md`) — tài liệu **không** nằm trong repo mã nguồn.
+- [x] Mọi thành viên đã được mời vào repo tài liệu private `Project-SE310-docs` (thư mục `docs/`, gồm cả `DECISIONS.md`) — tài liệu **không** nằm trong repo mã nguồn.
 - [x] ~~CORS đã bật trong `Program.cs`~~ — **đã xong**, xem 4.1.
 - [x] ~~Rate limit `/api/auth/login`~~ — **đã xong**, xem 5.6.
 - [x] ~~Viết `docs/api/api-conventions.md`~~ — **đã xong**.
 - [x] ~~Dọn rác `dotnet new`~~ — **đã xong**, xem 2.1.
 - [x] Dự án `frontend/` đã được khởi tạo và push (xem 4.0).
-- [x] Connection string + JWT Key đã gửi riêng cho từng thành viên qua chat cá nhân
+- [ ] Database đã chạy đủ migration hiện có (mục 6).
+- [ ] Connection string + JWT Key đã gửi riêng cho từng thành viên qua chat cá nhân
       (**không nằm trong file này, không commit vào repo**).
 
 ---
@@ -84,11 +85,11 @@ bấm gửi được ngay.
 ### 3.1 Clone repo
 
 ```bash
-git clone https://github.com/nvvinh-dev/Project-SE347.git
+git clone https://github.com/nvvinh-dev/Project-SE310.git
 ```
 
 ```bash
-cd Project-SE347
+cd Project-SE310
 ```
 
 ```bash
@@ -99,19 +100,16 @@ git checkout develop
 git pull
 ```
 
-Tài liệu (thư mục `docs/`, gồm cả `DECISIONS.md`) nằm ở repo private riêng `Project-SE347-docs`.
+Tài liệu (thư mục `docs/`, gồm cả `DECISIONS.md`) nằm ở repo private riêng `Project-SE310-docs`.
 Clone nó vào thư mục `docs/` ngay trong thư mục dự án:
 
 ```bash
-git clone https://github.com/nvvinh-dev/Project-SE347-docs.git docs
+git clone https://github.com/nvvinh-dev/Project-SE310-docs.git docs
 ```
 
 Repo mã nguồn đã bỏ qua thư mục `docs/`, nên hai repo không ảnh hưởng nhau. Khi Lead báo có cập
 nhật tài liệu, chạy `git -C docs pull` ở thư mục dự án. Repo tài liệu chỉ Lead sửa: bạn chỉ pull,
 không commit hay push vào đó.
-
-> ⚠️ Repo của nhóm là `github.com/nvvinh-dev/Project-SE347`. Máy bạn còn bản clone của repo cũ
-> `Kindergarten_Management_System`? Bỏ bản đó, clone repo mới — xem 7.2.
 
 Sau bước này, `ls backend` phải thấy 4 thư mục `NhaTre.*`. **Nếu `backend` trống hoặc không
 tồn tại → dừng lại, báo Lead** (mục 0).
@@ -176,9 +174,8 @@ Trả về `success: true` kèm `token` là bạn đã sẵn sàng code.
 phải → dán token vừa lấy được vào (**không** gõ chữ `Bearer` phía trước, Swagger tự thêm) →
 bấm Authorize → Close. Từ đó mọi lần "Try it out" đều tự đính token.
 
-Postman vẫn là công cụ test chính thức của nhóm (D30) — xem
-[`docs/testing/huong-dan-test-hien-tai.md`](../testing/huong-dan-test-hien-tai.md) để biết cách
-test trực quan đầy đủ.
+Postman vẫn là công cụ test chính thức của nhóm (D30). Collection dùng chung nằm ở
+`docs/testing/NhaTre.postman_collection.json` — mở Postman, chọn **Import** rồi chọn file này.
 
 ### 3.6 Lỗi hay gặp ngày đầu
 
@@ -203,11 +200,11 @@ và `AuthProvider` — đã test thật, gọi được API backend, đăng nh�
 frontend chỉ cần clone về, **không ai tự chạy `create-next-app`**.
 
 ```bash
-git clone https://github.com/nvvinh-dev/Project-SE347.git
+git clone https://github.com/nvvinh-dev/Project-SE310.git
 ```
 
 ```bash
-cd Project-SE347/frontend
+cd Project-SE310/frontend
 ```
 
 ```bash
@@ -274,11 +271,11 @@ frontend/
 
 | Route Group | Của ai | Ví dụ trang đầu tiên |
 | :---- | :---- | :---- |
-| `(teacher)/` | Tiền | `(teacher)/attendance/page.tsx` |
-| `(accountant)/` | Trang | `(accountant)/invoices/page.tsx` |
-| `(medical)/` | Tiền | `(medical)/health/page.tsx` |
-| `(parent)/` | Trang | `(parent)/my-children/page.tsx` |
-| `(admin)/` | Tiên | `(admin)/dashboard/page.tsx`, `(admin)/users/page.tsx`, `(admin)/classes/page.tsx` |
+| `(teacher)/` | Kiệt | `(teacher)/attendance/page.tsx` |
+| `(accountant)/` | Vinh | `(accountant)/invoices/page.tsx` |
+| `(medical)/` | Kiệt | `(medical)/health/page.tsx` |
+| `(parent)/` | Kiệt | `(parent)/my-children/page.tsx` |
+| `(admin)/` | Giang | `(admin)/dashboard/page.tsx`, `(admin)/users/page.tsx`, `(admin)/classes/page.tsx` |
 
 Component dùng chung cho nhiều vai trò thì đặt trong `src/components/` — ai cần trước thì tạo
 thư mục đó.
@@ -377,7 +374,7 @@ reload nhờ hạn dùng được lưu kèm trong `localStorage` — bạn khôn
 > ⚠️ **Giới hạn đã biết**: sau khi reload trang, `user.fullName` hiện vẫn rỗng (`""`).
 > `GET /api/auth/me` đã trả `fullName` (backend đọc lại từ DB vì JWT không chứa PII — D20),
 > nhưng `AuthContext.tsx` chưa đọc trường này khi khôi phục phiên. Việc này thuộc thẻ
-> `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên` của Tiền.
+> `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên` của Kiệt.
 
 ### 4.0.4 `src/app/providers.tsx` — nơi gắn provider toàn cục
 
@@ -644,14 +641,15 @@ Lead, vì đây là con số đã chốt ở D20 và D54.
 Cả nhóm **kết nối vào đúng 1 database Supabase duy nhất**. Không có DB riêng cho từng máy.
 Hệ quả:
 
-- ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`) khi chưa hỏi Lead. Database
-  hiện có mọi bảng của `database-design.md` trừ `security_events`; phần còn thiếu (bảng
-  `security_events`, cột `users.token_version`, cột người đón, `invoices.description`, cột
-  `payments.payment_method`…) được thêm qua bốn migration chưa chạy trong danh sách đã duyệt ở
-  `trello-board.md` §7.
+- ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`). Migration chỉ vào repo này
+  qua PR đồng bộ backend (`team-workflow.md` §3.4); Lead chạy migration lên database sau khi PR
+  đó merge. Database hiện có mọi bảng của `database-design.md` trừ `security_events`; phần còn
+  thiếu (bảng `security_events`, cột `users.token_version`, cột người đón, `invoices.description`,
+  cột `payments.payment_method`…) được thêm qua bốn migration chưa chạy trong danh sách đã duyệt
+  ở `trello-board.md` §7.
   Thấy thiếu cột ngoài danh sách đó là dấu hiệu cần bàn lại thiết kế, không phải tự thêm.
 - ⛔ **Tuyệt đối không** chạy `dotnet ef database drop`, không `database update` về migration
-  cũ, không xóa bảng bằng tay trên Supabase Studio. Một lệnh sai làm mất dữ liệu của cả 5
+  cũ, không xóa bảng bằng tay trên Supabase Studio. Một lệnh sai làm mất dữ liệu của cả 3
   người còn lại.
 - ⚠️ Dữ liệu test bạn tạo ra, người khác **cũng nhìn thấy**. Đặt tên dễ nhận biết
   (VD: `Bé Test Đức 01`) và tự dọn khi xong.
@@ -669,14 +667,13 @@ Quy trình đầy đủ từng bước, từ lúc nhận thẻ Trello tới khi 
 - `main` chỉ nhận merge từ `develop` khi có bản ổn định, **do Lead quyết định thời điểm**.
   Không ai tự mở PR vào `main`.
 - Mỗi nhóm thẻ làm trên một nhánh riêng, **mỗi nhánh chỉ một người làm**. Bảng ghép từng thẻ
-  vào nhánh nằm ở `team-workflow.md` §3.1. 17 nhánh đã có sẵn trên remote, **tất cả đều xuất phát
-  từ cùng một gốc với `develop`** nên merge/PR chạy bình thường:
-  - Backend: `feature/auth`, `feature/user`, `feature/student`, `feature/teacher`,
-    `feature/class`, `feature/attendance`, `feature/health`, `feature/media`, `feature/tuition`,
-    `feature/menu`, `feature/notification`.
+  vào nhánh nằm ở `team-workflow.md` §3.1. 6 nhánh đã có sẵn trên remote, **tất cả đều tạo từ
+  `develop`** nên merge/PR chạy bình thường:
   - Frontend, chia theo vai trò: `feature/fe-teacher`, `feature/fe-medical`,
     `feature/fe-accounting`, `feature/fe-parent`, `feature/fe-admin`.
   - Dashboard (cả backend lẫn giao diện): `feature/dashboard`.
+- Backend (trừ dashboard) **không code trực tiếp trên repo này**: code làm ở repo `Project-SE347`
+  rồi vào `develop` qua PR đồng bộ do Lead mở (`team-workflow.md` §3.4).
 
 Vòng làm việc chuẩn cho mỗi module:
 
@@ -685,26 +682,24 @@ git checkout develop && git pull
 ```
 
 ```bash
-git checkout feature/attendance && git merge develop
+git checkout feature/fe-teacher && git merge develop
 ```
 
 ```bash
-git push origin feature/attendance
+git push origin feature/fe-teacher
 ```
 
 Sau đó mở Pull Request vào `develop`. GitHub tự gán người review theo `.github/CODEOWNERS`:
-PR backend do lead tổng `@nvvinh-dev` duyệt, PR frontend do lead frontend `@QuangGiang06` duyệt
-(`team-workflow.md` §6.3).
+PR backend do `@nvvinh-dev` hoặc `@broccoli2609` duyệt, PR frontend do `@QuangGiang06` hoặc
+`@Ender-Via` duyệt; không ai tự duyệt PR của mình (`team-workflow.md` §6.3).
 
 **Commit message:** `<loại>: <mô tả ngắn tiếng Việt>` — loại gồm `feat` / `fix` / `refactor` /
 `docs` / `chore`. Ví dụ: `feat: thêm API điểm danh buổi sáng cho giáo viên`.
 
 ### 7.2 Repo của nhóm — chỉ chứa mã nguồn
 
-- Repo là `github.com/nvvinh-dev/Project-SE347`, nhánh làm việc chung là `develop`. Repo cũ
-  `Kindergarten_Management_System` không còn dùng: bản clone của repo cũ không có tổ tiên chung
-  với repo mới, đừng `git pull` hay `git push` từ đó — xóa đi và clone lại theo mục 3.1.
-- Repo **chỉ chứa mã nguồn**. Tài liệu nằm ở repo private riêng `Project-SE347-docs`, clone vào
+- Repo là `github.com/nvvinh-dev/Project-SE310`, nhánh làm việc chung là `develop`.
+- Repo **chỉ chứa mã nguồn**. Tài liệu nằm ở repo private riêng `Project-SE310-docs`, clone vào
   thư mục `docs/` (mục 3.1); `.gitignore` của repo mã nguồn đã chặn `docs/`, file `.docx` và thư
   mục làm việc của Postman — đừng `git add` chúng bằng `-f`. Repo tài liệu chỉ Lead sửa, thành
   viên chỉ `git -C docs pull`.
@@ -731,6 +726,11 @@ Push sớm và push thường xuyên: code chỉ thực sự an toàn khi đã n
 
 ### 8.1 Backend
 
+Backend (trừ dashboard) làm ở repo `Project-SE347` rồi vào repo này qua PR đồng bộ
+(`team-workflow.md` §3.4). Phân công bảng:
+
+- **Lead** — xác thực và bảo mật nền: `users.token_version`, `security_events`, header bảo mật,
+  migration bảo mật gộp
 - **Đức** — Giáo viên + Y tế: `attendances`, `pickups`, `registered_pickup_persons`,
   `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`,
   API đọc/ghi `children.health_notes` (cột do Giang thêm vào entity `Child`)
@@ -740,30 +740,34 @@ Push sớm và push thường xuyên: code chỉ thực sự an toàn khi đã n
 
 ### 8.2 Frontend
 
-- **Tiền** — Giao diện Giáo viên + Y tế
-- **Trang** — Giao diện Kế toán/Văn phòng + Phụ huynh
-- **Tiên** — Giao diện Admin: layout và menu, quản lý tài khoản, đổi vai trò, xếp lớp (xem 8.3)
+- **Kiệt** — Giao diện Giáo viên + Y tế + Phụ huynh; layout và menu của Kế toán/Phụ huynh; trang
+  đăng nhập, khôi phục phiên và bộ component dùng chung
+- **Lead** — Giao diện Kế toán/Văn phòng: hồ sơ trẻ, liên kết phụ huynh, hồ sơ giáo viên, học phí,
+  thực đơn, thông báo nghỉ học
+- **Giang** — Giao diện Admin: layout và menu, quản lý tài khoản, đổi vai trò, xếp lớp (xem 8.3)
 
-### 8.3 Tester + Dashboard + Giao diện Admin
+### 8.3 Dashboard và kiểm thử
 
-- **Tiên** — Kiểm thử toàn hệ thống + toàn bộ vùng Admin:
-  - **Admin Dashboard & thống kê** (FR-DASH-01 → FR-DASH-04): cả backend lẫn frontend.
-  - **Giao diện Admin** — layout và menu của nhóm route `(admin)/`, quản lý tài khoản và đổi
-    vai trò (FR-USER-01/02), xếp trẻ vào lớp và gán giáo viên chủ nhiệm (FR-CLASS-01). Backend
-    của ba chức năng này do Giang làm.
-  - **Xuất báo cáo Excel/PDF** (FR-TUITION-04).
-  - **Kiểm thử theo kịch bản người dùng** (D31): chạy 4 nhóm scenario — Giáo viên, Kế toán/Văn
-    phòng, Y tế, Phụ huynh — đối chiếu với `docs/requirements/acceptance-criteria.md`. Kịch bản
-    Admin do **Lead** chạy, vì giao diện Admin do Tiên làm.
-  - Dựng và duy trì **Postman Collection dùng chung** cho cả nhóm (D30), để 4 bạn kia không
-    phải mỗi người tự gõ lại request.
+- **Giang** — **Admin Dashboard & thống kê** (FR-DASH-01 → FR-DASH-04), cả backend lẫn frontend,
+  làm trên nhánh `feature/dashboard` của repo này; **xuất báo cáo Excel/PDF** (FR-TUITION-04).
+- **Kiểm thử theo kịch bản người dùng** (D31), đối chiếu với
+  `docs/requirements/acceptance-criteria.md`. Người chạy kịch bản không làm giao diện hay backend
+  của vai trò đó:
 
-> ⚠️ Lưu ý tên: **Tiên** (Tester + Dashboard + giao diện Admin) khác với **Tiền** (Frontend Giáo viên + Y tế).
-> Khi gán task trên Trello và ghi mô tả PR, kiểm tra kỹ dấu để không gán nhầm người.
+  | Kịch bản | Người chạy | Giao diện | Backend |
+  | :---- | :---- | :---- | :---- |
+  | Giáo viên | Giang | Kiệt | Đức |
+  | Kế toán/Văn phòng | Đức | Lead | Giang |
+  | Y tế / Phụ huynh | Lead | Kiệt | Đức, Giang |
+  | Admin | Đức | Giang | Giang |
+
+- **Đức** — kiểm thử 5 tiêu chí phi chức năng và tiêu chí bảo mật.
+- **Lead** — dựng và duy trì **Postman Collection dùng chung** (D30) ở
+  `docs/testing/NhaTre.postman_collection.json`, để cả nhóm không phải mỗi người tự gõ lại request.
 
 Dashboard đọc dữ liệu tổng hợp từ **cả hai** phần backend của Đức và Giang, nên phần này chỉ
-bắt đầu được khi các module nguồn đã có endpoint. Trong lúc chờ, ưu tiên làm kiểm thử và
-Postman Collection trước.
+bắt đầu được khi các module nguồn đã có endpoint trong repo này. Trong lúc chờ, Giang làm giao
+diện Admin trước.
 
 ### 8.4 Năm quyết định ảnh hưởng trực tiếp tới việc code
 

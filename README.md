@@ -17,15 +17,22 @@ mới bằng `git -C docs pull`.
 
 ## Cấu trúc
 
-| Thư mục | Nội dung |
+| Đường dẫn | Nội dung |
 | :-- | :-- |
-| `requirements/` | Danh sách yêu cầu chức năng, ma trận vai trò–quyền |
-
-Các thư mục khác (thiết kế database, quy ước API) thêm khi cần.
+| `DECISIONS.md` | Quyết định kỹ thuật `Dxx` mà code và tài liệu trích dẫn |
+| `requirements/` | Yêu cầu chức năng (FR), yêu cầu phi chức năng (NFR), tiêu chí nghiệm thu (AC) |
+| `business/` | Quy tắc nghiệp vụ (BR), use case, vai trò và ma trận quyền |
+| `database/` | Thiết kế database và sơ đồ ERD |
+| `architecture/` | Kiến trúc 4 lớp, xử lý lỗi, log, ranh giới lưu ảnh và thanh toán |
+| `api/` | Quy ước viết API: route, status code, DTO, phân quyền |
+| `onboarding/` | Hướng dẫn cài đặt, quy trình làm việc, cấu trúc board Trello |
+| `testing/` | Postman Collection dùng chung |
 
 ## Quy trình
 
-- Không commit thẳng lên `main`: làm trên một nhánh riêng, mở pull request, Vinh duyệt rồi
-  merge bằng merge commit.
+- Chỉ nhóm trưởng sửa tài liệu; thành viên chỉ `git -C docs pull`. Thấy tài liệu sai hoặc thiếu
+  thông tin để code thì báo nhóm trưởng.
+- Không commit thẳng lên `main`: làm trên một nhánh riêng, mở pull request rồi merge bằng merge
+  commit.
 - Commit theo Conventional Commits, mô tả bằng tiếng Việt, ví dụ `docs: thêm danh sách yêu cầu`.
 - Không ghi secret (connection string, khóa ký JWT, mật khẩu) vào tài liệu.

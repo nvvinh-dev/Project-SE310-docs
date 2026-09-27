@@ -9,20 +9,21 @@ Tài liệu này giả định máy bạn đã build và chạy được dự á
 
 | | Địa chỉ |
 | :---- | :---- |
-| Repo GitHub | https://github.com/nvvinh-dev/Project-SE347 |
-| Board Trello | https://trello.com/b/vjEz8ZFY/kindergartenmanagementsystem |
+| Repo GitHub | https://github.com/nvvinh-dev/Project-SE310 |
+| Board Trello | https://trello.com/b/RSR2sAsG/project-se310 |
 
 Mọi lệnh git trong tài liệu chạy được ở cả PowerShell lẫn Git Bash. Mỗi khối lệnh chỉ có một
 lệnh, gõ lần lượt từng khối.
 
-Nhóm có hai lead:
+Nhóm trưởng và người review:
 
 | Vai trò | GitHub | Phụ trách |
 | :---- | :---- | :---- |
-| Lead tổng, kiêm lead backend | `@nvvinh-dev` | Review và merge PR backend; duyệt migration, package mới, quyết định kỹ thuật |
-| Lead frontend | `@QuangGiang06` | Review và merge PR frontend |
+| Lead (nhóm trưởng) | `@nvvinh-dev` | Duyệt migration, package mới, quyết định kỹ thuật; mở PR đồng bộ backend (§3.4); review PR backend và file ở gốc repo |
+| Review backend | `@broccoli2609` | Review PR backend cùng Lead, gồm cả PR đồng bộ |
+| Review frontend | `@QuangGiang06`, `@Ender-Via` | Review PR frontend; hai người duyệt PR của nhau |
 
-Trong tài liệu này, "Lead" không kèm chữ nào khác là lead tổng.
+Trong tài liệu này, "Lead" là nhóm trưởng.
 
 ---
 
@@ -35,7 +36,7 @@ Trong tài liệu này, "Lead" không kèm chữ nào khác là lead tổng.
 | 3 | Máy của bạn | Code, tick từng mục trong checklist **Definition of Done** của thẻ |
 | 4 | Git | Commit |
 | 5 | Git | Push nhánh lên GitHub |
-| 6 | GitHub | Mở Pull Request vào `develop`; GitHub tự gán lead review theo phần code bạn sửa |
+| 6 | GitHub | Mở Pull Request vào `develop`; GitHub tự gán người review theo phần code bạn sửa |
 | 7 | Trello | Kéo thẻ sang **Chờ Review (PR)**, bình luận số PR vào thẻ |
 | 8 | GitHub | Sửa theo góp ý của người review cho tới khi PR được duyệt |
 | 9 | Trello + Git | PR được merge: kéo thẻ sang **Done**, cập nhật lại máy |
@@ -51,22 +52,19 @@ Trong tài liệu này, "Lead" không kèm chữ nào khác là lead tổng.
 | **Backlog** | Đã tạo, chưa ai bắt đầu | — |
 | **Chờ quyết định** | Bị chặn quá 3 ngày, hoặc vướng một câu hỏi cần Lead trả lời | Người phụ trách thẻ |
 | **Đang làm** | Đang code. Mỗi người **tối đa 2 thẻ** ở cột này | Người phụ trách thẻ |
-| **Chờ Review (PR)** | Đã mở PR vào `develop`, đang chờ lead review | Người phụ trách thẻ |
+| **Chờ Review (PR)** | Đã mở PR vào `develop`, đang chờ review | Người phụ trách thẻ |
 | **Done** | PR đã được merge vào `develop` | Người phụ trách thẻ |
 
 ### 1.2 Nhãn — tìm thẻ của mình
 
 Mỗi thẻ được gán cho đúng người phụ trách (thành viên của thẻ) và có **đúng 2 nhãn**:
 
-- **Nhãn người:** `vinh - lead`, `Đức`, `Giang`, `Tiền`, `Trang`, `Tiên`.
+- **Nhãn người:** `vinh - lead`, `Đức`, `Giang`, `Kiệt`.
 - **Nhãn tầng:** `BE`, `FE`, `test`, `docs`.
 
 Để chỉ xem thẻ của mình: gõ phím `q` (lọc thẻ được gán cho bạn), hoặc bấm **Bộ lọc** (Filter)
 trên thanh đầu board rồi chọn tên hay nhãn của mình. Muốn xem mọi việc backend thì chọn nhãn
 `BE`.
-
-Lưu ý tên: **Tiên** (kiểm thử, dashboard, giao diện Admin) khác **Tiền** (frontend Giáo viên +
-Y tế). Kiểm tra dấu trước khi chọn nhãn.
 
 ### 1.3 Đọc một thẻ
 
@@ -77,7 +75,7 @@ Mở thẻ ra sẽ thấy:
 | **Tiêu đề** | Mã FR và mô tả ngắn, ví dụ `[FR-ATT-01] Điểm danh vào lớp`. Thẻ kỹ thuật bắt đầu bằng `[KT]`, thẻ giao diện có `[FE]`, thẻ kiểm thử có `[Test]` |
 | **Ngày hạn** | 23:59 của ngày ghi trên thẻ. Thẻ chuyển vàng khi sắp tới hạn, đỏ khi quá hạn |
 | **Mô tả** | Người phụ trách, tầng, hạn, mã tiêu chí nghiệm thu (AC-*), và phần **Ghi chú** nói rõ phải làm gì, bị chặn bởi thẻ nào |
-| **Checklist "Definition of Done"** | Những việc phải xong trước khi được mở PR. Thẻ backend có 11 mục, thẻ frontend 8 mục, thẻ `[KT]` 5 mục, ba thẻ dashboard (cả backend lẫn giao diện) 17 mục |
+| **Checklist "Definition of Done"** | Những việc phải xong trước khi được mở PR. Thẻ frontend có 8 mục, ba thẻ dashboard (cả backend lẫn giao diện) 17 mục. Thẻ backend dùng chung không có checklist trên board này (§3.4) |
 
 Đọc phần Ghi chú trước tiên: nếu ghi "chờ ..." hoặc "làm sau ..." thì thẻ đó đang bị một thẻ
 khác chặn.
@@ -110,47 +108,39 @@ chưa xong của người kia.
 
 | Nhánh | Người | Thẻ |
 | :---- | :---- | :---- |
-| `feature/auth` | Lead | `[KT] Migration bảo mật gộp`, `[KT] Middleware header bảo mật`, `[FR-AUTH-03]` đăng xuất + thu hồi token, `[KT] Ghi security_events` |
-| `feature/user` | Giang | `[KT] Bổ sung fullName vào GET /api/auth/me`, `[FR-USER-01]`, `[FR-USER-02]` |
-| `feature/student` | Giang | `[KT] Thêm cột children.health_notes`, `[FR-STU-01]`, `[FR-STU-02]` |
-| `feature/class` | Giang | `[FR-CLASS-01]` |
-| `feature/teacher` | Giang | `[FR-TEACHER-01]` |
-| `feature/tuition` | Giang | `[FR-TUITION-01]`, `[FR-TUITION-02]`, `[FR-TUITION-03]`, `[FR-TUITION-05]`, `[FR-TUITION-06]` |
-| `feature/menu` | Giang | `[FR-MENU-01, FR-MENU-02]` |
-| `feature/notification` | Giang | `[KT] Dựng INotificationService dùng chung`, `[FR-NOTI-01, FR-NOTI-02]`, `[FR-NOTI-03]` |
-| `feature/attendance` | Đức | `[FR-ATT-01]`, `[FR-ATT-02]`, `[FR-ATT-03]`, `[KT] Migration người đón`, `[FR-PICKUP-01]`, `[FR-PICKUP-02]`, `[FR-PICKUP-03]` |
-| `feature/health` | Đức | `[FR-HEALTH-01]` tới `[FR-HEALTH-07]`, `[FR-INCIDENT-01]`, `[FR-INCIDENT-02]`, `[FR-INCIDENT-03]` |
-| `feature/media` | Đức | `[KT] Dựng IFileStorageService`, `[FR-MEDIA-01]`, `[FR-MEDIA-02]` |
-| `feature/fe-teacher` | Tiền | `[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế`, `[FE][FR-ATT-01]`, `[FE][FR-ATT-03]`, `[FE][FR-HEALTH-01, FR-INCIDENT-01/02]`, `[FE][FR-PICKUP-01/02]`, `[FE][FR-HEALTH-07]` |
-| `feature/fe-medical` | Tiền | `[FE] Chuyển trang đăng nhập sang React Hook Form`, `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên`, `[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]` |
-| `feature/fe-accounting` | Trang | `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh`, `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]` |
-| `feature/fe-parent` | Trang | `[FE] Bộ component dùng chung`, `[FE][FR-ATT-02]`, `[FE][FR-MENU-02]`, `[FE][FR-HEALTH-05, FR-INCIDENT-03]`, `[FE][FR-TUITION-05]`, `[FE][FR-MEDIA-02]`, `[FE][FR-PICKUP-03, FR-NOTI-01]` |
-| `feature/fe-admin` | Tiên | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]` |
-| `feature/dashboard` | Tiên | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` + `[FR-TUITION-04]` — cả backend lẫn giao diện dashboard |
+| `feature/fe-teacher` | Kiệt | `[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế`, `[FE][FR-ATT-01]`, `[FE][FR-ATT-03]`, `[FE][FR-HEALTH-01, FR-INCIDENT-01/02]`, `[FE][FR-PICKUP-01/02]`, `[FE][FR-HEALTH-07]` |
+| `feature/fe-medical` | Kiệt | `[FE] Chuyển trang đăng nhập sang React Hook Form`, `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên`, `[FE] Bộ component dùng chung`, `[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]` |
+| `feature/fe-parent` | Kiệt | `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh`, `[FE][FR-ATT-02]`, `[FE][FR-MENU-02]`, `[FE][FR-HEALTH-05, FR-INCIDENT-03]`, `[FE][FR-TUITION-05]`, `[FE][FR-MEDIA-02]`, `[FE][FR-PICKUP-03, FR-NOTI-01]` |
+| `feature/fe-accounting` | Lead | `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]` |
+| `feature/fe-admin` | Giang | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]` |
+| `feature/dashboard` | Giang | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` + `[FR-TUITION-04]` — cả backend lẫn giao diện dashboard |
+| `sync/se347-<ngày>` | Lead | PR đồng bộ backend (§3.4); mỗi lần đồng bộ tạo một nhánh mới |
 
-**Thẻ không cần nhánh:** `[KT] Đặt bucket Storage sang private` (cấu hình trên Supabase, không có
-code) và mọi thẻ `[Test]` (Postman Collection nằm ngoài repo).
+**Thẻ không cần nhánh trên repo này:** thẻ backend dùng chung (code ở repo `Project-SE347`, §3.4),
+`[KT] Đặt bucket Storage sang private` (cấu hình trên Supabase, không có code) và mọi thẻ `[Test]`
+(Postman Collection nằm ở repo tài liệu).
 
-Mọi nhánh trong bảng đã có trên GitHub, đều tạo từ `develop`. Không tự tạo nhánh; thẻ mới phát
-sinh mà không có trong bảng thì hỏi Lead.
+Sáu nhánh `feature/*` trong bảng đã có trên GitHub, đều tạo từ `develop`. Không tự tạo nhánh; thẻ
+mới phát sinh mà không có trong bảng thì hỏi Lead.
 
 Frontend chia nhánh theo vai trò: màn hình của vai trò nào nằm ở nhánh của vai trò đó. Layout
-chung của hai vai trò nằm ở nhánh đầu tiên (`feature/fe-teacher`, `feature/fe-accounting`); trang
-đăng nhập, phần khôi phục phiên và bộ component dùng chung không thuộc vai trò nào nên nằm ở nhánh
-thứ hai (`feature/fe-medical`, `feature/fe-parent`). Nhờ vậy, khi PR layout đang chờ review, bạn
-vẫn làm được các thẻ khởi động còn lại. Các màn hình khác cần layout và bộ component dùng chung (Tiền cũng
-dùng lại bộ component của Trang), nên chỉ bắt đầu sau khi các PR đó đã merge vào `develop`.
+Giáo viên/Y tế nằm ở `feature/fe-teacher`, layout Kế toán/Phụ huynh ở `feature/fe-parent`; trang
+đăng nhập, phần khôi phục phiên và bộ component dùng chung không thuộc vai trò nào nên nằm ở
+`feature/fe-medical`. Ba nhóm thẻ khởi động của Kiệt nằm ở ba nhánh khác nhau, nên khi một PR đang
+chờ review vẫn làm được các thẻ còn lại. Các màn hình khác cần layout và bộ component dùng chung
+(Lead và Giang cũng dùng lại bộ component), nên chỉ bắt đầu sau khi các PR đó đã merge vào
+`develop`.
 
 **Thẻ phụ thuộc thẻ ở nhánh khác** chỉ bắt đầu được khi PR của thẻ kia đã merge vào `develop`. Ví
-dụ `[FR-INCIDENT-02]` (nhánh `feature/health`) và `[FR-PICKUP-03]` (nhánh `feature/attendance`)
-đều cần `IFileStorageService` ở nhánh `feature/media`: chờ PR đó merge, rồi merge `develop` vào
-nhánh của mình (mục 3.2) là có code. Tương tự, mọi thẻ gửi thông báo (FR-HEALTH-01, FR-INCIDENT-01,
-FR-MEDIA-01, FR-TUITION-02) cần `INotificationService` ở nhánh `feature/notification`.
+dụ màn hình Kế toán trên `feature/fe-accounting` cần layout ở `feature/fe-parent`: chờ PR đó merge,
+rồi merge `develop` vào nhánh của mình (mục 3.2) là có code. Thẻ giao diện chờ backend thì nối API
+được khi code backend đã vào `develop` của repo này qua PR đồng bộ (§3.4); trước đó làm giao diện
+với dữ liệu giả (mục 10).
 
 **Khi một nhánh đang có PR chờ review**, mọi commit push thêm lên nhánh đó sẽ tự vào PR đang mở.
 Vì vậy trong lúc chờ review, làm thẻ tiếp theo ở một nhánh khác của mình.
 
-Các ví dụ bên dưới dùng `feature/attendance`; thay bằng nhánh của bạn.
+Các ví dụ bên dưới dùng `feature/fe-teacher`; thay bằng nhánh của bạn.
 
 ### 3.2 Lệnh cập nhật — chạy mỗi lần bắt đầu làm việc
 
@@ -188,7 +178,7 @@ git fetch origin
 ```
 
 ```bash
-git checkout feature/attendance
+git checkout feature/fe-teacher
 ```
 
 Lấy phần code bạn đã push trước đó (nếu làm trên nhiều máy), rồi đưa `develop` vào nhánh:
@@ -241,6 +231,23 @@ Không chắc nên giữ phần nào thì hủy merge và hỏi Lead:
 git merge --abort
 ```
 
+### 3.4 Backend đồng bộ từ repo `Project-SE347`
+
+Backend (trừ dashboard) và tài liệu nghiệp vụ dùng chung với repo `Project-SE347`. Không ai commit
+backend trực tiếp lên repo này, trừ Giang trên nhánh `feature/dashboard`.
+
+- Lead, Đức và Giang làm thẻ backend ở repo `Project-SE347`, theo nhánh và quy trình của repo đó.
+- Khi PR backend đã merge vào `develop` của `Project-SE347`, Lead chép các commit backend đó sang
+  một nhánh `sync/se347-<ngày>` của repo này (giữ nguyên tác giả) rồi mở PR vào `develop`.
+  `@broccoli2609` duyệt PR đồng bộ.
+- PR đồng bộ có migration thì Lead chạy migration lên database sau khi merge.
+- Chỉ chép commit backend của Lead, Đức và Giang. Giao diện và dashboard của `Project-SE347` không
+  chép sang.
+- Cần sửa backend (lỗi, thiếu trường) thì sửa ở repo `Project-SE347` trước rồi đồng bộ sang, để
+  hai repo không lệch nhau.
+- PR đồng bộ merge xong thì thẻ backend tương ứng trên board chuyển sang **Done**
+  (`trello-board.md` §3.4).
+
 ---
 
 ## 4. Bước 3 và 4 — Code và commit
@@ -251,8 +258,8 @@ git merge --abort
   đừng dồn tới cuối.
 - Chỉ sửa file thuộc module của mình. Đụng `Program.cs` thì chỉ thêm dòng DI của module mình.
 - Không thêm package mới khi chưa hỏi Lead (D35).
-- Không tạo migration khi chưa hỏi Lead. Cả nhóm dùng chung một database — xem
-  `onboarding-guide.md` §6.
+- Không tạo migration trên repo này; migration chỉ đến qua PR đồng bộ (§3.4). Cả nhóm dùng chung
+  một database — xem `onboarding-guide.md` §6.
 - Dữ liệu test tạo trên database dùng chung đặt tên dễ nhận ra (ví dụ `Bé Test Đức 01`) và tự
   dọn khi xong.
 
@@ -271,7 +278,7 @@ git diff
 Đưa file vào commit — nêu rõ từng file hoặc thư mục, tránh gom nhầm file không liên quan:
 
 ```bash
-git add backend/NhaTre.Application/DTOs/Attendance
+git add "frontend/src/app/(teacher)/attendance"
 ```
 
 Kiểm tra lần cuối những gì đã được đưa vào:
@@ -283,7 +290,7 @@ git diff --staged
 Commit:
 
 ```bash
-git commit -m "feat(attendance): thêm API điểm danh vào lớp"
+git commit -m "feat(fe-teacher): thêm giao diện điểm danh vào lớp"
 ```
 
 **Định dạng commit message:** `<loại>(<phạm vi>): <mô tả ngắn bằng tiếng Việt>`. Phần phạm vi
@@ -310,7 +317,7 @@ tài liệu riêng, chỉ Lead commit và push vào đó; bạn chỉ pull.
 ## 5. Bước 5 — Push
 
 ```bash
-git push origin feature/attendance
+git push origin feature/fe-teacher
 ```
 
 Push ít nhất một lần vào cuối mỗi buổi làm việc, kể cả khi chưa xong thẻ: code chỉ thật sự an
@@ -324,7 +331,7 @@ git pull
 ```
 
 ```bash
-git push origin feature/attendance
+git push origin feature/fe-teacher
 ```
 
 **Không bao giờ** dùng `git push --force` hay `git reset --hard` trên repo chung.
@@ -346,22 +353,23 @@ git push origin feature/attendance
    vào. Không thấy nút thì vào tab **Pull requests** → **New pull request**.
 2. Chọn **base: `develop`** ← **compare: nhánh của bạn**. Kiểm tra kỹ base là `develop`,
    **không phải `main`** — không ai được mở PR vào `main`.
-3. **Tiêu đề:** giống tiêu đề thẻ Trello, ví dụ `[FR-ATT-01] Điểm danh vào lớp`.
+3. **Tiêu đề:** giống tiêu đề thẻ Trello, ví dụ `[FE][FR-ATT-01] Giao diện điểm danh vào lớp`.
 4. **Mô tả** theo mẫu:
 
 ```markdown
 ## Làm gì
-Giáo viên điểm danh trẻ vào lớp trong ngày hôm nay.
+Màn hình giáo viên điểm danh trẻ trong lớp mình cho ngày hôm nay.
 
 ## Endpoint / màn hình
-- POST /api/attendances
+- Trang /attendance, gọi POST /api/attendances
 
 ## Mã FR
 FR-ATT-01 — tiêu chí nghiệm thu AC-ATT-01, AC-ATT-02
 
 ## Đã test thế nào
-- Postman: điểm danh đúng → 201; thiếu childId → 400; tài khoản Phụ huynh gọi → 403
-- dotnet build: 0 warning
+- Điểm danh đủ lớp → hiện thông báo thành công; điểm danh lần hai → hiện message 409 từ backend
+- Đang tải / lỗi / rỗng hiển thị đúng; dùng được trên điện thoại và desktop
+- npm run build: sạch
 
 ## Thẻ Trello
 <dán link thẻ>
@@ -377,12 +385,14 @@ Người review do file `.github/CODEOWNERS` trong repo quyết định, theo th
 
 | PR sửa file trong | Người review bắt buộc |
 | :---- | :---- |
-| `backend/` | `@nvvinh-dev` |
-| `frontend/` | `@QuangGiang06` |
+| `backend/` | `@nvvinh-dev` hoặc `@broccoli2609` |
+| `frontend/` | `@QuangGiang06` hoặc `@Ender-Via` |
 | Mọi file khác (`README.md`, `.gitignore`, `.github/`) | `@nvvinh-dev` |
 
-PR sửa cả `backend/` lẫn `frontend/` — ví dụ các thẻ dashboard trên nhánh `feature/dashboard` —
-cần **cả hai lead** duyệt mới merge được. Muốn đổi người review thì lead tổng sửa `CODEOWNERS`.
+Không ai tự duyệt PR của mình: PR frontend của Kiệt do Giang duyệt, của Giang do Kiệt duyệt. PR
+sửa cả `backend/` lẫn `frontend/` — ví dụ các thẻ dashboard trên nhánh `feature/dashboard` — cần
+**một người review backend và một người review frontend** duyệt mới merge được. Muốn đổi người
+review thì Lead sửa `CODEOWNERS`.
 
 ---
 
@@ -407,7 +417,7 @@ cần **cả hai lead** duyệt mới merge được. Muốn đổi người rev
 
 ## 9. Bước 9 — Sau khi PR được merge
 
-1. Lead phụ trách phần code đó (mục 6.3) duyệt và merge PR vào `develop`.
+1. Người review (mục 6.3) duyệt và merge PR vào `develop`.
 2. Trên GitHub, sau khi merge sẽ hiện nút **Delete branch** — **đừng bấm**. Nhánh module còn
    dùng cho các thẻ tiếp theo.
 3. Trên Trello: kéo thẻ sang **Done** và tick ô ngày hạn để đánh dấu hoàn thành.
