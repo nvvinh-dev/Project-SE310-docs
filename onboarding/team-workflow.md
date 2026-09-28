@@ -121,12 +121,12 @@ chưa xong của người kia.
 | `feature/attendance` | Đức | `[FR-ATT-01]`, `[FR-ATT-02]`, `[FR-ATT-03]`, `[KT] Migration người đón`, `[FR-PICKUP-01]`, `[FR-PICKUP-02]`, `[FR-PICKUP-03]` |
 | `feature/health` | Đức | `[FR-HEALTH-01]` tới `[FR-HEALTH-07]`, `[FR-INCIDENT-01]`, `[FR-INCIDENT-02]`, `[FR-INCIDENT-03]` |
 | `feature/media` | Đức | `[KT] Dựng IFileStorageService`, `[FR-MEDIA-01]`, `[FR-MEDIA-02]` |
-| `feature/fe-teacher` | Tiền | `[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế`, `[FE][FR-ATT-01]`, `[FE][FR-ATT-03]`, `[FE][FR-HEALTH-01, FR-INCIDENT-01/02]`, `[FE][FR-PICKUP-01/02]`, `[FE][FR-HEALTH-07]` |
+| `feature/fe-teacher` | Tiền | `[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế`, `[FE][FR-ATT-01]`, `[FE][FR-ATT-03]`, `[FE][FR-HEALTH-01, FR-INCIDENT-01/02]`, `[FE][FR-PICKUP-01/02]`, `[FE][FR-HEALTH-07]`, `[FE][FR-MEDIA-01]` |
 | `feature/fe-medical` | Tiền | `[FE] Chuyển trang đăng nhập sang React Hook Form`, `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên`, `[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]` |
-| `feature/fe-accounting` | Trang | `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh`, `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]` |
+| `feature/fe-accounting` | Trang | `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh`, `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]`, `[FE][FR-TUITION-03/04]` |
 | `feature/fe-parent` | Trang | `[FE] Bộ component dùng chung`, `[FE][FR-ATT-02]`, `[FE][FR-MENU-02]`, `[FE][FR-HEALTH-05, FR-INCIDENT-03]`, `[FE][FR-TUITION-05]`, `[FE][FR-MEDIA-02]`, `[FE][FR-PICKUP-03, FR-NOTI-01]` |
 | `feature/fe-admin` | Tiên | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]` |
-| `feature/dashboard` | Tiên | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` + `[FR-TUITION-04]` — cả backend lẫn giao diện dashboard |
+| `feature/dashboard` | Tiên | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` — cả backend lẫn giao diện dashboard |
 
 **Thẻ không cần nhánh:** `[KT] Đặt bucket Storage sang private` (cấu hình trên Supabase, không có
 code) và mọi thẻ `[Test]` (Postman Collection nằm ngoài repo).

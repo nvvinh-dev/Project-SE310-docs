@@ -743,7 +743,8 @@ Push sớm và push thường xuyên: code chỉ thực sự an toàn khi đã n
 ### 8.2 Frontend
 
 - **Tiền** — Giao diện Giáo viên + Y tế
-- **Trang** — Giao diện Kế toán/Văn phòng + Phụ huynh
+- **Trang** — Giao diện Kế toán/Văn phòng + Phụ huynh, gồm cả xem và xuất Excel/PDF báo cáo doanh
+  thu (FR-TUITION-03, FR-TUITION-04)
 - **Tiên** — Giao diện Admin: layout và menu, quản lý tài khoản, đổi vai trò, xếp lớp (xem 8.3)
 
 ### 8.3 Tester + Dashboard + Giao diện Admin
@@ -753,7 +754,6 @@ Push sớm và push thường xuyên: code chỉ thực sự an toàn khi đã n
   - **Giao diện Admin** — layout và menu của nhóm route `(admin)/`, quản lý tài khoản và đổi
     vai trò (FR-USER-01/02), xếp trẻ vào lớp và gán giáo viên chủ nhiệm (FR-CLASS-01). Backend
     của ba chức năng này do Giang làm.
-  - **Xuất báo cáo Excel/PDF** (FR-TUITION-04).
   - **Kiểm thử theo kịch bản người dùng** (D31): chạy 4 nhóm scenario — Giáo viên, Kế toán/Văn
     phòng, Y tế, Phụ huynh — đối chiếu với `docs/requirements/acceptance-criteria.md`. Kịch bản
     Admin do **Lead** chạy, vì giao diện Admin do Tiên làm.
