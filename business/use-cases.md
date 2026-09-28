@@ -530,12 +530,12 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Duy trì thông tin biểu phí học dùng để sinh hóa đơn.
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Kế toán.
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Kế toán (X-403 với vai trò khác).
-- **Kiểm tra dữ liệu:** Mô tả bắt buộc, số tiền dương.
+- **Kiểm tra dữ liệu:** Mô tả bắt buộc, tối đa 500 ký tự; số tiền dương.
 - **Luồng chính:**
   1. Kế toán mở thông tin biểu phí học.
-  2. Kế toán tạo hoặc cập nhật một mức phí.
+  2. Kế toán tạo mức phí khi trường chưa có biểu phí, hoặc cập nhật mức phí hiện có.
   3. Hệ thống lưu thông tin phí để dùng cho việc lập hóa đơn (UC-TUITION-02).
-- **Luồng thay thế / ngoại lệ:** Số tiền không dương → X-400. Không có thao tác xóa (D40 mục 1).
+- **Luồng thay thế / ngoại lệ:** Mô tả trống hoặc dài quá 500 ký tự, số tiền không dương → X-400. Tạo biểu phí khi trường đã có biểu phí → X-409; Kế toán sửa mức phí hiện có (D39 mục 4). Không có thao tác xóa (D40 mục 1).
 - **Hậu điều kiện:** Thông tin biểu phí sẵn sàng để sinh hóa đơn. Một mức phí chung toàn trường (D39 mục 4).
 - **Mã FR liên quan:** FR-TUITION-01
 

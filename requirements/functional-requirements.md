@@ -343,8 +343,8 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Kế toán quản lý học phí.
 - **Kết quả mong đợi:** Thông tin biểu phí tồn tại và dùng được để sinh hóa đơn.
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 4):** một mức phí chung toàn trường, không phân theo lớp/tuổi/dịch vụ.
-- **Phân quyền & phạm vi:** Chỉ Kế toán tạo và sửa biểu phí; không xóa (D40 mục 1). Số tiền phải dương.
+- **Quy định (D39 mục 4):** một mức phí chung toàn trường, không phân theo lớp/tuổi/dịch vụ. Trường chỉ có một biểu phí: đã có thì Kế toán sửa biểu phí đó, tạo thêm → 409.
+- **Phân quyền & phạm vi:** Chỉ Kế toán tạo và sửa biểu phí; không xóa (D40 mục 1). Mô tả bắt buộc, tối đa 500 ký tự; số tiền phải dương.
 
 ### FR-TUITION-02 — Quản lý hóa đơn
 - **Tác nhân:** Kế toán / Văn phòng
