@@ -746,13 +746,14 @@ Backend (trừ dashboard) làm ở repo `Project-SE347` rồi vào repo này qua
 - **Kiệt** — Giao diện Giáo viên + Y tế + Phụ huynh; layout và menu của Kế toán/Phụ huynh; trang
   đăng nhập, khôi phục phiên và bộ component dùng chung
 - **Lead** — Giao diện Kế toán/Văn phòng: hồ sơ trẻ, liên kết phụ huynh, hồ sơ giáo viên, học phí,
-  báo cáo doanh thu, thực đơn, thông báo nghỉ học
+  xem và xuất Excel/PDF báo cáo doanh thu (FR-TUITION-03, FR-TUITION-04), thực đơn, thông báo nghỉ
+  học
 - **Giang** — Giao diện Admin: layout và menu, quản lý tài khoản, đổi vai trò, xếp lớp (xem 8.3)
 
 ### 8.3 Dashboard và kiểm thử
 
 - **Giang** — **Admin Dashboard & thống kê** (FR-DASH-01 → FR-DASH-04), cả backend lẫn frontend,
-  làm trên nhánh `feature/dashboard` của repo này; **xuất báo cáo Excel/PDF** (FR-TUITION-04).
+  làm trên nhánh `feature/dashboard` của repo này.
 - **Kiểm thử theo kịch bản người dùng** (D31), đối chiếu với
   `docs/requirements/acceptance-criteria.md`. Người chạy kịch bản không làm giao diện hay backend
   của vai trò đó:
