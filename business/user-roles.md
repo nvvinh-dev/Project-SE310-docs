@@ -130,7 +130,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-TEACHER-01 | Quản lý hồ sơ giáo viên | Quản lý | Schema `teachers` hiện có (liên kết 1:1 với `users`). |
 | FR-TUITION-01 | Quản lý biểu phí học | Quản lý | Một mức phí chung toàn trường (D39 mục 4). |
 | FR-TUITION-02 | Quản lý hóa đơn | Quản lý | Hóa đơn mới luôn ở `unpaid` do server đặt (BR-TUITION-09). Không tự đổi sang `paid`; `paid` chỉ đạt được qua ghi nhận thanh toán (FR-TUITION-06, D21). Chỉ sửa hóa đơn `unpaid`; hóa đơn `paid` bị khóa → 409 (BR-TUITION-12). |
-| FR-TUITION-03 | Báo cáo doanh thu | Tạo / Xem | "Sinh" báo cáo theo tháng hiện tại, tách theo lớp (D39 mục 12). |
+| FR-TUITION-03 | Báo cáo doanh thu | Tạo / Xem | "Sinh" báo cáo theo tháng hiện tại: tổng thu trong tháng + số hóa đơn chưa thanh toán (D39 mục 12). |
 | FR-TUITION-04 | Xuất báo cáo (Excel/PDF) | Tạo | Chỉ báo cáo doanh thu hỗ trợ xuất Excel/PDF (D39 mục 8). |
 | FR-MENU-01 | Quản lý thực đơn tuần | Quản lý | Kế toán là vai trò duy nhất tạo và sửa; phụ huynh xem được ở dạng chỉ đọc (FR-MENU-02). Không có thao tác xóa (D40 mục 1). |
 | FR-TUITION-06 | Kế toán ghi nhận thanh toán | Tạo | Hóa đơn `unpaid`; hình thức `Cash` hoặc `BankTransfer` (chuyển khoản có mã giao dịch). Số tiền = số tiền hóa đơn, thời điểm và người ghi nhận do server đặt; không sửa, không xóa sau khi ghi (D21). |
