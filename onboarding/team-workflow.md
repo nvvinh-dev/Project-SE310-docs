@@ -111,9 +111,9 @@ chưa xong của người kia.
 | `feature/fe-teacher` | Kiệt | `[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế`, `[FE][FR-ATT-01]`, `[FE][FR-ATT-03]`, `[FE][FR-HEALTH-01, FR-INCIDENT-01/02]`, `[FE][FR-PICKUP-01/02]`, `[FE][FR-HEALTH-07]`, `[FE][FR-MEDIA-01]` |
 | `feature/fe-medical` | Kiệt | `[FE] Chuyển trang đăng nhập sang React Hook Form`, `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên`, `[FE] Bộ component dùng chung`, `[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]` |
 | `feature/fe-parent` | Kiệt | `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh`, `[FE][FR-ATT-02]`, `[FE][FR-MENU-02]`, `[FE][FR-HEALTH-05, FR-INCIDENT-03]`, `[FE][FR-TUITION-05]`, `[FE][FR-MEDIA-02]`, `[FE][FR-PICKUP-03, FR-NOTI-01]` |
-| `feature/fe-accounting` | Lead | `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]`, `[FE][FR-TUITION-03]` |
+| `feature/fe-accounting` | Lead | `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]`, `[FE][FR-TUITION-03/04]` |
 | `feature/fe-admin` | Giang | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]` |
-| `feature/dashboard` | Giang | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` + `[FR-TUITION-04]` — cả backend lẫn giao diện dashboard |
+| `feature/dashboard` | Giang | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` — cả backend lẫn giao diện dashboard |
 | `sync/se347-<ngày>` | Lead | PR đồng bộ backend (§3.4); mỗi lần đồng bộ tạo một nhánh mới |
 
 **Thẻ không cần nhánh trên repo này:** thẻ backend dùng chung (code ở repo `Project-SE347`, §3.4),
