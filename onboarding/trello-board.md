@@ -120,7 +120,7 @@ Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sa
 
 ## 4. Thẻ theo người
 
-### 🔴 Lead — Dựng dự án, xác thực, bảo mật nền, giao diện Kế toán, Postman (**20 thẻ**)
+### 🔴 Lead — Dựng dự án, xác thực, bảo mật nền, giao diện Kế toán, Postman (**21 thẻ**)
 
 #### Dựng dự án
 
@@ -154,6 +154,7 @@ Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sa
 | [FE][FR-TUITION-01/02/06] Giao diện học phí + hóa đơn + ghi nhận thanh toán | Chờ Giang. Biểu phí chỉ 1 mức chung. Hóa đơn `paid` không có nút sửa. Nút "Ghi nhận đã thu" cho hóa đơn `unpaid`: chọn tiền mặt/chuyển khoản (ô mã giao dịch khi chuyển khoản), rồi hộp thoại xác nhận lại hóa đơn, số tiền, hình thức — ghi nhận không hủy được |
 | [FE][FR-NOTI-03] Kế toán phát thông báo nghỉ học | Chờ Giang. Ô nội dung ≤ 500 ký tự có đếm ký tự; hộp thoại xác nhận trước khi gửi vì không thu hồi được |
 | [FE][FR-MENU-01] Giao diện thực đơn tuần cho Kế toán (tạo/sửa) | Chờ Giang |
+| [FE][FR-TUITION-03] Kế toán xem báo cáo doanh thu | Chờ Giang (FR-TUITION-03). Kỳ báo cáo là **tháng hiện tại**, không có bộ lọc khoảng ngày: tổng thu trong tháng + số hóa đơn chưa thanh toán (D39 mục 12). Chỉ Kế toán có màn hình này; Admin xem số liệu doanh thu qua dashboard |
 | **[Test] Dựng Postman Collection dùng chung** | **Làm ngay, không phụ thuộc ai.** Bắt đầu từ 2 request Auth đã chạy được |
 | [Test] Kịch bản người dùng — Y tế / Phụ huynh | Chạy song song khi Đức và Giang xong từng module. Nhớ test cả 3 luồng phụ huynh xem trẻ khác → phải ra **404**. Với lưu ý sức khỏe: Kế toán không thấy, giáo viên lớp khác ra **404**, chỉ Y tế sửa được; tạo sự cố thì Y tế đang hoạt động nhận thông báo, Y tế bị vô hiệu hóa thì không |
 
@@ -230,12 +231,12 @@ Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sa
 | [FR-DASH-04] Thống kê doanh thu + [FR-TUITION-04] Xuất Excel/PDF | Chờ FR-TUITION-03. Tổng thu **tháng hiện tại** + số hóa đơn chưa thanh toán. Xuất file **chỉ cho báo cáo doanh thu** |
 | [Test] Kịch bản người dùng — Giáo viên | Chạy song song khi Đức xong từng module và Kiệt xong giao diện Giáo viên (D31). Với đón trả: khớp người chính, khớp người dự phòng, không khớp nhưng gọi xác nhận được, không ai xác nhận (không có bản ghi), trẻ chưa có người đón chính (409) |
 
-### 🟡 Kiệt — Giao diện Giáo viên + Y tế + Phụ huynh (**19 thẻ**)
+### 🟡 Kiệt — Giao diện Giáo viên + Y tế + Phụ huynh (**20 thẻ**)
 
 | Thẻ | Phụ thuộc |
 | :---- | :---- |
 | **[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế** | **Không phụ thuộc ai — làm ngay.** Menu phải có nút **Đăng xuất** gọi `POST /api/auth/logout` **trước khi** xóa Context và `localStorage` (D48) |
-| **[FE] Chuyển trang đăng nhập sang React Hook Form** | **Không phụ thuộc ai — làm ngay.** Hiện là bản khung dùng `useState`, chưa đúng D12. Xử lý thêm trạng thái 429 khi vượt giới hạn tần suất đăng nhập (D54) |
+| **[FE] Chuyển trang đăng nhập sang React Hook Form** | **Không phụ thuộc ai — làm ngay.** Hiện là bản khung dùng `useState`, chưa đúng D12. Xử lý thêm trạng thái 429 khi vượt giới hạn tần suất đăng nhập (D54). Đăng nhập xong chuyển tới trang đầu của vai trò theo bảng Route Group ở `onboarding-guide.md` §4.0.1: Giáo viên `/attendance`, Y tế `/health`, Phụ huynh `/my-children`, Kế toán `/invoices`, Admin `/dashboard` |
 | **[FE] Đọc `fullName` từ `GET /api/auth/me` khi khôi phục phiên** | **Không phụ thuộc ai — làm ngay.** Backend đã trả `fullName` trong `GET /api/auth/me`, nhưng `restoreSession` trong `AuthContext.tsx` vẫn gán `fullName: ""` nên header mất họ tên sau khi reload. Đọc `fullName` từ `data` và thêm trường này vào kiểu response của `/me` |
 | [FE][FR-ATT-01] Giao diện điểm danh vào lớp | Chờ Đức xong FR-ATT-01 |
 | [FE][FR-PICKUP-01/02] Giao diện đón về + xác minh người đón | Chờ Đức. Hiện người đón chính trước, dự phòng sau, mỗi người có ảnh khuôn mặt, họ tên, mối liên hệ, SĐT, CCCD. Mỗi người có nút "Giao cho người này". Hệ thống **không** gọi điện: chỉ hiện số để giáo viên tự gọi bằng điện thoại của mình. Người lạ đến đón và đã được xác nhận qua điện thoại thì giáo viên bấm "Người khác đến đón — đã gọi xác nhận", nhập họ tên người đến đón và chọn ai đã đồng ý (người chính hoặc dự phòng). **Không** còn nút "Phụ huynh trực tiếp đón". Ảnh hết hạn thì xin URL mới (D53) |
@@ -244,6 +245,7 @@ Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sa
 | [FE][FR-ATT-03] Giao diện giáo viên xem lịch sử điểm danh lớp mình | Chờ Đức (FR-ATT-03) |
 | [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | Chờ Đức |
 | [FE][FR-HEALTH-07] Đánh dấu lưu ý sức khỏe trong danh sách lớp của giáo viên | Chờ Đức (FR-HEALTH-07). Trẻ có lưu ý phải **nổi bật** (biểu tượng hoặc màu) ngay trên màn hình điểm danh; bấm vào xem nội dung. Giáo viên chỉ xem, không có nút sửa |
+| [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | Chờ **Đức** (FR-MEDIA-01). Chỉ ảnh, không video (D22). Chọn một hoặc nhiều ảnh, chặn ngay ở FE quá 5 ảnh một lần, ảnh > 5 MB hoặc không phải JPEG/PNG (D39 mục 5). Chỉ đăng cho lớp mình chủ nhiệm |
 | [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | Chờ Đức (lưu ý) và Giang (thông báo). Ô văn bản tối đa 1000 ký tự, có đếm ký tự, cho phép xóa trắng. Thông báo sự cố mở sang lịch sử của trẻ (FR-HEALTH-04) |
 | **[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh** | **Không phụ thuộc ai — làm ngay.** Menu phải có nút **Đăng xuất** gọi `POST /api/auth/logout` **trước khi** xóa Context và `localStorage` (D48) |
 | **[FE] Bộ component dùng chung: bảng, form, phân trang, hộp thoại xác nhận** | **Không phụ thuộc ai — làm ngay.** Lead và Giang cũng dùng lại |
@@ -260,14 +262,14 @@ Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sa
 
 | Người | Số thẻ | Dùng chung | Riêng repo này |
 | :---- | ----: | ----: | ----: |
-| Lead 🔴 | 20 | 7 | 13 |
+| Lead 🔴 | 21 | 7 | 14 |
 | Đức 🔵 | 25 | 21 | 4 |
 | Giang 🟢 | 24 | 17 | 7 |
-| Kiệt 🟡 | 19 | 0 | 19 |
-| **Tổng** | **88** | **45** | **43** |
+| Kiệt 🟡 | 20 | 0 | 20 |
+| **Tổng** | **90** | **45** | **45** |
 
 Thẻ dùng chung đi theo tiến độ của repo `Project-SE347` (§3.4). Việc riêng của repo này
-tập trung ở giao diện và kiểm thử: Kiệt 19 thẻ giao diện; Lead 5 thẻ dựng dự án, 5 thẻ giao diện Kế
+tập trung ở giao diện và kiểm thử: Kiệt 20 thẻ giao diện; Lead 5 thẻ dựng dự án, 6 thẻ giao diện Kế
 toán, thẻ bucket Storage và 2 thẻ kiểm thử; Giang 3 thẻ giao diện Admin, 3 thẻ dashboard và 1 thẻ kiểm thử; Đức 4
 thẻ kiểm thử.
 
@@ -280,7 +282,7 @@ khôi phục phiên, bộ component dùng chung), phần còn lại chờ backen
 ngay sau mỗi PR backend merge bên `Project-SE347`, đừng dồn nhiều tuần. Hết thẻ khởi động mà
 backend chưa có thì làm giao diện với dữ liệu giả rồi nối API sau, đừng để ngồi không.
 
-**2. Kiệt có nhiều thẻ giao diện nhất.** 19 thẻ, phần lớn dồn vào lúc backend Giáo viên, Y tế và
+**2. Kiệt có nhiều thẻ giao diện nhất.** 20 thẻ, phần lớn dồn vào lúc backend Giáo viên, Y tế và
 Phụ huynh xong. Giang review PR của Kiệt sớm để Kiệt không bị kẹt nhiều PR cùng lúc; ba API phía
 phụ huynh FR-ATT-02, FR-MEDIA-02 (Đức) và FR-TUITION-05 (Giang) cần được đồng bộ sớm vì các màn
 hình phụ huynh của Kiệt chờ chúng.
