@@ -19,8 +19,8 @@ Nhóm trưởng và người review:
 
 | Vai trò | GitHub | Phụ trách |
 | :---- | :---- | :---- |
-| Lead (nhóm trưởng) | `@nvvinh-dev` | Duyệt migration, package mới, quyết định kỹ thuật; mở PR đồng bộ backend (§3.4); review PR backend và file ở gốc repo |
-| Review backend | `@broccoli2609` | Review PR backend cùng Lead, gồm cả PR đồng bộ |
+| Lead (nhóm trưởng) | `@nvvinh-dev` | Duyệt migration, package mới, quyết định kỹ thuật; đồng bộ backend (§3.4); review PR backend và file ở gốc repo |
+| Review backend | `@broccoli2609` | Review PR backend cùng Lead |
 | Review frontend | `@QuangGiang06`, `@Ender-Via` | Review PR frontend; hai người duyệt PR của nhau |
 
 Trong tài liệu này, "Lead" là nhóm trưởng.
@@ -114,7 +114,6 @@ chưa xong của người kia.
 | `feature/fe-accounting` | Lead | `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]`, `[FE][FR-TUITION-03/04]` |
 | `feature/fe-admin` | Giang | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]` |
 | `feature/dashboard` | Giang | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` — cả backend lẫn giao diện dashboard |
-| `sync/se347-<ngày>` | Lead | PR đồng bộ backend (§3.4); mỗi lần đồng bộ tạo một nhánh mới |
 
 **Thẻ không cần nhánh trên repo này:** thẻ backend dùng chung (code ở repo `Project-SE347`, §3.4),
 `[KT] Đặt bucket Storage sang private` (cấu hình trên Supabase, không có code), `[KT] Gửi connection
@@ -134,7 +133,7 @@ chờ review vẫn làm được các thẻ còn lại. Các màn hình khác c�
 **Thẻ phụ thuộc thẻ ở nhánh khác** chỉ bắt đầu được khi PR của thẻ kia đã merge vào `develop`. Ví
 dụ màn hình Kế toán trên `feature/fe-accounting` cần layout ở `feature/fe-parent`: chờ PR đó merge,
 rồi merge `develop` vào nhánh của mình (mục 3.2) là có code. Thẻ giao diện chờ backend thì nối API
-được khi code backend đã vào `develop` của repo này qua PR đồng bộ (§3.4); trước đó làm giao diện
+được khi code backend đã vào `develop` của repo này qua đồng bộ backend (§3.4); trước đó làm giao diện
 với dữ liệu giả (mục 10).
 
 **Khi một nhánh đang có PR chờ review**, mọi commit push thêm lên nhánh đó sẽ tự vào PR đang mở.
@@ -238,15 +237,17 @@ backend trực tiếp lên repo này, trừ Giang trên nhánh `feature/dashboar
 
 - Lead, Đức và Giang làm thẻ backend ở repo `Project-SE347`, theo nhánh và quy trình của repo đó.
 - Khi PR backend đã merge vào `develop` của `Project-SE347`, Lead chép các commit backend đó sang
-  một nhánh `sync/se347-<ngày>` của repo này (giữ nguyên tác giả) rồi mở PR vào `develop`.
-  `@broccoli2609` duyệt PR đồng bộ.
-- PR đồng bộ có migration thì Lead chạy migration lên database sau khi merge, rồi bật RLS cho bảng
-  mới nếu có (mọi bảng của database đều bật RLS để chặn truy cập qua Data API của Supabase).
+  repo này (giữ nguyên tác giả) và merge thẳng vào `develop` bằng một commit
+  `chore: cập nhật backend`. Không mở PR, không cần duyệt. Sau mỗi lần cập nhật, lấy code mới
+  theo mục 3.2.
+- Lần cập nhật có migration thì Lead chạy migration lên database ngay khi code vào `develop`, rồi
+  bật RLS cho bảng mới nếu có (mọi bảng của database đều bật RLS để chặn truy cập qua Data API của
+  Supabase).
 - Chỉ chép commit backend của Lead, Đức và Giang. Giao diện và dashboard của `Project-SE347` không
   chép sang.
 - Cần sửa backend (lỗi, thiếu trường) thì sửa ở repo `Project-SE347` trước rồi đồng bộ sang, để
   hai repo không lệch nhau.
-- PR đồng bộ merge xong thì thẻ backend tương ứng trên board chuyển sang **Done**
+- Code của thẻ backend vào `develop` thì thẻ tương ứng trên board chuyển sang **Done**
   (`trello-board.md` §3.4).
 
 ---
@@ -259,7 +260,7 @@ backend trực tiếp lên repo này, trừ Giang trên nhánh `feature/dashboar
   đừng dồn tới cuối.
 - Chỉ sửa file thuộc module của mình. Đụng `Program.cs` thì chỉ thêm dòng DI của module mình.
 - Không thêm package mới khi chưa hỏi Lead (D35).
-- Không tạo migration trên repo này; migration chỉ đến qua PR đồng bộ (§3.4). Cả nhóm dùng chung
+- Không tạo migration trên repo này; migration chỉ đến qua đồng bộ backend (§3.4). Cả nhóm dùng chung
   một database — xem `onboarding-guide.md` §6.
 - Dữ liệu test tạo trên database dùng chung đặt tên dễ nhận ra (ví dụ `Bé Test Đức 01`) và tự
   dọn khi xong.
