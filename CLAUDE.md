@@ -167,7 +167,8 @@ bộ nhiều file (FR, BR, use case, user-roles, acceptance criteria, database d
 - Người review do `.github/CODEOWNERS` quyết: file ở gốc → `@nvvinh-dev`; `backend/` →
   `@nvvinh-dev` hoặc `@broccoli2609` (Đức); `frontend/` → `@QuangGiang06` (Giang) hoặc
   `@Ender-Via` (Kiệt). Không ai tự duyệt PR của mình. "Lead" trong tài liệu là nhóm trưởng.
-- Backend (trừ dashboard) chỉ vào repo này qua đồng bộ backend (mục "Đồng bộ với Project-SE347").
+- Backend (trừ dashboard) chỉ vào repo này qua commit `chore: cập nhật backend` của Lead (mục
+  "Backend và tài liệu nghiệp vụ").
 - Commit theo Conventional Commits, mô tả tiếng Việt: `feat(scope): ...`. Không thêm trailer
   `Co-Authored-By` hay bất kỳ dấu vết AI nào trong file lẫn commit.
 - Không thêm package mới khi chưa hỏi Lead (D35).
@@ -175,32 +176,17 @@ bộ nhiều file (FR, BR, use case, user-roles, acceptance criteria, database d
   về migration cũ — DB dùng chung, một lệnh sai mất dữ liệu cả nhóm.
 - Không sửa file thuộc module của người khác; đụng `Program.cs` thì chỉ thêm dòng DI của module mình.
 
-## Đồng bộ với Project-SE347
+## Backend và tài liệu nghiệp vụ
 
-Backend (trừ dashboard) và tài liệu nghiệp vụ dùng chung với repo `nvvinh-dev/Project-SE347` và
-`nvvinh-dev/Project-SE347-docs`. Vinh, Giang và Đức làm backend ở SE347; giao diện, dashboard và
-kiểm thử của repo này do nhóm SE310 tự làm.
-
-- **"Đồng bộ SE347" (code):** lấy các commit không phải merge trên `develop` của SE347 chưa có
-  ở đây, chỉ của Vinh (`VietVinh`, `nvvinh-dev`), Giang (`QuangGiang06`), Đức (`broccoli2609`).
-  Cherry-pick giữ nguyên tác giả vào nhánh cục bộ `sync/se347-<yyyymmdd>` tạo từ `develop`
-  mới nhất, build 0 warning, rồi `git merge --no-ff` nhánh đó vào `develop` với message
-  `chore: cập nhật backend` và push thẳng lên `develop`. Không mở PR, không cần ai duyệt; nhánh
-  `sync/...` không push lên GitHub. Bỏ commit của tác giả khác, commit sửa giao diện theo vai
-  trò hay dashboard của SE347; commit vừa có backend vừa có phần đó thì chỉ lấy phần backend.
-- Lần đồng bộ có migration mới: sinh script SQL, Lead duyệt, rồi chạy lên database SE310
+- Backend (trừ dashboard) do Lead cập nhật vào `develop` bằng commit `chore: cập nhật backend`,
+  không qua PR. Không sửa backend trực tiếp trong phiên làm việc khác; cần sửa thì báo Lead.
+- Lần cập nhật có migration mới: sinh script SQL, Lead duyệt, rồi chạy lên database của repo này
   (Supabase project `Project-SE310`) ngay khi code vào `develop`. Không `database update` về
   migration cũ. Bảng mới tạo ra thì bật RLS ngay sau khi chạy (quy tắc RLS ở mục "Kiến trúc
   backend" → EF Core / dữ liệu).
-- Sửa backend thì sửa ở SE347 trước rồi đồng bộ sang; không sửa backend trực tiếp ở đây. Ngoại lệ
-  duy nhất: `UserSecretsId` trong `backend/NhaTre.API/NhaTre.API.csproj` của repo này khác SE347
-  để hai repo không đọc chung secret (trùng ID thì app SE310 kết nối nhầm database SE347). Đồng bộ
-  mà file này xung đột thì giữ ID của repo này.
-- **Đồng bộ tài liệu:** trong `docs/`, remote `se347` trỏ tới `Project-SE347-docs`;
-  `git -C docs fetch se347` rồi merge `se347/main` thẳng vào `main` và push, không mở PR. Xung
-  đột ở `onboarding/`, `CLAUDE.md`, `README.md` thì giữ bản của repo này. File nghiệp vụ (FR, BR,
-  UC, AC, database, API, `DECISIONS.md`) không sửa ở repo này.
-- README hai repo chỉ nói về phần mềm: không ghi nguồn gốc hay việc dùng chung vào README.
+- `UserSecretsId` trong `backend/NhaTre.API/NhaTre.API.csproj` là của riêng repo này; không đổi.
+- File nghiệp vụ (FR, BR, UC, AC, database, API, `DECISIONS.md`) chỉ Lead cập nhật.
+- README chỉ nói về phần mềm.
 
 ## Trello và GitHub
 
@@ -215,7 +201,7 @@ Người dùng trong các phiên làm việc là nhóm trưởng (`@nvvinh-dev`,
   nhánh sau khi merge (nhánh module dùng suốt module).
 - `develop` cần approve của code owner, không ai tự approve PR của mình. PR backend của lead do
   `@broccoli2609` approve; PR sửa `frontend/` cần `@QuangGiang06` hoặc `@Ender-Via` approve.
-  Đồng bộ backend từ SE347 không qua PR: lead push thẳng lên `develop` (quyền admin bỏ qua bảo vệ
+  Commit `chore: cập nhật backend` không qua PR: lead push thẳng lên `develop` (quyền admin bỏ qua bảo vệ
   nhánh). PR sửa file ở gốc repo chỉ có lead là code owner nên merge bằng `--admin`,
   và chỉ khi người dùng xác nhận.
 - Review PR của thành viên thì làm trong `git worktree` riêng, không checkout trên thư mục chính

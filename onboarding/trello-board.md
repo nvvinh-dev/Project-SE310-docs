@@ -61,7 +61,7 @@ Dòng "Tiêu chí nghiệm thu" chỉ có ở thẻ mà mục 4 ghi mã AC. Th�
 ### 3.3 Checklist "Definition of Done"
 
 Mỗi thẻ frontend, mỗi thẻ dashboard và thẻ `[KT] Đặt bucket Storage sang private` có đúng một
-checklist tên **Definition of Done**. Thẻ backend dùng chung (§3.4), thẻ `[KT] Gửi connection string
+checklist tên **Definition of Done**. Các thẻ backend còn lại (§3.4), thẻ `[KT] Gửi connection string
 và khóa JWT cho nhóm`, thẻ `[Test]` và `[Done]` không có checklist.
 
 **Danh sách backend (11 mục)** — phần backend của ba thẻ dashboard dùng 10 mục đầu (xem dưới):
@@ -106,16 +106,17 @@ Mục nào không áp dụng cho thẻ (ví dụ thẻ không đụng dữ liệ
 "không áp dụng" trong mô tả PR. Về rate limit: chỉ endpoint đăng nhập gắn `LoginPolicy`, các
 endpoint khác không cần (D54).
 
-### 3.4 Thẻ backend dùng chung
+### 3.4 Thẻ backend
 
-Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sang private`, làm ở repo
-`Project-SE347` rồi vào repo này qua đồng bộ backend (`team-workflow.md` §3.4). Trên board này:
+Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sang private`, vào repo này qua
+commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trên board này:
 
 - Thẻ backend có tiêu đề, người phụ trách, hạn và ghi chú như ở mục 4, không có checklist.
 - Thẻ sang thẳng **Done** khi code của thẻ đã vào `develop` qua commit `chore: cập nhật backend`;
   thẻ có migration thì sang **Done** khi migration đã chạy lên database. Bình luận hash commit đó
   vào thẻ.
-- `[KT] Đặt bucket Storage sang private` là cấu hình trên Supabase của repo này, không dùng chung.
+- `[KT] Đặt bucket Storage sang private` là cấu hình trên Supabase của repo này, có checklist
+  riêng ở mục 3.3.
 
 ---
 
@@ -141,7 +142,7 @@ Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sa
 | [Done] CORS + rate limit login | AC-AUTH-04, AC-SEC-07 | Đã xong |
 | [Done] Ghi D48–D56 vào `DECISIONS.md` và cập nhật 8 tài liệu | — | Đã xong |
 | **[KT] Migration bảo mật gộp** | — | **Chặn 2 thẻ `[FR-AUTH-03]` và `[KT] Ghi security_events` bên dưới — làm trước.** Một migration duy nhất gồm: cột `users.token_version`, bảng `security_events`, các CHECK của D51 trên **cột đang có** (`attendances.status`, `mood`, nhiệt độ, chiều cao, cân nặng, `invoices.status`, `amount`, khoảng tuổi của lớp, `event_type`), và đổi `OnDelete` sang `Restrict` cho mọi FK bắt buộc đang có (D37). CHECK và FK của cột mới (`pickups`, `registered_pickup_persons`, `payments`) nằm trong migration của thẻ thêm cột đó, không làm ở đây. Lead duyệt trước khi chạy trên DB dùng chung |
-| **[KT] Đặt bucket Storage sang private** | — | **Làm trước khi đồng bộ `IFileStorageService` của Đức.** Bucket trên Supabase của repo này đặt private + cấp service key cho backend (D53). Không có service key nào ra tới frontend |
+| **[KT] Đặt bucket Storage sang private** | — | **Làm trước khi `IFileStorageService` của Đức vào `develop`.** Bucket trên Supabase của repo này đặt private + cấp service key cho backend (D53). Không có service key nào ra tới frontend |
 | [FR-AUTH-03] API đăng xuất + thu hồi token | AC-AUTH-08 | `POST /api/auth/logout` tăng `token_version`; `ActiveUserMiddleware` so `tv` trong token với DB — thêm 1 cột vào câu query đã có, không thêm truy vấn mới (D48) |
 | [KT] Ghi `security_events` — service + 3 sự kiện Auth | AC-SEC-15 | Service dùng chung; Lead ghi `login_succeeded`, `login_failed`, `logout`. Lỗi khi ghi thì log Serilog và đi tiếp, **không** chặn nghiệp vụ (D50) |
 | [KT] Middleware header bảo mật | AC-SEC-13, AC-SEC-14 | Hai header `X-Content-Type-Options: nosniff` và `X-Frame-Options: DENY` (D55); giữ `UseHttpsRedirection` (D56). **Không chờ migration** |
@@ -261,7 +262,7 @@ Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sa
 
 ## 5. Tổng số thẻ
 
-| Người | Số thẻ | Dùng chung | Riêng repo này |
+| Người | Số thẻ | Cập nhật backend | Làm trên repo này |
 | :---- | ----: | ----: | ----: |
 | Lead 🔴 | 21 | 7 | 14 |
 | Đức 🔵 | 25 | 21 | 4 |
@@ -269,8 +270,8 @@ Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sa
 | Kiệt 🟡 | 20 | 0 | 20 |
 | **Tổng** | **90** | **45** | **45** |
 
-Thẻ dùng chung đi theo tiến độ của repo `Project-SE347` (§3.4). Việc riêng của repo này
-tập trung ở giao diện và kiểm thử: Kiệt 20 thẻ giao diện; Lead 5 thẻ dựng dự án, 6 thẻ giao diện Kế
+Thẻ cập nhật backend sang Done khi code vào `develop` (§3.4). Việc làm trên repo này tập trung ở
+giao diện và kiểm thử: Kiệt 20 thẻ giao diện; Lead 5 thẻ dựng dự án, 6 thẻ giao diện Kế
 toán, thẻ bucket Storage và 2 thẻ kiểm thử; Giang 3 thẻ giao diện Admin, 3 thẻ dashboard và 1 thẻ kiểm thử; Đức 4
 thẻ kiểm thử.
 
@@ -278,20 +279,20 @@ thẻ kiểm thử.
 
 ## 6. Ba vấn đề về tiến độ cần chú ý
 
-**1. Giao diện chờ backend đồng bộ.** Kiệt có 5 thẻ làm được ngay (hai layout, trang đăng nhập,
-khôi phục phiên, bộ component dùng chung), phần còn lại chờ backend đã vào repo này. Lead đồng bộ
-ngay sau mỗi PR backend merge bên `Project-SE347`, đừng dồn nhiều tuần. Hết thẻ khởi động mà
+**1. Giao diện chờ backend.** Kiệt có 5 thẻ làm được ngay (hai layout, trang đăng nhập,
+khôi phục phiên, bộ component dùng chung), phần còn lại chờ backend đã vào repo này. Lead cập nhật
+backend ngay khi có code mới, đừng dồn nhiều tuần. Hết thẻ khởi động mà
 backend chưa có thì làm giao diện với dữ liệu giả rồi nối API sau, đừng để ngồi không.
 
 **2. Kiệt có nhiều thẻ giao diện nhất.** 20 thẻ, phần lớn dồn vào lúc backend Giáo viên, Y tế và
 Phụ huynh xong. Giang review PR của Kiệt sớm để Kiệt không bị kẹt nhiều PR cùng lúc; ba API phía
-phụ huynh FR-ATT-02, FR-MEDIA-02 (Đức) và FR-TUITION-05 (Giang) cần được đồng bộ sớm vì các màn
+phụ huynh FR-ATT-02, FR-MEDIA-02 (Đức) và FR-TUITION-05 (Giang) cần vào `develop` sớm vì các màn
 hình phụ huynh của Kiệt chờ chúng.
 
-**3. Bucket Storage phải đặt trước khi đồng bộ chức năng ảnh.** `[KT] Đặt bucket Storage sang
-private` là cấu hình trên Supabase của repo này. Chưa làm thẻ này thì `IFileStorageService` đồng
-bộ sang vẫn không chạy được, kéo theo FR-INCIDENT-02, FR-MEDIA-01 và FR-PICKUP-03. Thứ tự các thẻ
-`[KT]` backend còn lại theo tài liệu của repo `Project-SE347`.
+**3. Bucket Storage phải đặt trước khi chức năng ảnh vào `develop`.** `[KT] Đặt bucket Storage
+sang private` là cấu hình trên Supabase của repo này. Chưa làm thẻ này thì `IFileStorageService`
+vào `develop` rồi vẫn không chạy được, kéo theo FR-INCIDENT-02, FR-MEDIA-01 và FR-PICKUP-03. Thứ
+tự các thẻ `[KT]` backend còn lại theo ghi chú của từng thẻ ở mục 4.
 
 ---
 
@@ -303,15 +304,16 @@ Cách một thẻ đi qua các cột trong một vòng làm việc, kèm lệnh 
 - **Thẻ chỉ được kéo sang "Chờ Review"** khi đã đủ checklist Definition of Done ở
   `onboarding-guide.md` §7.1.
 - **Thứ tự ưu tiên theo số người đang chờ:**
-  1. `[KT] Đặt bucket Storage private` (Lead) — chức năng ảnh đồng bộ sang cần nó
+  1. `[KT] Đặt bucket Storage private` (Lead) — chức năng ảnh cần nó
   2. `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh` và `[FE] Bộ component dùng
      chung` (Kiệt) — giao diện Kế toán của Lead chờ
   3. `[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế` (Kiệt) — mọi màn hình Giáo viên,
      Y tế chờ
   4. `[FE] Layout + menu điều hướng cho vai trò Admin` (Giang) — dashboard và màn hình Admin chờ
-  5. Đồng bộ FR-ATT-01, FR-STU-02 và FR-TUITION-03 sớm — giao diện và dashboard chờ nhiều nhất
+  5. Cập nhật backend của FR-ATT-01, FR-STU-02 và FR-TUITION-03 sớm — giao diện và dashboard chờ
+     nhiều nhất
 - **Migration trên DB dùng chung phải được Lead duyệt trước khi chạy** (guide §6). Migration đến
-  qua đồng bộ backend; Lead chạy lên database của repo này ngay khi code vào `develop`. Hiện có
+  qua commit cập nhật backend; Lead chạy lên database của repo này ngay khi code vào `develop`. Hiện có
   **sáu** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
   thêm cột `children.health_notes` (thẻ `[KT]` của Giang), migration người đón (thẻ `[KT]`
   của Đức), thêm cột `invoices.description` (thẻ FR-TUITION-02 của Giang), và migration `payments`

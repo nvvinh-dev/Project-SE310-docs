@@ -126,8 +126,8 @@ Lead gửi riêng cho bạn 2 giá trị qua chat cá nhân:
 
 ### 3.3 Lưu vào user-secrets của riêng máy bạn
 
-`UserSecretsId` đã nằm sẵn trong `NhaTre.API.csproj`, nên chỉ cần set giá trị. ID này khác repo
-`Project-SE347`: máy đã cài secret cho repo đó vẫn phải set lại hai giá trị dưới đây cho repo này.
+`UserSecretsId` đã nằm sẵn trong `NhaTre.API.csproj`, nên chỉ cần set giá trị. ID này là của riêng
+repo này: máy đã có secret của dự án khác vẫn phải set hai giá trị dưới đây.
 
 ```bash
 cd backend && dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<chuỗi Lead gửi>" --project NhaTre.API
@@ -643,7 +643,7 @@ Cả nhóm **kết nối vào đúng 1 database Supabase duy nhất**. Không c�
 Hệ quả:
 
 - ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`). Migration chỉ vào repo này
-  qua đồng bộ backend (`team-workflow.md` §3.4); Lead chạy migration lên database ngay khi code
+  qua commit cập nhật backend của Lead (`team-workflow.md` §3.4); Lead chạy migration lên database ngay khi code
   đó vào `develop`. Database hiện có đủ 21 bảng của `database-design.md`; phần còn thiếu (cột
   người đón, `invoices.description`, cột `payments.payment_method`…) được thêm qua ba migration
   chưa chạy trong danh sách đã duyệt ở `trello-board.md` §7.
@@ -674,8 +674,8 @@ Quy trình đầy đủ từng bước, từ lúc nhận thẻ Trello tới khi 
   - Frontend, chia theo vai trò: `feature/fe-teacher`, `feature/fe-medical`,
     `feature/fe-accounting`, `feature/fe-parent`, `feature/fe-admin`.
   - Dashboard (cả backend lẫn giao diện): `feature/dashboard`.
-- Backend (trừ dashboard) **không code trực tiếp trên repo này**: code làm ở repo `Project-SE347`
-  rồi Lead đồng bộ thẳng vào `develop` (`team-workflow.md` §3.4).
+- Backend (trừ dashboard) **không code trực tiếp trên repo này**: Lead cập nhật thẳng vào
+  `develop` (`team-workflow.md` §3.4).
 
 Vòng làm việc chuẩn cho mỗi module:
 
@@ -728,7 +728,7 @@ Push sớm và push thường xuyên: code chỉ thực sự an toàn khi đã n
 
 ### 8.1 Backend
 
-Backend (trừ dashboard) làm ở repo `Project-SE347` rồi vào repo này qua đồng bộ backend
+Backend (trừ dashboard) vào repo này qua commit cập nhật backend của Lead
 (`team-workflow.md` §3.4). Phân công bảng:
 
 - **Lead** — xác thực và bảo mật nền: `users.token_version`, `security_events`, header bảo mật,

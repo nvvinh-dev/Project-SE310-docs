@@ -19,7 +19,7 @@ Nhóm trưởng và người review:
 
 | Vai trò | GitHub | Phụ trách |
 | :---- | :---- | :---- |
-| Lead (nhóm trưởng) | `@nvvinh-dev` | Duyệt migration, package mới, quyết định kỹ thuật; đồng bộ backend (§3.4); review PR backend và file ở gốc repo |
+| Lead (nhóm trưởng) | `@nvvinh-dev` | Duyệt migration, package mới, quyết định kỹ thuật; cập nhật backend (§3.4); review PR backend và file ở gốc repo |
 | Review backend | `@broccoli2609` | Review PR backend cùng Lead |
 | Review frontend | `@QuangGiang06`, `@Ender-Via` | Review PR frontend; hai người duyệt PR của nhau |
 
@@ -75,7 +75,7 @@ Mở thẻ ra sẽ thấy:
 | **Tiêu đề** | Mã FR và mô tả ngắn, ví dụ `[FR-ATT-01] Điểm danh vào lớp`. Thẻ kỹ thuật bắt đầu bằng `[KT]`, thẻ giao diện có `[FE]`, thẻ kiểm thử có `[Test]` |
 | **Ngày hạn** | 23:59 của ngày ghi trên thẻ. Thẻ chuyển vàng khi sắp tới hạn, đỏ khi quá hạn |
 | **Mô tả** | Người phụ trách, tầng, hạn, mã tiêu chí nghiệm thu (AC-*), và phần **Ghi chú** nói rõ phải làm gì, bị chặn bởi thẻ nào |
-| **Checklist "Definition of Done"** | Những việc phải xong trước khi được mở PR. Thẻ frontend có 8 mục, ba thẻ dashboard (cả backend lẫn giao diện) 17 mục, thẻ `[KT] Đặt bucket Storage sang private` 5 mục. Thẻ backend dùng chung không có checklist trên board này (§3.4) |
+| **Checklist "Definition of Done"** | Những việc phải xong trước khi được mở PR. Thẻ frontend có 8 mục, ba thẻ dashboard (cả backend lẫn giao diện) 17 mục, thẻ `[KT] Đặt bucket Storage sang private` 5 mục. Các thẻ backend còn lại không có checklist trên board này (§3.4) |
 
 Đọc phần Ghi chú trước tiên: nếu ghi "chờ ..." hoặc "làm sau ..." thì thẻ đó đang bị một thẻ
 khác chặn.
@@ -115,7 +115,7 @@ chưa xong của người kia.
 | `feature/fe-admin` | Giang | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]` |
 | `feature/dashboard` | Giang | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` — cả backend lẫn giao diện dashboard |
 
-**Thẻ không cần nhánh trên repo này:** thẻ backend dùng chung (code ở repo `Project-SE347`, §3.4),
+**Thẻ không cần nhánh trên repo này:** thẻ backend trừ dashboard (Lead cập nhật vào `develop`, §3.4),
 `[KT] Đặt bucket Storage sang private` (cấu hình trên Supabase, không có code), `[KT] Gửi connection
 string và khóa JWT cho nhóm` và mọi thẻ `[Test]` (Postman Collection nằm ở repo tài liệu).
 
@@ -133,7 +133,7 @@ chờ review vẫn làm được các thẻ còn lại. Các màn hình khác c�
 **Thẻ phụ thuộc thẻ ở nhánh khác** chỉ bắt đầu được khi PR của thẻ kia đã merge vào `develop`. Ví
 dụ màn hình Kế toán trên `feature/fe-accounting` cần layout ở `feature/fe-parent`: chờ PR đó merge,
 rồi merge `develop` vào nhánh của mình (mục 3.2) là có code. Thẻ giao diện chờ backend thì nối API
-được khi code backend đã vào `develop` của repo này qua đồng bộ backend (§3.4); trước đó làm giao diện
+được khi code backend đã vào `develop` của repo này (§3.4); trước đó làm giao diện
 với dữ liệu giả (mục 10).
 
 **Khi một nhánh đang có PR chờ review**, mọi commit push thêm lên nhánh đó sẽ tự vào PR đang mở.
@@ -230,23 +230,16 @@ Không chắc nên giữ phần nào thì hủy merge và hỏi Lead:
 git merge --abort
 ```
 
-### 3.4 Backend đồng bộ từ repo `Project-SE347`
+### 3.4 Backend do Lead cập nhật
 
-Backend (trừ dashboard) và tài liệu nghiệp vụ dùng chung với repo `Project-SE347`. Không ai commit
-backend trực tiếp lên repo này, trừ Giang trên nhánh `feature/dashboard`.
+Không ai commit backend trực tiếp lên repo này, trừ Giang trên nhánh `feature/dashboard`.
 
-- Lead, Đức và Giang làm thẻ backend ở repo `Project-SE347`, theo nhánh và quy trình của repo đó.
-- Khi PR backend đã merge vào `develop` của `Project-SE347`, Lead chép các commit backend đó sang
-  repo này (giữ nguyên tác giả) và merge thẳng vào `develop` bằng một commit
-  `chore: cập nhật backend`. Không mở PR, không cần duyệt. Sau mỗi lần cập nhật, lấy code mới
-  theo mục 3.2.
+- Backend (trừ dashboard) do Lead đưa vào `develop` bằng một commit `chore: cập nhật backend`,
+  không mở PR, không cần duyệt. Sau mỗi lần cập nhật, lấy code mới theo mục 3.2.
 - Lần cập nhật có migration thì Lead chạy migration lên database ngay khi code vào `develop`, rồi
   bật RLS cho bảng mới nếu có (mọi bảng của database đều bật RLS để chặn truy cập qua Data API của
   Supabase).
-- Chỉ chép commit backend của Lead, Đức và Giang. Giao diện và dashboard của `Project-SE347` không
-  chép sang.
-- Cần sửa backend (lỗi, thiếu trường) thì sửa ở repo `Project-SE347` trước rồi đồng bộ sang, để
-  hai repo không lệch nhau.
+- Cần sửa backend (lỗi, thiếu trường) thì báo Lead, không tự sửa trên repo này.
 - Code của thẻ backend vào `develop` thì thẻ tương ứng trên board chuyển sang **Done**
   (`trello-board.md` §3.4).
 
@@ -260,8 +253,8 @@ backend trực tiếp lên repo này, trừ Giang trên nhánh `feature/dashboar
   đừng dồn tới cuối.
 - Chỉ sửa file thuộc module của mình. Đụng `Program.cs` thì chỉ thêm dòng DI của module mình.
 - Không thêm package mới khi chưa hỏi Lead (D35).
-- Không tạo migration trên repo này; migration chỉ đến qua đồng bộ backend (§3.4). Cả nhóm dùng chung
-  một database — xem `onboarding-guide.md` §6.
+- Không tạo migration trên repo này; migration chỉ đến qua commit cập nhật backend của Lead
+  (§3.4). Cả nhóm dùng chung một database — xem `onboarding-guide.md` §6.
 - Dữ liệu test tạo trên database dùng chung đặt tên dễ nhận ra (ví dụ `Bé Test Đức 01`) và tự
   dọn khi xong.
 
