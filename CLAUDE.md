@@ -137,11 +137,13 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
   (mã FR-*), `docs/database/database-design.md` (thiết kế bảng).
 - `docs/onboarding/onboarding-guide.md` §8.1 — bảng nào thuộc thành viên nào.
 
-Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth, schema ban đầu, hồ sơ trẻ (FR-STU-01)
-và `INotificationService` dùng chung (D39 mục 6: `NotificationService` ở Application, truy vấn ở
-`NotificationRepository`; module khác chỉ gọi qua interface này, không tự ghi `notifications`).
-Một số thứ tài liệu nhắc tới chưa có trong code (ví dụ `users.token_version` của D48, bảng
-`security_events` của D50, phần lớn CHECK constraint của D51, header bảo mật của D55,
+Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth, schema ban đầu, hồ sơ trẻ (FR-STU-01),
+biểu phí (FR-TUITION-01), migration bảo mật gộp (cột `users.token_version`, bảng
+`security_events`, CHECK của D51 trên các cột đang có, FK `Restrict`) và `INotificationService`
+dùng chung (D39 mục 6: `NotificationService` ở Application, truy vấn ở `NotificationRepository`;
+module khác chỉ gọi qua interface này, không tự ghi `notifications`). Một số thứ tài liệu nhắc
+tới chưa có trong code (ví dụ việc so `token_version` với claim `tv` của D48, service ghi
+`security_events` của D50, CHECK của D51 trên các cột chưa thêm, header bảo mật của D55,
 `IFileStorageService`, cột `invoices.description` của D39 mục 4). Thanh toán không
 có cổng hay luồng thanh toán của phụ huynh: chỉ Kế toán ghi nhận tiền mặt/chuyển khoản (D21).
 Kiểm tra code trước khi coi là đã có.
