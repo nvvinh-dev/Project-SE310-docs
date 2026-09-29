@@ -109,11 +109,12 @@ endpoint khác không cần (D54).
 ### 3.4 Thẻ backend dùng chung
 
 Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sang private`, làm ở repo
-`Project-SE347` rồi vào repo này qua PR đồng bộ (`team-workflow.md` §3.4). Trên board này:
+`Project-SE347` rồi vào repo này qua đồng bộ backend (`team-workflow.md` §3.4). Trên board này:
 
 - Thẻ backend có tiêu đề, người phụ trách, hạn và ghi chú như ở mục 4, không có checklist.
-- Thẻ sang **Chờ Review (PR)** khi PR đồng bộ chứa code của thẻ đã mở, sang **Done** khi PR đó
-  merge. Bình luận số PR đồng bộ vào thẻ.
+- Thẻ sang thẳng **Done** khi code của thẻ đã vào `develop` qua commit `chore: cập nhật backend`;
+  thẻ có migration thì sang **Done** khi migration đã chạy lên database. Bình luận hash commit đó
+  vào thẻ.
 - `[KT] Đặt bucket Storage sang private` là cấu hình trên Supabase của repo này, không dùng chung.
 
 ---
@@ -310,7 +311,7 @@ Cách một thẻ đi qua các cột trong một vòng làm việc, kèm lệnh 
   4. `[FE] Layout + menu điều hướng cho vai trò Admin` (Giang) — dashboard và màn hình Admin chờ
   5. Đồng bộ FR-ATT-01, FR-STU-02 và FR-TUITION-03 sớm — giao diện và dashboard chờ nhiều nhất
 - **Migration trên DB dùng chung phải được Lead duyệt trước khi chạy** (guide §6). Migration đến
-  qua PR đồng bộ; Lead chạy lên database của repo này sau khi PR đó merge. Hiện có
+  qua đồng bộ backend; Lead chạy lên database của repo này ngay khi code vào `develop`. Hiện có
   **sáu** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
   thêm cột `children.health_notes` (thẻ `[KT]` của Giang), migration người đón (thẻ `[KT]`
   của Đức), thêm cột `invoices.description` (thẻ FR-TUITION-02 của Giang), và migration `payments`

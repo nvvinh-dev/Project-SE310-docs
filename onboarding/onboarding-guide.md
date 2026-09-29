@@ -643,8 +643,8 @@ Cả nhóm **kết nối vào đúng 1 database Supabase duy nhất**. Không c�
 Hệ quả:
 
 - ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`). Migration chỉ vào repo này
-  qua PR đồng bộ backend (`team-workflow.md` §3.4); Lead chạy migration lên database sau khi PR
-  đó merge. Database hiện có mọi bảng của `database-design.md` trừ `security_events`; phần còn
+  qua đồng bộ backend (`team-workflow.md` §3.4); Lead chạy migration lên database ngay khi code
+  đó vào `develop`. Database hiện có mọi bảng của `database-design.md` trừ `security_events`; phần còn
   thiếu (bảng `security_events`, cột `users.token_version`, cột người đón, `invoices.description`,
   cột `payments.payment_method`…) được thêm qua bốn migration chưa chạy trong danh sách đã duyệt
   ở `trello-board.md` §7.
@@ -676,7 +676,7 @@ Quy trình đầy đủ từng bước, từ lúc nhận thẻ Trello tới khi 
     `feature/fe-accounting`, `feature/fe-parent`, `feature/fe-admin`.
   - Dashboard (cả backend lẫn giao diện): `feature/dashboard`.
 - Backend (trừ dashboard) **không code trực tiếp trên repo này**: code làm ở repo `Project-SE347`
-  rồi vào `develop` qua PR đồng bộ do Lead mở (`team-workflow.md` §3.4).
+  rồi Lead đồng bộ thẳng vào `develop` (`team-workflow.md` §3.4).
 
 Vòng làm việc chuẩn cho mỗi module:
 
@@ -729,7 +729,7 @@ Push sớm và push thường xuyên: code chỉ thực sự an toàn khi đã n
 
 ### 8.1 Backend
 
-Backend (trừ dashboard) làm ở repo `Project-SE347` rồi vào repo này qua PR đồng bộ
+Backend (trừ dashboard) làm ở repo `Project-SE347` rồi vào repo này qua đồng bộ backend
 (`team-workflow.md` §3.4). Phân công bảng:
 
 - **Lead** — xác thực và bảo mật nền: `users.token_version`, `security_events`, header bảo mật,
