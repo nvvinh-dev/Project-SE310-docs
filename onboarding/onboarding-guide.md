@@ -269,24 +269,36 @@ frontend/
 ```
 
 **Thư mục theo vai trò chưa được tạo sẵn.** Khi bắt đầu module đầu tiên của mình, tự tạo
-**Route Group** tương ứng ngay trong `src/app/` theo đúng quy ước tên dưới đây, để mọi người
-đặt tên thống nhất:
+**Route Group** và thư mục tiền tố tương ứng ngay trong `src/app/` theo đúng quy ước tên dưới
+đây, để mọi người đặt tên thống nhất:
 
-| Route Group | Của ai | Ví dụ trang đầu tiên |
-| :---- | :---- | :---- |
-| `(teacher)/` | Tiền | `(teacher)/attendance/page.tsx` |
-| `(accountant)/` | Trang | `(accountant)/invoices/page.tsx` |
-| `(medical)/` | Tiền | `(medical)/health/page.tsx` |
-| `(parent)/` | Trang | `(parent)/my-children/page.tsx` |
-| `(admin)/` | Tiên | `(admin)/dashboard/page.tsx`, `(admin)/users/page.tsx`, `(admin)/classes/page.tsx` |
+| Thư mục | Của ai | Trang đầu của vai trò | Ví dụ trang |
+| :---- | :---- | :---- | :---- |
+| `(teacher)/teacher/` | Tiền | `/teacher` → chuyển tiếp sang `/teacher/attendance` | `(teacher)/teacher/attendance/page.tsx` → `/teacher/attendance` |
+| `(accountant)/accountant/` | Trang | `/accountant` — trang tổng quan | `(accountant)/accountant/menu/page.tsx` → `/accountant/menu` |
+| `(medical)/medical/` | Tiền | `/medical` → chuyển tiếp sang `/medical/health` | `(medical)/medical/health/page.tsx` → `/medical/health` |
+| `(parent)/parent/` | Trang | `/parent` — trang tổng quan | `(parent)/parent/menu/page.tsx` → `/parent/menu` |
+| `(admin)/admin/` | Tiên | `/admin` → chuyển tiếp sang `/admin/dashboard` | `(admin)/admin/dashboard/page.tsx`, `(admin)/admin/users/page.tsx`, `(admin)/admin/classes/page.tsx` |
 
 Component dùng chung cho nhiều vai trò thì đặt trong `src/components/` — ai cần trước thì tạo
 thư mục đó.
 
 Tên trong dấu ngoặc đơn `(teacher)`, `(accountant)`... là **Route Group** của Next.js — không
-xuất hiện trong URL thật, chỉ dùng để nhóm route và gắn `layout.tsx` riêng theo vai trò (VD:
-menu điều hướng khác nhau cho Giáo viên và Kế toán). Route thật của trang trong
-`(teacher)/attendance/page.tsx` là `/attendance`, không phải `/teacher/attendance`.
+xuất hiện trong URL, chỉ dùng để nhóm route và gắn `layout.tsx` riêng theo vai trò (VD: menu
+điều hướng khác nhau cho Giáo viên và Kế toán). Thư mục con ngay bên dưới (`teacher/`,
+`accountant/`...) mới tạo **tiền tố vai trò** trong URL: route thật của
+`(teacher)/teacher/attendance/page.tsx` là `/teacher/attendance`. Tiền tố là bắt buộc vì nhiều
+vai trò có trang cùng tên — Kế toán và Phụ huynh đều có trang thực đơn, học phí, thông báo. Bỏ
+tiền tố thì `(accountant)/menu/page.tsx` và `(parent)/menu/page.tsx` cùng thành `/menu` và
+Next.js báo lỗi build.
+
+Tiền tố là claim `role` viết thường: `Admin` → `/admin`, `Teacher` → `/teacher`, `Accountant` →
+`/accountant`, `Medical` → `/medical`, `Parent` → `/parent`. Mỗi vai trò có trang đầu là
+`page.tsx` ở gốc thư mục tiền tố; vai trò chưa có trang tổng quan thì trang này chỉ chuyển tiếp
+sang trang chính như bảng trên. Chuyển hướng theo vai trò chỉ nằm ở trang chủ `src/app/page.tsx`:
+chưa đăng nhập thì sang `/login`, đã đăng nhập thì đổi vai trò sang tiền tố rồi chuyển tới đó.
+Trang đăng nhập, sau khi đăng nhập thành công, chỉ gọi `router.replace("/")` chứ không tự chọn
+trang theo vai trò.
 
 ### 4.0.2 `src/lib/axios.ts` — dùng thế nào
 

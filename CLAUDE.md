@@ -118,7 +118,10 @@ Authentication để preflight không bị 401. Rate limit chỉ gắn cho login
   bằng `GET /api/auth/me` và tự logout đúng lúc `expiresAtUtc`. `src/app/providers.tsx` gắn
   `QueryClientProvider` và `AuthProvider`.
 - Route chia theo nhóm vai trò: `(auth)`, `(admin)`, `(teacher)`, `(accountant)`, `(medical)`,
-  `(parent)`. Alias `@/*` → `src/*`. `src/types/auth.ts` phản chiếu `ApiResponse<T>` của backend.
+  `(parent)`. URL có tiền tố vai trò (onboarding §4.0.1): `(teacher)/teacher/attendance/page.tsx` →
+  `/teacher/attendance`; tiền tố là claim `role` viết thường, trang đầu của vai trò là `/<vai-trò>`.
+  Chuyển hướng theo vai trò chỉ nằm ở `src/app/page.tsx`; login xong chỉ `router.replace("/")`.
+  Alias `@/*` → `src/*`. `src/types/auth.ts` phản chiếu `ApiResponse<T>` của backend.
 - Quy ước: React Hook Form cho mọi form (D12), TanStack Query cho đọc/ghi (D13); đủ 3 trạng thái
   đang tải / lỗi / rỗng; ảnh xin URL ký qua API và xử lý URL hết hạn (D53). Frontend không bao giờ
   gọi Supabase trực tiếp (D17). Trang login hiện dùng `useState` vì là khung test tay, chưa theo D12.
