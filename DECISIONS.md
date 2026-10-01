@@ -412,6 +412,10 @@ Khi cấu hình `AddSecurityRequirement`, cần đúng ba điểm sau:
 
 **Decision:** Tailwind CSS.
 
+Cả app dùng một font, Be Vietnam Pro, nạp bằng `next/font/google` (tải về lúc build).
+Icon là SVG viết thẳng trong code. Không nạp font, icon hay thư viện giao diện nào từ
+CDN lúc chạy (D35).
+
 ---
 
 ## D12 — Quản lý form
@@ -526,6 +530,10 @@ Hệ thống không thu hồi theo từng phiên riêng lẻ.
 
 `POST /api/auth/logout` là endpoint duy nhất phục vụ việc này; người dùng chỉ kết
 thúc được phiên của chính mình.
+
+Frontend chỉ gọi endpoint này khi người dùng bấm Đăng xuất. Token hết hạn thì frontend
+chỉ xóa phiên ở máy: token đó đã tự mất hiệu lực, còn gọi endpoint sẽ đăng xuất mọi
+thiết bị khác của người đó và ghi sự kiện `logout` (D50) mà người dùng không thực hiện.
 
 ---
 

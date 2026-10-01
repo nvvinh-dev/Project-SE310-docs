@@ -246,6 +246,14 @@ Stack đã chốt, không thay thế:
 | HTTP client | Axios | D14 |
 | Auth | React Context tự viết (**không dùng NextAuth**) | D20 |
 
+**Font, icon, màu (D11):** cả app dùng một font là Be Vietnam Pro, nạp bằng `next/font/google`
+trong `app/layout.tsx` (font được tải về lúc build, không phải package mới). Icon là SVG viết thẳng
+trong `src/components/`. **Không nạp gì từ CDN** — không `<link>` tới Google Fonts, Material
+Symbols hay thư viện nào khác — để app không phụ thuộc host ngoài lúc chạy. Màu dùng chung khai
+báo một chỗ trong `@theme` của `app/globals.css`, chỉ thêm token khi đã có chỗ dùng.
+`app/layout.tsx` và `app/globals.css` là file khung chung của mọi vai trò: muốn sửa thì hỏi Lead
+trước và ghi trong mô tả PR là Lead đã đồng ý.
+
 ### 4.0.1 Cấu trúc thư mục đã có sẵn
 
 ```text
@@ -256,7 +264,7 @@ frontend/
     │   ├── (auth)/login/page.tsx  ← trang login MẪU, chưa dùng React Hook Form (xem ghi chú dưới)
     │   ├── layout.tsx             ← đã bọc sẵn <Providers>, ĐỪNG bỏ ra
     │   ├── providers.tsx          ← QueryClientProvider + AuthProvider, xem 4.0.4
-    │   ├── page.tsx               ← trang chủ, hiện chỉ redirect sang /login
+    │   ├── page.tsx               ← trang chủ, hiện chỉ redirect sang /login (sẽ chuyển theo vai trò, xem dưới)
     │   └── globals.css
     ├── lib/
     │   └── axios.ts               ← Axios instance + ApiError dùng chung, xem 4.0.2
@@ -295,8 +303,13 @@ Tiền tố là claim `role` viết thường: `Admin` → `/admin`, `Teacher` �
 `page.tsx` ở gốc thư mục tiền tố; vai trò chưa có trang tổng quan thì trang này chỉ chuyển tiếp
 sang trang chính như bảng trên. Chuyển hướng theo vai trò chỉ nằm ở trang chủ `src/app/page.tsx`:
 chưa đăng nhập thì sang `/login`, đã đăng nhập thì đổi vai trò sang tiền tố rồi chuyển tới đó.
-Trang đăng nhập, sau khi đăng nhập thành công, chỉ gọi `router.replace("/")` chứ không tự chọn
-trang theo vai trò.
+Trang chủ phải chờ khôi phục phiên xong (`isLoading` = `false`, xem 4.0.3) rồi mới chuyển; nếu
+không, người đã đăng nhập bị đẩy sang `/login` trước khi phiên kịp khôi phục. Trang đăng nhập, sau
+khi đăng nhập thành công, chỉ gọi `router.replace("/")` chứ không tự chọn trang theo vai trò.
+Layout của một vai trò gặp người dùng sai vai trò cũng chỉ `router.replace("/")`.
+
+Trang chủ hiện vẫn chỉ chuyển sang `/login`. Phần chuyển theo vai trò làm trong thẻ
+`[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế` của Kiệt.
 
 ### 4.0.2 `src/lib/axios.ts` — dùng thế nào
 
@@ -379,15 +392,18 @@ export default function SomePage() {
 | `token` | `string \| null` | Ít khi cần đọc trực tiếp — `apiClient` đã tự đính rồi |
 | `isLoading` | `boolean` | `true` trong lúc đang khôi phục phiên từ `localStorage` lúc reload trang — **dùng để tránh flash màn hình "chưa đăng nhập" 1 nhịp trước khi biết thật sự** |
 | `login(email, password)` | `Promise<void>` | Ném **`ApiError`** nếu sai — bọc `try/catch`, đọc `.message` và `.errors` (xem 4.0.2) |
-| `logout()` | `Promise<void>` | Gọi `POST /api/auth/logout` **trước**, rồi mới xóa state lẫn `localStorage` và hủy timer. Gọi API trước là bắt buộc — đó mới là thứ làm token cũ mất hiệu lực ở backend (D48) |
+| `logout()` | `Promise<void>` | **Chỉ nút Đăng xuất gọi hàm này.** Gọi `POST /api/auth/logout` **trước**, rồi mới xóa phiên ở máy (state, `localStorage`, timer). Gọi API trước là bắt buộc — đó mới là thứ làm token cũ mất hiệu lực ở backend (D48) |
 
-`AuthProvider` cũng tự đặt **timer đăng xuất đúng lúc token hết hạn**, và timer này sống sót qua
+`AuthProvider` cũng tự đặt **timer xóa phiên đúng lúc token hết hạn**, và timer này sống sót qua
 reload nhờ hạn dùng được lưu kèm trong `localStorage` — bạn không phải tự làm gì cho việc này.
 
-> ⚠️ **Giới hạn đã biết**: sau khi reload trang, `user.fullName` hiện vẫn rỗng (`""`).
-> `GET /api/auth/me` đã trả `fullName` (backend đọc lại từ DB vì JWT không chứa PII — D20),
-> nhưng `AuthContext.tsx` chưa đọc trường này khi khôi phục phiên. Việc này thuộc thẻ
-> `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên` của Kiệt.
+Timer chỉ xóa phiên ở máy (hủy timer, xóa state và `localStorage`), **không** gọi
+`POST /api/auth/logout`. Token hết hạn thì tự mất hiệu lực, không còn gì để thu hồi; còn gọi API
+sẽ tăng `token_version`, làm mọi máy khác của người đó bị đăng xuất theo và ghi một dòng `logout`
+vào `security_events` mà người dùng không hề bấm (D48, D50). Khôi phục phiên mà không thấy hạn dùng
+lưu kèm thì cũng chỉ xóa phiên ở máy. Trong `AuthContext.tsx`, phần xóa phiên ở máy tách thành một
+hàm riêng (`clearSession()`): timer và lúc khôi phục phiên gọi hàm này, còn `logout()` gọi API
+rồi gọi lại nó.
 
 ### 4.0.4 `src/app/providers.tsx` — nơi gắn provider toàn cục
 
@@ -525,11 +541,12 @@ trong token ở mỗi request. Đăng xuất, Admin đặt lại mật khẩu, A
 hóa tài khoản đều làm token cũ chết ngay (D48). Vì vậy `logout()` **phải** gọi API, không được
 chỉ xóa state ở client.
 
-`AuthProvider` **đã tự đặt timer** dựa trên `expiresAtUtc` trả về lúc login, nên người dùng được
-đăng xuất chủ động đúng lúc thay vì gặp 401 giữa chừng khi đang nhập dở form. Hạn dùng được lưu
-kèm trong `localStorage`, nên timer được đặt lại cả sau khi reload trang. Bạn không phải viết
-thêm gì — chỉ cần đừng gọi thẳng `localStorage.removeItem()` ở nơi khác, hãy dùng `logout()` từ
-`useAuth()` để timer được hủy đúng cách.
+`AuthProvider` **đã tự đặt timer** dựa trên `expiresAtUtc` trả về lúc login, nên phiên ở máy được
+xóa đúng lúc thay vì người dùng gặp 401 giữa chừng khi đang nhập dở form. Hạn dùng được lưu kèm
+trong `localStorage`, nên timer được đặt lại cả sau khi reload trang. Timer **không** gọi API đăng
+xuất — chỉ người dùng bấm Đăng xuất mới gọi (lý do ở 4.0.3). Bạn không phải viết thêm gì — chỉ cần
+đừng gọi thẳng `localStorage.removeItem()` ở nơi khác, hãy dùng `logout()` từ `useAuth()` cho nút
+Đăng xuất để timer được hủy đúng cách.
 ---
 
 ## 5. Dành cho Backend Dev — viết module mới đúng mẫu
