@@ -273,7 +273,7 @@ git diff
 Đưa file vào commit — nêu rõ từng file hoặc thư mục, tránh gom nhầm file không liên quan:
 
 ```bash
-git add "frontend/src/app/(teacher)/attendance"
+git add "frontend/src/app/(teacher)/teacher/attendance"
 ```
 
 Kiểm tra lần cuối những gì đã được đưa vào:
