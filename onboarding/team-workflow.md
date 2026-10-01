@@ -20,7 +20,7 @@ Nhóm có hai lead:
 | Vai trò | GitHub | Phụ trách |
 | :---- | :---- | :---- |
 | Lead tổng, kiêm lead backend | `@nvvinh-dev` | Review và merge PR backend; duyệt migration, package mới, quyết định kỹ thuật |
-| Lead frontend | `@QuangGiang06` | Review và merge PR frontend |
+| Lead frontend | `@QuangGiang06` | Review và merge PR frontend; review mọi PR của lead tổng |
 
 Trong tài liệu này, "Lead" không kèm chữ nào khác là lead tổng.
 
@@ -383,6 +383,11 @@ Người review do file `.github/CODEOWNERS` trong repo quyết định, theo th
 
 PR sửa cả `backend/` lẫn `frontend/` — ví dụ các thẻ dashboard trên nhánh `feature/dashboard` —
 cần **cả hai lead** duyệt mới merge được. Muốn đổi người review thì lead tổng sửa `CODEOWNERS`.
+
+**PR của lead tổng** do `@QuangGiang06` review; lead tổng tự thêm Giang vào ô **Reviewers** vì
+GitHub không gán người review là chính tác giả PR. PR sửa `backend/` hoặc file ở gốc vẫn cần
+code owner là lead tổng, người không tự approve được PR của mình, nên sau khi Giang approve, lead
+tổng merge bằng quyền admin.
 
 ---
 

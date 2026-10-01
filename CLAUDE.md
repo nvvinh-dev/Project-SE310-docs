@@ -190,8 +190,12 @@ Người dùng trong các phiên làm việc là lead tổng (`@nvvinh-dev`, nh�
   `"/c/Program Files/GitHub CLI/gh.exe"`. Không dùng `--jq` trong PowerShell 5.1 (hỏng dấu nháy).
 - Repo chỉ cho merge commit: `gh pr merge <n> --merge`. Không squash, không rebase, không xóa
   nhánh sau khi merge (nhánh module dùng suốt module).
-- `develop` cần approve của code owner. PR backend của lead không tự approve được, merge bằng
-  `--admin` và chỉ khi người dùng xác nhận. PR sửa `frontend/` cần `@QuangGiang06` approve.
+- `develop` cần approve của code owner. PR sửa `frontend/` cần `@QuangGiang06` approve.
+- **PR của lead do Giang review.** Mở PR xong thì `gh pr edit <n> --add-reviewer QuangGiang06`,
+  chờ Giang approve. PR sửa `backend/` hoặc file gốc vẫn bị chặn vì code owner là lead (không tự
+  approve được, `CODEOWNERS` cố ý giữ nguyên): sau khi Giang approve, merge bằng `--admin` và chỉ
+  khi người dùng xác nhận. Push thêm commit sau khi Giang approve thì phải xin approve lại
+  (`require_last_push_approval`).
 - Review PR của thành viên thì làm trong `git worktree` riêng, không checkout trên thư mục chính
   (người dùng có thể đang làm dở thẻ ở đó). Tài liệu vẫn đọc từ `docs/` của thư mục chính.
 - Chạy thử trên DB dùng chung: ưu tiên ca không ghi dữ liệu (GET, 400/401/403/404). Ca tạo dữ
