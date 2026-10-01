@@ -16,6 +16,7 @@ Chạy từ thư mục gốc:
 ```bash
 dotnet build backend/NhaTreManagement.slnx          # DoD: 0 warning
 dotnet run --project backend/NhaTre.API             # http://localhost:5015, Swagger ở /swagger (chỉ Development)
+dotnet run --project backend/NhaTre.API --launch-profile https   # thêm https://localhost:7137; chỉ profile này mới thử được chuyển hướng HTTPS (D56)
 dotnet ef migrations add <Ten> --project backend/NhaTre.Infrastructure --startup-project backend/NhaTre.API
 dotnet ef database update --project backend/NhaTre.Infrastructure --startup-project backend/NhaTre.API
 ```
@@ -87,8 +88,10 @@ trường hợp này và không bắt `Exception` chung chung.
 - Email (`login_identifier`) chuẩn hóa `Trim().ToLowerInvariant()` ở tầng Application, cả trước
   khi lưu lẫn trước khi so sánh.
 
-**Thứ tự pipeline** trong `Program.cs`: ExceptionHandler → StatusCodePages → HttpsRedirection →
-CORS → RateLimiter → Authentication → `ActiveUserMiddleware` → Authorization. CORS phải đứng trước
+**Thứ tự pipeline** trong `Program.cs`: `SecurityHeadersMiddleware` → ExceptionHandler →
+StatusCodePages → HttpsRedirection → CORS → RateLimiter → Authentication → `ActiveUserMiddleware` →
+Authorization. `SecurityHeadersMiddleware` (D55) đứng đầu và gắn header trong `Response.OnStarting`,
+vì `UseExceptionHandler` xóa header trước khi ghi lỗi 500. CORS phải đứng trước
 Authentication để preflight không bị 401. Rate limit chỉ gắn cho login (`[EnableRateLimiting("LoginPolicy")]`).
 
 **EF Core / dữ liệu:**
@@ -142,12 +145,12 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
 
 Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth, schema ban đầu, hồ sơ trẻ (FR-STU-01),
 biểu phí (FR-TUITION-01), migration bảo mật gộp (cột `users.token_version`, bảng
-`security_events`, CHECK của D51 trên các cột đang có, FK `Restrict`) và `INotificationService`
+`security_events`, CHECK của D51 trên các cột đang có, FK `Restrict`), middleware header bảo mật
+(D55) và `INotificationService`
 dùng chung (D39 mục 6: `NotificationService` ở Application, truy vấn ở `NotificationRepository`;
 module khác chỉ gọi qua interface này, không tự ghi `notifications`). Một số thứ tài liệu nhắc
 tới chưa có trong code (ví dụ việc so `token_version` với claim `tv` của D48, service ghi
-`security_events` của D50, CHECK của D51 trên các cột chưa thêm, header bảo mật của D55,
-`IFileStorageService`, cột `invoices.description` của D39 mục 4). Thanh toán không
+`security_events` của D50, CHECK của D51 trên các cột chưa thêm, `IFileStorageService`, cột `invoices.description` của D39 mục 4). Thanh toán không
 có cổng hay luồng thanh toán của phụ huynh: chỉ Kế toán ghi nhận tiền mặt/chuyển khoản (D21).
 Kiểm tra code trước khi coi là đã có.
 
