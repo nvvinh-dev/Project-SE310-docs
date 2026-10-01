@@ -89,8 +89,9 @@ nhận ra.
 | :---- | :---- | :---- | :---- |
 | Admin | `admin@nhatre.local` | `Admin@123456` | Tài khoản bootstrap |
 | Giáo viên | `giaovien.test@nhatre.local` | `GiaoVien@123456` | Chưa có hồ sơ giáo viên (`teachers`) và chưa chủ nhiệm lớp nào: đủ để đăng nhập và test giao diện, API theo lớp thì cần thêm hai thứ này |
-| Kế toán | `ketoan.test@nhatre.local` | `aH64@T#sgGb5WK` | |
+| Kế toán | `ketoan.test@nhatre.local` | `KeToan@123456` | |
 | Y tế | `yte.test@nhatre.local` | `YTe@123456` | |
+| Phụ huynh | `phuhuynh.test@nhatre.local` | `PhuHuynh@123456` | Chưa liên kết với trẻ nào (`child_guardians`): đủ để đăng nhập và test giao diện, API xem dữ liệu của con thì cần liên kết trước |
 
 ---
 
