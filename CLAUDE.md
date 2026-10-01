@@ -30,7 +30,9 @@ npm run lint     # không nằm trong DoD; code khung hiện có vẫn còn cả
 
 - Secret đặt bằng `dotnet user-secrets` trong `backend/NhaTre.API`:
   `ConnectionStrings:DefaultConnection` và `Jwt:Key`. Thiếu `Jwt:Key` thì app dừng ngay lúc
-  khởi động. Không đưa hai giá trị này vào file nào trong repo.
+  khởi động. Chức năng ảnh cần thêm `Supabase:Url` (`https://<mã-project>.supabase.co`) và
+  `Supabase:ServiceKey`; hai giá trị này đọc lúc gọi hàm, không chặn khởi động: máy thiếu thì app
+  vẫn chạy, chỉ request đụng tới ảnh trả 500. Không đưa các giá trị này vào file nào trong repo.
 - Frontend đọc `NEXT_PUBLIC_API_BASE_URL` từ `frontend/.env.local` (mẫu ở `.env.example`).
   Đổi cổng frontend thì phải thêm origin vào `Cors:AllowedOrigins` trong `appsettings.json`.
 - **Chưa có project test tự động** (`tests/` rỗng). API được kiểm bằng Swagger, Postman hoặc
@@ -110,6 +112,18 @@ Authentication để preflight không bị 401. Rate limit chỉ gắn cho login
   chạy (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`), rồi kiểm cảnh báo bảo mật của Supabase: mức
   ERROR phải về 0, mức INFO "RLS enabled no policy" là chủ ý.
 
+**Ảnh** (D22, D53): mọi thao tác đi qua `IFileStorageService` (Application), hiện thực
+`SupabaseFileStorageService` (Infrastructure) gọi REST API của Supabase Storage bằng typed
+`HttpClient`, không dùng SDK. Bucket `photos` private, ba thư mục là hằng số `StorageFolders`.
+- `UploadAsync(stream, StorageFolders.X, ImageContentTypes.X)` tự sinh tên file và trả khóa dạng
+  `incidents/<guid>.jpg` để lưu vào `file_reference` / `face_photo_reference`; database không lưu
+  URL. Số lượng, dung lượng, Content-Type và phần mở rộng kiểm ở tầng Api trước khi gọi
+  (D39 mục 5, D44 mục 5).
+- `GetSignedUrlAsync` cấp URL ký hạn 60 phút; chỉ gọi sau khi đã kiểm phạm vi (ngoài phạm vi → 404).
+- `DeleteAsync` xóa file cũ khi thay ảnh, thay người hoặc xóa người đón dự phòng (D24); file không
+  còn trên Storage thì không lỗi.
+- Lỗi từ Storage hoặc thiếu `Supabase:*` ném exception, `GlobalExceptionHandler` trả 500.
+
 ## Kiến trúc frontend
 
 - `src/lib/axios.ts` export `apiClient` — Axios instance duy nhất. Token giữ trong biến in-memory
@@ -146,12 +160,13 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
 Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth, schema ban đầu, hồ sơ trẻ (FR-STU-01),
 biểu phí (FR-TUITION-01), migration bảo mật gộp (cột `users.token_version`, bảng
 `security_events`, CHECK của D51 trên các cột đang có, FK `Restrict`), middleware header bảo mật
-(D55) và `INotificationService`
-dùng chung (D39 mục 6: `NotificationService` ở Application, truy vấn ở `NotificationRepository`;
-module khác chỉ gọi qua interface này, không tự ghi `notifications`). Một số thứ tài liệu nhắc
-tới chưa có trong code (ví dụ việc so `token_version` với claim `tv` của D48, service ghi
-`security_events` của D50, CHECK của D51 trên các cột chưa thêm, `IFileStorageService`, cột `invoices.description` của D39 mục 4). Thanh toán không
-có cổng hay luồng thanh toán của phụ huynh: chỉ Kế toán ghi nhận tiền mặt/chuyển khoản (D21).
+(D55), `INotificationService` dùng chung (D39 mục 6: `NotificationService` ở Application, truy
+vấn ở `NotificationRepository`; module khác chỉ gọi qua interface này, không tự ghi
+`notifications`) và `IFileStorageService` dùng chung (mục **Ảnh** ở trên). Một số thứ tài liệu
+nhắc tới chưa có trong code (ví dụ việc so `token_version` với claim `tv` của D48, service ghi
+`security_events` của D50, CHECK của D51 trên các cột chưa thêm, cột `invoices.description` của
+D39 mục 4). Thanh toán không có cổng hay luồng thanh toán của phụ huynh: chỉ Kế toán ghi nhận
+tiền mặt/chuyển khoản (D21).
 Kiểm tra code trước khi coi là đã có.
 
 Tài liệu liên kết chéo rất dày theo mã FR/BR/UC/AC: một thay đổi nghiệp vụ thường phải sửa đồng
