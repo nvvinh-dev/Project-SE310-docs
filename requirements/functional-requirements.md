@@ -352,7 +352,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Mỗi hóa đơn thuộc một trẻ và có mô tả ghi kỳ thu; phụ huynh xem được (FR-TUITION-05), và Kế toán ghi nhận thanh toán được khi phụ huynh đã nộp tiền (FR-TUITION-06).
 - **Ưu tiên:** Cao
 - **Quy định (D39 mục 4):** số tiền và mô tả lấy mặc định từ biểu phí rồi chép vào hóa đơn; Kế toán ghi kỳ thu vào mô tả (ví dụ "Học phí tháng 10/2026"). Sửa biểu phí không làm đổi hóa đơn đã lập.
-- **Phân quyền & phạm vi:** Chỉ Kế toán tạo, sửa, xem hóa đơn; không xóa (D40 mục 1). Hóa đơn mới luôn `unpaid` do server đặt; Kế toán không tự chọn trạng thái (BR-TUITION-09). Chỉ hóa đơn `unpaid` sửa được; hóa đơn `paid` bị khóa, mọi yêu cầu sửa → 409 (D44 mục 4). Tạo hóa đơn sinh thông báo cho phụ huynh của đúng trẻ đó (D39 mục 6).
+- **Phân quyền & phạm vi:** Chỉ Kế toán tạo, sửa, xem hóa đơn; không xóa (D40 mục 1). Hóa đơn mới luôn `unpaid` do server đặt; Kế toán không tự chọn trạng thái (BR-TUITION-09). Chỉ hóa đơn `unpaid` sửa được; hóa đơn `paid` bị khóa, mọi yêu cầu sửa → 409 (D44 mục 4). Tạo hóa đơn và sửa hóa đơn `unpaid` sinh thông báo cho phụ huynh của đúng trẻ đó; sửa sang trẻ khác thì báo cả phụ huynh trẻ cũ rằng không cần thanh toán (D39 mục 6).
 
 ### FR-TUITION-03 — Báo cáo doanh thu
 - **Tác nhân:** Kế toán / Văn phòng
@@ -414,7 +414,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Phụ huynh nhận thông báo từ hệ thống.
 - **Kết quả mong đợi:** Phụ huynh được thông tin về các sự kiện liên quan qua thông báo.
 - **Ưu tiên:** Trung bình
-- **Quy định:** Kênh gửi **chỉ in-app**, không đánh dấu đã đọc (D25). Đúng **4 sự kiện** kích hoạt: hóa đơn mới, sự cố/sức khỏe nhanh mới (số đo chiều cao, cân nặng không sinh thông báo), thông báo nghỉ học do Kế toán phát (FR-NOTI-03), ảnh hoạt động mới (D39 mục 6). Ngoài Phụ huynh, chỉ Y tế nhận thông báo, và chỉ khi có sự cố (FR-NOTI-02); Admin, Giáo viên, Kế toán không nhận thông báo.
+- **Quy định:** Kênh gửi **chỉ in-app**, không đánh dấu đã đọc (D25). Đúng **4 sự kiện** kích hoạt: hóa đơn mới hoặc hóa đơn chưa thanh toán được sửa, sự cố/sức khỏe nhanh mới (số đo chiều cao, cân nặng không sinh thông báo), thông báo nghỉ học do Kế toán phát (FR-NOTI-03), ảnh hoạt động mới (D39 mục 6). Ngoài Phụ huynh, chỉ Y tế nhận thông báo, và chỉ khi có sự cố (FR-NOTI-02); Admin, Giáo viên, Kế toán không nhận thông báo.
 - **Phân quyền & phạm vi:** Phụ huynh chỉ **xem** thông báo có người nhận là chính mình. Thông báo do backend sinh khi xảy ra sự kiện; người nhận và nội dung không do client quyết định (D25, D44).
 
 ### FR-NOTI-02 — Y tế nhận thông báo sự cố

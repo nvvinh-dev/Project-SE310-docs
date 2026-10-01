@@ -98,7 +98,11 @@ khi** file tới `IFileStorageService`.
 
 Đúng 4 sự kiện:
 
-1. Có hóa đơn mới cho con → gửi phụ huynh.
+1. Có hóa đơn mới cho con, hoặc hóa đơn `unpaid` của con được sửa (FR-TUITION-02) →
+   gửi phụ huynh. Sửa số tiền hoặc mô tả thì báo phụ huynh của trẻ nội dung mới. Sửa
+   hóa đơn sang trẻ khác thì báo phụ huynh trẻ cũ rằng hóa đơn đã được điều chỉnh sang
+   bé khác và không cần thanh toán (không ghi tên trẻ mới), rồi báo phụ huynh trẻ mới
+   như một hóa đơn mới. Yêu cầu sửa không đổi gì thì không gửi.
 2. Có bản ghi sự cố (FR-INCIDENT-01) hoặc bản ghi sức khỏe nhanh (FR-HEALTH-01) mới
    của con → gửi phụ huynh. Riêng **sự cố** gửi thêm cho mọi tài khoản Y tế đang hoạt
    động (`is_active = true`). Số đo chiều cao, cân nặng (FR-HEALTH-02, FR-HEALTH-03)
@@ -119,7 +123,10 @@ Y tế đang hoạt động, mọi tài khoản Phụ huynh đang hoạt động
 **Reason:** Y tế là người xử lý chuyên môn khi trẻ gặp sự cố nên cần biết ngay, không
 đợi tới lúc tự mở lịch sử. Bản ghi sức khỏe nhanh phát sinh hằng ngày ở mọi lớp;
 gửi cả loại này cho Y tế sẽ làm thông báo sự cố bị lẫn giữa rất nhiều thông báo
-thường. Năm chức năng ở năm module cùng tạo thông báo; gom việc chọn người nhận vào
+thường. Thông báo hóa đơn đã gửi thì không thu hồi được và phụ huynh nộp tiền theo
+nội dung đó, nên hóa đơn được sửa phải báo lại; nếu không, phụ huynh nộp theo số tiền
+cũ trong khi Kế toán chỉ ghi nhận thu đủ số tiền hóa đơn (BR-TUITION-13). Năm chức
+năng ở năm module cùng tạo thông báo; gom việc chọn người nhận vào
 một service để quy tắc người nhận (BR-NOTIFICATION-01) chỉ hiện thực ở một chỗ.
 
 ### 7. Vòng đời tài khoản (FR-USER-01)
