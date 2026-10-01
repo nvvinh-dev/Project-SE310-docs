@@ -78,6 +78,20 @@ curl -s -o /dev/null -w "backend %{http_code}\n" http://localhost:5015/swagger/i
 
 Mong đợi: `backend 200` và `frontend 200`.
 
+### 1.3 Tài khoản test
+
+Cả nhóm dùng chung một database nên cũng dùng chung các tài khoản này. Khi test chức năng quản
+lý tài khoản, đừng vô hiệu hóa, đổi vai trò hay đặt lại mật khẩu của chúng — người khác sẽ không
+đăng nhập được nữa. Cần tài khoản để thử các thao tác đó thì tạo tài khoản riêng, đặt tên dễ
+nhận ra.
+
+| Vai trò | Email | Mật khẩu | Ghi chú |
+| :---- | :---- | :---- | :---- |
+| Admin | `admin@nhatre.local` | `Admin@123456` | Tài khoản bootstrap |
+| Giáo viên | `giaovien.test@nhatre.local` | `GiaoVien@123456` | Chưa có hồ sơ giáo viên (`teachers`) và chưa chủ nhiệm lớp nào: đủ để đăng nhập và test giao diện, API theo lớp thì cần thêm hai thứ này |
+| Kế toán | `ketoan.test@nhatre.local` | `aH64@T#sgGb5WK` | |
+| Y tế | `yte.test@nhatre.local` | `YTe@123456` | |
+
 ---
 
 ## 2. ⚠️ Bẫy lớn nhất khi test: rate limit
