@@ -352,7 +352,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Mỗi hóa đơn thuộc một trẻ và có mô tả ghi kỳ thu; phụ huynh xem được (FR-TUITION-05), và Kế toán ghi nhận thanh toán được khi phụ huynh đã nộp tiền (FR-TUITION-06).
 - **Ưu tiên:** Cao
 - **Quy định (D39 mục 4):** số tiền và mô tả lấy mặc định từ biểu phí rồi chép vào hóa đơn; Kế toán ghi kỳ thu vào mô tả (ví dụ "Học phí tháng 10/2026"). Sửa biểu phí không làm đổi hóa đơn đã lập.
-- **Phân quyền & phạm vi:** Chỉ Kế toán tạo, sửa, xem hóa đơn; không xóa (D40 mục 1). Hóa đơn mới luôn `unpaid` do server đặt; Kế toán không tự chọn trạng thái (BR-TUITION-09). Chỉ hóa đơn `unpaid` sửa được; hóa đơn `paid` bị khóa, mọi yêu cầu sửa → 409 (D44 mục 4). Tạo hóa đơn và sửa hóa đơn `unpaid` sinh thông báo cho phụ huynh của đúng trẻ đó; sửa sang trẻ khác thì báo cả phụ huynh trẻ cũ rằng không cần thanh toán (D39 mục 6).
+- **Phân quyền & phạm vi:** Chỉ Kế toán tạo, sửa, xem hóa đơn; không xóa (D40 mục 1). Hóa đơn mới luôn `unpaid` do server đặt; Kế toán không tự chọn trạng thái (BR-TUITION-09). Chỉ hóa đơn `unpaid` sửa được; hóa đơn `paid` bị khóa, mọi yêu cầu sửa → 409, kể cả khi hóa đơn được ghi nhận thanh toán đúng lúc đang sửa (D44 mục 4). Tạo hóa đơn và sửa hóa đơn `unpaid` sinh thông báo cho phụ huynh của đúng trẻ đó; sửa sang trẻ khác thì báo cả phụ huynh trẻ cũ rằng không cần thanh toán (D39 mục 6).
 
 ### FR-TUITION-03 — Báo cáo doanh thu
 - **Tác nhân:** Kế toán / Văn phòng
@@ -385,7 +385,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Một bản ghi thanh toán được tạo và hóa đơn chuyển sang `paid`; phụ huynh thấy hóa đơn đã thanh toán.
 - **Ưu tiên:** Cao
 - **Quy định (D21):** `payment_method` là `Cash` hoặc `BankTransfer`; mã giao dịch bắt buộc với chuyển khoản (≤ 100 ký tự), để rỗng với tiền mặt. Thu đủ số tiền hóa đơn, không thu một phần. Không hoàn tác: ghi nhận nhầm không sửa, không xóa được, nên giao diện phải có bước xác nhận lại. Ghi `security_events` loại `invoice_marked_paid` (D50).
-- **Phân quyền & phạm vi:** Chỉ Kế toán; vai trò khác → 403. Hóa đơn không tồn tại → 404. Hóa đơn đã `paid` → 409 và không tạo thêm bản ghi thanh toán, kể cả khi hai yêu cầu ghi nhận đến cùng lúc (D44 mục 4). Hình thức ngoài 2 giá trị, hoặc chuyển khoản thiếu mã giao dịch → 400. Số tiền, thời điểm và người ghi nhận do server đặt; giá trị client gửi bị bỏ qua (BR-TUITION-11, D44).
+- **Phân quyền & phạm vi:** Chỉ Kế toán; vai trò khác → 403. Hóa đơn không tồn tại → 404. Hóa đơn đã `paid` → 409 và không tạo thêm bản ghi thanh toán, kể cả khi hai yêu cầu ghi nhận đến cùng lúc (D44 mục 4). Hình thức ngoài 2 giá trị, hoặc chuyển khoản thiếu mã giao dịch → 400. Số tiền, thời điểm và người ghi nhận do server đặt; giá trị client gửi bị bỏ qua (BR-TUITION-11, D44). Số tiền là số tiền hóa đơn lấy ngay lúc chuyển `paid`, nên khoản đã thu luôn bằng số tiền hóa đơn kể cả khi hóa đơn vừa được sửa (D44 mục 4).
 
 ---
 

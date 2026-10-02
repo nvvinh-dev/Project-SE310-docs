@@ -554,7 +554,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Luồng lạm dụng:**
   - **A1 — Gửi `status = paid` khi tạo hóa đơn:** Bị bỏ qua, hóa đơn vẫn `unpaid` (BR-TUITION-09).
   - **A2 — Đánh dấu `paid` mà không có thanh toán:** Hệ thống không có chức năng này; `paid` chỉ đạt được qua luồng thanh toán.
-  - **A3 — Sửa số tiền, mô tả hay trẻ của hóa đơn đã `paid`:** X-409; hóa đơn giữ nguyên (BR-TUITION-12).
+  - **A3 — Sửa số tiền, mô tả hay trẻ của hóa đơn đã `paid`:** X-409; hóa đơn giữ nguyên (BR-TUITION-12), kể cả khi hóa đơn được ghi nhận thanh toán đúng lúc đang sửa (D44 mục 4).
 - **Hậu điều kiện:** Tồn tại một hóa đơn cho trẻ.
 - **Mã FR liên quan:** FR-TUITION-02
 
@@ -600,7 +600,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   1. Kế toán mở hóa đơn chưa thanh toán.
   2. Kế toán chọn hình thức, nhập mã giao dịch nếu là chuyển khoản.
   3. Giao diện hiện lại hóa đơn, số tiền và hình thức; Kế toán xác nhận.
-  4. Hệ thống ghi một bản ghi thanh toán với số tiền bằng số tiền hóa đơn, chuyển hóa đơn sang `paid` trong cùng một transaction, và ghi `security_events` loại `invoice_marked_paid` (D50).
+  4. Hệ thống chuyển hóa đơn sang `paid` và ghi một bản ghi thanh toán với số tiền bằng số tiền hóa đơn lấy ngay lúc chuyển (D44 mục 4), trong cùng một transaction, và ghi `security_events` loại `invoice_marked_paid` (D50).
 - **Luồng thay thế / ngoại lệ:**
   - **E1 — Hóa đơn đã `paid`:** X-409, không tạo thêm bản ghi thanh toán.
   - **E2 — Chuyển khoản thiếu mã giao dịch, hoặc hình thức ngoài 2 giá trị:** X-400.

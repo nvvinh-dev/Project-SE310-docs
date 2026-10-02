@@ -807,7 +807,9 @@ Năm điểm dễ làm sai, đọc kỹ trước khi code:
   `consentConfirmed = true` (thiếu → 400); thời điểm và người xác nhận lấy từ giờ server và `sub`.
 - **D21** — ghi nhận thanh toán phải dùng cập nhật có điều kiện `WHERE status = 'unpaid'` và tạo
   bản ghi `payments` trong cùng một transaction (`architecture.md` §11), nếu không Kế toán bấm
-  hai lần sẽ tạo hai bản ghi thanh toán cho cùng một hóa đơn. Giao diện phụ huynh chỉ hiển thị
+  hai lần sẽ tạo hai bản ghi thanh toán cho cùng một hóa đơn. Số tiền ghi vào `payments` lấy
+  bằng `RETURNING amount` của chính câu cập nhật đó, không lấy từ lần đọc hóa đơn trước, vì
+  hóa đơn có thể được sửa số tiền ở giữa (D44 mục 4). Giao diện phụ huynh chỉ hiển thị
   hóa đơn và trạng thái, không có nút thanh toán.
 - **D25** — `message` là câu tiếng Việt hoàn chỉnh do backend sinh sẵn; frontend chỉ hiển thị,
   không ghép chuỗi.

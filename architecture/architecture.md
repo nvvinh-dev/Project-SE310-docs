@@ -195,7 +195,7 @@ Component React
 Hệ thống không xử lý giao dịch thanh toán và không tích hợp cổng thanh toán nào (`DECISIONS.md` D21). Phụ huynh nộp học phí cho nhà trường bằng tiền mặt hoặc chuyển khoản; Kế toán ghi nhận khoản đã nộp (FR-TUITION-06), và đó là đường duy nhất để hóa đơn chuyển sang `paid`. Vì không có nhà cung cấp bên ngoài, thanh toán không có interface tích hợp riêng: `PaymentService` ở tầng Application ghi `payments` qua repository như mọi module khác.
 
 - Logic học phí/hóa đơn (`BR-TUITION-01` tới `BR-TUITION-13`) — biểu phí, tạo hóa đơn, ghi nhận thanh toán, chuyển trạng thái `unpaid`/`paid` — nằm ở tầng Application và hai bảng `invoices`/`payments`.
-- Ghi nhận dùng cập nhật có điều kiện `WHERE status = 'unpaid'` và tạo bản ghi `payments` trong cùng một transaction, nên hai yêu cầu ghi nhận cùng lúc cho một hóa đơn chỉ tạo một bản ghi; hóa đơn đã `paid` → 409 (D21, D44 mục 4).
+- Ghi nhận dùng cập nhật có điều kiện `WHERE status = 'unpaid'` và tạo bản ghi `payments` trong cùng một transaction, nên hai yêu cầu ghi nhận cùng lúc cho một hóa đơn chỉ tạo một bản ghi; hóa đơn đã `paid` → 409. Số tiền ghi vào `payments` lấy bằng `RETURNING amount` của chính câu cập nhật đó, nên một lần sửa hóa đơn chen vào giữa không làm số tiền đã thu lệch với hóa đơn (D21, D44 mục 4).
 - `payments.payment_method` là `Cash` hoặc `BankTransfer`; `payments.external_reference` lưu mã giao dịch ngân hàng khi chuyển khoản. Hệ thống không đối soát mã này với ngân hàng.
 - Giao diện phụ huynh chỉ hiển thị hóa đơn và trạng thái của nó; không có chức năng thanh toán.
 
