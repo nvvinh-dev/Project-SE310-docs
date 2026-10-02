@@ -162,16 +162,19 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
   (mã FR-*), `docs/database/database-design.md` (thiết kế bảng).
 - `docs/onboarding/onboarding-guide.md` §8.1 — bảng nào thuộc thành viên nào.
 
-Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth, schema ban đầu, hồ sơ trẻ (FR-STU-01),
-biểu phí (FR-TUITION-01), hóa đơn (FR-TUITION-02, cột `invoices.description` của D39 mục 4),
-migration bảo mật gộp (cột `users.token_version`, bảng `security_events`, CHECK của D51 trên các
-cột đang có, FK `Restrict`), middleware header bảo mật (D55), `INotificationService` dùng chung
-(D39 mục 6: `NotificationService` ở Application, truy vấn ở `NotificationRepository`; module khác
-chỉ gọi qua interface này, không tự ghi `notifications`) và `IFileStorageService` dùng chung (mục
-**Ảnh** ở trên). Một số thứ tài liệu nhắc tới chưa có trong code (ví dụ việc so `token_version`
-với claim `tv` của D48, service ghi `security_events` của D50, CHECK của D51 trên các cột chưa
-thêm). Thanh toán không có cổng hay luồng thanh toán của phụ huynh: chỉ Kế toán ghi nhận tiền
-mặt/chuyển khoản (D21).
+Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth (gồm đăng xuất và thu hồi token: claim
+`tv` so với `users.token_version` ở `ActiveUserMiddleware` — D48), schema ban đầu, hồ sơ trẻ
+(FR-STU-01), biểu phí và hóa đơn (FR-TUITION-01, FR-TUITION-02), migration bảo mật gộp (cột
+`users.token_version`, bảng `security_events`, CHECK của D51 trên các cột đang có, FK
+`Restrict`), migration người đón, middleware header bảo mật (D55), `INotificationService` dùng
+chung (D39 mục 6: `NotificationService` ở Application, truy vấn ở `NotificationRepository`;
+module khác chỉ gọi qua interface này, không tự ghi `notifications`), `ISecurityEventService`
+dùng chung (D50: module gọi sau khi đã commit, không gọi trong transaction; eventType/detail lấy
+từ `SecurityEventTypes`/`SecurityEventDetails`; hiện ghi `login_succeeded`, `login_failed`,
+`logout`) và `IFileStorageService` dùng chung (mục **Ảnh** ở trên). Một số thứ tài liệu nhắc tới
+chưa có trong code (ví dụ CHECK của D51 trên các cột chưa thêm, năm sự kiện `security_events`
+còn lại đi cùng các thẻ FR-USER, FR-TUITION-06, FR-STU-02). Thanh toán không có cổng hay luồng
+thanh toán của phụ huynh: chỉ Kế toán ghi nhận tiền mặt/chuyển khoản (D21).
 Kiểm tra code trước khi coi là đã có.
 
 Tài liệu liên kết chéo rất dày theo mã FR/BR/UC/AC: một thay đổi nghiệp vụ thường phải sửa đồng
