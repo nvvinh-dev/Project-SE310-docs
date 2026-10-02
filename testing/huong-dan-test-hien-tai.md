@@ -11,15 +11,18 @@ không phải mô tả lý thuyết. Chỗ nào ghi "mong đợi" là output th�
 | :---- | :---- |
 | `POST /api/auth/login` | ✅ chạy thật |
 | `GET /api/auth/me` | ✅ chạy thật |
-| Khuôn `ApiResponse<T>` cho mọi mã lỗi (D38) | ✅ test được đủ 400/401/404/405/415/429 |
+| `POST /api/auth/logout` — token cũ hết hiệu lực ngay (D48) | ✅ chạy thật |
+| Khuôn `ApiResponse<T>` cho mọi mã lỗi (D38) | ✅ test được đủ 400/401/403/404/405/415/429 |
 | CORS (D20) | ✅ test được |
 | Rate limit login 5 lần/phút (D20) | ✅ test được |
 | Trang đăng nhập + khôi phục phiên (frontend) | ✅ chạy thật |
-| Database trên Supabase | ✅ đã migrate mọi bảng trừ `security_events` (bảng này và các cột mới thêm sau, qua các thẻ migration) |
-| Mọi module nghiệp vụ khác (điểm danh, học phí, sức khỏe…) | ⛔ **chưa có code** — không có gì để test |
+| Database trên Supabase | ✅ đã migrate mọi bảng; cột mới thêm dần qua các thẻ migration |
+| Hồ sơ trẻ, biểu phí, hóa đơn (`/api/children`, `/api/tuition-fees`, `/api/invoices` — chỉ Kế toán) | ✅ có API, chưa có bài test trong tài liệu này |
+| Điểm danh, đón trẻ, sức khỏe, thông báo… | ⛔ **chưa có API** — không có gì để test |
 
-**403 (sai vai trò) chưa test được**, vì chưa endpoint nào gắn `[Authorize(Roles = ...)]`.
-Người đầu tiên viết Controller có phân quyền nhớ kiểm chứng giúp.
+**403 (sai vai trò):** đăng nhập bằng một tài khoản không phải Kế toán ở §1.3 (ví dụ Y tế), rồi
+gọi `GET /api/children` kèm token đó → mong đợi `403` +
+`"message":"Bạn không có quyền thực hiện hành động này."` đúng khuôn `ApiResponse`.
 
 ---
 
@@ -277,6 +280,23 @@ curl -s -w "\n[HTTP %{http_code}]\n" http://localhost:5015/api/auth/me -H "Autho
 
 Mong đợi `401` + cùng thông báo như B2.
 
+**B4. Đăng xuất → 200** (làm sau B1–B3: token bị thu hồi luôn)
+
+```bash
+curl -s -w "\n[HTTP %{http_code}]\n" -X POST http://localhost:5015/api/auth/logout -H "Authorization: Bearer <TOKEN>"
+```
+
+Mong đợi `200` + `"message":"Đăng xuất thành công."`, `data` là `null`. Backend tăng
+`users.token_version` và ghi một dòng `logout` vào `security_events` (D48, D50).
+
+**B5. Dùng lại token đã đăng xuất → 401**
+
+Chạy lại đúng lệnh B1 với token vừa đăng xuất ở B4.
+
+Mong đợi `401` + `"Phiên đăng nhập đã kết thúc, vui lòng đăng nhập lại."` (AC-AUTH-08). Đăng
+nhập lại sẽ được token mới dùng bình thường. Đăng xuất làm **mọi** token của tài khoản đó hết
+hiệu lực, kể cả token người khác trong nhóm đang dùng cho cùng tài khoản test.
+
 ### Nhóm C — Các mã lỗi còn lại
 
 **C1. Sai đường dẫn → 404**
@@ -421,6 +441,8 @@ Thấy `(Pending)` nghĩa là máy bạn có file migration mà database chưa �
 | B1 | `/me` có token | 200 + userId, fullName, role | ☐ |
 | B2 | `/me` không token | 401 **có body JSON** | ☐ |
 | B3 | Token rác | 401 | ☐ |
+| B4 | Đăng xuất | 200 | ☐ |
+| B5 | Token đã đăng xuất | 401 "Phiên đăng nhập đã kết thúc" | ☐ |
 | C1 | Sai route | 404 đúng khuôn ApiResponse | ☐ |
 | C2 | Sai method | 405 đúng khuôn ApiResponse | ☐ |
 | C3 | Sai Content-Type | 415 đúng khuôn ApiResponse | ☐ |
