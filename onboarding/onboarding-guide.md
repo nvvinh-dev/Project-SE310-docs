@@ -672,10 +672,11 @@ Cả nhóm **kết nối vào đúng 1 database Supabase duy nhất**. Không c�
 Hệ quả:
 
 - ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`). Migration chỉ vào repo này
-  qua commit cập nhật backend của Lead (`team-workflow.md` §3.4); Lead chạy migration lên database ngay khi code
-  đó vào `develop`. Database hiện có đủ 21 bảng của `database-design.md`; phần còn thiếu (cột
-  người đón, `invoices.description`, cột `payments.payment_method`…) được thêm qua ba migration
-  chưa chạy trong danh sách đã duyệt ở `trello-board.md` §7.
+  qua commit cập nhật backend của Lead (`team-workflow.md` §3.4); Lead chạy migration lên
+  database ngay khi code đó vào `develop`. Database hiện có đủ 21 bảng của `database-design.md`;
+  phần còn thiếu (cột `payments.payment_method` và `payments.recorded_by_user_id`) được thêm qua
+  migration `payments` của thẻ FR-TUITION-06, migration duy nhất chưa chạy trong danh sách đã
+  duyệt ở `trello-board.md` §7.
   Thấy thiếu cột ngoài danh sách đó là dấu hiệu cần bàn lại thiết kế, không phải tự thêm.
 - ⛔ **Tuyệt đối không** chạy `dotnet ef database drop`, không `database update` về migration
   cũ, không xóa bảng bằng tay trên Supabase Studio. Một lệnh sai làm mất dữ liệu của cả 3
@@ -830,7 +831,9 @@ Năm điểm dễ làm sai, đọc kỹ trước khi code:
   `consentConfirmed = true` (thiếu → 400); thời điểm và người xác nhận lấy từ giờ server và `sub`.
 - **D21** — ghi nhận thanh toán phải dùng cập nhật có điều kiện `WHERE status = 'unpaid'` và tạo
   bản ghi `payments` trong cùng một transaction (`architecture.md` §11), nếu không Kế toán bấm
-  hai lần sẽ tạo hai bản ghi thanh toán cho cùng một hóa đơn. Giao diện phụ huynh chỉ hiển thị
+  hai lần sẽ tạo hai bản ghi thanh toán cho cùng một hóa đơn. Số tiền ghi vào `payments` lấy
+  bằng `RETURNING amount` của chính câu cập nhật đó, không lấy từ lần đọc hóa đơn trước, vì
+  hóa đơn có thể được sửa số tiền ở giữa (D44 mục 4). Giao diện phụ huynh chỉ hiển thị
   hóa đơn và trạng thái, không có nút thanh toán.
 - **D25** — `message` là câu tiếng Việt hoàn chỉnh do backend sinh sẵn; frontend chỉ hiển thị,
   không ghép chuỗi.
