@@ -98,7 +98,11 @@ khi** file tới `IFileStorageService`.
 
 Đúng 4 sự kiện:
 
-1. Có hóa đơn mới cho con → gửi phụ huynh.
+1. Có hóa đơn mới cho con, hoặc hóa đơn `unpaid` của con được sửa (FR-TUITION-02) →
+   gửi phụ huynh. Sửa số tiền hoặc mô tả thì báo phụ huynh của trẻ nội dung mới. Sửa
+   hóa đơn sang trẻ khác thì báo phụ huynh trẻ cũ rằng hóa đơn đã được điều chỉnh sang
+   bé khác và không cần thanh toán (không ghi tên trẻ mới), rồi báo phụ huynh trẻ mới
+   như một hóa đơn mới. Yêu cầu sửa không đổi gì thì không gửi.
 2. Có bản ghi sự cố (FR-INCIDENT-01) hoặc bản ghi sức khỏe nhanh (FR-HEALTH-01) mới
    của con → gửi phụ huynh. Riêng **sự cố** gửi thêm cho mọi tài khoản Y tế đang hoạt
    động (`is_active = true`). Số đo chiều cao, cân nặng (FR-HEALTH-02, FR-HEALTH-03)
@@ -119,7 +123,10 @@ Y tế đang hoạt động, mọi tài khoản Phụ huynh đang hoạt động
 **Reason:** Y tế là người xử lý chuyên môn khi trẻ gặp sự cố nên cần biết ngay, không
 đợi tới lúc tự mở lịch sử. Bản ghi sức khỏe nhanh phát sinh hằng ngày ở mọi lớp;
 gửi cả loại này cho Y tế sẽ làm thông báo sự cố bị lẫn giữa rất nhiều thông báo
-thường. Năm chức năng ở năm module cùng tạo thông báo; gom việc chọn người nhận vào
+thường. Thông báo hóa đơn đã gửi thì không thu hồi được và phụ huynh nộp tiền theo
+nội dung đó, nên hóa đơn được sửa phải báo lại; nếu không, phụ huynh nộp theo số tiền
+cũ trong khi Kế toán chỉ ghi nhận thu đủ số tiền hóa đơn (BR-TUITION-13). Năm chức
+năng ở năm module cùng tạo thông báo; gom việc chọn người nhận vào
 một service để quy tắc người nhận (BR-NOTIFICATION-01) chỉ hiện thực ở một chỗ.
 
 ### 7. Vòng đời tài khoản (FR-USER-01)
@@ -749,7 +756,7 @@ Quy tắc ghi nhận:
 
 - Chỉ hóa đơn `unpaid`; hóa đơn `paid` → 409; hóa đơn không tồn tại → 404.
 - Thu **đủ** số tiền hóa đơn, không thu một phần: `payments.amount` lấy từ
-  `invoices.amount`, không nhận từ client.
+  `invoices.amount` ngay trong câu chuyển `paid` (D44 mục 4), không nhận từ client.
 - `payments.paid_at` là giờ server; `payments.recorded_by_user_id` là `sub` của Kế
   toán.
 - Cập nhật có điều kiện và tạo `payments` trong cùng một transaction (D44 mục 4):
@@ -941,10 +948,17 @@ xếp lớp phải khớp khoảng tuổi.
 - Hóa đơn: `unpaid → paid` chỉ qua Kế toán ghi nhận thanh toán (D21); không có
   chiều ngược lại; ghi nhận thanh toán cho hóa đơn đã `paid` → **409**.
 - Hóa đơn đã `paid` bị **khóa**: mọi yêu cầu sửa (số tiền, mô tả, trẻ) → **409**. Chỉ
-  hóa đơn `unpaid` mới sửa được.
+  hóa đơn `unpaid` mới sửa được. Sửa hóa đơn lưu bằng một câu UPDATE có điều kiện
+  `WHERE id = … AND status = 'unpaid'`, không đọc hóa đơn, sửa rồi `SaveChanges`;
+  không cập nhật được dòng nào → 409. Hóa đơn có thể được ghi nhận thanh toán giữa lúc
+  đọc và lúc lưu, và câu UPDATE không điều kiện sẽ ghi đè số tiền của hóa đơn đã `paid`.
 - Cập nhật `invoices.status` dùng điều kiện `WHERE status = 'unpaid'` và tạo bản
   ghi `payments` trong **cùng một transaction**; không cập nhật được dòng nào → 409.
   Hai request đồng thời không tạo ra hai bản ghi thanh toán.
+- Số tiền ghi vào `payments` lấy từ chính câu chuyển `paid` (`RETURNING amount`),
+  không lấy từ lần đọc hóa đơn trước đó: hóa đơn `unpaid` có thể được sửa số tiền giữa
+  lúc đọc và lúc chuyển `paid`. Cùng với điều kiện của luồng sửa, cách này bảo đảm
+  `payments.amount` luôn bằng `invoices.amount` của hóa đơn đã `paid` (BR-TUITION-12).
 - Điểm danh: 1 bản ghi/trẻ/ngày (UNIQUE). Đón về: 1 lần/bản điểm danh (UNIQUE).
   Gửi lặp bị từ chối, không ghi đè.
 - Người đón đã đăng ký: người đón chính không xóa được; người dự phòng chỉ thêm được

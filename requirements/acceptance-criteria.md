@@ -568,7 +568,7 @@ Quy ước:
 ### AC-TUITION-02 — Quản lý hóa đơn
 - **Cho trước:** Một người dùng Kế toán / Văn phòng đã xác thực và đã có thông tin biểu phí học.
 - **Khi:** Kế toán tạo hoặc cập nhật một hóa đơn cho trẻ.
-- **Thì:** Hệ thống lưu hóa đơn; phụ huynh của trẻ đó nhận thông báo khi hóa đơn mới được tạo.
+- **Thì:** Hệ thống lưu hóa đơn. Phụ huynh của trẻ nhận thông báo khi hóa đơn mới được tạo, và khi hóa đơn `unpaid` được sửa số tiền hoặc mô tả. Sửa hóa đơn sang trẻ khác thì phụ huynh trẻ cũ nhận thông báo không cần thanh toán hóa đơn đó, phụ huynh trẻ mới nhận thông báo như hóa đơn mới. Yêu cầu sửa không đổi gì thì không sinh thông báo.
 - **Truy vết:** FR-TUITION-02 | BR-TUITION-02, BR-TUITION-03 | UC-TUITION-02
 
 ### AC-TUITION-03 — Lập báo cáo doanh thu

@@ -549,12 +549,12 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Luồng chính:**
   1. Kế toán tạo hoặc cập nhật hóa đơn cho một trẻ. Khi tạo, số tiền và mô tả lấy mặc định từ biểu phí; Kế toán ghi kỳ thu vào mô tả (D39 mục 4).
   2. Hệ thống lưu hóa đơn ở trạng thái `unpaid` (với hóa đơn mới).
-  3. Hệ thống sinh thông báo cho phụ huynh của đúng trẻ đó (D39 mục 6), để phụ huynh xem (UC-TUITION-04) và nộp tiền cho nhà trường; Kế toán ghi nhận khoản đã nộp ở UC-TUITION-05.
+  3. Hệ thống sinh thông báo cho phụ huynh của đúng trẻ đó, cả khi tạo lẫn khi sửa hóa đơn (D39 mục 6), để phụ huynh xem (UC-TUITION-04) và nộp tiền cho nhà trường; Kế toán ghi nhận khoản đã nộp ở UC-TUITION-05. Sửa hóa đơn sang trẻ khác thì phụ huynh trẻ cũ được báo không cần thanh toán hóa đơn đó.
 - **Luồng thay thế / ngoại lệ:** Không có thao tác xóa (D40 mục 1).
 - **Luồng lạm dụng:**
   - **A1 — Gửi `status = paid` khi tạo hóa đơn:** Bị bỏ qua, hóa đơn vẫn `unpaid` (BR-TUITION-09).
   - **A2 — Đánh dấu `paid` mà không có thanh toán:** Hệ thống không có chức năng này; `paid` chỉ đạt được qua luồng thanh toán.
-  - **A3 — Sửa số tiền, mô tả hay trẻ của hóa đơn đã `paid`:** X-409; hóa đơn giữ nguyên (BR-TUITION-12).
+  - **A3 — Sửa số tiền, mô tả hay trẻ của hóa đơn đã `paid`:** X-409; hóa đơn giữ nguyên (BR-TUITION-12), kể cả khi hóa đơn được ghi nhận thanh toán đúng lúc đang sửa (D44 mục 4).
 - **Hậu điều kiện:** Tồn tại một hóa đơn cho trẻ.
 - **Mã FR liên quan:** FR-TUITION-02
 
@@ -600,7 +600,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   1. Kế toán mở hóa đơn chưa thanh toán.
   2. Kế toán chọn hình thức, nhập mã giao dịch nếu là chuyển khoản.
   3. Giao diện hiện lại hóa đơn, số tiền và hình thức; Kế toán xác nhận.
-  4. Hệ thống ghi một bản ghi thanh toán với số tiền bằng số tiền hóa đơn, chuyển hóa đơn sang `paid` trong cùng một transaction, và ghi `security_events` loại `invoice_marked_paid` (D50).
+  4. Hệ thống chuyển hóa đơn sang `paid` và ghi một bản ghi thanh toán với số tiền bằng số tiền hóa đơn lấy ngay lúc chuyển (D44 mục 4), trong cùng một transaction, và ghi `security_events` loại `invoice_marked_paid` (D50).
 - **Luồng thay thế / ngoại lệ:**
   - **E1 — Hóa đơn đã `paid`:** X-409, không tạo thêm bản ghi thanh toán.
   - **E2 — Chuyển khoản thiếu mã giao dịch, hoặc hình thức ngoài 2 giá trị:** X-400.
@@ -659,7 +659,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Phụ huynh và Y tế xem thông báo (X-403 với vai trò khác).
 - **Phạm vi:** Chỉ thông báo có người nhận là người đang đăng nhập (BR-NOTIFICATION-02).
 - **Luồng chính:**
-  1. Một trong 4 sự kiện đã chốt xảy ra: có hóa đơn mới, có bản ghi sự cố/sức khỏe nhanh mới, Kế toán phát thông báo nghỉ học (UC-NOTI-02), hoặc có ảnh hoạt động mới của lớp con (D39 mục 6).
+  1. Một trong 4 sự kiện đã chốt xảy ra: có hóa đơn mới hoặc hóa đơn chưa thanh toán được sửa, có bản ghi sự cố/sức khỏe nhanh mới, Kế toán phát thông báo nghỉ học (UC-NOTI-02), hoặc có ảnh hoạt động mới của lớp con (D39 mục 6).
   2. Hệ thống tự sinh thông báo cho đúng phụ huynh liên quan. Nếu sự kiện là sự cố, hệ thống sinh thêm một thông báo cho mỗi tài khoản Y tế đang hoạt động. Người nhận và nội dung do hệ thống quyết định (D25, D44).
   3. Người nhận xem danh sách thông báo của mình trong ứng dụng.
 - **Dữ liệu trả về:** Nội dung và thời điểm tạo của thông báo gửi cho chính người gọi. Thông báo gửi Y tế ghi họ tên trẻ và thời điểm sự cố, không ghi lớp (D40 mục 3).
