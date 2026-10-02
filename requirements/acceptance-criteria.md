@@ -889,6 +889,6 @@ Chỉ đưa vào những NFR kiểm chứng được qua hành vi quan sát đư
 
 ### AC-SEC-15 — Sự kiện về tài khoản, liên kết phụ huynh và tiền được ghi lại
 - **Cho trước:** Database trống bảng `security_events`.
-- **Khi:** Thực hiện lần lượt: đăng nhập sai, đăng nhập đúng, đăng xuất, Admin đổi vai trò một user, Admin vô hiệu hóa một tài khoản, phụ huynh thanh toán một hóa đơn, Kế toán liên kết một phụ huynh với một trẻ rồi gỡ liên kết đó.
-- **Thì:** Mỗi thao tác sinh đúng một dòng trong `security_events` với `event_type` tương ứng, kèm thời điểm và người thực hiện. Không dòng nào chứa mật khẩu hay token. Không có endpoint nào sửa hay xóa được các dòng này.
+- **Khi:** Thực hiện lần lượt: đăng nhập sai, đăng nhập đúng, đăng xuất, Admin đổi vai trò một user, Admin vô hiệu hóa một tài khoản, Kế toán ghi nhận thanh toán cho một hóa đơn, Kế toán liên kết một phụ huynh với một trẻ rồi gỡ liên kết đó.
+- **Thì:** Mỗi thao tác sinh đúng một dòng trong `security_events` với `event_type` tương ứng, kèm thời điểm, và kèm người thực hiện với mọi thao tác trừ đăng nhập sai. Không dòng nào chứa mật khẩu hay token. Không có endpoint nào sửa hay xóa được các dòng này.
 - **Truy vết:** FR-AUTH-01, FR-AUTH-03, FR-USER-01, FR-USER-02, FR-TUITION-06, FR-STU-02 | BR-AUTH-07 | UC-AUTH-01, UC-AUTH-02, UC-USER-01, UC-USER-02, UC-TUITION-05, UC-STU-02 | NFR-SEC-24

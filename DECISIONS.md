@@ -1060,6 +1060,16 @@ dữ liệu của trẻ và tài chính. Hệ thống **không** có audit log t
 định ai xem được dữ liệu của trẻ, nên ngang hàng với đổi vai trò về mức độ cần truy
 vết.
 
+`account_activation_changed` ghi khi Admin vô hiệu hóa hoặc mở lại một tài khoản:
+`actor_user_id` là Admin, `target_user_id` là tài khoản bị tác động, `detail` là
+`deactivated` hoặc `activated`. `password_reset_by_admin` có `actor_user_id` là Admin,
+`target_user_id` là tài khoản được đặt lại mật khẩu, `detail` rỗng.
+
+`login_succeeded` và `logout` có `actor_user_id` và `target_user_id` cùng là người
+dùng đó. `login_failed` có `actor_user_id` rỗng, `target_reference` là
+`login_identifier` đã nhập (sau khi chuẩn hóa chữ thường), và `target_user_id` là tài
+khoản mang email đó nếu có, để tra được các lần đoán mật khẩu nhắm vào một tài khoản.
+
 **Chỉ ghi, không sửa, không xóa.** Không có endpoint `PUT`/`DELETE` và không có
 endpoint đọc; khi cần tra cứu thì truy vấn trực tiếp database.
 
