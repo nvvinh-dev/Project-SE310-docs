@@ -159,7 +159,10 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
 
 Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth (gồm đăng xuất và thu hồi token: claim
 `tv` so với `users.token_version` ở `ActiveUserMiddleware` — D48), schema ban đầu, hồ sơ trẻ
-(FR-STU-01), biểu phí và hóa đơn (FR-TUITION-01, FR-TUITION-02), migration bảo mật gộp (cột
+(FR-STU-01), biểu phí và hóa đơn (FR-TUITION-01, FR-TUITION-02), điểm danh vào lớp (FR-ATT-01:
+phạm vi giáo viên lọc ngay trong truy vấn theo `classes.homeroom_teacher_id` của `sub`; ngày
+"hôm nay" theo `Asia/Ho_Chi_Minh` hiện tính riêng trong `AttendanceService`; trùng UNIQUE
+`23505` dịch thành 409 ở `AttendanceRepository`), migration bảo mật gộp (cột
 `users.token_version`, bảng `security_events`, CHECK của D51 trên các cột đang có, FK
 `Restrict`), migration người đón, middleware header bảo mật (D55), `INotificationService` dùng
 chung (D39 mục 6: `NotificationService` ở Application, truy vấn ở `NotificationRepository`;
