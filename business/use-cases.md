@@ -63,10 +63,10 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Duy trì tập hợp tài khoản người dùng của hệ thống.
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Admin.
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Admin (X-403 với vai trò khác). Phạm vi: mọi tài khoản.
-- **Kiểm tra dữ liệu:** Vai trò bắt buộc và thuộc 5 giá trị (không có vai trò mặc định — D43 mục 5); email không trùng sau khi chuẩn hóa chữ thường; mật khẩu hash ngay, không lưu thô (D20).
+- **Kiểm tra dữ liệu:** Vai trò bắt buộc và thuộc 5 giá trị (không có vai trò mặc định — D43 mục 5); họ tên bắt buộc, ≤ 100 ký tự; email đúng định dạng, ≤ 254 ký tự, không trùng sau khi chuẩn hóa chữ thường; mật khẩu 8–128 ký tự khi tạo và khi đặt lại, hash ngay, không lưu thô (D20).
 - **Luồng chính:**
   1. Admin mở danh sách tài khoản người dùng.
-  2. Admin tạo, cập nhật hoặc vô hiệu hóa một tài khoản.
+  2. Admin tạo một tài khoản, sửa họ tên và email, vô hiệu hóa, mở lại, hoặc đặt lại mật khẩu của một tài khoản (D39 mục 7).
   3. Hệ thống lưu tài khoản, gắn với vai trò đã chọn.
 - **Dữ liệu trả về:** Họ tên, email, vai trò, trạng thái hoạt động. **Không bao giờ** trả mật khẩu hay hash (D45).
 - **Luồng thay thế / ngoại lệ:**
@@ -74,9 +74,11 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   - **E2 — Email đã tồn tại:** Từ chối, không tạo tài khoản trùng.
   - **E3 — Vô hiệu hóa:** Đặt `is_active = false`, không xóa cứng (D39 mục 7). Người bị vô hiệu hóa bị X-401 từ request kế tiếp; dữ liệu họ đã ghi nhận được giữ nguyên (D37).
   - **E4 — Vai trò khác gọi chức năng:** X-403.
+  - **E5 — Họ tên, email hoặc mật khẩu không hợp lệ:** Trống, sai định dạng hoặc ngoài giới hạn độ dài → X-400, tài khoản giữ nguyên.
+  - **E6 — Vô hiệu hóa tài khoản đã bị vô hiệu hóa, hoặc mở lại tài khoản đang hoạt động:** X-409, không ghi `security_events` (D39 mục 7).
 - **Luồng lạm dụng:**
   - **A1 — Admin tự vô hiệu hóa chính mình, hoặc vô hiệu hóa Admin đang hoạt động cuối cùng:** X-409; tài khoản giữ nguyên (BR-USER-05, D39 mục 7).
-- **Hậu điều kiện:** Tài khoản tồn tại và dùng để đăng nhập được (UC-AUTH-01), hoặc bị vô hiệu hóa và mất quyền ngay.
+- **Hậu điều kiện:** Tài khoản tồn tại và dùng để đăng nhập được (UC-AUTH-01), hoặc bị vô hiệu hóa và mất quyền ngay cho tới khi được mở lại.
 - **Mã FR liên quan:** FR-USER-01
 
 ### UC-USER-02 — Quản lý vai trò / phân quyền

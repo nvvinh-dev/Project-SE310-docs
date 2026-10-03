@@ -135,6 +135,14 @@ Tài khoản chỉ được vô hiệu hóa (`users.is_active = false`), không 
 `users`. Xóa tài khoản sẽ kéo theo mất lịch sử điểm danh, sức khỏe và sự cố mà
 người đó đã ghi nhận (D37).
 
+Admin mở lại được tài khoản đã bị vô hiệu hóa (`is_active = true`). Mở lại không
+tăng `token_version`: thao tác vô hiệu hóa đã tăng cột này (D48), nên token cũ vẫn
+hết hiệu lực và người dùng phải đăng nhập lại. Vô hiệu hóa tài khoản đã bị vô hiệu
+hóa, hoặc mở lại tài khoản đang hoạt động → 409, không ghi `security_events` (D50).
+
+Sửa tài khoản chỉ đổi họ tên và email. Vai trò đổi qua FR-USER-02, mật khẩu qua đặt
+lại mật khẩu (D20), trạng thái qua vô hiệu hóa và mở lại.
+
 Admin **không** vô hiệu hóa và **không** đổi vai trò của chính tài khoản mình
 (FR-USER-01, FR-USER-02) → 409. Mọi thao tác vô hiệu hóa hay đổi vai trò làm hệ thống
 không còn tài khoản Admin nào đang hoạt động cũng bị từ chối (409); backend đếm lại
@@ -455,6 +463,12 @@ thư viện ngoài.
 
 - `login_identifier` là email, chuẩn hóa chữ thường ở tầng Application (trước khi
   lưu và trước khi so sánh lúc login). Không dùng `citext`.
+- Email tối đa 254 ký tự (độ dài tối đa của một địa chỉ email), kiểm cả khi tạo,
+  sửa tài khoản lẫn khi đăng nhập. Họ tên bắt buộc, tối đa 100 ký tự. Cả hai được
+  trim trước khi đo và trước khi lưu.
+- Mật khẩu dài 8–128 ký tự, kiểm khi Admin tạo tài khoản và khi đặt lại mật khẩu.
+  Mật khẩu không được trim: khoảng trắng là một phần của mật khẩu. Đăng nhập không
+  kiểm độ dài, chỉ so với hash đã lưu.
 - `credential_reference` là password hash bằng `PasswordHasher<T>` (D6).
 - `IPasswordHasher` và `ITokenService` là interface định nghĩa ở Application layer,
   implement ở Infrastructure layer.

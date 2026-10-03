@@ -83,7 +83,8 @@ trường hợp này và không bắt `Exception` chung chung.
   bằng `User.FindFirst(JwtRegisteredClaimNames.Sub)` và `User.FindFirst("role")`. Thêm claim mới
   phải sửa đồng bộ `TokenService` và mọi nơi đọc.
 - Claim `role` là hằng số tiếng Anh trong `NhaTre.Domain.Constants.Roles`, ánh xạ từ `role_id`
-  1–5 qua `Roles.FromRoleId`. Không dùng `roles.name` (tiếng Việt) làm claim.
+  1–5 qua `Roles.FromRoleId`, chiều ngược lại qua `Roles.ToRoleId` (`Roles.IsValid` cho
+  validator). Không gõ số `role_id` tay. Không dùng `roles.name` (tiếng Việt) làm claim.
 - Mọi action phải có `[Authorize(Roles = Roles.X)]` bằng hằng số; public duy nhất là login.
 - `ActiveUserMiddleware` đọc lại `is_active` và `role_id` ở **mỗi** request đã đăng nhập, lệch với
   token thì trả 401. Query thêm này là chủ ý — không "tối ưu" bỏ đi.
@@ -162,16 +163,20 @@ Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth (gồm
 (FR-STU-01), biểu phí và hóa đơn (FR-TUITION-01, FR-TUITION-02), điểm danh vào lớp (FR-ATT-01:
 phạm vi giáo viên lọc ngay trong truy vấn theo `classes.homeroom_teacher_id` của `sub`; ngày
 "hôm nay" theo `Asia/Ho_Chi_Minh` hiện tính riêng trong `AttendanceService`; trùng UNIQUE
-`23505` dịch thành 409 ở `AttendanceRepository`), migration bảo mật gộp (cột
+`23505` dịch thành 409 ở `AttendanceRepository`), quản lý tài khoản (FR-USER-01:
+`UserRepository.DeactivateAsync` khóa các Admin đang hoạt động bằng `SELECT ... FOR UPDATE` trong
+transaction rồi mới xét quy tắc Admin cuối cùng — D39 mục 7, FR-USER-02 hạ vai trò Admin dùng
+lại câu khóa này), migration bảo mật gộp (cột
 `users.token_version`, bảng `security_events`, CHECK của D51 trên các cột đang có, FK
 `Restrict`), migration người đón, middleware header bảo mật (D55), `INotificationService` dùng
 chung (D39 mục 6: `NotificationService` ở Application, truy vấn ở `NotificationRepository`;
 module khác chỉ gọi qua interface này, không tự ghi `notifications`), `ISecurityEventService`
 dùng chung (D50: module gọi sau khi đã commit, không gọi trong transaction; eventType/detail lấy
 từ `SecurityEventTypes`/`SecurityEventDetails`; hiện ghi `login_succeeded`, `login_failed`,
-`logout`) và `IFileStorageService` dùng chung (mục **Ảnh** ở trên). Một số thứ tài liệu nhắc tới
-chưa có trong code (ví dụ CHECK của D51 trên các cột chưa thêm, năm sự kiện `security_events`
-còn lại đi cùng các thẻ FR-USER, FR-TUITION-06, FR-STU-02). Thanh toán không có cổng hay luồng
+`logout`, `account_activation_changed`, `password_reset_by_admin`) và `IFileStorageService` dùng
+chung (mục **Ảnh** ở trên). Một số thứ tài liệu nhắc tới chưa có trong code (ví dụ CHECK của D51
+trên các cột chưa thêm, ba sự kiện `security_events` còn lại đi cùng các thẻ FR-USER-02,
+FR-TUITION-06, FR-STU-02). Thanh toán không có cổng hay luồng
 thanh toán của phụ huynh: chỉ Kế toán ghi nhận tiền mặt/chuyển khoản (D21).
 Kiểm tra code trước khi coi là đã có.
 

@@ -74,11 +74,11 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 ### FR-USER-01 — Quản lý tài khoản người dùng
 - **Tác nhân:** Admin / Ban giám hiệu
 - **Mô tả:** Admin quản lý tài khoản người dùng trong hệ thống.
-- **Luồng chính:** Admin xem, tạo và quản lý tài khoản cho người dùng của hệ thống.
+- **Luồng chính:** Admin xem, tạo, sửa họ tên và email, vô hiệu hóa, mở lại và đặt lại mật khẩu cho tài khoản người dùng của hệ thống.
 - **Kết quả mong đợi:** Tài khoản người dùng tồn tại và gắn với một vai trò.
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 7):** chỉ **vô hiệu hóa** (`is_active = false`), **không xóa cứng** tài khoản.
-- **Phân quyền & phạm vi:** Chỉ Admin tạo, sửa, vô hiệu hóa **mọi** tài khoản. Vai trò phải được chọn tường minh khi tạo, không có vai trò mặc định (D43 mục 5). Email chuẩn hóa chữ thường và không trùng (D20). Mật khẩu hash ngay khi nhận; danh sách/chi tiết tài khoản **không bao giờ** trả mật khẩu hay hash (D45). Tài khoản bị vô hiệu hóa mất quyền ngay ở request kế tiếp (D20). Admin không vô hiệu hóa được chính tài khoản mình, và không thao tác nào được làm hệ thống không còn Admin đang hoạt động → 409 (D39 mục 7).
+- **Quy định (D39 mục 7):** chỉ **vô hiệu hóa** (`is_active = false`), **không xóa cứng** tài khoản; tài khoản đã vô hiệu hóa mở lại được. Sửa tài khoản chỉ đổi họ tên và email.
+- **Phân quyền & phạm vi:** Chỉ Admin tạo, sửa, vô hiệu hóa, mở lại và đặt lại mật khẩu **mọi** tài khoản. Vai trò phải được chọn tường minh khi tạo, không có vai trò mặc định (D43 mục 5). Họ tên bắt buộc, ≤ 100 ký tự; email ≤ 254 ký tự, chuẩn hóa chữ thường và không trùng; mật khẩu 8–128 ký tự khi tạo và khi đặt lại (D20). Mật khẩu hash ngay khi nhận; danh sách/chi tiết tài khoản **không bao giờ** trả mật khẩu hay hash (D45). Tài khoản bị vô hiệu hóa mất quyền ngay ở request kế tiếp (D20). Admin không vô hiệu hóa được chính tài khoản mình, và không thao tác nào được làm hệ thống không còn Admin đang hoạt động → 409 (D39 mục 7). Vô hiệu hóa tài khoản đã bị vô hiệu hóa, hoặc mở lại tài khoản đang hoạt động → 409.
 
 ### FR-USER-02 — Quản lý vai trò / phân quyền
 - **Tác nhân:** Admin / Ban giám hiệu
