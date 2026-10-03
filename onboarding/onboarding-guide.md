@@ -176,7 +176,36 @@ phải → dán token vừa lấy được vào (**không** gõ chữ `Bearer` p
 bấm Authorize → Close. Từ đó mọi lần "Try it out" đều tự đính token.
 
 Postman vẫn là công cụ test chính thức của nhóm (D30). Collection dùng chung nằm ở
-`docs/testing/NhaTre.postman_collection.json` — mở Postman, chọn **Import** rồi chọn file này.
+`docs/testing/NhaTre.postman_collection.json` — mở Postman, chọn **Import** rồi chọn file này,
+rồi chạy cả collection bằng **Run collection** (Collection Runner), giữ nguyên thứ tự. Không mở
+Postman thì chạy bằng dòng lệnh khi backend đang chạy:
+
+```bash
+npx newman run docs/testing/NhaTre.postman_collection.json
+```
+
+Một lần chạy mất khoảng 1–2 phút: đăng nhập chỉ cho 5 lần/phút (mục 3.6), collection tự chờ cho
+rate limit hồi lượt. Muốn chạy riêng một nhóm thì chạy nhóm **0** trước để lấy token.
+
+Collection dùng 5 tài khoản test có sẵn trong database dùng chung (email và mật khẩu nằm trong
+biến của collection):
+
+| Vai trò | Email | Mật khẩu |
+| :---- | :---- | :---- |
+| Admin | `admin@nhatre.local` | `Admin@123456` |
+| Giáo viên | `giaovien.test@nhatre.local` | `GiaoVien@123456` |
+| Kế toán | `ketoan.test@nhatre.local` | `KeToan@123456` |
+| Y tế | `yte.test@nhatre.local` | `YTe@123456` |
+| Phụ huynh | `phuhuynh.test@nhatre.local` | `PhuHuynh@123456` |
+
+Cả nhóm dùng chung các tài khoản này: đừng vô hiệu hóa, đổi vai trò hay đặt lại mật khẩu của
+chúng. Cần tài khoản để thử các thao tác đó thì tạo tài khoản riêng, tên bắt đầu bằng `[TEST]`.
+Hai nhóm request có tác dụng phụ:
+
+- **W** ghi dữ liệu thật: trẻ `[TEST] Bé Postman`, hóa đơn của trẻ đó, và biểu phí nếu trường
+  chưa có. Chạy lại thì dùng lại các bản ghi đã có, không tạo thêm.
+- **F** đăng xuất tài khoản Phụ huynh test, nên mọi token của tài khoản này (kể cả token người
+  khác đang dùng) hết hiệu lực. Đăng nhập lại là có token mới.
 
 ### 3.6 Lỗi hay gặp ngày đầu
 

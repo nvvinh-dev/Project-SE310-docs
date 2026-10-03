@@ -37,6 +37,14 @@ npm run lint     # không nằm trong DoD; code khung hiện có vẫn còn cả
   Đổi cổng frontend thì phải thêm origin vào `Cors:AllowedOrigins` trong `appsettings.json`.
 - **Chưa có project test tự động** (`tests/` rỗng). API được kiểm bằng Swagger, Postman hoặc
   `backend/NhaTre.API/NhaTre.API.http`. Tài khoản seed: `admin@nhatre.local` / `Admin@123456`.
+- Postman Collection dùng chung: `docs/testing/NhaTre.postman_collection.json`, chạy cả bộ bằng
+  `npx newman run docs/testing/NhaTre.postman_collection.json` khi backend đang chạy. Biến của
+  collection có 4 tài khoản test tạo thẳng trong DB dùng chung (`giaovien.test@`, `ketoan.test@`,
+  `yte.test@`, `phuhuynh.test@` + `nhatre.local`, mật khẩu cùng khuôn Admin, ví dụ
+  `KeToan@123456`); không vô hiệu hóa, đổi vai trò hay đặt lại mật khẩu của chúng. Nhóm W của
+  collection ghi dữ liệu thật (trẻ `[TEST] Bé Postman`, hóa đơn của trẻ đó, biểu phí nếu trường
+  chưa có) và dùng lại bản ghi đã có; nhóm F đăng xuất tài khoản Phụ huynh test. Thêm endpoint
+  mới thì thêm request vào collection.
 - `POST /api/auth/login` giới hạn 5 lần/phút theo IP. Mỗi lần gọi (kể cả sai mật khẩu) tốn một
   lượt; gặp 429 khi test thì chờ hết phút.
 - `dotnet run` kết nối thẳng vào DB dùng chung. App không tự chạy migration, chỉ seed Admin khi
