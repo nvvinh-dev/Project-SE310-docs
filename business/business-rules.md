@@ -74,7 +74,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Admin / Ban giám hiệu.
 
 ### BR-USER-03 — Chỉ vô hiệu hóa, có hiệu lực ngay
-- **Quy tắc:** Tài khoản không bị xóa cứng, chỉ bị vô hiệu hóa. Tài khoản bị vô hiệu hóa không dùng được hệ thống kể từ thao tác kế tiếp, kể cả khi còn phiên đăng nhập cũ. Dữ liệu người đó đã ghi nhận vẫn được giữ nguyên.
+- **Quy tắc:** Tài khoản không bị xóa cứng, chỉ bị vô hiệu hóa. Tài khoản bị vô hiệu hóa không dùng được hệ thống kể từ thao tác kế tiếp, kể cả khi còn phiên đăng nhập cũ. Dữ liệu người đó đã ghi nhận vẫn được giữ nguyên. Admin mở lại được tài khoản đã bị vô hiệu hóa; người dùng phải đăng nhập lại, phiên cũ không dùng lại được.
 - **Áp dụng cho:** Admin / Ban giám hiệu; tất cả vai trò (bị ảnh hưởng).
 
 ### BR-USER-04 — "Quản lý quyền" là đổi vai trò, có hiệu lực ngay
@@ -401,7 +401,7 @@ Các trạng thái nghiệp vụ của hệ thống và những chuyển đổi 
 
 | Đối tượng | Trạng thái / Vòng đời | Chuyển hợp lệ | Chuyển bị cấm / bỏ qua bước | Quy tắc |
 |---|---|---|---|---|
-| Tài khoản (`users.is_active`) | `true` ↔ `false` | Admin vô hiệu hóa → mất quyền ngay | Xóa cứng tài khoản; Admin tự vô hiệu hóa chính mình; vô hiệu hóa Admin đang hoạt động cuối cùng | BR-USER-03, BR-USER-05 |
+| Tài khoản (`users.is_active`) | `true` ↔ `false` | Admin vô hiệu hóa → mất quyền ngay; Admin mở lại → đăng nhập lại được | Xóa cứng tài khoản; Admin tự vô hiệu hóa chính mình; vô hiệu hóa Admin đang hoạt động cuối cùng; vô hiệu hóa tài khoản đã bị vô hiệu hóa hoặc mở lại tài khoản đang hoạt động (409) | BR-USER-03, BR-USER-05 |
 | Vai trò (`users.role_id`) | 1 trong 5 vai trò | Admin đổi vai trò → quyền mới ngay | Không có vai trò; vai trò ngoài 5 giá trị; Admin tự đổi vai trò chính mình; hạ vai trò Admin đang hoạt động cuối cùng | BR-USER-01, BR-USER-04, BR-USER-05 |
 | Liên kết phụ huynh–trẻ (`child_guardians`) | chưa liên kết ↔ đã liên kết | Kế toán liên kết tài khoản Phụ huynh đang hoạt động; Kế toán gỡ liên kết | Liên kết tài khoản không phải Phụ huynh hoặc đã vô hiệu hóa; liên kết trùng | BR-STUDENT-03 |
 | Hồ sơ trẻ / phân lớp | Có hồ sơ → (có lớp ↔ `class_id = null`) | Có hồ sơ rồi mới xếp lớp; lớp phải khớp tuổi | Xếp lớp khi chưa có hồ sơ; xếp sai nhóm tuổi; xóa hồ sơ | BR-CLASS-02, BR-CLASS-03, BR-STUDENT-01 |
