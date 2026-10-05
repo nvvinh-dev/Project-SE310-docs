@@ -88,7 +88,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
  - Không vai trò nào được cấp chức năng vượt quá đặc tả nếu chưa được duyệt.
 - **Ưu tiên:** Cao
 - **Quy định (D40 mục 1):** chỉ 5 vai trò cố định. "Quản lý quyền" = đổi vai trò của một user, không tạo/sửa quyền chi tiết.
-- **Phân quyền & phạm vi:** Chỉ Admin đổi vai trò của một user sang một trong 5 giá trị; giá trị khác bị từ chối. Người bị đổi vai trò mất quyền vai trò cũ ngay ở request kế tiếp (D20). Admin không đổi được vai trò của chính mình, và không được hạ vai trò Admin đang hoạt động cuối cùng → 409 (D39 mục 7).
+- **Phân quyền & phạm vi:** Chỉ Admin đổi vai trò của một user sang một trong 5 giá trị; giá trị khác bị từ chối. Đổi được cả tài khoản đang bị vô hiệu hóa; trạng thái hoạt động giữ nguyên. Người bị đổi vai trò mất quyền vai trò cũ ngay ở request kế tiếp (D20). Admin không đổi được vai trò của chính mình, và không được hạ vai trò Admin đang hoạt động cuối cùng → 409 (D39 mục 7). Đổi sang đúng vai trò tài khoản đang có → 409. Mỗi lần đổi ghi `security_events` loại `role_changed` kèm vai trò mới (D50).
 
 ---
 

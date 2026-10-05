@@ -91,10 +91,11 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Luồng chính:**
   1. Admin chọn một người dùng.
   2. Admin chọn vai trò mới cho người dùng đó trong 5 vai trò cố định.
-  3. Hệ thống lưu vai trò mới.
+  3. Hệ thống lưu vai trò mới; trạng thái hoạt động của tài khoản giữ nguyên (D39 mục 7).
 - **Luồng thay thế / ngoại lệ:**
   - **E1 — Vai trò không hợp lệ:** X-400.
   - **E2 — Vai trò khác gọi chức năng:** X-403.
+  - **E3 — Đổi sang đúng vai trò đang có:** X-409, không ghi `security_events` (D39 mục 7).
 - **Luồng lạm dụng:**
   - **A1 — Người bị hạ quyền tiếp tục dùng phiên cũ:** Bị X-401 từ request kế tiếp, vì vai trò được đọc lại từ DB (D20).
   - **A2 — Admin tự đổi vai trò của chính mình, hoặc hạ vai trò Admin đang hoạt động cuối cùng:** X-409; vai trò giữ nguyên (BR-USER-05, D39 mục 7).

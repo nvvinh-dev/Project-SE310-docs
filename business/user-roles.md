@@ -44,7 +44,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | Mã FR | Yêu cầu | Mức hành động | Phạm vi / Điều kiện |
 |---|---|---|---|
 | FR-USER-01 | Quản lý tài khoản người dùng | Quản lý | Mọi tài khoản. Chỉ vô hiệu hóa (`is_active = false`), không xóa cứng; mở lại được tài khoản đã vô hiệu hóa; sửa chỉ đổi họ tên và email (D39 mục 7). Đặt mật khẩu ban đầu và đặt lại mật khẩu thủ công, 8–128 ký tự; họ tên ≤ 100 ký tự, email ≤ 254 ký tự (D20). Không bao giờ xem được mật khẩu/hash đã lưu (D45). Không vô hiệu hóa chính mình; không vô hiệu hóa Admin đang hoạt động cuối cùng (D39 mục 7). |
-| FR-USER-02 | Quản lý vai trò / phân quyền | Quản lý | "Quản lý quyền" = đổi vai trò của một user trong 5 vai trò cố định; không tạo/sửa quyền chi tiết (D39 mục 13, D40 mục 1). Không đổi vai trò của chính mình; không hạ vai trò Admin đang hoạt động cuối cùng (D39 mục 7). |
+| FR-USER-02 | Quản lý vai trò / phân quyền | Quản lý | "Quản lý quyền" = đổi vai trò của một user trong 5 vai trò cố định; không tạo/sửa quyền chi tiết (D39 mục 13, D40 mục 1). Đổi được cả tài khoản đang bị vô hiệu hóa. Không đổi vai trò của chính mình; không hạ vai trò Admin đang hoạt động cuối cùng; không đổi sang vai trò đang có (D39 mục 7). |
 | FR-CLASS-01 | Quản lý lớp theo nhóm tuổi | Quản lý | 3 lớp cố định 36–48 / 48–60 / 60–72 tháng (D39 mục 3); phân công giáo viên chủ nhiệm. Trẻ chỉ được xếp vào lớp khớp độ tuổi (BR-CLASS-03). Khi xếp lớp chỉ cần họ tên, ngày sinh, lớp hiện tại của trẻ. |
 | FR-DASH-01 | Dashboard tổng quan | Xem | Chỉ số liệu tổng hợp. |
 | FR-DASH-02 | Thống kê số lượng trẻ | Xem | Tổng + tách theo 3 lớp, tháng hiện tại (D39 mục 12). |

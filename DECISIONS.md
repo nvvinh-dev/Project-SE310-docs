@@ -129,7 +129,7 @@ cũ trong khi Kế toán chỉ ghi nhận thu đủ số tiền hóa đơn (BR-T
 năng ở năm module cùng tạo thông báo; gom việc chọn người nhận vào
 một service để quy tắc người nhận (BR-NOTIFICATION-01) chỉ hiện thực ở một chỗ.
 
-### 7. Vòng đời tài khoản (FR-USER-01)
+### 7. Vòng đời tài khoản (FR-USER-01, FR-USER-02)
 
 Tài khoản chỉ được vô hiệu hóa (`users.is_active = false`), không xóa cứng bản ghi
 `users`. Xóa tài khoản sẽ kéo theo mất lịch sử điểm danh, sức khỏe và sự cố mà
@@ -142,6 +142,14 @@ hóa, hoặc mở lại tài khoản đang hoạt động → 409, không ghi `s
 
 Sửa tài khoản chỉ đổi họ tên và email. Vai trò đổi qua FR-USER-02, mật khẩu qua đặt
 lại mật khẩu (D20), trạng thái qua vô hiệu hóa và mở lại.
+
+Đổi vai trò làm được với cả tài khoản đang bị vô hiệu hóa; trạng thái hoạt động giữ
+nguyên. Đổi sang đúng vai trò tài khoản đang có → 409, không tăng `token_version`,
+không ghi `security_events`. Dữ liệu gắn với vai trò cũ (hồ sơ `teachers`, lớp chủ
+nhiệm, liên kết phụ huynh–trẻ) không chặn việc đổi vai trò và được giữ nguyên, nhưng
+không cho thêm quyền nào: mọi chức năng xét vai trò trước rồi mới xét phạm vi, và
+thông báo qua liên kết phụ huynh–trẻ chỉ gửi tới tài khoản đang có vai trò Phụ huynh
+(mục 6).
 
 Admin **không** vô hiệu hóa và **không** đổi vai trò của chính tài khoản mình
 (FR-USER-01, FR-USER-02) → 409. Mọi thao tác vô hiệu hóa hay đổi vai trò làm hệ thống
@@ -1077,7 +1085,10 @@ vết.
 `account_activation_changed` ghi khi Admin vô hiệu hóa hoặc mở lại một tài khoản:
 `actor_user_id` là Admin, `target_user_id` là tài khoản bị tác động, `detail` là
 `deactivated` hoặc `activated`. `password_reset_by_admin` có `actor_user_id` là Admin,
-`target_user_id` là tài khoản được đặt lại mật khẩu, `detail` rỗng.
+`target_user_id` là tài khoản được đặt lại mật khẩu, `detail` rỗng. `role_changed` có
+`actor_user_id` là Admin, `target_user_id` là tài khoản bị đổi vai trò, `detail` là vai
+trò mới (`Admin`, `Teacher`, `Accountant`, `Medical` hoặc `Parent`): `users` chỉ giữ vai
+trò hiện tại, nên đây là chỗ duy nhất tra được ai đã nâng một tài khoản lên Admin.
 
 `login_succeeded` và `logout` có `actor_user_id` và `target_user_id` cùng là người
 dùng đó. `login_failed` có `actor_user_id` rỗng, `target_reference` là
