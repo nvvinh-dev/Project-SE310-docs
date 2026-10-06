@@ -421,7 +421,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   1. Giáo viên mở danh sách trẻ của lớp mình.
   2. Hệ thống trả về danh sách trẻ; trẻ có lưu ý sức khỏe được đánh dấu.
   3. Giáo viên xem nội dung lưu ý của từng trẻ.
-- **Dữ liệu trả về:** Họ tên và lưu ý sức khỏe của trẻ lớp mình; không kèm lịch sử sức khỏe gộp (D45).
+- **Dữ liệu trả về:** Id, họ tên và lưu ý sức khỏe của trẻ lớp mình; không kèm lịch sử sức khỏe gộp (D45).
 - **Luồng thay thế / ngoại lệ:** Giáo viên chưa được gán lớp → danh sách rỗng.
 - **Luồng lạm dụng:**
   - **A1 — Đổi id trẻ trên URL sang trẻ lớp khác:** X-404.

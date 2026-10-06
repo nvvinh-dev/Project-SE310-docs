@@ -459,7 +459,7 @@ Quy ước:
 ### AC-HEALTH-16 — Giáo viên thấy lưu ý sức khỏe trong danh sách lớp
 - **Cho trước:** Giáo viên T chủ nhiệm Lớp Mầm; trẻ A thuộc Lớp Mầm có lưu ý "Dị ứng sữa bò", trẻ B cùng lớp không có lưu ý.
 - **Khi:** T mở danh sách trẻ của lớp mình.
-- **Thì:** Trẻ A được đánh dấu có lưu ý và T xem được nội dung "Dị ứng sữa bò"; trẻ B không có đánh dấu. Phản hồi chỉ có họ tên và lưu ý, không có bản ghi sức khỏe nhanh, số đo hay sự cố.
+- **Thì:** Trẻ A được đánh dấu có lưu ý và T xem được nội dung "Dị ứng sữa bò"; trẻ B không có đánh dấu. Phản hồi chỉ có id, họ tên và lưu ý, không có bản ghi sức khỏe nhanh, số đo hay sự cố.
 - **Truy vết:** FR-HEALTH-07 | BR-HEALTH-08 | UC-HEALTH-06 | NFR-SEC-12
 
 ### AC-HEALTH-17 — Giáo viên không xem được lưu ý sức khỏe của trẻ lớp khác

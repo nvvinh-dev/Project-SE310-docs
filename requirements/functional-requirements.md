@@ -277,7 +277,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Giáo viên mở danh sách trẻ của lớp; trẻ có lưu ý được đánh dấu, và giáo viên xem được nội dung lưu ý ngay tại đó.
 - **Kết quả mong đợi:** Giáo viên biết trước trẻ nào dị ứng gì hoặc có bệnh nền, trước khi cho trẻ ăn hay cho trẻ hoạt động.
 - **Ưu tiên:** Cao
-- **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa. Phạm vi tính từ `classes.homeroom_teacher_id`; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chỉ nhận họ tên trẻ và lưu ý, không nhận lịch sử sức khỏe gộp (FR-HEALTH-04) (D45).
+- **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa. Phạm vi tính từ `classes.homeroom_teacher_id`; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chỉ nhận id, họ tên trẻ và lưu ý, không nhận lịch sử sức khỏe gộp (FR-HEALTH-04) (D45).
 
 ---
 
