@@ -17,9 +17,12 @@ không phải mô tả lý thuyết. Chỗ nào ghi "mong đợi" là output th�
 | Rate limit login 5 lần/phút (D20) | ✅ test được |
 | Trang đăng nhập + khôi phục phiên (frontend) | ✅ chạy thật |
 | Database trên Supabase | ✅ đã migrate mọi bảng; cột mới thêm dần qua các thẻ migration |
+| Quản lý tài khoản, đổi vai trò (`/api/users` — chỉ Admin) | ✅ có API, chưa có bài test trong tài liệu này |
 | Hồ sơ trẻ, biểu phí, hóa đơn (`/api/children`, `/api/tuition-fees`, `/api/invoices` — chỉ Kế toán) | ✅ có API, chưa có bài test trong tài liệu này |
 | Xếp lớp, gán giáo viên chủ nhiệm (`/api/classes`, `/api/class-placements` — chỉ Admin) | ✅ có API, chưa có bài test trong tài liệu này |
-| Điểm danh, đón trẻ, sức khỏe, thông báo… | ⛔ **chưa có API** — không có gì để test |
+| Điểm danh vào lớp, xem lịch sử điểm danh (`/api/attendances` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
+| Ghi nhận sức khỏe nhanh (`/api/quick-health-statuses` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
+| Đón trẻ, sức khỏe phía Y tế, sự cố, ảnh, xem thông báo, thực đơn… | ⛔ **chưa có API** — không có gì để test |
 
 **403 (sai vai trò):** đăng nhập bằng một tài khoản không phải Kế toán ở §1.3 (ví dụ Y tế), rồi
 gọi `GET /api/children` kèm token đó → mong đợi `403` +
@@ -417,13 +420,18 @@ Mở tab Network của DevTools rồi đăng nhập. Phải thấy 2 request t�
 cd backend && dotnet ef migrations list --project NhaTre.Infrastructure --startup-project NhaTre.API
 ```
 
-Mong đợi đúng **4 migration**, không cái nào ghi `(Pending)`:
+Mong đợi đúng **9 migration**, không cái nào ghi `(Pending)`:
 
 ```
 20260912071710_InitialCreate
 20260912075758_ChangeRecordedByForeignKeysToRestrict
 20260912091423_SeedRoles
 20260915110427_AddHealthMoodAndTemperature_RestrictPickupPerson
+20260924153841_AddChildHealthNotes
+20260927170412_AddTokenVersionSecurityEventsAndConstraints
+20260930015848_UpdatePickupsAndRegisteredPickupPersons
+20261001085141_AddInvoiceDescriptionAndStatusIndex
+20261006121650_SeedClasses
 ```
 
 Thấy `(Pending)` nghĩa là máy bạn có file migration mà database chưa được áp — **báo Lead**,
@@ -456,7 +464,7 @@ Thấy `(Pending)` nghĩa là máy bạn có file migration mà database chưa �
 | F4 | Phiên qua F5 | token + expiry còn nguyên | ☐ |
 | F5 | Token hỏng | tự xóa về `null` | ☐ |
 | F6 | CORS trình duyệt | OPTIONS 204 + POST 200 | ☐ |
-| DB | 4 migration | không cái nào Pending | ☐ |
+| DB | 9 migration | không cái nào Pending | ☐ |
 
 ---
 
