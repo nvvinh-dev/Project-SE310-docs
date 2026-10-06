@@ -290,7 +290,7 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 - Khóa ngoại: `child_id` → `children.id` **not null**; `recorded_by_teacher_id` → `teachers.id` **not null** (`ON DELETE RESTRICT` — D37)
 - Trường: `recorded_at` timestamptz **not null**; `mood` varchar(20) **not null**; `temperature_celsius` numeric(4,1) **cho phép rỗng**; `notes` text **not null**
 - Index: `child_id`
-- **Ghi chú (D39 mục 1, D51):** `mood` nhận đúng 4 giá trị `Happy` / `Normal` / `Tired` / `Fussy`, khai báo hằng số ở `NhaTre.Domain.Constants.HealthMoods`. Validator tầng Application là nơi kiểm tra chính; từ D51 có thêm CHECK ở database cho `mood` và cho miền nhiệt độ 30–45 °C, cùng cách làm với `attendances.status` (D23). Hai cột này được thêm bằng migration `AddHealthMoodAndTemperature_RestrictPickupPerson`. (D39 gọi trường là `temperature`; tên cột thật là `temperature_celsius`.)
+- **Ghi chú (D39 mục 1, D51):** `mood` nhận đúng 4 giá trị `Happy` / `Normal` / `Tired` / `Fussy`, khai báo hằng số ở `NhaTre.Domain.Constants.HealthMoods`. Validator tầng Application là nơi kiểm tra chính; từ D51 có thêm CHECK ở database cho `mood` và cho miền nhiệt độ 30–45 °C, cùng cách làm với `attendances.status` (D23). `notes` tối đa 1000 ký tự, chỉ kiểm ở validator; cột vẫn là `text`. Hai cột `mood` và `temperature_celsius` được thêm bằng migration `AddHealthMoodAndTemperature_RestrictPickupPerson`. (D39 gọi trường là `temperature`; tên cột thật là `temperature_celsius`.)
 
 ### `growth_measurements`
 - Khóa chính: `id`

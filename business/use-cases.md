@@ -325,14 +325,14 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Giáo viên; trẻ thuộc lớp của giáo viên.
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Giáo viên (X-403 với vai trò khác).
 - **Phạm vi:** Trẻ thuộc lớp giáo viên chủ nhiệm (BR-SCOPE-02). Trẻ khác → X-404.
-- **Kiểm tra dữ liệu:** `mood` thuộc 4 giá trị, `notes` bắt buộc, nhiệt độ tùy chọn (D39 mục 1); người ghi nhận lấy từ phiên.
+- **Kiểm tra dữ liệu:** `mood` thuộc 4 giá trị, `notes` bắt buộc và tối đa 1000 ký tự, nhiệt độ tùy chọn (D39 mục 1); người ghi nhận lấy từ phiên.
 - **Luồng chính:**
   1. Giáo viên quan sát thấy điều gì đó đáng ghi nhận về sức khỏe của trẻ.
   2. Giáo viên ghi một bản ghi tình trạng sức khỏe ngắn cho trẻ.
   3. Hệ thống kiểm tra phạm vi, dữ liệu và lưu bản ghi vào hồ sơ của trẻ.
   4. Hệ thống sinh thông báo cho phụ huynh của đúng trẻ đó (D39 mục 6).
 - **Luồng thay thế / ngoại lệ:**
-  - **E1 — `mood` ngoài 4 giá trị hoặc thiếu `notes`:** X-400.
+  - **E1 — `mood` ngoài 4 giá trị, thiếu `notes` hoặc `notes` quá 1000 ký tự:** X-400.
   - **E2 — Trẻ lớp khác:** X-404.
 - **Hậu điều kiện:** Một bản ghi sức khỏe nhanh được lưu cho trẻ, gồm `mood`, `temperature_celsius` (tùy chọn) và `notes`; bản ghi không sửa được.
 - **Mã FR liên quan:** FR-HEALTH-01

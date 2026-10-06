@@ -41,7 +41,7 @@ Bảng `quick_health_statuses` ghi đúng 3 trường:
 | :---- | :---- | :---- |
 | `mood` | Có | 4 giá trị cố định: `Happy` / `Normal` / `Tired` / `Fussy` (hiển thị: Vui vẻ / Bình thường / Mệt / Quấy khóc) |
 | `temperature_celsius` | Không | Đơn vị °C, `numeric(4,1)` |
-| `notes` | Có | Văn bản tự do |
+| `notes` | Có | Văn bản tự do, tối đa 1000 ký tự |
 
 Giá trị `mood` lưu bằng chuỗi tiếng Anh, khai báo hằng số C# trong
 `NhaTre.Domain.Constants.HealthMoods` — cùng nguyên tắc với `Roles` (D20), để dữ

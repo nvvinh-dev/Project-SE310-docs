@@ -220,8 +220,8 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Giáo viên ghi lại một quan sát ngắn về tình trạng sức khỏe của trẻ.
 - **Kết quả mong đợi:** Một bản ghi sức khỏe nhanh được lưu vào hồ sơ của trẻ.
 - **Ưu tiên:** Trung bình
-- **Quy định (D39 mục 1):** đúng 3 trường — `mood` (4 giá trị), `temperature_celsius` (tùy chọn, °C), `notes`.
-- **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** bản ghi cho trẻ thuộc lớp mình; trẻ khác → 404 (D40 mục 2). `mood` ngoài 4 giá trị → 400. Người ghi nhận lấy từ phiên đăng nhập (D44). Không sửa/xóa sau khi tạo. Giáo viên không xem được lịch sử sức khỏe tổng hợp (thuộc FR-HEALTH-04). Tạo bản ghi sinh thông báo cho phụ huynh của đúng trẻ đó, không gửi Y tế (D39 mục 6).
+- **Quy định (D39 mục 1):** đúng 3 trường — `mood` (4 giá trị), `temperature_celsius` (tùy chọn, °C), `notes` (bắt buộc, tối đa 1000 ký tự).
+- **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** bản ghi cho trẻ thuộc lớp mình; trẻ khác → 404 (D40 mục 2). `mood` ngoài 4 giá trị hoặc `notes` quá 1000 ký tự → 400. Người ghi nhận lấy từ phiên đăng nhập (D44). Không sửa/xóa sau khi tạo. Giáo viên không xem được lịch sử sức khỏe tổng hợp (thuộc FR-HEALTH-04). Tạo bản ghi sinh thông báo cho phụ huynh của đúng trẻ đó, không gửi Y tế (D39 mục 6).
 
 ### FR-HEALTH-02 — Theo dõi chiều cao
 - **Tác nhân:** Y tế
