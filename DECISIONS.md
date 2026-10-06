@@ -70,7 +70,14 @@ gỡ khỏi lớp (`class_id = null`).
 | Lớp Chồi | 4–5 tuổi | 48 | 60 |
 | Lớp Lá | 5–6 tuổi | 60 | 72 |
 
-Không có chức năng tạo lớp tùy ý; Admin xếp trẻ vào 1 trong 3 lớp.
+Không có chức năng tạo lớp tùy ý; Admin xếp trẻ vào 1 trong 3 lớp. Ba lớp được tạo sẵn bằng
+migration, với id cố định.
+
+Khoảng tuổi tính **nửa mở**: trẻ thuộc lớp khi `min_age_months ≤ tuổi < max_age_months`. Tuổi là
+số tháng tròn tính từ ngày sinh đã lưu tới hôm nay theo giờ `Asia/Ho_Chi_Minh`; ví dụ trẻ sinh
+ngày 15/03/2022 tròn 47 tháng vào ngày 14/03/2026 và tròn 48 tháng từ ngày 15/03/2026. Nhờ vậy
+mỗi mốc chỉ thuộc một lớp: trẻ đúng 48 tháng vào Lớp Chồi, đúng 60 tháng vào Lớp Lá. Trẻ dưới
+36 tháng hoặc từ 72 tháng trở lên không xếp được vào lớp nào.
 
 ### 4. Biểu phí học (FR-TUITION-01)
 

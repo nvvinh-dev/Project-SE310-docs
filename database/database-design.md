@@ -460,7 +460,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 | Số tiền dương | NFR-SEC-14 | Validator | CHECK `amount > 0` (3 bảng) |
 | Hóa đơn đã `paid` không sửa được | NFR-SEC-16, BR-TUITION-12 | Kiểm tra `status` trước khi sửa, trả 409 | — (không có trigger chặn UPDATE) |
 | Chỉ Kế toán liên kết phụ huynh–trẻ | NFR-SEC-10, BR-STUDENT-03 | Role check; kiểm tra tài khoản là Phụ huynh đang hoạt động; ghi `guardian_link_changed` | PK tổ hợp `child_guardians` (chống trùng) |
-| Trẻ xếp đúng lớp theo tuổi | BR-CLASS-03 | Tính tuổi từ `date_of_birth` và so khoảng tuổi | CHECK `min_age_months <= max_age_months` (chỉ toàn vẹn khoảng) |
+| Trẻ xếp đúng lớp theo tuổi | BR-CLASS-03 | Tính tuổi (số tháng tròn) từ `date_of_birth` và so khoảng tuổi nửa mở `min ≤ tuổi < max` (D39 mục 3) | CHECK `min_age_months <= max_age_months` (chỉ toàn vẹn khoảng) |
 | Không mất lịch sử khi vô hiệu hóa | NFR-SEC-24 | Chỉ `is_active = false` | FK "người ghi nhận" RESTRICT (D37) |
 | Một lệnh xóa không kéo sập lịch sử của trẻ | NFR-SEC-26 | Không có chức năng xóa (D40 mục 1) | **Mọi** FK bắt buộc RESTRICT tường minh (D37) |
 | Ảnh trẻ không mở được bằng đường dẫn | NFR-SEC-19 | Bucket private; backend kiểm phạm vi rồi cấp URL ký 60 phút (D53) | — (file nằm ngoài database) |

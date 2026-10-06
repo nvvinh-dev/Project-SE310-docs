@@ -98,7 +98,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Admin / Ban giám hiệu, Kế toán / Văn phòng.
 
 ### BR-CLASS-03 — Lớp phải khớp độ tuổi của trẻ
-- **Quy tắc:** Trẻ chỉ được xếp vào lớp có khoảng tuổi (tính theo tháng) chứa tuổi của trẻ. Xếp sai nhóm tuổi bị từ chối. Tuổi được tính từ ngày sinh đã lưu, không từ giá trị tuổi client gửi.
+- **Quy tắc:** Trẻ chỉ được xếp vào lớp có khoảng tuổi (tính theo tháng) chứa tuổi của trẻ. Khoảng tuổi tính nửa mở: tuổi không nhỏ hơn cận dưới và nhỏ hơn cận trên, nên trẻ ở đúng mốc 48 hoặc 60 tháng thuộc lớp lớn hơn (D39 mục 3). Xếp sai nhóm tuổi bị từ chối. Tuổi là số tháng tròn tính từ ngày sinh đã lưu, không từ giá trị tuổi client gửi.
 - **Áp dụng cho:** Admin / Ban giám hiệu.
 
 ---
