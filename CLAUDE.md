@@ -167,7 +167,10 @@ phạm vi giáo viên lọc ngay trong truy vấn theo `classes.homeroom_teacher
 FR-USER-02: vô hiệu hóa và đổi vai trò cùng gọi `UserRepository.LockActiveAdminIdsAsync`, khóa các
 Admin đang hoạt động bằng `SELECT ... ORDER BY id FOR UPDATE` trong transaction rồi mới xét quy
 tắc Admin cuối cùng — D39 mục 7; `ORDER BY id` để hai transaction khóa cùng thứ tự, không
-deadlock), migration bảo mật gộp (cột
+deadlock), ghi nhận sức khỏe nhanh (FR-HEALTH-01: `HealthController` dùng chung cho các thẻ
+FR-HEALTH sau nên đặt `[Route("api")]` và route ở từng action; phạm vi lọc theo
+`classes.homeroom_teacher_id` như FR-ATT-01; lưu bản ghi xong mới gọi `NotifyParentsOfChildAsync`,
+tâm trạng trong thông báo viết tiếng Việt), migration bảo mật gộp (cột
 `users.token_version`, bảng `security_events`, CHECK của D51 trên các cột đang có, FK
 `Restrict`), migration người đón, middleware header bảo mật (D55), `INotificationService` dùng
 chung (D39 mục 6: `NotificationService` ở Application, truy vấn ở `NotificationRepository`;
