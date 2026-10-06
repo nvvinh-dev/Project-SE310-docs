@@ -18,6 +18,7 @@ không phải mô tả lý thuyết. Chỗ nào ghi "mong đợi" là output th�
 | Trang đăng nhập + khôi phục phiên (frontend) | ✅ chạy thật |
 | Database trên Supabase | ✅ đã migrate mọi bảng; cột mới thêm dần qua các thẻ migration |
 | Hồ sơ trẻ, biểu phí, hóa đơn (`/api/children`, `/api/tuition-fees`, `/api/invoices` — chỉ Kế toán) | ✅ có API, chưa có bài test trong tài liệu này |
+| Xếp lớp, gán giáo viên chủ nhiệm (`/api/classes`, `/api/class-placements` — chỉ Admin) | ✅ có API, chưa có bài test trong tài liệu này |
 | Điểm danh, đón trẻ, sức khỏe, thông báo… | ⛔ **chưa có API** — không có gì để test |
 
 **403 (sai vai trò):** đăng nhập bằng một tài khoản không phải Kế toán ở §1.3 (ví dụ Y tế), rồi
@@ -91,7 +92,7 @@ nhận ra.
 | Vai trò | Email | Mật khẩu | Ghi chú |
 | :---- | :---- | :---- | :---- |
 | Admin | `admin@nhatre.local` | `Admin@123456` | Tài khoản bootstrap |
-| Giáo viên | `giaovien.test@nhatre.local` | `GiaoVien@123456` | Chưa có hồ sơ giáo viên (`teachers`) và chưa chủ nhiệm lớp nào: đủ để đăng nhập và test giao diện, API theo lớp thì cần thêm hai thứ này |
+| Giáo viên | `giaovien.test@nhatre.local` | `GiaoVien@123456` | Có hồ sơ giáo viên (`teachers`), là giáo viên chủ nhiệm Lớp Chồi; lớp có trẻ test `PR27 Test Bé A` (sinh 01/08/2022). Đừng bỏ GVCN hay gỡ trẻ này khỏi lớp — API theo lớp của giáo viên cần cả hai |
 | Kế toán | `ketoan.test@nhatre.local` | `KeToan@123456` | |
 | Y tế | `yte.test@nhatre.local` | `YTe@123456` | |
 | Phụ huynh | `phuhuynh.test@nhatre.local` | `PhuHuynh@123456` | Chưa liên kết với trẻ nào (`child_guardians`): đủ để đăng nhập và test giao diện, API xem dữ liệu của con thì cần liên kết trước |
