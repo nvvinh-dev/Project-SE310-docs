@@ -41,7 +41,7 @@ Bảng `quick_health_statuses` ghi đúng 3 trường:
 | :---- | :---- | :---- |
 | `mood` | Có | 4 giá trị cố định: `Happy` / `Normal` / `Tired` / `Fussy` (hiển thị: Vui vẻ / Bình thường / Mệt / Quấy khóc) |
 | `temperature_celsius` | Không | Đơn vị °C, `numeric(4,1)` |
-| `notes` | Có | Văn bản tự do |
+| `notes` | Có | Văn bản tự do, tối đa 1000 ký tự |
 
 Giá trị `mood` lưu bằng chuỗi tiếng Anh, khai báo hằng số C# trong
 `NhaTre.Domain.Constants.HealthMoods` — cùng nguyên tắc với `Roles` (D20), để dữ
@@ -70,7 +70,14 @@ gỡ khỏi lớp (`class_id = null`).
 | Lớp Chồi | 4–5 tuổi | 48 | 60 |
 | Lớp Lá | 5–6 tuổi | 60 | 72 |
 
-Không có chức năng tạo lớp tùy ý; Admin xếp trẻ vào 1 trong 3 lớp.
+Không có chức năng tạo lớp tùy ý; Admin xếp trẻ vào 1 trong 3 lớp. Ba lớp được tạo sẵn bằng
+migration, với id cố định.
+
+Khoảng tuổi tính **nửa mở**: trẻ thuộc lớp khi `min_age_months ≤ tuổi < max_age_months`. Tuổi là
+số tháng tròn tính từ ngày sinh đã lưu tới hôm nay theo giờ `Asia/Ho_Chi_Minh`; ví dụ trẻ sinh
+ngày 15/03/2022 tròn 47 tháng vào ngày 14/03/2026 và tròn 48 tháng từ ngày 15/03/2026. Nhờ vậy
+mỗi mốc chỉ thuộc một lớp: trẻ đúng 48 tháng vào Lớp Chồi, đúng 60 tháng vào Lớp Lá. Trẻ dưới
+36 tháng hoặc từ 72 tháng trở lên không xếp được vào lớp nào.
 
 ### 4. Biểu phí học (FR-TUITION-01)
 
@@ -1010,7 +1017,7 @@ chữ ký nội dung file.
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |
    | Thông báo (FR-NOTI-01, FR-NOTI-02) | `message`, `created_at` của chính người gọi |
    | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Thông tin nhận diện trẻ và `health_notes`; không kèm phân lớp |
-   | Giáo viên xem lưu ý sức khỏe (FR-HEALTH-07) | Họ tên và `health_notes` của trẻ lớp mình |
+   | Giáo viên xem lưu ý sức khỏe (FR-HEALTH-07) | Id, họ tên và `health_notes` của trẻ lớp mình. Đây cũng là danh sách trẻ của lớp mà màn hình giáo viên dùng để chọn trẻ (ví dụ điểm danh), nên phải có id để gửi `childId` |
    | Hồ sơ trẻ phía Kế toán (FR-STU-01) | Họ tên, ngày sinh, ngày nhập học; không kèm `health_notes` |
    | Kế toán chọn tài khoản phụ huynh để liên kết (FR-STU-02) | Họ tên, email của tài khoản vai trò Phụ huynh đang hoạt động; không kèm vai trò khác |
    | Danh sách người dùng (FR-USER-01) | Họ tên, email, vai trò, `is_active` |

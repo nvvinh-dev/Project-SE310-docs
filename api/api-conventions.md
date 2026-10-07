@@ -125,6 +125,9 @@ Ranh giới hay gây tranh cãi giữa 2 người viết, nên chốt cứng:
 
 Quy tắc nghiệp vụ bị vi phạm (BR-*) gần như luôn là **409** — `architecture.md` §8.
 
+Ngoại lệ: xếp trẻ vào lớp không khớp nhóm tuổi (BR-CLASS-03) trả **400** theo AC-CLASS-03 và
+UC-CLASS-01 (E1), dù tuổi tính từ ngày sinh đã lưu trong DB.
+
 ### 4.2 403 vs 404 khi truy cập dữ liệu người khác
 
 Phụ huynh A gọi `GET api/children/{id}` với id của con nhà B:

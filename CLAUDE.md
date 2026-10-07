@@ -175,12 +175,21 @@ Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth (gồm
 `tv` so với `users.token_version` ở `ActiveUserMiddleware` — D48), schema ban đầu, hồ sơ trẻ
 (FR-STU-01), biểu phí và hóa đơn (FR-TUITION-01, FR-TUITION-02), điểm danh vào lớp (FR-ATT-01:
 phạm vi giáo viên lọc ngay trong truy vấn theo `classes.homeroom_teacher_id` của `sub`; ngày
-"hôm nay" theo `Asia/Ho_Chi_Minh` hiện tính riêng trong `AttendanceService`; trùng UNIQUE
+"hôm nay" theo `Asia/Ho_Chi_Minh` hiện tính riêng trong `AttendanceService` và `ClassService`; trùng UNIQUE
 `23505` dịch thành 409 ở `AttendanceRepository`), quản lý tài khoản và đổi vai trò (FR-USER-01,
 FR-USER-02: vô hiệu hóa và đổi vai trò cùng gọi `UserRepository.LockActiveAdminIdsAsync`, khóa các
 Admin đang hoạt động bằng `SELECT ... ORDER BY id FOR UPDATE` trong transaction rồi mới xét quy
 tắc Admin cuối cùng — D39 mục 7; `ORDER BY id` để hai transaction khóa cùng thứ tự, không
-deadlock), migration bảo mật gộp (cột
+deadlock), ghi nhận sức khỏe nhanh (FR-HEALTH-01: `HealthController` dùng chung cho các thẻ
+FR-HEALTH sau nên đặt `[Route("api")]` và route ở từng action; phạm vi lọc theo
+`classes.homeroom_teacher_id` như FR-ATT-01; lưu bản ghi xong mới gọi `NotifyParentsOfChildAsync`,
+tâm trạng trong thông báo viết tiếng Việt), xếp lớp và gán giáo viên chủ nhiệm (FR-CLASS-01:
+3 lớp seed bằng `HasData` trong `ClassConfiguration`, id cố định; `ClassesController` đặt
+`[Route("api")]` vì có hai tài nguyên `classes` và `class-placements`; tuổi tính ở hàm thuần
+`ClassAgeRules`; xếp sai nhóm tuổi trả 400 theo AC-CLASS-03, không phải 409; lưu lớp bằng
+UPDATE có điều kiện `date_of_birth`, ngày sinh bị sửa xen giữa thì 409; GVCN chọn bằng id tài
+khoản, backend tự tìm hồ sơ `teachers`; `null` nghĩa là gỡ lớp/bỏ GVCN nên DTO đánh
+`[JsonRequired]`, thiếu trường là 400 chứ không bị hiểu thành `null`), migration bảo mật gộp (cột
 `users.token_version`, bảng `security_events`, CHECK của D51 trên các cột đang có, FK
 `Restrict`), migration người đón, middleware header bảo mật (D55), `INotificationService` dùng
 chung (D39 mục 6: `NotificationService` ở Application, truy vấn ở `NotificationRepository`;

@@ -98,7 +98,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Admin / Ban giám hiệu, Kế toán / Văn phòng.
 
 ### BR-CLASS-03 — Lớp phải khớp độ tuổi của trẻ
-- **Quy tắc:** Trẻ chỉ được xếp vào lớp có khoảng tuổi (tính theo tháng) chứa tuổi của trẻ. Xếp sai nhóm tuổi bị từ chối. Tuổi được tính từ ngày sinh đã lưu, không từ giá trị tuổi client gửi.
+- **Quy tắc:** Trẻ chỉ được xếp vào lớp có khoảng tuổi (tính theo tháng) chứa tuổi của trẻ. Khoảng tuổi tính nửa mở: tuổi không nhỏ hơn cận dưới và nhỏ hơn cận trên, nên trẻ ở đúng mốc 48 hoặc 60 tháng thuộc lớp lớn hơn (D39 mục 3). Xếp sai nhóm tuổi bị từ chối. Tuổi là số tháng tròn tính từ ngày sinh đã lưu, không từ giá trị tuổi client gửi.
 - **Áp dụng cho:** Admin / Ban giám hiệu.
 
 ---
@@ -226,7 +226,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Y tế.
 
 ### BR-HEALTH-05 — Giá trị hợp lệ của bản ghi sức khỏe
-- **Quy tắc:** `mood` chỉ nhận `Happy`, `Normal`, `Tired`, `Fussy`; `notes` bắt buộc; nhiệt độ tùy chọn. Mỗi lần đo tăng trưởng phải có ít nhất chiều cao hoặc cân nặng. Miền giá trị: nhiệt độ 30–45 °C, chiều cao lớn hơn 0 và không quá 200 cm, cân nặng lớn hơn 0 và không quá 100 kg. Giá trị ngoài các điều kiện này bị từ chối ở backend và bị chặn thêm một lần nữa bằng ràng buộc CHECK ở database.
+- **Quy tắc:** `mood` chỉ nhận `Happy`, `Normal`, `Tired`, `Fussy`; `notes` bắt buộc, tối đa 1000 ký tự; nhiệt độ tùy chọn. Mỗi lần đo tăng trưởng phải có ít nhất chiều cao hoặc cân nặng. Miền giá trị: nhiệt độ 30–45 °C, chiều cao lớn hơn 0 và không quá 200 cm, cân nặng lớn hơn 0 và không quá 100 kg. Giá trị ngoài các điều kiện này bị từ chối ở backend và bị chặn thêm một lần nữa bằng ràng buộc CHECK ở database.
 - **Áp dụng cho:** Giáo viên, Y tế.
 - **Ghi chú:** Miền giá trị trên là **giới hạn an toàn** chống dữ liệu nhập nhầm, không phải ngưỡng y tế. Hệ thống không cảnh báo theo chuẩn tăng trưởng.
 

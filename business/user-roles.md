@@ -86,8 +86,8 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-ATT-03 | Giáo viên xem lịch sử điểm danh lớp mình | Xem | Trẻ lớp mình; chỉ đọc, không sửa bản ghi đã có (BR-ATTENDANCE-03/04). |
 | FR-PICKUP-01 | Giáo viên điểm danh đón về | Tạo | Trẻ lớp mình, có bản điểm danh hôm nay với trạng thái `Present` (trẻ vắng → 409); một lần đón/bản điểm danh (BR-PICKUP-06). Cách đón `Primary` / `Backup` / `PhoneConfirmed`; người đón hoặc người xác nhận phải là người đã đăng ký của **đúng trẻ đó** (BR-PICKUP-04). Không ai xác nhận thì không giao trẻ, không ghi nhận (D39 mục 11). |
 | FR-PICKUP-02 | Hỗ trợ người đón đã đăng ký trước | Xem | Trẻ lớp mình. Xem họ tên, mối liên hệ, số điện thoại, số CCCD và ảnh khuôn mặt (URL ký 60 phút) của người đón chính và dự phòng để xác minh (D24). Không tạo, sửa, xóa người đón. |
-| FR-HEALTH-01 | Giáo viên ghi nhận sức khỏe nhanh | Tạo | Trẻ lớp mình. 3 trường: `mood` (4 giá trị), `temperature_celsius` (tùy chọn), `notes` (D39 mục 1). |
-| FR-HEALTH-07 | Giáo viên xem lưu ý sức khỏe của trẻ lớp mình | Xem | Trẻ lớp mình; hiện trong danh sách trẻ của lớp. Chỉ họ tên và lưu ý, không kèm lịch sử sức khỏe (D39 mục 14, D45). |
+| FR-HEALTH-01 | Giáo viên ghi nhận sức khỏe nhanh | Tạo | Trẻ lớp mình. 3 trường: `mood` (4 giá trị), `temperature_celsius` (tùy chọn), `notes` ≤ 1000 ký tự (D39 mục 1). |
+| FR-HEALTH-07 | Giáo viên xem lưu ý sức khỏe của trẻ lớp mình | Xem | Trẻ lớp mình; hiện trong danh sách trẻ của lớp. Chỉ id, họ tên và lưu ý, không kèm lịch sử sức khỏe (D39 mục 14, D45). |
 | FR-INCIDENT-01 | Ghi nhận sự cố / tai nạn | Tạo | Trẻ lớp mình. Ghi sau khi nhà trường đã xử lý theo quy trình khẩn cấp; sự việc ảnh hưởng nhiều trẻ ghi một sự cố cho mỗi trẻ (D39 mục 15). |
 | FR-INCIDENT-02 | Đính kèm ảnh sự cố | Tạo / Sửa | "Sửa" ở đây là **đính thêm ảnh** vào sự cố đã có, không phải sửa mô tả sự cố. Sự cố của trẻ lớp mình; ≤ 5 ảnh/lần, ≤ 5 MB/ảnh, JPEG/PNG (D39 mục 5). |
 | FR-MEDIA-01 | Chia sẻ ảnh hoạt động theo nhóm / lớp | Tạo | Chỉ cho lớp mình chủ nhiệm; giới hạn upload như trên. |
