@@ -21,6 +21,7 @@ không phải mô tả lý thuyết. Chỗ nào ghi "mong đợi" là output th�
 | Hồ sơ trẻ, biểu phí, hóa đơn (`/api/children`, `/api/tuition-fees`, `/api/invoices` — chỉ Kế toán) | ✅ có API, chưa có bài test trong tài liệu này |
 | Xếp lớp, gán giáo viên chủ nhiệm (`/api/classes`, `/api/class-placements` — chỉ Admin) | ✅ có API, chưa có bài test trong tài liệu này |
 | Điểm danh vào lớp, xem lịch sử điểm danh (`/api/attendances` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
+| Phụ huynh xem lịch sử điểm danh của con (`/api/children/{childId}/attendances` — chỉ Phụ huynh) | ✅ có API, chưa có bài test trong tài liệu này |
 | Ghi nhận sức khỏe nhanh (`/api/quick-health-statuses` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
 | Đón trẻ, sức khỏe phía Y tế, sự cố, ảnh, xem thông báo, thực đơn… | ⛔ **chưa có API** — không có gì để test |
 
