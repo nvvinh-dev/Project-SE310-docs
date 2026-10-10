@@ -98,7 +98,7 @@ nhận ra.
 | Giáo viên | `giaovien.test@nhatre.local` | `GiaoVien@123456` | Có hồ sơ giáo viên (`teachers`), là giáo viên chủ nhiệm Lớp Chồi; lớp có trẻ test `PR27 Test Bé A` (sinh 01/08/2022). Đừng bỏ GVCN hay gỡ trẻ này khỏi lớp — API theo lớp của giáo viên cần cả hai |
 | Kế toán | `ketoan.test@nhatre.local` | `KeToan@123456` | |
 | Y tế | `yte.test@nhatre.local` | `YTe@123456` | |
-| Phụ huynh | `phuhuynh.test@nhatre.local` | `PhuHuynh@123456` | Chưa liên kết với trẻ nào (`child_guardians`): đủ để đăng nhập và test giao diện, API xem dữ liệu của con thì cần liên kết trước |
+| Phụ huynh | `phuhuynh.test@nhatre.local` | `PhuHuynh@123456` | Đã liên kết với trẻ test `PR27 Test Bé A` (`child_guardians`), trẻ thuộc lớp của `giaovien.test`: API xem dữ liệu của con dùng trẻ này. Đừng gỡ liên kết này |
 
 ---
 
