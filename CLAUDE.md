@@ -163,7 +163,9 @@ Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth (gồm
 (FR-STU-01), biểu phí và hóa đơn (FR-TUITION-01, FR-TUITION-02), điểm danh vào lớp (FR-ATT-01:
 phạm vi giáo viên lọc ngay trong truy vấn theo `classes.homeroom_teacher_id` của `sub`; ngày
 "hôm nay" theo `Asia/Ho_Chi_Minh` hiện tính riêng trong `AttendanceService` và `ClassService`; trùng UNIQUE
-`23505` dịch thành 409 ở `AttendanceRepository`), phụ huynh xem lịch sử điểm danh của con
+`23505` dịch thành 409 ở `AttendanceRepository`), giáo viên xem lịch sử điểm danh lớp mình
+(FR-ATT-03: `GET /api/attendances` phải có `childId` hoặc `date`, thiếu cả hai → 400; `classId` chỉ
+thu hẹp; cùng phạm vi lớp chủ nhiệm như FR-ATT-01), phụ huynh xem lịch sử điểm danh của con
 (FR-ATT-02: `GET /api/children/{childId}/attendances` nằm trong `AttendanceController`, nên
 controller đặt `[Route("api")]`, `[Authorize]` ở mức class và `Roles` ở từng action; phạm vi lọc
 qua `child_guardians` theo `sub`, không phụ thuộc lớp; trẻ ngoài phạm vi → 404, con mình chưa có
