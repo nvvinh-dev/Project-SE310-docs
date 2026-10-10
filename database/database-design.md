@@ -34,7 +34,7 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 | BR-CLASS-02, BR-STUDENT-02 | `children.class_id` cho phép rỗng; tầng ứng dụng đảm bảo bản ghi trẻ phải tồn tại trước khi gán `class_id`. |
 | FR-STU-01, BR-STUDENT-01 | Bảng `children` (Kế toán quản lý `full_name`, `date_of_birth`, `enrollment_date`). |
 | FR-STU-02, BR-STUDENT-03 | Bảng nối `child_guardians`; Kế toán tạo và gỡ dòng (D39 mục 16). Vai trò Phụ huynh và `is_active` của `guardian_user_id` do backend kiểm tra. |
-| FR-TEACHER-01, BR-TEACHER-01 | Bảng `teachers` (1:1 với `users`, Kế toán quản lý). |
+| FR-TEACHER-01, BR-TEACHER-01 | Bảng `teachers` (1:1 với `users`, Kế toán lập; không sửa, không xóa). |
 | FR-ATT-01, BR-ATTENDANCE-01, 02, 04, 05, 06 | Bảng `attendances`; khóa ngoại tới `children` và `teachers`; UNIQUE (`child_id`, `attendance_date`). `attendance_date`, `check_in_time` do server đặt (D23). |
 | FR-ATT-02, BR-ATTENDANCE-03, BR-SCOPE-01 | Bảng nối `child_guardians` (định nghĩa "con mình"); lọc ở mức truy vấn, không phải một cột riêng. |
 | FR-ATT-03, BR-ATTENDANCE-03, BR-SCOPE-02 | Cùng bảng `attendances`; phạm vi lọc theo `classes.homeroom_teacher_id` → `children.class_id`, không phải một cột riêng. |
@@ -80,7 +80,7 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 - **Quy tắc nghiệp vụ:** BR-AUTH-01, BR-USER-01, BR-USER-03
 
 ### Teacher
-- **Mục đích:** Hồ sơ nhân sự của một Giáo viên, do Kế toán quản lý.
+- **Mục đích:** Hồ sơ nhân sự của một Giáo viên, do Kế toán lập.
 - **Khóa:** id
 - **Thuộc tính:** liên kết với User (không thêm trường nhân sự — đã chốt ở FR-TEACHER-01/D40)
 - **Quan hệ:** một User → một Teacher; một Teacher → nhiều Class (với tư cách giáo viên chủ nhiệm); một Teacher → nhiều Attendance/Pickup/QuickHealthStatus/Incident/ActivityPhoto (với tư cách người ghi nhận/người tải lên)

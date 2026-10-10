@@ -167,7 +167,7 @@ Quy ước:
 ### AC-STU-03 — Kế toán liên kết phụ huynh với trẻ
 - **Cho trước:** Trẻ A có hồ sơ; tài khoản Phụ huynh P đang hoạt động, chưa liên kết với trẻ nào; trẻ A đã có một bản điểm danh.
 - **Khi:** Kế toán mở danh sách tài khoản Phụ huynh để chọn, rồi liên kết P với trẻ A.
-- **Thì:** Danh sách chỉ có họ tên và email của các tài khoản Phụ huynh đang hoạt động. Liên kết được lưu; ngay request kế tiếp, P xem được lịch sử điểm danh của trẻ A. `security_events` có một dòng `guardian_link_changed` với người thực hiện là Kế toán, tài khoản bị tác động là P, `target_reference` là id trẻ A, `detail` là `linked`.
+- **Thì:** Danh sách chỉ có id, họ tên và email của các tài khoản Phụ huynh đang hoạt động. Liên kết được lưu; ngay request kế tiếp, P xem được lịch sử điểm danh của trẻ A. `security_events` có một dòng `guardian_link_changed` với người thực hiện là Kế toán, tài khoản bị tác động là P, `target_reference` là id trẻ A, `detail` là `linked`.
 - **Truy vết:** FR-STU-02 | BR-STUDENT-03, BR-SCOPE-01 | UC-STU-02 | NFR-SEC-18
 
 ### AC-STU-04 — Không liên kết sai loại tài khoản hay liên kết trùng
@@ -193,10 +193,10 @@ Quy ước:
 ## 5. Quản lý Giáo viên
 
 ### AC-TEACHER-01 — Quản lý hồ sơ giáo viên
-- **Cho trước:** Một người dùng Kế toán / Văn phòng đã xác thực.
-- **Khi:** Kế toán tạo hoặc cập nhật một hồ sơ giáo viên.
-- **Thì:** Hệ thống lưu hồ sơ giáo viên, sẵn sàng cho việc phân công lớp.
-- **Truy vết:** FR-TEACHER-01 | BR-TEACHER-01 | UC-TEACHER-01
+- **Cho trước:** Một người dùng Kế toán / Văn phòng đã xác thực; tài khoản Giáo viên G đang hoạt động, chưa có hồ sơ.
+- **Khi:** Kế toán mở danh sách tài khoản Giáo viên để chọn, rồi lập hồ sơ cho G.
+- **Thì:** Danh sách chỉ có id, họ tên và email của các tài khoản Giáo viên đang hoạt động chưa có hồ sơ. Hồ sơ của G được lưu và G không còn trong danh sách đó; Admin gán được G làm giáo viên chủ nhiệm.
+- **Truy vết:** FR-TEACHER-01 | BR-TEACHER-01, BR-TEACHER-02 | UC-TEACHER-01
 
 ---
 

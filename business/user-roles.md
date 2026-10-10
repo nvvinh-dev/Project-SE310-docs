@@ -113,7 +113,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Quản lý thực đơn tuần.
 - Quản lý hồ sơ nhập học của trẻ.
 - Liên kết tài khoản phụ huynh với trẻ khi làm hồ sơ nhập học.
-- Quản lý hồ sơ giáo viên.
+- Lập và xem hồ sơ giáo viên.
 - Lập báo cáo doanh thu.
 - Ghi nhận thanh toán khi phụ huynh nộp tiền mặt hoặc chuyển khoản.
 - Phát thông báo nghỉ học tới toàn bộ phụ huynh.
@@ -126,8 +126,8 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | Mã FR | Yêu cầu | Mức hành động | Phạm vi / Điều kiện |
 |---|---|---|---|
 | FR-STU-01 | Quản lý hồ sơ nhập học của trẻ | Quản lý | Họ tên, ngày sinh, ngày nhập học (D39 mục 2). Không xem, không sửa `health_notes` (D45). |
-| FR-STU-02 | Kế toán liên kết phụ huynh với trẻ | Tạo / Xem / Gỡ | Chỉ chọn tài khoản vai trò Phụ huynh đang hoạt động; khi chọn chỉ nhận họ tên, email (D45). **Ngoại lệ Xóa:** gỡ liên kết (D40 mục 1). Không tạo hay sửa tài khoản (D39 mục 16). |
-| FR-TEACHER-01 | Quản lý hồ sơ giáo viên | Quản lý | Schema `teachers` hiện có (liên kết 1:1 với `users`). |
+| FR-STU-02 | Kế toán liên kết phụ huynh với trẻ | Tạo / Xem / Gỡ | Chỉ chọn tài khoản vai trò Phụ huynh đang hoạt động; khi chọn chỉ nhận id, họ tên, email (D45). **Ngoại lệ Xóa:** gỡ liên kết (D40 mục 1). Không tạo hay sửa tài khoản (D39 mục 16). |
+| FR-TEACHER-01 | Quản lý hồ sơ giáo viên | Tạo / Xem | Schema `teachers` hiện có (liên kết 1:1 với `users`). Chỉ lập hồ sơ cho tài khoản vai trò Giáo viên đang hoạt động chưa có hồ sơ; khi chọn chỉ nhận id, họ tên, email (D45). Không sửa, không xóa (D40 mục 1). |
 | FR-TUITION-01 | Quản lý biểu phí học | Quản lý | Một mức phí chung toàn trường (D39 mục 4). |
 | FR-TUITION-02 | Quản lý hóa đơn | Quản lý | Hóa đơn mới luôn ở `unpaid` do server đặt (BR-TUITION-09). Không tự đổi sang `paid`; `paid` chỉ đạt được qua ghi nhận thanh toán (FR-TUITION-06, D21). Chỉ sửa hóa đơn `unpaid`; hóa đơn `paid` bị khóa → 409 (BR-TUITION-12). |
 | FR-TUITION-03 | Báo cáo doanh thu | Tạo / Xem | "Sinh" báo cáo theo tháng hiện tại: tổng thu trong tháng + số hóa đơn chưa thanh toán (D39 mục 12). |
@@ -139,7 +139,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 **Vai trò này KHÔNG được phép:**
 - Xem bản ghi điểm danh, đón về, sức khỏe, sự cố hay ảnh, kể cả để phục vụ tính phí; xem hay sửa lưu ý sức khỏe trong hồ sơ trẻ; xem thông tin người đón (D40 mục 3, BR-PICKUP-09).
 - Đánh dấu hóa đơn `paid` mà không ghi nhận thanh toán; ghi nhận thu một phần; sửa hay xóa thanh toán đã ghi; sửa hóa đơn đã `paid` (D21, BR-TUITION-12).
-- Xóa hồ sơ trẻ, hồ sơ giáo viên, hóa đơn, biểu phí, thực đơn (D40 mục 1).
+- Xóa hồ sơ trẻ, hồ sơ giáo viên, hóa đơn, biểu phí, thực đơn; sửa hồ sơ giáo viên (D40 mục 1).
 - Tạo hay sửa tài khoản người dùng (kể cả tài khoản Phụ huynh), đổi vai trò, phân lớp, xem dashboard của Admin.
 - Xem danh sách thông báo (Kế toán không nhận thông báo).
 
@@ -236,7 +236,7 @@ Chú thích: `–` = **bị cấm** (backend trả 403). *(lớp mình)* = chỉ
 | FR-CLASS-01 | Quản lý lớp theo nhóm tuổi | Quản lý | – | – | – | – |
 | FR-STU-01 | Quản lý hồ sơ nhập học của trẻ | – | – | Quản lý | – | – |
 | FR-STU-02 | Kế toán liên kết phụ huynh với trẻ | – | – | Tạo / Xem / Gỡ | – | – |
-| FR-TEACHER-01 | Quản lý hồ sơ giáo viên | – | – | Quản lý | – | – |
+| FR-TEACHER-01 | Quản lý hồ sơ giáo viên | – | – | Tạo / Xem | – | – |
 | FR-ATT-01 | Giáo viên điểm danh vào lớp | – | Tạo (lớp mình) | – | – | – |
 | FR-ATT-02 | Phụ huynh xem lịch sử điểm danh | – | – | – | – | Xem (con mình) |
 | FR-ATT-03 | Giáo viên xem lịch sử điểm danh lớp mình | – | Xem (lớp mình) | – | – | – |

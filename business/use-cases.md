@@ -153,17 +153,17 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Kiểm tra dữ liệu:** Tài khoản được chọn có vai trò Phụ huynh và đang hoạt động; liên kết chưa tồn tại (D39 mục 16).
 - **Luồng chính:**
   1. Kế toán mở hồ sơ của trẻ.
-  2. Kế toán tìm tài khoản Phụ huynh theo họ tên hoặc email; hệ thống chỉ trả họ tên và email (D45).
+  2. Kế toán tìm tài khoản Phụ huynh theo họ tên hoặc email; hệ thống chỉ trả id, họ tên và email (D45).
   3. Kế toán đối chiếu họ tên, email với giấy tờ nhập học rồi lưu liên kết.
   4. Hệ thống tạo liên kết và ghi `security_events` loại `guardian_link_changed` (D50); từ request kế tiếp, phụ huynh xem được dữ liệu của trẻ.
 - **Luồng thay thế / ngoại lệ:**
-  - **E1 — Gỡ liên kết gán sai hoặc không còn đúng:** Hệ thống xóa liên kết và ghi `guardian_link_changed`; phụ huynh nhận X-404 khi xem trẻ đó từ request kế tiếp. Dữ liệu của trẻ giữ nguyên (D40 mục 1).
-  - **E2 — Tài khoản không phải Phụ huynh hoặc đang bị vô hiệu hóa:** X-400.
+  - **E1 — Gỡ liên kết gán sai hoặc không còn đúng:** Kế toán chọn phụ huynh trong danh sách đã liên kết với trẻ (gồm cả tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò). Hệ thống xóa liên kết và ghi `guardian_link_changed`; phụ huynh nhận X-404 khi xem trẻ đó từ request kế tiếp. Dữ liệu của trẻ giữ nguyên (D40 mục 1).
+  - **E2 — Tài khoản không tồn tại, không phải Phụ huynh hoặc đang bị vô hiệu hóa:** X-400, cùng một message cho cả ba trường hợp.
   - **E3 — Liên kết đã tồn tại:** X-409.
-  - **E4 — Trẻ không tồn tại:** X-404.
+  - **E4 — Trẻ không tồn tại, hoặc gỡ một liên kết không có:** X-404.
 - **Luồng lạm dụng:**
   - **A1 — Phụ huynh tự gọi API liên kết mình với một trẻ khác:** X-403.
-  - **A2 — Kế toán dùng danh sách tài khoản để xem vai trò hay trạng thái của tài khoản khác:** Không làm được; API chỉ trả họ tên và email của tài khoản Phụ huynh đang hoạt động.
+  - **A2 — Kế toán dùng danh sách tài khoản để xem vai trò hay trạng thái của tài khoản khác:** Không làm được; API chỉ trả id, họ tên và email của tài khoản Phụ huynh đang hoạt động, và liên kết với tài khoản không hợp lệ trả cùng một message dù tài khoản không tồn tại, sai vai trò hay đã bị vô hiệu hóa.
 - **Hậu điều kiện:** Liên kết phụ huynh–trẻ phản ánh thay đổi; phạm vi "con mình" của phụ huynh đổi theo ngay.
 - **Mã FR liên quan:** FR-STU-02
 
@@ -174,15 +174,20 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 ### UC-TEACHER-01 — Quản lý hồ sơ giáo viên
 - **Tác nhân chính:** Kế toán / Văn phòng
 - **Tác nhân hỗ trợ:** Không có.
-- **Mục tiêu:** Thiết lập và duy trì hồ sơ nhân sự của giáo viên.
-- **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Kế toán.
+- **Mục tiêu:** Lập hồ sơ giáo viên để Admin phân công lớp được.
+- **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Kế toán; Admin đã tạo tài khoản vai trò Giáo viên (UC-USER-01).
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Kế toán (X-403 với vai trò khác).
+- **Kiểm tra dữ liệu:** Tài khoản được chọn có vai trò Giáo viên, đang hoạt động và chưa có hồ sơ.
 - **Luồng chính:**
-  1. Kế toán tạo hồ sơ giáo viên.
-  2. Kế toán cập nhật hồ sơ khi cần theo thời gian.
+  1. Kế toán mở danh sách tài khoản Giáo viên đang hoạt động chưa có hồ sơ; hệ thống chỉ trả id, họ tên và email (D45).
+  2. Kế toán chọn tài khoản rồi lập hồ sơ.
   3. Hệ thống lưu hồ sơ giáo viên để dùng cho việc phân công lớp.
-- **Luồng thay thế / ngoại lệ:** Không có thao tác xóa (D40 mục 1).
-- **Hậu điều kiện:** Hồ sơ giáo viên tồn tại. Hồ sơ không cấp thêm quyền; quyền vẫn đến từ vai trò của tài khoản.
+  4. Kế toán xem danh sách và chi tiết các hồ sơ đã lập, gồm cả hồ sơ của tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò.
+- **Luồng thay thế / ngoại lệ:**
+  - **E1 — Tài khoản không tồn tại, không phải Giáo viên hoặc đang bị vô hiệu hóa:** X-400, cùng một message cho cả ba trường hợp.
+  - **E2 — Tài khoản đã có hồ sơ:** X-409.
+  - **E3 — Hồ sơ không tồn tại:** X-404.
+- **Hậu điều kiện:** Hồ sơ giáo viên tồn tại; không sửa, không xóa được (D40 mục 1). Hồ sơ không cấp thêm quyền; quyền vẫn đến từ vai trò của tài khoản.
 - **Mã FR liên quan:** FR-TEACHER-01
 
 ---

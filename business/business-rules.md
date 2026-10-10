@@ -122,7 +122,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ## 6. BR-TEACHER — Quản lý giáo viên
 
 ### BR-TEACHER-01 — Hồ sơ giáo viên do Kế toán quản lý
-- **Quy tắc:** Chỉ Kế toán / Văn phòng được tạo và duy trì hồ sơ nhân sự giáo viên.
+- **Quy tắc:** Chỉ Kế toán / Văn phòng được lập và xem hồ sơ giáo viên. Hồ sơ không sửa, không xóa (D40 mục 1).
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
 ### BR-TEACHER-02 — Phải có hồ sơ giáo viên mới phân công được lớp
@@ -403,7 +403,7 @@ Các trạng thái nghiệp vụ của hệ thống và những chuyển đổi 
 |---|---|---|---|---|
 | Tài khoản (`users.is_active`) | `true` ↔ `false` | Admin vô hiệu hóa → mất quyền ngay; Admin mở lại → đăng nhập lại được | Xóa cứng tài khoản; Admin tự vô hiệu hóa chính mình; vô hiệu hóa Admin đang hoạt động cuối cùng; vô hiệu hóa tài khoản đã bị vô hiệu hóa hoặc mở lại tài khoản đang hoạt động (409) | BR-USER-03, BR-USER-05 |
 | Vai trò (`users.role_id`) | 1 trong 5 vai trò | Admin đổi vai trò → quyền mới ngay | Không có vai trò; vai trò ngoài 5 giá trị; Admin tự đổi vai trò chính mình; hạ vai trò Admin đang hoạt động cuối cùng; đổi sang vai trò đang có (409) | BR-USER-01, BR-USER-04, BR-USER-05 |
-| Liên kết phụ huynh–trẻ (`child_guardians`) | chưa liên kết ↔ đã liên kết | Kế toán liên kết tài khoản Phụ huynh đang hoạt động; Kế toán gỡ liên kết | Liên kết tài khoản không phải Phụ huynh hoặc đã vô hiệu hóa; liên kết trùng | BR-STUDENT-03 |
+| Liên kết phụ huynh–trẻ (`child_guardians`) | chưa liên kết ↔ đã liên kết | Kế toán liên kết tài khoản Phụ huynh đang hoạt động; Kế toán gỡ liên kết | Liên kết tài khoản không tồn tại, không phải Phụ huynh hoặc đã vô hiệu hóa; liên kết trùng | BR-STUDENT-03 |
 | Hồ sơ trẻ / phân lớp | Có hồ sơ → (có lớp ↔ `class_id = null`) | Có hồ sơ rồi mới xếp lớp; lớp phải khớp tuổi | Xếp lớp khi chưa có hồ sơ; xếp sai nhóm tuổi; xóa hồ sơ | BR-CLASS-02, BR-CLASS-03, BR-STUDENT-01 |
 | Điểm danh | (chưa có) → đã ghi nhận với 1 trong 3 trạng thái | Tạo một lần/trẻ/ngày, trẻ lớp mình | Tạo lần 2 cùng ngày; đổi trạng thái sau khi tạo; ghi cho trẻ chưa xếp lớp; ghi cho ngày khác hôm nay | BR-ATTENDANCE-02, 04, 05, 06 |
 | Đón về | (chưa có) → đã đón (`Primary` / `Backup` / `PhoneConfirmed`) | Có bản điểm danh trong ngày → tạo một lần: người đến đón khớp người chính hoặc dự phòng, hoặc được một trong hai xác nhận qua điện thoại | Tạo lần 2; người đón của trẻ khác; người lạ chưa được xác nhận; trẻ chưa có người đón chính; trẻ vắng | BR-PICKUP-04, 05, 06, 11 |
