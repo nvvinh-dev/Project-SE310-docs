@@ -821,8 +821,8 @@ SMS, không tích hợp dịch vụ push.
 
 ### 1. "Quản lý" là Tạo + Sửa + Xem
 
-"Quản lý" trong FR-STU-01, FR-TEACHER-01, FR-TUITION-01/02, FR-MENU-01,
-FR-PICKUP-03 nghĩa là **Tạo + Sửa + Xem**, **không bao gồm Xóa**.
+"Quản lý" trong FR-STU-01, FR-TUITION-01/02, FR-MENU-01, FR-PICKUP-03 nghĩa là
+**Tạo + Sửa + Xem**, **không bao gồm Xóa**.
 
 **Reason:** Dữ liệu nhà trẻ là bằng chứng nghiệp vụ — xóa một trẻ là mất luôn lịch
 sử điểm danh, sức khỏe và hóa đơn của trẻ đó (D37, D39 mục 7).
@@ -836,6 +836,11 @@ người đón không làm mất lịch sử đón vì bản ghi đón lưu họ
 **Ngoại lệ thứ hai:** Kế toán gỡ được **liên kết phụ huynh–trẻ** (`child_guardians`)
 khi liên kết đó sai hoặc không còn đúng (D39 mục 16). Dòng liên kết không phải bằng
 chứng nghiệp vụ; mọi bản ghi của trẻ vẫn nguyên sau khi gỡ.
+
+**Hồ sơ giáo viên** (FR-TEACHER-01) chỉ có **Tạo + Xem**, không sửa, không xóa. Bảng
+`teachers` không có trường nào để sửa: họ tên và email thuộc tài khoản, chỉ Admin sửa
+(FR-USER-01). Gắn hồ sơ sang tài khoản khác thì lớp chủ nhiệm và mọi bản ghi điểm danh,
+đón về, sức khỏe, sự cố, ảnh hoạt động của giáo viên cũ chuyển sang người mới.
 
 ### 2. Giáo viên bị giới hạn theo lớp
 
@@ -1017,6 +1022,8 @@ chữ ký nội dung file.
    | Hồ sơ trẻ phía Kế toán (FR-STU-01) | Họ tên, ngày sinh, ngày nhập học; không kèm `health_notes` |
    | Kế toán chọn tài khoản phụ huynh để liên kết (FR-STU-02) | Id, họ tên, email của tài khoản vai trò Phụ huynh đang hoạt động; không kèm vai trò hay trạng thái tài khoản. Id là mã Kế toán gửi lại khi liên kết hoặc gỡ liên kết |
    | Kế toán xem phụ huynh đã liên kết với trẻ (FR-STU-02) | Id, họ tên, email của các tài khoản có liên kết với trẻ đó, kể cả tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò; không kèm vai trò hay trạng thái tài khoản |
+   | Kế toán chọn tài khoản giáo viên để lập hồ sơ (FR-TEACHER-01) | Id, họ tên, email của tài khoản vai trò Giáo viên đang hoạt động chưa có hồ sơ; không kèm vai trò hay trạng thái tài khoản. Id là mã Kế toán gửi lại khi lập hồ sơ |
+   | Kế toán xem hồ sơ giáo viên (FR-TEACHER-01) | Id hồ sơ, id tài khoản, họ tên, email và thời điểm lập hồ sơ, kể cả hồ sơ của tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò; không kèm vai trò hay trạng thái tài khoản |
    | Phụ huynh chọn con (danh sách con của mình) | Id và họ tên của các trẻ có liên kết với chính mình; không kèm ngày sinh, lớp, `health_notes`. Đây là danh sách mà các màn hình phụ huynh dùng để chọn trẻ, nên phải có id để gửi `childId` |
    | Danh sách người dùng (FR-USER-01) | Họ tên, email, vai trò, `is_active` |
 

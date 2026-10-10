@@ -193,10 +193,10 @@ Quy ước:
 ## 5. Quản lý Giáo viên
 
 ### AC-TEACHER-01 — Quản lý hồ sơ giáo viên
-- **Cho trước:** Một người dùng Kế toán / Văn phòng đã xác thực.
-- **Khi:** Kế toán tạo hoặc cập nhật một hồ sơ giáo viên.
-- **Thì:** Hệ thống lưu hồ sơ giáo viên, sẵn sàng cho việc phân công lớp.
-- **Truy vết:** FR-TEACHER-01 | BR-TEACHER-01 | UC-TEACHER-01
+- **Cho trước:** Một người dùng Kế toán / Văn phòng đã xác thực; tài khoản Giáo viên G đang hoạt động, chưa có hồ sơ.
+- **Khi:** Kế toán mở danh sách tài khoản Giáo viên để chọn, rồi lập hồ sơ cho G.
+- **Thì:** Danh sách chỉ có id, họ tên và email của các tài khoản Giáo viên đang hoạt động chưa có hồ sơ. Hồ sơ của G được lưu và G không còn trong danh sách đó; Admin gán được G làm giáo viên chủ nhiệm.
+- **Truy vết:** FR-TEACHER-01 | BR-TEACHER-01, BR-TEACHER-02 | UC-TEACHER-01
 
 ---
 

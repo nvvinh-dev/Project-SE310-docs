@@ -132,12 +132,13 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 
 ### FR-TEACHER-01 — Quản lý hồ sơ giáo viên
 - **Tác nhân:** Kế toán / Văn phòng
-- **Mô tả:** Kế toán quản lý hồ sơ nhân sự giáo viên.
-- **Luồng chính:** Kế toán tạo và duy trì hồ sơ cá nhân/lao động của giáo viên.
-- **Kết quả mong đợi:** Hồ sơ giáo viên tồn tại, dùng được cho việc phân công lớp.
+- **Mô tả:** Kế toán lập và xem hồ sơ giáo viên cho tài khoản vai trò Giáo viên.
+- **Điều kiện tiên quyết:** Admin đã tạo tài khoản vai trò Giáo viên (FR-USER-01).
+- **Luồng chính:** Kế toán chọn một tài khoản Giáo viên đang hoạt động chưa có hồ sơ rồi lập hồ sơ; xem danh sách và chi tiết các hồ sơ đã lập.
+- **Kết quả mong đợi:** Hồ sơ giáo viên tồn tại, dùng được cho việc phân công lớp (FR-CLASS-01).
 - **Ưu tiên:** Trung bình
-- **Quy định (D40, cùng nguyên tắc mục 4):** dùng đúng schema `teachers` hiện có (liên kết 1:1 với `users`). **Không** thêm trường hợp đồng, bằng cấp — không cần migration.
-- **Phân quyền & phạm vi:** Chỉ Kế toán tạo và sửa hồ sơ giáo viên; không xóa (D40 mục 1). Hồ sơ giáo viên không cấp thêm quyền nào — quyền vẫn đến từ vai trò của tài khoản (FR-USER-02).
+- **Quy định (D40, cùng nguyên tắc mục 4):** dùng đúng schema `teachers` hiện có (liên kết 1:1 với `users`). **Không** thêm trường hợp đồng, bằng cấp — không cần migration. Hồ sơ chỉ có Tạo + Xem, không sửa, không xóa (D40 mục 1).
+- **Phân quyền & phạm vi:** Chỉ Kế toán lập và xem hồ sơ giáo viên; vai trò khác → 403. Khi chọn tài khoản, Kế toán chỉ nhận id, họ tên và email của tài khoản vai trò Giáo viên đang hoạt động chưa có hồ sơ (D45). Danh sách hồ sơ gồm cả hồ sơ của tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò; mỗi hồ sơ chỉ có id hồ sơ, id tài khoản, họ tên, email và thời điểm lập. Tài khoản không tồn tại, không phải Giáo viên hoặc đang bị vô hiệu hóa → 400, cùng một message; tài khoản đã có hồ sơ → 409; hồ sơ không tồn tại → 404. Hồ sơ giáo viên không cấp thêm quyền nào — quyền vẫn đến từ vai trò của tài khoản (FR-USER-02).
 
 ---
 

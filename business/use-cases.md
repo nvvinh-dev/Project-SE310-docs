@@ -174,15 +174,20 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 ### UC-TEACHER-01 — Quản lý hồ sơ giáo viên
 - **Tác nhân chính:** Kế toán / Văn phòng
 - **Tác nhân hỗ trợ:** Không có.
-- **Mục tiêu:** Thiết lập và duy trì hồ sơ nhân sự của giáo viên.
-- **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Kế toán.
+- **Mục tiêu:** Lập hồ sơ giáo viên để Admin phân công lớp được.
+- **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Kế toán; Admin đã tạo tài khoản vai trò Giáo viên (UC-USER-01).
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Kế toán (X-403 với vai trò khác).
+- **Kiểm tra dữ liệu:** Tài khoản được chọn có vai trò Giáo viên, đang hoạt động và chưa có hồ sơ.
 - **Luồng chính:**
-  1. Kế toán tạo hồ sơ giáo viên.
-  2. Kế toán cập nhật hồ sơ khi cần theo thời gian.
+  1. Kế toán mở danh sách tài khoản Giáo viên đang hoạt động chưa có hồ sơ; hệ thống chỉ trả id, họ tên và email (D45).
+  2. Kế toán chọn tài khoản rồi lập hồ sơ.
   3. Hệ thống lưu hồ sơ giáo viên để dùng cho việc phân công lớp.
-- **Luồng thay thế / ngoại lệ:** Không có thao tác xóa (D40 mục 1).
-- **Hậu điều kiện:** Hồ sơ giáo viên tồn tại. Hồ sơ không cấp thêm quyền; quyền vẫn đến từ vai trò của tài khoản.
+  4. Kế toán xem danh sách và chi tiết các hồ sơ đã lập, gồm cả hồ sơ của tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò.
+- **Luồng thay thế / ngoại lệ:**
+  - **E1 — Tài khoản không tồn tại, không phải Giáo viên hoặc đang bị vô hiệu hóa:** X-400, cùng một message cho cả ba trường hợp.
+  - **E2 — Tài khoản đã có hồ sơ:** X-409.
+  - **E3 — Hồ sơ không tồn tại:** X-404.
+- **Hậu điều kiện:** Hồ sơ giáo viên tồn tại; không sửa, không xóa được (D40 mục 1). Hồ sơ không cấp thêm quyền; quyền vẫn đến từ vai trò của tài khoản.
 - **Mã FR liên quan:** FR-TEACHER-01
 
 ---

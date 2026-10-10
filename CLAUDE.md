@@ -172,7 +172,10 @@ qua `child_guardians` theo `sub`, không phụ thuộc lớp; trẻ ngoài phạ
 bản ghi → danh sách rỗng), Kế toán liên kết phụ huynh–trẻ (FR-STU-02: `ChildGuardiansController`
 đặt `[Route("api")]` vì có hai tài nguyên `parent-accounts` và `children/{childId}/guardians`;
 trùng khóa chính `23505` dịch thành 409 ở `ChildGuardianRepository`; gỡ liên kết là một trong hai
-endpoint `DELETE`), quản lý tài khoản và đổi vai trò (FR-USER-01,
+endpoint `DELETE`), Kế toán lập và xem hồ sơ giáo viên (FR-TEACHER-01: `TeachersController` đặt
+`[Route("api")]` vì có hai tài nguyên `teachers` và `teacher-accounts`; chỉ Tạo + Xem, không có
+`PUT` — D40 mục 1; trùng unique `user_id` `23505` dịch thành 409 ở `TeacherRepository`), quản lý
+tài khoản và đổi vai trò (FR-USER-01,
 FR-USER-02: vô hiệu hóa và đổi vai trò cùng gọi `UserRepository.LockActiveAdminIdsAsync`, khóa các
 Admin đang hoạt động bằng `SELECT ... ORDER BY id FOR UPDATE` trong transaction rồi mới xét quy
 tắc Admin cuối cùng — D39 mục 7; `ORDER BY id` để hai transaction khóa cùng thứ tự, không

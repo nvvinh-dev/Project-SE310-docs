@@ -122,7 +122,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ## 6. BR-TEACHER — Quản lý giáo viên
 
 ### BR-TEACHER-01 — Hồ sơ giáo viên do Kế toán quản lý
-- **Quy tắc:** Chỉ Kế toán / Văn phòng được tạo và duy trì hồ sơ nhân sự giáo viên.
+- **Quy tắc:** Chỉ Kế toán / Văn phòng được lập và xem hồ sơ giáo viên. Hồ sơ không sửa, không xóa (D40 mục 1).
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
 ### BR-TEACHER-02 — Phải có hồ sơ giáo viên mới phân công được lớp
