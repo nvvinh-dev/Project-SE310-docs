@@ -1012,6 +1012,7 @@ chữ ký nội dung file.
    | Giáo viên xem lưu ý sức khỏe (FR-HEALTH-07) | Id, họ tên và `health_notes` của trẻ lớp mình. Đây cũng là danh sách trẻ của lớp mà màn hình giáo viên dùng để chọn trẻ (ví dụ điểm danh), nên phải có id để gửi `childId` |
    | Hồ sơ trẻ phía Kế toán (FR-STU-01) | Họ tên, ngày sinh, ngày nhập học; không kèm `health_notes` |
    | Kế toán chọn tài khoản phụ huynh để liên kết (FR-STU-02) | Họ tên, email của tài khoản vai trò Phụ huynh đang hoạt động; không kèm vai trò khác |
+   | Phụ huynh chọn con (danh sách con của mình) | Id và họ tên của các trẻ có liên kết với chính mình; không kèm ngày sinh, lớp, `health_notes`. Đây là danh sách mà các màn hình phụ huynh dùng để chọn trẻ, nên phải có id để gửi `childId` |
    | Danh sách người dùng (FR-USER-01) | Họ tên, email, vai trò, `is_active` |
 
 4. Ngoài phạm vi → **404**, không lộ việc bản ghi tồn tại.

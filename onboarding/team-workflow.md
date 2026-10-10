@@ -112,7 +112,7 @@ chưa xong của người kia.
 | :---- | :---- | :---- |
 | `feature/auth` | Lead | `[KT] Migration bảo mật gộp`, `[KT] Middleware header bảo mật`, `[FR-AUTH-03]` đăng xuất + thu hồi token, `[KT] Ghi security_events` |
 | `feature/user` | Giang | `[KT] Bổ sung fullName vào GET /api/auth/me`, `[FR-USER-01]`, `[FR-USER-02]` |
-| `feature/student` | Giang | `[KT] Thêm cột children.health_notes`, `[FR-STU-01]`, `[FR-STU-02]` |
+| `feature/student` | Giang | `[KT] Thêm cột children.health_notes`, `[FR-STU-01]`, `[FR-STU-02]`, `[KT] API danh sách con của phụ huynh` |
 | `feature/class` | Giang | `[FR-CLASS-01]` |
 | `feature/teacher` | Giang | `[FR-TEACHER-01]` |
 | `feature/tuition` | Giang | `[FR-TUITION-01]`, `[FR-TUITION-02]`, `[FR-TUITION-03]`, `[FR-TUITION-05]`, `[FR-TUITION-06]` |

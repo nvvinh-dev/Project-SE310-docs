@@ -152,7 +152,7 @@ endpoint khác không cần (D54).
 | [FR-MEDIA-01] Chia sẻ ảnh hoạt động theo lớp | AC-MEDIA-01 | Chỉ ảnh, không video (D22). Cùng giới hạn upload. Lưu xong gọi `INotificationService` (thẻ `[KT]` của Giang) gửi phụ huynh của các trẻ trong lớp (D39 mục 6) |
 | [FR-MEDIA-02] API phụ huynh xem ảnh hoạt động | AC-MEDIA-02, AC-SEC-12 | Lọc **chỉ con mình** qua `child_guardians` → `class_id`; lớp khác → **404**. **Không trả `file_reference` thô** — trả URL ký hạn 60 phút sau khi kiểm phạm vi (D53) |
 
-### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin (**17 thẻ**)
+### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin (**18 thẻ**)
 
 | Thẻ | AC liên quan | Ghi chú |
 | :---- | :---- | :---- |
@@ -164,6 +164,7 @@ endpoint khác không cần (D54).
 | **[KT] Dựng `INotificationService` dùng chung** | — | **Chặn FR-HEALTH-01 của Đức (hạn 09/10)**, cùng FR-INCIDENT-01, FR-MEDIA-01, FR-TUITION-02 và FR-NOTI-03. Interface và service ở Application, phần đọc/ghi DB ở `NotificationRepository` (Infrastructure), đăng ký DI trong `Program.cs`. Bốn nhóm người nhận: phụ huynh của một trẻ, phụ huynh của một lớp, mọi tài khoản Y tế đang hoạt động, mọi tài khoản Phụ huynh đang hoạt động (D39 mục 6). Module gọi tự soạn nội dung; service chỉ chọn người nhận và ghi `notifications`. Không có API cho client tạo thông báo. Mở PR riêng, không gộp với API xem thông báo |
 | [FR-STU-01] Hồ sơ nhập học trẻ | AC-STU-01, AC-STU-02 | Kế toán chỉ ghi họ tên, ngày sinh, ngày nhập học. DTO nhận vào và trả ra **không** có `health_notes` — trường này của Y tế (D39 mục 2, D45). Không thêm cột trạng thái |
 | [FR-STU-02] API liên kết phụ huynh–trẻ | AC-STU-03, AC-STU-04, AC-STU-05, AC-STU-06 | Chỉ Kế toán. API tìm tài khoản Phụ huynh đang hoạt động theo họ tên/email, chỉ trả họ tên + email (D45). Tạo dòng `child_guardians`: tài khoản không phải Phụ huynh hoặc đã vô hiệu hóa → **400**, trùng → **409**. Gỡ liên kết = xóa dòng (D39 mục 16, D40 mục 1). Tạo và gỡ đều ghi `guardian_link_changed` (target = phụ huynh, `target_reference` = id trẻ, `detail` = `linked`/`unlinked` — D50) |
+| **[KT] API danh sách con của phụ huynh** | — | **Chặn các màn hình phụ huynh cần chọn con của Trang** (FR-ATT-02, FR-HEALTH-05/FR-INCIDENT-03, FR-PICKUP-03). `GET /api/children/mine`, chỉ Phụ huynh, vai trò khác → **403**; `GET /api/children` của Kế toán giữ nguyên. Trả `id`, `fullName` của các trẻ có liên kết với tài khoản đang đăng nhập trong `child_guardians`, lọc theo `sub` ngay trong truy vấn (BR-SCOPE-01), xếp theo họ tên; không kèm ngày sinh, lớp hay `health_notes` (D45). Chưa liên kết trẻ nào → danh sách rỗng. `ChildrenController` chuyển sang `[Authorize]` ở mức class và `Roles` ở từng action, như `AttendanceController`. Test bằng `phuhuynh.test` (đã liên kết `PR27 Test Bé A`) |
 | [FR-TEACHER-01] Hồ sơ giáo viên | AC-TEACHER-01 | Quan hệ 1:1 với `users` |
 | [FR-TUITION-01] Quản lý biểu phí | AC-TUITION-01 | **1 mức phí chung toàn trường** (D39) |
 | [FR-TUITION-02] Quản lý hóa đơn | AC-TUITION-02, AC-TUITION-13 | `status` chỉ `unpaid`/`paid`; hóa đơn mới luôn `unpaid` do server đặt (BR-TUITION-09). Sửa hóa đơn `paid` → **409** (BR-TUITION-12). Thêm `Invoice.Description` + configuration + migration cột `invoices.description` text not null (bảng đang trống) — Lead duyệt trước khi chạy. Số tiền và mô tả lấy mặc định từ biểu phí rồi chép vào hóa đơn, Kế toán ghi kỳ thu vào mô tả (D39 mục 4). Tạo và sửa xong gọi `INotificationService` gửi phụ huynh của trẻ; sửa sang trẻ khác thì báo cả phụ huynh trẻ cũ (D39 mục 6) |
@@ -204,11 +205,11 @@ endpoint khác không cần (D54).
 | [FE][FR-MENU-01] Giao diện thực đơn tuần cho Kế toán (tạo/sửa) | Chờ Giang |
 | [FE][FR-TUITION-03/04] Kế toán xem + xuất báo cáo doanh thu | Chờ Giang (FR-TUITION-03). Kỳ báo cáo là **tháng hiện tại**, không có bộ lọc khoảng ngày: tổng thu trong tháng + số hóa đơn chưa thanh toán (D39 mục 12). Nút xuất Excel/PDF (FR-TUITION-04) tạo file từ dữ liệu báo cáo đang hiển thị, chỉ có ở báo cáo doanh thu (D39 mục 8); thư viện tạo file là package mới, hỏi Lead trước (D35). Chỉ Kế toán có màn hình này; Admin xem số liệu doanh thu qua dashboard |
 | [FE][FR-MENU-02] Giao diện thực đơn tuần cho phụ huynh (chỉ đọc) | Chờ Giang |
-| [FE][FR-ATT-02] Phụ huynh xem lịch sử điểm danh | API đã có: `GET /api/children/{childId}/attendances`, trả `id`, `attendanceDate`, `checkInTimeUtc`, `status` (`Present` / `AbsentExcused` / `AbsentUnexcused`, hiển thị tiếng Việt), ngày mới nhất trước. Trẻ không phải con mình → 404; con mình chưa có bản ghi → danh sách rỗng. Tài khoản `phuhuynh.test` đã liên kết với trẻ `PR27 Test Bé A` (`huong-dan-test-hien-tai.md` §1.3). Chỉ xem, không có nút sửa (BR-ATTENDANCE-04) |
+| [FE][FR-ATT-02] Phụ huynh xem lịch sử điểm danh | API đã có: `GET /api/children/{childId}/attendances`, trả `id`, `attendanceDate`, `checkInTimeUtc`, `status` (`Present` / `AbsentExcused` / `AbsentUnexcused`, hiển thị tiếng Việt), ngày mới nhất trước. Trẻ không phải con mình → 404; con mình chưa có bản ghi → danh sách rỗng. Tài khoản `phuhuynh.test` đã liên kết với trẻ `PR27 Test Bé A` (`huong-dan-test-hien-tai.md` §1.3). Chỉ xem, không có nút sửa (BR-ATTENDANCE-04). Danh sách con để chọn trẻ lấy từ `GET /api/children/mine` (`[KT] API danh sách con của phụ huynh`), còn chờ Giang |
 | [FE][FR-MEDIA-02] Phụ huynh xem ảnh hoạt động | Chờ **Đức** (FR-MEDIA-02). Ảnh hiển thị bằng URL xin từ API, hạn 60 phút — hết hạn thì xin lại, **không** cache URL (D53) |
-| [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | Chờ **Đức**. Lưu ý sức khỏe hiện ở đầu trang, kèm một dòng nhắc "sai hoặc thiếu thì báo Y tế". Ảnh sự cố hiển thị bằng URL xin từ API, hạn 60 phút |
+| [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | Chờ **Đức** (sức khỏe, sự cố) và **Giang** (danh sách con để chọn trẻ, `GET /api/children/mine`). Lưu ý sức khỏe hiện ở đầu trang, kèm một dòng nhắc "sai hoặc thiếu thì báo Y tế". Ảnh sự cố hiển thị bằng URL xin từ API, hạn 60 phút |
 | [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | Chờ Giang. Hiện trạng thái chưa thanh toán / đã thanh toán bằng tiếng Việt. **Không** có nút thanh toán — phụ huynh nộp tiền trực tiếp cho nhà trường, Kế toán ghi nhận (D21) |
-| [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | Chờ Đức (người đón) và Giang (thông báo). Hai khung: người đón chính (bắt buộc) và người dự phòng (tùy chọn, chỉ mở khi đã có người chính). Mỗi khung đủ họ tên, mối liên hệ, SĐT, CCCD, 1 ảnh khuôn mặt, và **ô xác nhận đồng ý** chưa đánh dấu sẵn, dùng đúng câu chữ ở D24; nút Lưu chỉ bật khi đã đánh dấu. Kiểm tra định dạng và ảnh ≤ 5 MB ngay ở FE. Người chính không có nút xóa |
+| [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | Chờ Đức (người đón) và Giang (thông báo; danh sách con để chọn trẻ, `GET /api/children/mine`). Hai khung: người đón chính (bắt buộc) và người dự phòng (tùy chọn, chỉ mở khi đã có người chính). Mỗi khung đủ họ tên, mối liên hệ, SĐT, CCCD, 1 ảnh khuôn mặt, và **ô xác nhận đồng ý** chưa đánh dấu sẵn, dùng đúng câu chữ ở D24; nút Lưu chỉ bật khi đã đánh dấu. Kiểm tra định dạng và ảnh ≤ 5 MB ngay ở FE. Người chính không có nút xóa |
 
 ### 🟣 Tiên — Tester + Dashboard + Giao diện Admin (**12 thẻ**)
 
@@ -235,11 +236,11 @@ endpoint khác không cần (D54).
 | :---- | ----: | ----: | ----: |
 | Lead ⚫ | 9 | 6 | 3 |
 | Đức 🔵 | 21 | 16 | 5 |
-| Giang 🟢 | 17 | 17 | 0 |
+| Giang 🟢 | 18 | 18 | 0 |
 | Tiền 🟡 | 12 | 3 | 9 |
 | Trang 🔴 | 14 | 2 | 12 |
 | Tiên 🟣 | 12 | 4 | 8 |
-| **Tổng** | **85** | **48** | **37** |
+| **Tổng** | **86** | **49** | **37** |
 
 Lead có 3 thẻ `[Done]`, 2 thẻ chờ `[KT] Migration bảo mật gộp`, 1 thẻ kiểm thử chờ giao diện Admin của Tiên. Đức có 5 thẻ chờ
 Giang: hai thẻ lưu ý sức khỏe chờ cột `children.health_notes`; FR-HEALTH-01, FR-INCIDENT-01 và
@@ -257,12 +258,13 @@ tĩnh với dữ liệu giả rồi nối API sau, đừng để ngồi không.
 (Giang) là thẻ backend tương ứng với các màn hình phụ huynh của Trang — thiếu chúng thì Trang
 bị chặn.
 
-**3. Sáu thẻ kỹ thuật phải làm trước.** `[KT] Migration bảo mật gộp` chặn 2 thẻ khác của Lead;
+**3. Bảy thẻ kỹ thuật phải làm trước.** `[KT] Migration bảo mật gộp` chặn 2 thẻ khác của Lead;
 `[KT] Đặt bucket Storage private` chặn `IFileStorageService` của Đức, mà thẻ này lại chặn
 FR-INCIDENT-02, FR-MEDIA-01 và FR-PICKUP-03; `[KT] Thêm cột children.health_notes` của Giang
 chặn FR-HEALTH-06 và FR-HEALTH-07 của Đức; `[KT] Migration người đón` của Đức chặn cả 3 thẻ
 FR-PICKUP; `[KT] Dựng INotificationService dùng chung` của Giang chặn FR-HEALTH-01, FR-INCIDENT-01
-và FR-MEDIA-01 của Đức. Đừng nhảy cóc.
+và FR-MEDIA-01 của Đức; `[KT] API danh sách con của phụ huynh` của Giang chặn các màn hình phụ
+huynh cần chọn con của Trang (FR-ATT-02, FR-HEALTH-05/FR-INCIDENT-03, FR-PICKUP-03). Đừng nhảy cóc.
 
 ---
 
