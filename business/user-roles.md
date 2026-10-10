@@ -126,7 +126,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | Mã FR | Yêu cầu | Mức hành động | Phạm vi / Điều kiện |
 |---|---|---|---|
 | FR-STU-01 | Quản lý hồ sơ nhập học của trẻ | Quản lý | Họ tên, ngày sinh, ngày nhập học (D39 mục 2). Không xem, không sửa `health_notes` (D45). |
-| FR-STU-02 | Kế toán liên kết phụ huynh với trẻ | Tạo / Xem / Gỡ | Chỉ chọn tài khoản vai trò Phụ huynh đang hoạt động; khi chọn chỉ nhận họ tên, email (D45). **Ngoại lệ Xóa:** gỡ liên kết (D40 mục 1). Không tạo hay sửa tài khoản (D39 mục 16). |
+| FR-STU-02 | Kế toán liên kết phụ huynh với trẻ | Tạo / Xem / Gỡ | Chỉ chọn tài khoản vai trò Phụ huynh đang hoạt động; khi chọn chỉ nhận id, họ tên, email (D45). **Ngoại lệ Xóa:** gỡ liên kết (D40 mục 1). Không tạo hay sửa tài khoản (D39 mục 16). |
 | FR-TEACHER-01 | Quản lý hồ sơ giáo viên | Quản lý | Schema `teachers` hiện có (liên kết 1:1 với `users`). |
 | FR-TUITION-01 | Quản lý biểu phí học | Quản lý | Một mức phí chung toàn trường (D39 mục 4). |
 | FR-TUITION-02 | Quản lý hóa đơn | Quản lý | Hóa đơn mới luôn ở `unpaid` do server đặt (BR-TUITION-09). Không tự đổi sang `paid`; `paid` chỉ đạt được qua ghi nhận thanh toán (FR-TUITION-06, D21). Chỉ sửa hóa đơn `unpaid`; hóa đơn `paid` bị khóa → 409 (BR-TUITION-12). |

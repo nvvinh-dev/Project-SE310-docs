@@ -120,11 +120,11 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Tác nhân:** Kế toán / Văn phòng
 - **Mô tả:** Kế toán tạo và gỡ liên kết giữa tài khoản Phụ huynh và hồ sơ trẻ.
 - **Điều kiện tiên quyết:** Trẻ đã có hồ sơ nhập học (FR-STU-01); Admin đã tạo tài khoản Phụ huynh (FR-USER-01).
-- **Luồng chính:** Trong màn hình hồ sơ trẻ, Kế toán tìm tài khoản Phụ huynh theo họ tên hoặc email, đối chiếu rồi lưu liên kết; gỡ liên kết khi gán sai hoặc không còn đúng.
+- **Luồng chính:** Trong màn hình hồ sơ trẻ, Kế toán tìm tài khoản Phụ huynh theo họ tên hoặc email, đối chiếu rồi lưu liên kết; xem các phụ huynh đã liên kết với trẻ và gỡ liên kết khi gán sai hoặc không còn đúng.
 - **Kết quả mong đợi:** Phụ huynh xem được dữ liệu của con mình ngay từ request kế tiếp sau khi được liên kết, và mất quyền ngay sau khi bị gỡ.
 - **Ưu tiên:** Cao
 - **Quy định (D39 mục 16):** Một trẻ có thể liên kết với nhiều phụ huynh, một phụ huynh với nhiều trẻ. Kế toán không tạo hay sửa tài khoản. Gỡ liên kết là ngoại lệ Xóa (D40 mục 1).
-- **Phân quyền & phạm vi:** Chỉ Kế toán tạo và gỡ liên kết; vai trò khác → 403. Khi chọn tài khoản, Kế toán chỉ nhận họ tên và email của tài khoản vai trò Phụ huynh đang hoạt động (D45). Tài khoản không phải Phụ huynh hoặc đang bị vô hiệu hóa → 400; liên kết đã có → 409; trẻ không tồn tại → 404. Mỗi lần tạo hay gỡ liên kết ghi `security_events` loại `guardian_link_changed` (D50).
+- **Phân quyền & phạm vi:** Chỉ Kế toán tạo, xem và gỡ liên kết; vai trò khác → 403. Khi chọn tài khoản, Kế toán chỉ nhận id, họ tên và email của tài khoản vai trò Phụ huynh đang hoạt động (D45). Danh sách phụ huynh đã liên kết với trẻ gồm cả tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò, để gỡ được liên kết sai, và cũng chỉ có id, họ tên, email. Tài khoản không tồn tại, không phải Phụ huynh hoặc đang bị vô hiệu hóa → 400, cùng một message; liên kết đã có → 409; trẻ không tồn tại hoặc gỡ một liên kết không có → 404. Mỗi lần tạo hay gỡ liên kết ghi `security_events` loại `guardian_link_changed` (D50).
 
 ---
 

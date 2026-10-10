@@ -153,17 +153,17 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Kiểm tra dữ liệu:** Tài khoản được chọn có vai trò Phụ huynh và đang hoạt động; liên kết chưa tồn tại (D39 mục 16).
 - **Luồng chính:**
   1. Kế toán mở hồ sơ của trẻ.
-  2. Kế toán tìm tài khoản Phụ huynh theo họ tên hoặc email; hệ thống chỉ trả họ tên và email (D45).
+  2. Kế toán tìm tài khoản Phụ huynh theo họ tên hoặc email; hệ thống chỉ trả id, họ tên và email (D45).
   3. Kế toán đối chiếu họ tên, email với giấy tờ nhập học rồi lưu liên kết.
   4. Hệ thống tạo liên kết và ghi `security_events` loại `guardian_link_changed` (D50); từ request kế tiếp, phụ huynh xem được dữ liệu của trẻ.
 - **Luồng thay thế / ngoại lệ:**
-  - **E1 — Gỡ liên kết gán sai hoặc không còn đúng:** Hệ thống xóa liên kết và ghi `guardian_link_changed`; phụ huynh nhận X-404 khi xem trẻ đó từ request kế tiếp. Dữ liệu của trẻ giữ nguyên (D40 mục 1).
-  - **E2 — Tài khoản không phải Phụ huynh hoặc đang bị vô hiệu hóa:** X-400.
+  - **E1 — Gỡ liên kết gán sai hoặc không còn đúng:** Kế toán chọn phụ huynh trong danh sách đã liên kết với trẻ (gồm cả tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò). Hệ thống xóa liên kết và ghi `guardian_link_changed`; phụ huynh nhận X-404 khi xem trẻ đó từ request kế tiếp. Dữ liệu của trẻ giữ nguyên (D40 mục 1).
+  - **E2 — Tài khoản không tồn tại, không phải Phụ huynh hoặc đang bị vô hiệu hóa:** X-400, cùng một message cho cả ba trường hợp.
   - **E3 — Liên kết đã tồn tại:** X-409.
-  - **E4 — Trẻ không tồn tại:** X-404.
+  - **E4 — Trẻ không tồn tại, hoặc gỡ một liên kết không có:** X-404.
 - **Luồng lạm dụng:**
   - **A1 — Phụ huynh tự gọi API liên kết mình với một trẻ khác:** X-403.
-  - **A2 — Kế toán dùng danh sách tài khoản để xem vai trò hay trạng thái của tài khoản khác:** Không làm được; API chỉ trả họ tên và email của tài khoản Phụ huynh đang hoạt động.
+  - **A2 — Kế toán dùng danh sách tài khoản để xem vai trò hay trạng thái của tài khoản khác:** Không làm được; API chỉ trả id, họ tên và email của tài khoản Phụ huynh đang hoạt động, và liên kết với tài khoản không hợp lệ trả cùng một message dù tài khoản không tồn tại, sai vai trò hay đã bị vô hiệu hóa.
 - **Hậu điều kiện:** Liên kết phụ huynh–trẻ phản ánh thay đổi; phạm vi "con mình" của phụ huynh đổi theo ngay.
 - **Mã FR liên quan:** FR-STU-02
 

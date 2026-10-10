@@ -277,12 +277,16 @@ Hệ thống **ghi nhận và thông báo**, không phải kênh xử lý khẩn
 
 - Tài khoản Phụ huynh do Admin tạo trước (FR-USER-01). Kế toán chỉ chọn tài khoản có
   sẵn, không tạo hay sửa tài khoản.
-- Khi chọn, Kế toán chỉ nhận họ tên và email của các tài khoản vai trò Phụ huynh
-  đang hoạt động (D45).
-- Tài khoản không phải vai trò Phụ huynh hoặc đang bị vô hiệu hóa → 400. Liên kết đã
-  có → 409 (khóa chính tổ hợp).
+- Khi chọn, Kế toán chỉ nhận id, họ tên và email của các tài khoản vai trò Phụ huynh
+  đang hoạt động (D45). Id là mã Kế toán gửi lại khi liên kết hoặc gỡ liên kết.
+- Tài khoản không tồn tại, không phải vai trò Phụ huynh hoặc đang bị vô hiệu hóa → 400,
+  cùng một message: tách riêng thì Kế toán dò được vai trò và trạng thái của tài khoản
+  khác qua API liên kết. Liên kết đã có → 409 (khóa chính tổ hợp).
 - Một trẻ có thể liên kết với nhiều phụ huynh; một phụ huynh có thể liên kết với
   nhiều trẻ.
+- Kế toán xem được các phụ huynh đã liên kết với một trẻ, kể cả tài khoản đã bị vô
+  hiệu hóa hoặc đã đổi vai trò, để gỡ được liên kết sai; danh sách không kèm vai trò
+  hay trạng thái tài khoản (D45). Gỡ liên kết không xét vai trò hay trạng thái tài khoản.
 - **Gỡ liên kết** xóa dòng `child_guardians` (ngoại lệ Xóa ở D40 mục 1). Phạm vi
   phụ huynh tính lại ở mỗi request, nên phụ huynh mất quyền xem trẻ đó ngay từ request
   kế tiếp.
@@ -893,7 +897,7 @@ client gửi `classId` của lớp khác thì vẫn bị so với lớp thật c
 | Phụ huynh | Trẻ có dòng `child_guardians` với `guardian_user_id = sub`; ảnh hoạt động theo `class_id` của các trẻ đó; thông báo có `recipient_user_id = sub` |
 | Giáo viên | Trẻ có `children.class_id` thuộc lớp mà `classes.homeroom_teacher_id` là hồ sơ `teachers` của `sub` |
 | Y tế | Dữ liệu sức khỏe và sự cố toàn trường, gồm lưu ý sức khỏe của trẻ; thông báo có `recipient_user_id = sub`; không thấy điểm danh hay phân lớp |
-| Kế toán | Dữ liệu thuộc module của mình, gồm liên kết phụ huynh–trẻ và họ tên, email của tài khoản Phụ huynh (D39 mục 16); không thấy điểm danh hay sức khỏe, kể cả `children.health_notes` |
+| Kế toán | Dữ liệu thuộc module của mình, gồm liên kết phụ huynh–trẻ và id, họ tên, email của tài khoản Phụ huynh (D39 mục 16); không thấy điểm danh hay sức khỏe, kể cả `children.health_notes` |
 | Admin | Người dùng, lớp, dashboard tổng hợp; khi xếp lớp chỉ nhận họ tên, ngày sinh, lớp hiện tại của trẻ; không truy cập bản ghi chi tiết khác |
 
 ### 3. Complete Mediation
@@ -1011,7 +1015,8 @@ chữ ký nội dung file.
    | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Thông tin nhận diện trẻ và `health_notes`; không kèm phân lớp |
    | Giáo viên xem lưu ý sức khỏe (FR-HEALTH-07) | Id, họ tên và `health_notes` của trẻ lớp mình. Đây cũng là danh sách trẻ của lớp mà màn hình giáo viên dùng để chọn trẻ (ví dụ điểm danh), nên phải có id để gửi `childId` |
    | Hồ sơ trẻ phía Kế toán (FR-STU-01) | Họ tên, ngày sinh, ngày nhập học; không kèm `health_notes` |
-   | Kế toán chọn tài khoản phụ huynh để liên kết (FR-STU-02) | Họ tên, email của tài khoản vai trò Phụ huynh đang hoạt động; không kèm vai trò khác |
+   | Kế toán chọn tài khoản phụ huynh để liên kết (FR-STU-02) | Id, họ tên, email của tài khoản vai trò Phụ huynh đang hoạt động; không kèm vai trò hay trạng thái tài khoản. Id là mã Kế toán gửi lại khi liên kết hoặc gỡ liên kết |
+   | Kế toán xem phụ huynh đã liên kết với trẻ (FR-STU-02) | Id, họ tên, email của các tài khoản có liên kết với trẻ đó, kể cả tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò; không kèm vai trò hay trạng thái tài khoản |
    | Phụ huynh chọn con (danh sách con của mình) | Id và họ tên của các trẻ có liên kết với chính mình; không kèm ngày sinh, lớp, `health_notes`. Đây là danh sách mà các màn hình phụ huynh dùng để chọn trẻ, nên phải có id để gửi `childId` |
    | Danh sách người dùng (FR-USER-01) | Họ tên, email, vai trò, `is_active` |
 

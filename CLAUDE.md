@@ -169,7 +169,10 @@ thu hẹp; cùng phạm vi lớp chủ nhiệm như FR-ATT-01), phụ huynh xem 
 (FR-ATT-02: `GET /api/children/{childId}/attendances` nằm trong `AttendanceController`, nên
 controller đặt `[Route("api")]`, `[Authorize]` ở mức class và `Roles` ở từng action; phạm vi lọc
 qua `child_guardians` theo `sub`, không phụ thuộc lớp; trẻ ngoài phạm vi → 404, con mình chưa có
-bản ghi → danh sách rỗng), quản lý tài khoản và đổi vai trò (FR-USER-01,
+bản ghi → danh sách rỗng), Kế toán liên kết phụ huynh–trẻ (FR-STU-02: `ChildGuardiansController`
+đặt `[Route("api")]` vì có hai tài nguyên `parent-accounts` và `children/{childId}/guardians`;
+trùng khóa chính `23505` dịch thành 409 ở `ChildGuardianRepository`; gỡ liên kết là một trong hai
+endpoint `DELETE`), quản lý tài khoản và đổi vai trò (FR-USER-01,
 FR-USER-02: vô hiệu hóa và đổi vai trò cùng gọi `UserRepository.LockActiveAdminIdsAsync`, khóa các
 Admin đang hoạt động bằng `SELECT ... ORDER BY id FOR UPDATE` trong transaction rồi mới xét quy
 tắc Admin cuối cùng — D39 mục 7; `ORDER BY id` để hai transaction khóa cùng thứ tự, không
@@ -189,11 +192,12 @@ chung (D39 mục 6: `NotificationService` ở Application, truy vấn ở `Notif
 module khác chỉ gọi qua interface này, không tự ghi `notifications`), `ISecurityEventService`
 dùng chung (D50: module gọi sau khi đã commit, không gọi trong transaction; eventType/detail lấy
 từ `SecurityEventTypes`/`SecurityEventDetails`; hiện ghi `login_succeeded`, `login_failed`,
-`logout`, `account_activation_changed`, `password_reset_by_admin`, `role_changed` — `detail` của
-sự kiện cuối là tên vai trò mới lấy từ `Roles`) và `IFileStorageService` dùng
+`logout`, `account_activation_changed`, `password_reset_by_admin`, `guardian_link_changed`,
+`role_changed` — `detail` của sự kiện cuối là tên vai trò mới lấy từ `Roles`, `target_reference`
+của `guardian_link_changed` là id trẻ) và `IFileStorageService` dùng
 chung (mục **Ảnh** ở trên). Một số thứ tài liệu nhắc tới chưa có trong code (ví dụ CHECK của D51
-trên các cột chưa thêm, hai sự kiện `security_events` còn lại đi cùng các thẻ FR-TUITION-06,
-FR-STU-02). Thanh toán không có cổng hay luồng
+trên các cột chưa thêm, sự kiện `invoice_marked_paid` của `security_events` đi cùng thẻ
+FR-TUITION-06). Thanh toán không có cổng hay luồng
 thanh toán của phụ huynh: chỉ Kế toán ghi nhận tiền mặt/chuyển khoản (D21).
 Kiểm tra code trước khi coi là đã có.
 
