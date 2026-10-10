@@ -197,7 +197,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [Test] Kịch bản người dùng — Kế toán/Văn phòng | Chạy song song khi Giang xong từng module và Lead xong giao diện Kế toán. Gồm: liên kết/gỡ liên kết phụ huynh rồi kiểm tra phụ huynh thấy/mất dữ liệu con ngay; Kế toán bấm ghi nhận hai lần cho cùng hóa đơn (chỉ 1 thanh toán), rồi phụ huynh thấy hóa đơn đã thanh toán; phát thông báo nghỉ học |
 | [Test] Kịch bản người dùng — Admin | AC-USER-01 … AC-USER-08, AC-CLASS-01 … AC-CLASS-04, AC-DASH-01 … AC-DASH-06. Chờ Giang (FR-USER, FR-CLASS, giao diện Admin, dashboard). Gồm: tạo, vô hiệu hóa, đặt lại mật khẩu tài khoản; đổi vai trò; Admin tự vô hiệu hóa hay tự đổi vai trò → **409**; xếp trẻ sai nhóm tuổi bị từ chối; dashboard chỉ có số liệu tổng hợp |
 
-### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, giao diện Admin, dashboard (**24 thẻ**)
+### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, giao diện Admin, dashboard (**25 thẻ**)
 
 #### Backend
 
@@ -211,6 +211,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | **[KT] Dựng `INotificationService` dùng chung** | — | **Chặn FR-HEALTH-01 của Đức (hạn 09/10)**, cùng FR-INCIDENT-01, FR-MEDIA-01, FR-TUITION-02 và FR-NOTI-03. Interface và service ở Application, phần đọc/ghi DB ở `NotificationRepository` (Infrastructure), đăng ký DI trong `Program.cs`. Bốn nhóm người nhận: phụ huynh của một trẻ, phụ huynh của một lớp, mọi tài khoản Y tế đang hoạt động, mọi tài khoản Phụ huynh đang hoạt động (D39 mục 6). Module gọi tự soạn nội dung; service chỉ chọn người nhận và ghi `notifications`. Không có API cho client tạo thông báo. Mở PR riêng, không gộp với API xem thông báo |
 | [FR-STU-01] Hồ sơ nhập học trẻ | AC-STU-01, AC-STU-02 | Kế toán chỉ ghi họ tên, ngày sinh, ngày nhập học. DTO nhận vào và trả ra **không** có `health_notes` — trường này của Y tế (D39 mục 2, D45). Không thêm cột trạng thái |
 | [FR-STU-02] API liên kết phụ huynh–trẻ | AC-STU-03, AC-STU-04, AC-STU-05, AC-STU-06 | Chỉ Kế toán. API tìm tài khoản Phụ huynh đang hoạt động theo họ tên/email, chỉ trả họ tên + email (D45). Tạo dòng `child_guardians`: tài khoản không phải Phụ huynh hoặc đã vô hiệu hóa → **400**, trùng → **409**. Gỡ liên kết = xóa dòng (D39 mục 16, D40 mục 1). Tạo và gỡ đều ghi `guardian_link_changed` (target = phụ huynh, `target_reference` = id trẻ, `detail` = `linked`/`unlinked` — D50) |
+| **[KT] API danh sách con của phụ huynh** | — | **Chặn các màn hình phụ huynh cần chọn con của Kiệt** (FR-ATT-02, FR-HEALTH-05/FR-INCIDENT-03, FR-PICKUP-03). `GET /api/children/mine`, chỉ Phụ huynh, vai trò khác → **403**; `GET /api/children` của Kế toán giữ nguyên. Trả `id`, `fullName` của các trẻ có liên kết với tài khoản đang đăng nhập trong `child_guardians`, lọc theo `sub` ngay trong truy vấn (BR-SCOPE-01), xếp theo họ tên; không kèm ngày sinh, lớp hay `health_notes` (D45). Chưa liên kết trẻ nào → danh sách rỗng. `ChildrenController` chuyển sang `[Authorize]` ở mức class và `Roles` ở từng action, như `AttendanceController` |
 | [FR-TEACHER-01] Hồ sơ giáo viên | AC-TEACHER-01 | Quan hệ 1:1 với `users` |
 | [FR-TUITION-01] Quản lý biểu phí | AC-TUITION-01 | **1 mức phí chung toàn trường** (D39) |
 | [FR-TUITION-02] Quản lý hóa đơn | AC-TUITION-02, AC-TUITION-13 | `status` chỉ `unpaid`/`paid`; hóa đơn mới luôn `unpaid` do server đặt (BR-TUITION-09). Sửa hóa đơn `paid` → **409** (BR-TUITION-12). Thêm `Invoice.Description` + configuration + migration cột `invoices.description` text not null (bảng đang trống) — Lead duyệt trước khi chạy. Số tiền và mô tả lấy mặc định từ biểu phí rồi chép vào hóa đơn, Kế toán ghi kỳ thu vào mô tả (D39 mục 4). Tạo và sửa xong gọi `INotificationService` gửi phụ huynh của trẻ; sửa sang trẻ khác thì báo cả phụ huynh trẻ cũ (D39 mục 6) |
@@ -252,11 +253,11 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | **[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh** | **Không phụ thuộc ai — làm ngay.** Menu phải có nút **Đăng xuất** gọi `POST /api/auth/logout` **trước khi** xóa Context và `localStorage` (D48) |
 | **[FE] Bộ component dùng chung: bảng, form, phân trang, hộp thoại xác nhận** | **Không phụ thuộc ai — làm ngay.** Lead và Giang cũng dùng lại |
 | [FE][FR-MENU-02] Giao diện thực đơn tuần cho phụ huynh (chỉ đọc) | Chờ Giang |
-| [FE][FR-ATT-02] Phụ huynh xem lịch sử điểm danh | Chờ **Đức** (FR-ATT-02) |
+| [FE][FR-ATT-02] Phụ huynh xem lịch sử điểm danh | API đã có: `GET /api/children/{childId}/attendances`, trả `id`, `attendanceDate`, `checkInTimeUtc`, `status` (`Present` / `AbsentExcused` / `AbsentUnexcused`, hiển thị tiếng Việt), ngày mới nhất trước. Trẻ không phải con mình → 404; con mình chưa có bản ghi → danh sách rỗng. Chỉ xem, không có nút sửa (BR-ATTENDANCE-04). Danh sách con để chọn trẻ lấy từ `GET /api/children/mine` (`[KT] API danh sách con của phụ huynh`), còn chờ Giang |
 | [FE][FR-MEDIA-02] Phụ huynh xem ảnh hoạt động | Chờ **Đức** (FR-MEDIA-02). Ảnh hiển thị bằng URL xin từ API, hạn 60 phút — hết hạn thì xin lại, **không** cache URL (D53) |
-| [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | Chờ **Đức**. Lưu ý sức khỏe hiện ở đầu trang, kèm một dòng nhắc "sai hoặc thiếu thì báo Y tế". Ảnh sự cố hiển thị bằng URL xin từ API, hạn 60 phút |
+| [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | Chờ **Đức** (sức khỏe, sự cố) và **Giang** (danh sách con để chọn trẻ, `GET /api/children/mine`). Lưu ý sức khỏe hiện ở đầu trang, kèm một dòng nhắc "sai hoặc thiếu thì báo Y tế". Ảnh sự cố hiển thị bằng URL xin từ API, hạn 60 phút |
 | [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | Chờ Giang. Hiện trạng thái chưa thanh toán / đã thanh toán bằng tiếng Việt. **Không** có nút thanh toán — phụ huynh nộp tiền trực tiếp cho nhà trường, Kế toán ghi nhận (D21) |
-| [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | Chờ Đức (người đón) và Giang (thông báo). Hai khung: người đón chính (bắt buộc) và người dự phòng (tùy chọn, chỉ mở khi đã có người chính). Mỗi khung đủ họ tên, mối liên hệ, SĐT, CCCD, 1 ảnh khuôn mặt, và **ô xác nhận đồng ý** chưa đánh dấu sẵn, dùng đúng câu chữ ở D24; nút Lưu chỉ bật khi đã đánh dấu. Kiểm tra định dạng và ảnh ≤ 5 MB ngay ở FE. Người chính không có nút xóa |
+| [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | Chờ Đức (người đón) và Giang (thông báo; danh sách con để chọn trẻ, `GET /api/children/mine`). Hai khung: người đón chính (bắt buộc) và người dự phòng (tùy chọn, chỉ mở khi đã có người chính). Mỗi khung đủ họ tên, mối liên hệ, SĐT, CCCD, 1 ảnh khuôn mặt, và **ô xác nhận đồng ý** chưa đánh dấu sẵn, dùng đúng câu chữ ở D24; nút Lưu chỉ bật khi đã đánh dấu. Kiểm tra định dạng và ảnh ≤ 5 MB ngay ở FE. Người chính không có nút xóa |
 
 ---
 
@@ -266,9 +267,9 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | :---- | ----: | ----: | ----: |
 | Lead 🔴 | 21 | 7 | 14 |
 | Đức 🔵 | 25 | 21 | 4 |
-| Giang 🟢 | 24 | 17 | 7 |
+| Giang 🟢 | 25 | 18 | 7 |
 | Kiệt 🟡 | 20 | 0 | 20 |
-| **Tổng** | **90** | **45** | **45** |
+| **Tổng** | **91** | **46** | **45** |
 
 Thẻ cập nhật backend sang Done khi code vào `develop` (§3.4). Việc làm trên repo này tập trung ở
 giao diện và kiểm thử: Kiệt 20 thẻ giao diện; Lead 5 thẻ dựng dự án, 6 thẻ giao diện Kế
@@ -285,9 +286,9 @@ backend ngay khi có code mới, đừng dồn nhiều tuần. Hết thẻ khở
 backend chưa có thì làm giao diện với dữ liệu giả rồi nối API sau, đừng để ngồi không.
 
 **2. Kiệt có nhiều thẻ giao diện nhất.** 20 thẻ, phần lớn dồn vào lúc backend Giáo viên, Y tế và
-Phụ huynh xong. Giang review PR của Kiệt sớm để Kiệt không bị kẹt nhiều PR cùng lúc; ba API phía
-phụ huynh FR-ATT-02, FR-MEDIA-02 (Đức) và FR-TUITION-05 (Giang) cần vào `develop` sớm vì các màn
-hình phụ huynh của Kiệt chờ chúng.
+Phụ huynh xong. Giang review PR của Kiệt sớm để Kiệt không bị kẹt nhiều PR cùng lúc; các API phía
+phụ huynh FR-MEDIA-02 (Đức), FR-TUITION-05 và `[KT] API danh sách con của phụ huynh` (Giang) cần
+vào `develop` sớm vì các màn hình phụ huynh của Kiệt chờ chúng.
 
 **3. Bucket Storage phải đặt trước khi chức năng ảnh vào `develop`.** `[KT] Đặt bucket Storage
 sang private` là cấu hình trên Supabase của repo này. Chưa làm thẻ này thì `IFileStorageService`
