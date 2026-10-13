@@ -360,7 +360,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Kế toán lập báo cáo doanh thu.
 - **Kết quả mong đợi:** Một báo cáo doanh thu được tạo ra, đồng thời là nguồn cho thống kê doanh thu trên dashboard của Admin (FR-DASH-04).
 - **Ưu tiên:** Trung bình
-- **Quy định (D39 mục 12):** kỳ báo cáo là **tháng hiện tại**; doanh thu gồm tổng thu trong tháng + số hóa đơn chưa thanh toán.
+- **Quy định (D39 mục 12):** kỳ báo cáo là **tháng hiện tại**; doanh thu gồm tổng thu trong tháng + số hóa đơn chưa thanh toán (mọi hóa đơn còn `unpaid`, không lọc theo tháng).
 - **Phân quyền & phạm vi:** Chỉ Kế toán sinh và xem báo cáo; vai trò khác → 403 (Admin xem số liệu doanh thu qua dashboard, FR-DASH-04).
 
 ### FR-TUITION-04 — Xuất báo cáo (Excel/PDF)
@@ -464,4 +464,4 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Tác nhân:** Admin / Ban giám hiệu
 - **Mô tả:** Admin xem thống kê doanh thu, lấy nguồn từ FR-TUITION-03.
 - **Ưu tiên:** Trung bình
-- **Quy định (D39 mục 12):** tháng hiện tại, tách theo 3 lớp. Không có bộ lọc khoảng ngày tùy chọn.
+- **Quy định (D39 mục 12):** tháng hiện tại; tổng thu trong tháng + số hóa đơn chưa thanh toán, cùng số liệu với báo cáo FR-TUITION-03. Không có bộ lọc khoảng ngày tùy chọn.

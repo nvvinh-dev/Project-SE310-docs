@@ -221,7 +221,7 @@ Khoảng thời gian là **tháng hiện tại**, không có bộ lọc khoảng
 | :---- | :---- |
 | Số lượng trẻ | Tổng toàn trường + tách theo 3 lớp |
 | Điểm danh | Tỷ lệ có mặt trong tháng, tách theo lớp |
-| Doanh thu | Tổng thu trong tháng + số hóa đơn chưa thanh toán |
+| Doanh thu | Tổng thu trong tháng + số hóa đơn còn `unpaid` (mọi hóa đơn, không lọc theo tháng) |
 
 Khi tính thống kê điểm danh phải lọc `status = 'Present'` trước — xem ghi chú về
 `check_in_time` ở D23.

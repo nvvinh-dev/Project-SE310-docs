@@ -160,10 +160,13 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
 
 Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth (gồm đăng xuất và thu hồi token: claim
 `tv` so với `users.token_version` ở `ActiveUserMiddleware` — D48), schema ban đầu, hồ sơ trẻ
-(FR-STU-01), biểu phí và hóa đơn (FR-TUITION-01, FR-TUITION-02), điểm danh vào lớp (FR-ATT-01:
+(FR-STU-01), biểu phí, hóa đơn và báo cáo doanh thu (FR-TUITION-01, FR-TUITION-02,
+FR-TUITION-03: `GET /api/revenue-reports/current`, kỳ là tháng hiện tại theo giờ Việt Nam,
+`[periodStartUtc, periodEndUtc)`; `unpaidInvoiceCount` đếm mọi hóa đơn còn `unpaid`, không lọc theo
+tháng; dashboard FR-DASH-04 gọi lại `ITuitionService.GetRevenueReportAsync()`), điểm danh vào lớp (FR-ATT-01:
 phạm vi giáo viên lọc ngay trong truy vấn theo `classes.homeroom_teacher_id` của `sub`; ngày
 "hôm nay" theo `Asia/Ho_Chi_Minh` lấy từ `VietnamTime.DateOf` (`NhaTre.Application/common/`), riêng
-`ClassService` còn tự tính; trùng UNIQUE
+`ClassService` và `TuitionService` còn tự tính; trùng UNIQUE
 `23505` dịch thành 409 ở `AttendanceRepository`), giáo viên xem lịch sử điểm danh lớp mình
 (FR-ATT-03: `GET /api/attendances` phải có `childId` hoặc `date`, thiếu cả hai → 400; `classId` chỉ
 thu hẹp; cùng phạm vi lớp chủ nhiệm như FR-ATT-01), phụ huynh xem lịch sử điểm danh của con
