@@ -130,10 +130,13 @@ UC-CLASS-01 (E1), dù tuổi tính từ ngày sinh đã lưu trong DB.
 
 ### 4.2 403 vs 404 khi truy cập dữ liệu người khác
 
-Phụ huynh A gọi `GET api/children/{id}` với id của con nhà B:
+Phụ huynh A gọi `GET api/children/{childId}/attendances` với id của con nhà B:
 
 - Trả **404** với message "Không tìm thấy trẻ." — **không** trả 403.
 - Lý do: trả 403 tức là gián tiếp xác nhận "bản ghi này có tồn tại", làm lộ thông tin.
+- Khác với sai vai trò: phụ huynh gọi `GET api/children/{id}` (endpoint của Kế toán) nhận **403**
+  ngay ở `[Authorize(Roles = ...)]`, trước khi xét bản ghi, với mọi id. Vì vậy 403 ở đây không
+  cho biết trẻ có tồn tại hay không.
 
 ---
 
