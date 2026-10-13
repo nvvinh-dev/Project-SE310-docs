@@ -25,7 +25,9 @@ không phải mô tả lý thuyết. Chỗ nào ghi "mong đợi" là output th�
 | Điểm danh vào lớp, xem lịch sử điểm danh (`/api/attendances` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
 | Phụ huynh xem lịch sử điểm danh của con (`/api/children/{childId}/attendances` — chỉ Phụ huynh) | ✅ có API, chưa có bài test trong tài liệu này |
 | Ghi nhận sức khỏe nhanh (`/api/quick-health-statuses` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
-| Đón trẻ, sức khỏe phía Y tế, sự cố, ảnh, xem thông báo, thực đơn… | ⛔ **chưa có API** — không có gì để test |
+| Điểm danh đón về (`/api/pickups` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
+| Giáo viên xem lưu ý sức khỏe trẻ lớp mình (`/api/homeroom-children` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
+| Người đón đã đăng ký, sức khỏe phía Y tế, sự cố, ảnh, xem thông báo, thực đơn… | ⛔ **chưa có API** — không có gì để test |
 
 **403 (sai vai trò):** đăng nhập bằng một tài khoản không phải Kế toán ở §1.3 (ví dụ Y tế), rồi
 gọi `GET /api/children` kèm token đó → mong đợi `403` +

@@ -240,6 +240,8 @@ chú ý khi chăm sóc trẻ.
 
 - Văn bản tự do, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục dị nguyên;
   hệ thống không tự đối chiếu lưu ý với thực đơn tuần.
+- Backend bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu; còn rỗng thì lưu `null`.
+  API đọc lưu ý trả `null` khi trẻ không có lưu ý.
 - **Chỉ Y tế ghi và sửa**, theo thông tin phụ huynh cung cấp khi nhập học hoặc khi
   tình trạng của trẻ thay đổi. Trẻ không còn lưu ý thì Y tế xóa trắng nội dung.
 - Người xem:

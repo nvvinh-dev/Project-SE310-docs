@@ -268,7 +268,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Y tế chọn trẻ, nhập hoặc sửa lưu ý theo thông tin phụ huynh cung cấp, rồi lưu.
 - **Kết quả mong đợi:** Lưu ý hiện cho giáo viên chủ nhiệm của trẻ (FR-HEALTH-07) và phụ huynh của trẻ (FR-HEALTH-05).
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 14):** Một trường văn bản tự do `children.health_notes`, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục dị nguyên; hệ thống không tự đối chiếu lưu ý với thực đơn tuần. Trẻ không còn lưu ý thì Y tế xóa trắng nội dung.
+- **Quy định (D39 mục 14):** Một trường văn bản tự do `children.health_notes`, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục dị nguyên; hệ thống không tự đối chiếu lưu ý với thực đơn tuần. Trẻ không còn lưu ý thì Y tế xóa trắng nội dung. Backend bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu; còn rỗng thì lưu `null`.
 - **Phân quyền & phạm vi:** Chỉ Y tế ghi và sửa; vai trò khác → 403. Y tế không bị giới hạn theo lớp (D43 mục 2). Trẻ không tồn tại → 404. Nội dung quá 1000 ký tự → 400. Endpoint chỉ nhận `health_notes`, không sửa được họ tên, ngày sinh hay lớp của trẻ.
 
 ### FR-HEALTH-07 — Giáo viên xem lưu ý sức khỏe của trẻ lớp mình
@@ -278,7 +278,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Giáo viên mở danh sách trẻ của lớp; trẻ có lưu ý được đánh dấu, và giáo viên xem được nội dung lưu ý ngay tại đó.
 - **Kết quả mong đợi:** Giáo viên biết trước trẻ nào dị ứng gì hoặc có bệnh nền, trước khi cho trẻ ăn hay cho trẻ hoạt động.
 - **Ưu tiên:** Cao
-- **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa. Phạm vi tính từ `classes.homeroom_teacher_id`; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chỉ nhận id, họ tên trẻ và lưu ý, không nhận lịch sử sức khỏe gộp (FR-HEALTH-04) (D45).
+- **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa. Phạm vi tính từ `classes.homeroom_teacher_id`; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chỉ nhận id, họ tên trẻ và lưu ý, không nhận lịch sử sức khỏe gộp (FR-HEALTH-04) (D45). Trẻ không có lưu ý thì lưu ý trả về là `null`.
 
 ---
 

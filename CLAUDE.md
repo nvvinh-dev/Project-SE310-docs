@@ -162,7 +162,8 @@ Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth (gồm
 `tv` so với `users.token_version` ở `ActiveUserMiddleware` — D48), schema ban đầu, hồ sơ trẻ
 (FR-STU-01), biểu phí và hóa đơn (FR-TUITION-01, FR-TUITION-02), điểm danh vào lớp (FR-ATT-01:
 phạm vi giáo viên lọc ngay trong truy vấn theo `classes.homeroom_teacher_id` của `sub`; ngày
-"hôm nay" theo `Asia/Ho_Chi_Minh` hiện tính riêng trong `AttendanceService` và `ClassService`; trùng UNIQUE
+"hôm nay" theo `Asia/Ho_Chi_Minh` lấy từ `VietnamTime.DateOf` (`NhaTre.Application/common/`), riêng
+`ClassService` còn tự tính; trùng UNIQUE
 `23505` dịch thành 409 ở `AttendanceRepository`), giáo viên xem lịch sử điểm danh lớp mình
 (FR-ATT-03: `GET /api/attendances` phải có `childId` hoặc `date`, thiếu cả hai → 400; `classId` chỉ
 thu hẹp; cùng phạm vi lớp chủ nhiệm như FR-ATT-01), phụ huynh xem lịch sử điểm danh của con
@@ -188,7 +189,13 @@ tâm trạng trong thông báo viết tiếng Việt), xếp lớp và gán giá
 `ClassAgeRules`; xếp sai nhóm tuổi trả 400 theo AC-CLASS-03, không phải 409; lưu lớp bằng
 UPDATE có điều kiện `date_of_birth`, ngày sinh bị sửa xen giữa thì 409; GVCN chọn bằng id tài
 khoản, backend tự tìm hồ sơ `teachers`; `null` nghĩa là gỡ lớp/bỏ GVCN nên DTO đánh
-`[JsonRequired]`, thiếu trường là 400 chứ không bị hiểu thành `null`), migration bảo mật gộp (cột
+`[JsonRequired]`, thiếu trường là 400 chứ không bị hiểu thành `null`), điểm danh đón về
+(FR-PICKUP-01: `POST /api/pickups` gửi `childId`, backend tự tìm bản điểm danh hôm nay của trẻ;
+`Primary`/`Backup` chép họ tên người đón đã đăng ký, bỏ qua `pickerFullName` client gửi;
+`pickupPersonId` không thuộc trẻ → 404; chưa điểm danh hôm nay, trẻ vắng, đã đón hoặc cách đón
+không khớp người được chọn → 409), giáo viên xem lưu ý sức khỏe trẻ lớp mình (FR-HEALTH-07:
+`GET /api/homeroom-children` và `/{childId}` trong `HealthController`, cũng là danh sách trẻ cho
+màn hình điểm danh; trả `id`, `fullName`, `healthNotes`, lưu ý rỗng → `null`), migration bảo mật gộp (cột
 `users.token_version`, bảng `security_events`, CHECK của D51 trên các cột đang có, FK
 `Restrict`), migration người đón, middleware header bảo mật (D55), `INotificationService` dùng
 chung (D39 mục 6: `NotificationService` ở Application, truy vấn ở `NotificationRepository`;
