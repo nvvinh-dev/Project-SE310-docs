@@ -286,7 +286,7 @@ Quy ước:
 
 ### AC-PICKUP-04 — Người đến đón không khớp: xác nhận qua điện thoại
 - **Cho trước:** Trẻ A đã điểm danh `Present` hôm nay, có người đón chính X và người dự phòng Y. Người đến đón là Z, không khớp X hay Y.
-- **Khi:** (a) T ghi nhận `PhoneConfirmed`, người xác nhận là Y, họ tên người đến đón là Z. (b) T ghi nhận `PhoneConfirmed` nhưng để trống họ tên người đến đón.
+- **Khi:** (a) T ghi nhận `PhoneConfirmed`, người xác nhận là Y, họ tên người đến đón là Z. (b) T ghi nhận `PhoneConfirmed` nhưng để trống họ tên người đến đón, hoặc nhập họ tên dài 101 ký tự.
 - **Thì:** (a) Hệ thống tạo bản ghi đón về với `pickup_method = PhoneConfirmed`, họ tên người đón là Z, họ tên người xác nhận là họ tên của Y. (b) Hệ thống trả 400, không tạo bản ghi.
 - **Truy vết:** FR-PICKUP-01, FR-PICKUP-02 | BR-PICKUP-05 | UC-PICKUP-01 (E1, E6) | NFR-SEC-17
 

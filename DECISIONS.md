@@ -221,7 +221,7 @@ Khoảng thời gian là **tháng hiện tại**, không có bộ lọc khoảng
 | :---- | :---- |
 | Số lượng trẻ | Tổng toàn trường + tách theo 3 lớp |
 | Điểm danh | Tỷ lệ có mặt trong tháng, tách theo lớp |
-| Doanh thu | Tổng thu trong tháng + số hóa đơn chưa thanh toán |
+| Doanh thu | Tổng thu trong tháng + số hóa đơn còn `unpaid` (mọi hóa đơn, không lọc theo tháng) |
 
 Khi tính thống kê điểm danh phải lọc `status = 'Present'` trước — xem ghi chú về
 `check_in_time` ở D23.
@@ -240,6 +240,8 @@ chú ý khi chăm sóc trẻ.
 
 - Văn bản tự do, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục dị nguyên;
   hệ thống không tự đối chiếu lưu ý với thực đơn tuần.
+- Backend bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu; còn rỗng thì lưu `null`.
+  API đọc lưu ý trả `null` khi trẻ không có lưu ý.
 - **Chỉ Y tế ghi và sửa**, theo thông tin phụ huynh cung cấp khi nhập học hoặc khi
   tình trạng của trẻ thay đổi. Trẻ không còn lưu ý thì Y tế xóa trắng nội dung.
 - Người xem:
@@ -1024,7 +1026,7 @@ chữ ký nội dung file.
    | Lịch sử đón về | `pickup_method`, `picker_full_name`, `confirmed_by_name`, thời điểm đón; không kèm số CCCD hay số điện thoại |
    | Dashboard Admin (FR-DASH) | Số liệu tổng hợp; không danh sách hay tên trẻ |
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |
-   | Thông báo (FR-NOTI-01, FR-NOTI-02) | `message`, `created_at` của chính người gọi |
+   | Thông báo (FR-NOTI-01, FR-NOTI-02) | `id`, `message`, `created_at` của chính người gọi |
    | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Thông tin nhận diện trẻ và `health_notes`; không kèm phân lớp |
    | Giáo viên xem lưu ý sức khỏe (FR-HEALTH-07) | Id, họ tên và `health_notes` của trẻ lớp mình. Đây cũng là danh sách trẻ của lớp mà màn hình giáo viên dùng để chọn trẻ (ví dụ điểm danh), nên phải có id để gửi `childId` |
    | Hồ sơ trẻ phía Kế toán (FR-STU-01) | Họ tên, ngày sinh, ngày nhập học; không kèm `health_notes` |
@@ -1334,7 +1336,9 @@ lại họ tên tại thời điểm đón:
 | `confirmed_by_name` | Họ tên người đã đăng ký xác nhận qua điện thoại; chỉ có khi `PhoneConfirmed` |
 
 Với `Primary`/`Backup`, backend chép `picker_full_name` từ người đón đã đăng ký,
-không nhận từ client. Với `PhoneConfirmed`, giáo viên nhập họ tên người đến đón,
+không nhận từ client. Với `PhoneConfirmed`, giáo viên nhập họ tên người đến đón
+(bắt buộc, tối đa 100 ký tự như `full_name` của người đón đã đăng ký, đo sau khi
+bỏ khoảng trắng hai đầu),
 còn `confirmed_by_name` backend chép từ người đã xác nhận. Nhờ vậy phụ huynh thay
 người đón bất kỳ lúc nào mà lịch sử ai đã đón trẻ vẫn giữ nguyên.
 

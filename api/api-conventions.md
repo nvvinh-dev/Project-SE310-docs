@@ -39,6 +39,11 @@ viết dòng đầu tiên.
 | Hành động không CRUD | động từ đặt **cuối** | `POST api/attendances/{id}/check-out` | `POST api/checkOutAttendance` |
 | Lọc / phân trang / sắp xếp | query string | `?classId=..&date=..&page=1` | nhét vào path |
 
+**Phân trang.** Endpoint có phân trang nhận `?page=` (từ 1, mặc định 1) và `?pageSize=` (1–100,
+mặc định do từng endpoint đặt, `api/notifications` là 20); giá trị ngoài miền → 400. `data` trả
+`{ items, page, pageSize, totalCount }`, `totalCount` là tổng số bản ghi để frontend tính số trang.
+Danh sách không ghi là có phân trang thì trả toàn bộ, ví dụ lịch sử điểm danh (FR-ATT-02, FR-ATT-03).
+
 ### 2.2 Bảng route chuẩn cho một tài nguyên
 
 Lấy `invoices` làm ví dụ — áp dụng tương tự cho mọi module:
@@ -130,10 +135,13 @@ UC-CLASS-01 (E1), dù tuổi tính từ ngày sinh đã lưu trong DB.
 
 ### 4.2 403 vs 404 khi truy cập dữ liệu người khác
 
-Phụ huynh A gọi `GET api/children/{id}` với id của con nhà B:
+Phụ huynh A gọi `GET api/children/{childId}/attendances` với id của con nhà B:
 
 - Trả **404** với message "Không tìm thấy trẻ." — **không** trả 403.
 - Lý do: trả 403 tức là gián tiếp xác nhận "bản ghi này có tồn tại", làm lộ thông tin.
+- Khác với sai vai trò: phụ huynh gọi `GET api/children/{id}` (endpoint của Kế toán) nhận **403**
+  ngay ở `[Authorize(Roles = ...)]`, trước khi xét bản ghi, với mọi id. Vì vậy 403 ở đây không
+  cho biết trẻ có tồn tại hay không.
 
 ---
 

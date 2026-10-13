@@ -88,7 +88,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
  - Không vai trò nào được cấp chức năng vượt quá đặc tả nếu chưa được duyệt.
 - **Ưu tiên:** Cao
 - **Quy định (D40 mục 1):** chỉ 5 vai trò cố định. "Quản lý quyền" = đổi vai trò của một user, không tạo/sửa quyền chi tiết.
-- **Phân quyền & phạm vi:** Chỉ Admin đổi vai trò của một user sang một trong 5 giá trị; giá trị khác bị từ chối. Đổi được cả tài khoản đang bị vô hiệu hóa; trạng thái hoạt động giữ nguyên. Người bị đổi vai trò mất quyền vai trò cũ ngay ở request kế tiếp (D20). Admin không đổi được vai trò của chính mình, và không được hạ vai trò Admin đang hoạt động cuối cùng → 409 (D39 mục 7). Đổi sang đúng vai trò tài khoản đang có → 409. Mỗi lần đổi ghi `security_events` loại `role_changed` kèm vai trò mới (D50).
+- **Phân quyền & phạm vi:** Chỉ Admin đổi vai trò của một user sang một trong 5 giá trị; giá trị khác bị từ chối. Đổi được cả tài khoản đang bị vô hiệu hóa; trạng thái hoạt động giữ nguyên. Người bị đổi vai trò mất quyền vai trò cũ ngay ở request kế tiếp (D20). Admin không đổi được vai trò của chính mình, và không được hạ vai trò Admin đang hoạt động cuối cùng → 409 (D39 mục 7). Đổi sang đúng vai trò tài khoản đang có → 409. Mỗi lần đổi ghi `security_events` loại `role_changed` kèm vai trò mới (D50). Đổi vai trò không xóa thông báo tài khoản đã nhận (FR-NOTI-01, FR-NOTI-02): tài khoản Y tế đổi sang Phụ huynh vẫn đọc được thông báo sự cố cũ của trẻ toàn trường, nên cần tài khoản Phụ huynh thì tạo tài khoản mới, không đổi vai trò tài khoản Y tế.
 
 ---
 
@@ -184,7 +184,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Sau khi xác minh người đến đón (FR-PICKUP-02), giáo viên giao trẻ và ghi nhận một trong ba cách đón: người đón chính, người dự phòng, hoặc người khác đã được xác nhận qua điện thoại.
 - **Kết quả mong đợi:** Một bản ghi đón về được tạo, gắn với bản điểm danh của ngày hôm đó, lưu cách đón và họ tên người thực tế đón trẻ.
 - **Ưu tiên:** Cao
-- **Quy định (D24, D39 mục 11):** `pickup_method` là `Primary`, `Backup` hoặc `PhoneConfirmed`. Với `Primary`/`Backup`, họ tên người đón do backend chép từ người đón đã đăng ký. Với `PhoneConfirmed`, giáo viên nhập họ tên người đến đón và chọn người đã xác nhận (người đón chính hoặc dự phòng); backend chép họ tên người xác nhận. Bản ghi đón lưu họ tên tại thời điểm đón, nên phụ huynh thay người đón sau đó không làm đổi lịch sử.
+- **Quy định (D24, D39 mục 11):** `pickup_method` là `Primary`, `Backup` hoặc `PhoneConfirmed`. Với `Primary`/`Backup`, họ tên người đón do backend chép từ người đón đã đăng ký. Với `PhoneConfirmed`, giáo viên nhập họ tên người đến đón (bắt buộc, ≤ 100 ký tự) và chọn người đã xác nhận (người đón chính hoặc dự phòng); backend chép họ tên người xác nhận. Bản ghi đón lưu họ tên tại thời điểm đón, nên phụ huynh thay người đón sau đó không làm đổi lịch sử.
 - **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** bản ghi đón về cho trẻ thuộc **lớp mình**, trên bản điểm danh trong ngày của chính trẻ đó (D40 mục 2); một lần đón cho mỗi bản điểm danh (BR-PICKUP-06). Người đón hoặc người xác nhận chọn phải là người đã đăng ký **cho đúng trẻ đó** (BR-PICKUP-04). Trẻ chưa có người đón chính → 409. Trẻ có trạng thái điểm danh vắng → 409 (D24). Không ai xác nhận → không tạo bản ghi (D39 mục 11). Người ghi nhận lấy từ phiên đăng nhập (D44).
 
 ### FR-PICKUP-02 — Hỗ trợ người đón đã đăng ký trước
@@ -192,14 +192,14 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Hệ thống phải hỗ trợ giáo viên xác minh người đến đón trẻ bằng thông tin mà phụ huynh đã đăng ký trước.
 - **Điều kiện tiên quyết:** Phụ huynh của trẻ đã đăng ký người đón chính (FR-PICKUP-03).
 - **Luồng chính:**
-  1. Giáo viên mở thông tin người đón của trẻ: người đón chính trước, người dự phòng sau; mỗi người có ảnh khuôn mặt, họ tên, mối liên hệ với trẻ, số điện thoại, số CCCD.
+  1. Giáo viên mở màn hình đón về của lớp: trẻ đã được đón trong ngày hiện là đã đón, không giao lần nữa (BR-PICKUP-06). Với trẻ chưa được đón, giáo viên mở thông tin người đón của trẻ: người đón chính trước, người dự phòng sau; mỗi người có ảnh khuôn mặt, họ tên, mối liên hệ với trẻ, số điện thoại, số CCCD.
   2. Giáo viên so khuôn mặt người đến đón với ảnh đã đăng ký, khi cần thì so số CCCD người đó xuất trình.
   3. Khớp một trong hai người → giao trẻ, ghi nhận theo FR-PICKUP-01.
   4. Không khớp → giáo viên gọi người đón chính; người chính không nghe máy thì gọi người dự phòng. Một trong hai xác nhận → giao trẻ, ghi nhận `PhoneConfirmed`. Không ai xác nhận → không giao trẻ.
 - **Kết quả mong đợi:** Trẻ chỉ được giao cho người đã đăng ký, hoặc người được một trong hai người đã đăng ký xác nhận qua điện thoại.
 - **Ưu tiên:** Cao
 - **Quy định:** Giáo viên **so khuôn mặt bằng mắt**; hệ thống không nhận diện khuôn mặt tự động (D24). Hệ thống không thực hiện hay kiểm tra cuộc gọi; thứ tự ưu tiên do giao diện luôn hiện người đón chính trước (D39 mục 11).
-- **Phân quyền & phạm vi:** Giáo viên chỉ **xem** thông tin người đón của trẻ thuộc lớp mình; trẻ lớp khác → 404 (D40 mục 2). Ảnh khuôn mặt mở qua URL ký hạn 60 phút do backend cấp sau khi kiểm phạm vi (D53). Giáo viên không tạo, sửa, xóa người đón.
+- **Phân quyền & phạm vi:** Giáo viên chỉ **xem** thông tin người đón và các bản ghi đón về của trẻ thuộc lớp mình; trẻ lớp khác → 404 (D40 mục 2). Ảnh khuôn mặt mở qua URL ký hạn 60 phút do backend cấp sau khi kiểm phạm vi (D53). Giáo viên không tạo, sửa, xóa người đón.
 
 ### FR-PICKUP-03 — Phụ huynh quản lý người đón đã đăng ký
 - **Tác nhân:** Phụ huynh
@@ -268,7 +268,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Y tế chọn trẻ, nhập hoặc sửa lưu ý theo thông tin phụ huynh cung cấp, rồi lưu.
 - **Kết quả mong đợi:** Lưu ý hiện cho giáo viên chủ nhiệm của trẻ (FR-HEALTH-07) và phụ huynh của trẻ (FR-HEALTH-05).
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 14):** Một trường văn bản tự do `children.health_notes`, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục dị nguyên; hệ thống không tự đối chiếu lưu ý với thực đơn tuần. Trẻ không còn lưu ý thì Y tế xóa trắng nội dung.
+- **Quy định (D39 mục 14):** Một trường văn bản tự do `children.health_notes`, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục dị nguyên; hệ thống không tự đối chiếu lưu ý với thực đơn tuần. Trẻ không còn lưu ý thì Y tế xóa trắng nội dung. Backend bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu; còn rỗng thì lưu `null`.
 - **Phân quyền & phạm vi:** Chỉ Y tế ghi và sửa; vai trò khác → 403. Y tế không bị giới hạn theo lớp (D43 mục 2). Trẻ không tồn tại → 404. Nội dung quá 1000 ký tự → 400. Endpoint chỉ nhận `health_notes`, không sửa được họ tên, ngày sinh hay lớp của trẻ.
 
 ### FR-HEALTH-07 — Giáo viên xem lưu ý sức khỏe của trẻ lớp mình
@@ -278,7 +278,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Giáo viên mở danh sách trẻ của lớp; trẻ có lưu ý được đánh dấu, và giáo viên xem được nội dung lưu ý ngay tại đó.
 - **Kết quả mong đợi:** Giáo viên biết trước trẻ nào dị ứng gì hoặc có bệnh nền, trước khi cho trẻ ăn hay cho trẻ hoạt động.
 - **Ưu tiên:** Cao
-- **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa. Phạm vi tính từ `classes.homeroom_teacher_id`; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chỉ nhận id, họ tên trẻ và lưu ý, không nhận lịch sử sức khỏe gộp (FR-HEALTH-04) (D45).
+- **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa. Phạm vi tính từ `classes.homeroom_teacher_id`; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chỉ nhận id, họ tên trẻ và lưu ý, không nhận lịch sử sức khỏe gộp (FR-HEALTH-04) (D45). Trẻ không có lưu ý thì lưu ý trả về là `null`.
 
 ---
 
@@ -360,7 +360,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Kế toán lập báo cáo doanh thu.
 - **Kết quả mong đợi:** Một báo cáo doanh thu được tạo ra, đồng thời là nguồn cho thống kê doanh thu trên dashboard của Admin (FR-DASH-04).
 - **Ưu tiên:** Trung bình
-- **Quy định (D39 mục 12):** kỳ báo cáo là **tháng hiện tại**; doanh thu gồm tổng thu trong tháng + số hóa đơn chưa thanh toán.
+- **Quy định (D39 mục 12):** kỳ báo cáo là **tháng hiện tại**; doanh thu gồm tổng thu trong tháng + số hóa đơn chưa thanh toán (mọi hóa đơn còn `unpaid`, không lọc theo tháng).
 - **Phân quyền & phạm vi:** Chỉ Kế toán sinh và xem báo cáo; vai trò khác → 403 (Admin xem số liệu doanh thu qua dashboard, FR-DASH-04).
 
 ### FR-TUITION-04 — Xuất báo cáo (Excel/PDF)
@@ -464,4 +464,4 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Tác nhân:** Admin / Ban giám hiệu
 - **Mô tả:** Admin xem thống kê doanh thu, lấy nguồn từ FR-TUITION-03.
 - **Ưu tiên:** Trung bình
-- **Quy định (D39 mục 12):** tháng hiện tại, tách theo 3 lớp. Không có bộ lọc khoảng ngày tùy chọn.
+- **Quy định (D39 mục 12):** tháng hiện tại; tổng thu trong tháng + số hóa đơn chưa thanh toán, cùng số liệu với báo cáo FR-TUITION-03. Không có bộ lọc khoảng ngày tùy chọn.
