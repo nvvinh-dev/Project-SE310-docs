@@ -190,7 +190,7 @@ endpoint khác không cần (D54).
 | [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | Chờ Đức |
 | [FE][FR-HEALTH-07] Đánh dấu lưu ý sức khỏe trong danh sách lớp của giáo viên | API đã có: `GET /api/homeroom-children` trả `id`, `fullName`, `healthNotes` (`null` khi trẻ không có lưu ý). Trẻ có lưu ý phải **nổi bật** (biểu tượng hoặc màu) ngay trên màn hình điểm danh; bấm vào xem nội dung. Giáo viên chỉ xem, không có nút sửa |
 | [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | Chờ **Đức** (FR-MEDIA-01). Chỉ ảnh, không video (D22). Chọn một hoặc nhiều ảnh, chặn ngay ở FE quá 5 ảnh một lần, ảnh > 5 MB hoặc không phải JPEG/PNG (D39 mục 5). Chỉ đăng cho lớp mình chủ nhiệm |
-| [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | Chờ Đức (lưu ý) và Giang (thông báo). Ô văn bản tối đa 1000 ký tự, có đếm ký tự, cho phép xóa trắng. Thông báo sự cố mở sang lịch sử của trẻ (FR-HEALTH-04) |
+| [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | Chờ Đức (lưu ý). API thông báo đã có: `GET /api/notifications?page=&pageSize=` trả `{ items: [{ id, message, createdAtUtc }], page, pageSize, totalCount }`, mới nhất trước, `pageSize` 1–100 (mặc định 20). Ô văn bản tối đa 1000 ký tự, có đếm ký tự, cho phép xóa trắng. Thông báo sự cố mở sang lịch sử của trẻ (FR-HEALTH-04) |
 
 ### 🔴 Trang — Frontend Kế toán/Văn phòng + Phụ huynh (**14 thẻ**)
 
@@ -209,7 +209,7 @@ endpoint khác không cần (D54).
 | [FE][FR-MEDIA-02] Phụ huynh xem ảnh hoạt động | Chờ **Đức** (FR-MEDIA-02). Ảnh hiển thị bằng URL xin từ API, hạn 60 phút — hết hạn thì xin lại, **không** cache URL (D53) |
 | [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | Chờ **Đức** (sức khỏe, sự cố) và **Giang** (danh sách con để chọn trẻ, `GET /api/children/mine`). Lưu ý sức khỏe hiện ở đầu trang, kèm một dòng nhắc "sai hoặc thiếu thì báo Y tế". Ảnh sự cố hiển thị bằng URL xin từ API, hạn 60 phút |
 | [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | Chờ Giang. Hiện trạng thái chưa thanh toán / đã thanh toán bằng tiếng Việt. **Không** có nút thanh toán — phụ huynh nộp tiền trực tiếp cho nhà trường, Kế toán ghi nhận (D21) |
-| [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | Chờ Đức (người đón) và Giang (thông báo; danh sách con để chọn trẻ, `GET /api/children/mine`). Hai khung: người đón chính (bắt buộc) và người dự phòng (tùy chọn, chỉ mở khi đã có người chính). Mỗi khung đủ họ tên, mối liên hệ, SĐT, CCCD, 1 ảnh khuôn mặt, và **ô xác nhận đồng ý** chưa đánh dấu sẵn, dùng đúng câu chữ ở D24; nút Lưu chỉ bật khi đã đánh dấu. Kiểm tra định dạng và ảnh ≤ 5 MB ngay ở FE. Người chính không có nút xóa |
+| [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | Chờ Đức (người đón). API đã có: danh sách con để chọn trẻ `GET /api/children/mine`; thông báo `GET /api/notifications?page=&pageSize=` trả `{ items: [{ id, message, createdAtUtc }], page, pageSize, totalCount }`, mới nhất trước, `pageSize` 1–100 (mặc định 20). Hai khung: người đón chính (bắt buộc) và người dự phòng (tùy chọn, chỉ mở khi đã có người chính). Mỗi khung đủ họ tên, mối liên hệ, SĐT, CCCD, 1 ảnh khuôn mặt, và **ô xác nhận đồng ý** chưa đánh dấu sẵn, dùng đúng câu chữ ở D24; nút Lưu chỉ bật khi đã đánh dấu. Kiểm tra định dạng và ảnh ≤ 5 MB ngay ở FE. Người chính không có nút xóa |
 
 ### 🟣 Tiên — Tester + Dashboard + Giao diện Admin (**12 thẻ**)
 

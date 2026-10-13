@@ -202,6 +202,9 @@ màn hình điểm danh; trả `id`, `fullName`, `healthNotes`, lưu ý rỗng �
 phụ huynh (`GET /api/children/mine` trong `ChildrenController`, giờ đặt `[Authorize]` ở mức class
 và `Roles` ở từng action; lọc qua `child_guardians` theo `sub`; trả `id`, `fullName`; chưa liên
 kết trẻ nào → danh sách rỗng; các route `{id:guid}` còn lại của Kế toán, phụ huynh gọi → 403),
+xem thông báo của chính mình (FR-NOTI-01, FR-NOTI-02: `GET /api/notifications?page=&pageSize=`
+trong `NotificationsController`, Phụ huynh và Y tế; trả `{ items, page, pageSize, totalCount }`,
+mới nhất trước; khuôn phân trang chung ở `api-conventions.md` §2.1),
 migration bảo mật gộp (cột
 `users.token_version`, bảng `security_events`, CHECK của D51 trên các cột đang có, FK
 `Restrict`), migration người đón, middleware header bảo mật (D55), `INotificationService` dùng

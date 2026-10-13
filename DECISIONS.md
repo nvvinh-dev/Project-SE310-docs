@@ -1018,7 +1018,7 @@ chữ ký nội dung file.
    | Lịch sử đón về | `pickup_method`, `picker_full_name`, `confirmed_by_name`, thời điểm đón; không kèm số CCCD hay số điện thoại |
    | Dashboard Admin (FR-DASH) | Số liệu tổng hợp; không danh sách hay tên trẻ |
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |
-   | Thông báo (FR-NOTI-01, FR-NOTI-02) | `message`, `created_at` của chính người gọi |
+   | Thông báo (FR-NOTI-01, FR-NOTI-02) | `id`, `message`, `created_at` của chính người gọi |
    | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Thông tin nhận diện trẻ và `health_notes`; không kèm phân lớp |
    | Giáo viên xem lưu ý sức khỏe (FR-HEALTH-07) | Id, họ tên và `health_notes` của trẻ lớp mình. Đây cũng là danh sách trẻ của lớp mà màn hình giáo viên dùng để chọn trẻ (ví dụ điểm danh), nên phải có id để gửi `childId` |
    | Hồ sơ trẻ phía Kế toán (FR-STU-01) | Họ tên, ngày sinh, ngày nhập học; không kèm `health_notes` |

@@ -39,6 +39,11 @@ viết dòng đầu tiên.
 | Hành động không CRUD | động từ đặt **cuối** | `POST api/attendances/{id}/check-out` | `POST api/checkOutAttendance` |
 | Lọc / phân trang / sắp xếp | query string | `?classId=..&date=..&page=1` | nhét vào path |
 
+**Phân trang.** Endpoint có phân trang nhận `?page=` (từ 1, mặc định 1) và `?pageSize=` (1–100,
+mặc định do từng endpoint đặt, `api/notifications` là 20); giá trị ngoài miền → 400. `data` trả
+`{ items, page, pageSize, totalCount }`, `totalCount` là tổng số bản ghi để frontend tính số trang.
+Danh sách không ghi là có phân trang thì trả toàn bộ, ví dụ lịch sử điểm danh (FR-ATT-02, FR-ATT-03).
+
 ### 2.2 Bảng route chuẩn cho một tài nguyên
 
 Lấy `invoices` làm ví dụ — áp dụng tương tự cho mọi module:
