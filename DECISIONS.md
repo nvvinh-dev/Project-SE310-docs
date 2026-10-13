@@ -1326,7 +1326,9 @@ lại họ tên tại thời điểm đón:
 | `confirmed_by_name` | Họ tên người đã đăng ký xác nhận qua điện thoại; chỉ có khi `PhoneConfirmed` |
 
 Với `Primary`/`Backup`, backend chép `picker_full_name` từ người đón đã đăng ký,
-không nhận từ client. Với `PhoneConfirmed`, giáo viên nhập họ tên người đến đón,
+không nhận từ client. Với `PhoneConfirmed`, giáo viên nhập họ tên người đến đón
+(bắt buộc, tối đa 100 ký tự như `full_name` của người đón đã đăng ký, đo sau khi
+bỏ khoảng trắng hai đầu),
 còn `confirmed_by_name` backend chép từ người đã xác nhận. Nhờ vậy phụ huynh thay
 người đón bất kỳ lúc nào mà lịch sử ai đã đón trẻ vẫn giữ nguyên.
 

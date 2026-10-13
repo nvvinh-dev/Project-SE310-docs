@@ -268,7 +268,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Điều kiện tiên quyết:** Trẻ đã được điểm danh vào lớp trong ngày (UC-ATT-01); phụ huynh đã đăng ký người đón chính (UC-PICKUP-02).
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Giáo viên (X-403 với vai trò khác).
 - **Phạm vi:** Trẻ thuộc lớp giáo viên chủ nhiệm (BR-SCOPE-02); thông tin người đón chỉ của trẻ đó.
-- **Kiểm tra dữ liệu:** Bản điểm danh thuộc đúng trẻ và đúng ngày; `pickupMethod` thuộc 3 giá trị; người đón hoặc người xác nhận được chọn là người đã đăng ký **cho chính trẻ này** (BR-PICKUP-04); với `PhoneConfirmed` thì họ tên người đến đón bắt buộc; người ghi nhận lấy từ phiên đăng nhập.
+- **Kiểm tra dữ liệu:** Bản điểm danh thuộc đúng trẻ và đúng ngày; `pickupMethod` thuộc 3 giá trị; người đón hoặc người xác nhận được chọn là người đã đăng ký **cho chính trẻ này** (BR-PICKUP-04); với `PhoneConfirmed` thì họ tên người đến đón bắt buộc, ≤ 100 ký tự; người ghi nhận lấy từ phiên đăng nhập.
 - **Luồng chính:**
   1. Một người tới đón trẻ.
   2. Giáo viên mở thông tin người đón của trẻ: người đón chính trước, người dự phòng sau, mỗi người có ảnh khuôn mặt, họ tên, mối liên hệ, số điện thoại, số CCCD (D24). Ảnh mở qua URL ký hạn 60 phút (D53).
@@ -281,7 +281,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   - **E3 — Trẻ không thuộc lớp mình:** X-404.
   - **E4 — Trẻ chưa có bản điểm danh trong ngày:** Không tạo bản ghi đón về.
   - **E5 — Trẻ chưa có người đón chính:** X-409; không có ai để đối chiếu hay gọi xác minh.
-  - **E6 — `PhoneConfirmed` thiếu họ tên người đến đón:** X-400.
+  - **E6 — `PhoneConfirmed` thiếu họ tên người đến đón hoặc họ tên dài quá 100 ký tự:** X-400.
 - **Luồng lạm dụng:**
   - **A1 — Chọn người đón hoặc người xác nhận đã đăng ký của trẻ khác:** Từ chối, không tạo bản ghi (BR-PICKUP-04).
   - **A2 — Ghi đón về lần hai cho cùng bản điểm danh:** Từ chối (BR-PICKUP-06).

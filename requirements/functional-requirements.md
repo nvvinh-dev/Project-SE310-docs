@@ -184,7 +184,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Sau khi xác minh người đến đón (FR-PICKUP-02), giáo viên giao trẻ và ghi nhận một trong ba cách đón: người đón chính, người dự phòng, hoặc người khác đã được xác nhận qua điện thoại.
 - **Kết quả mong đợi:** Một bản ghi đón về được tạo, gắn với bản điểm danh của ngày hôm đó, lưu cách đón và họ tên người thực tế đón trẻ.
 - **Ưu tiên:** Cao
-- **Quy định (D24, D39 mục 11):** `pickup_method` là `Primary`, `Backup` hoặc `PhoneConfirmed`. Với `Primary`/`Backup`, họ tên người đón do backend chép từ người đón đã đăng ký. Với `PhoneConfirmed`, giáo viên nhập họ tên người đến đón và chọn người đã xác nhận (người đón chính hoặc dự phòng); backend chép họ tên người xác nhận. Bản ghi đón lưu họ tên tại thời điểm đón, nên phụ huynh thay người đón sau đó không làm đổi lịch sử.
+- **Quy định (D24, D39 mục 11):** `pickup_method` là `Primary`, `Backup` hoặc `PhoneConfirmed`. Với `Primary`/`Backup`, họ tên người đón do backend chép từ người đón đã đăng ký. Với `PhoneConfirmed`, giáo viên nhập họ tên người đến đón (bắt buộc, ≤ 100 ký tự) và chọn người đã xác nhận (người đón chính hoặc dự phòng); backend chép họ tên người xác nhận. Bản ghi đón lưu họ tên tại thời điểm đón, nên phụ huynh thay người đón sau đó không làm đổi lịch sử.
 - **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** bản ghi đón về cho trẻ thuộc **lớp mình**, trên bản điểm danh trong ngày của chính trẻ đó (D40 mục 2); một lần đón cho mỗi bản điểm danh (BR-PICKUP-06). Người đón hoặc người xác nhận chọn phải là người đã đăng ký **cho đúng trẻ đó** (BR-PICKUP-04). Trẻ chưa có người đón chính → 409. Trẻ có trạng thái điểm danh vắng → 409 (D24). Không ai xác nhận → không tạo bản ghi (D39 mục 11). Người ghi nhận lấy từ phiên đăng nhập (D44).
 
 ### FR-PICKUP-02 — Hỗ trợ người đón đã đăng ký trước
@@ -192,14 +192,14 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Hệ thống phải hỗ trợ giáo viên xác minh người đến đón trẻ bằng thông tin mà phụ huynh đã đăng ký trước.
 - **Điều kiện tiên quyết:** Phụ huynh của trẻ đã đăng ký người đón chính (FR-PICKUP-03).
 - **Luồng chính:**
-  1. Giáo viên mở thông tin người đón của trẻ: người đón chính trước, người dự phòng sau; mỗi người có ảnh khuôn mặt, họ tên, mối liên hệ với trẻ, số điện thoại, số CCCD.
+  1. Giáo viên mở màn hình đón về của lớp: trẻ đã được đón trong ngày hiện là đã đón, không giao lần nữa (BR-PICKUP-06). Với trẻ chưa được đón, giáo viên mở thông tin người đón của trẻ: người đón chính trước, người dự phòng sau; mỗi người có ảnh khuôn mặt, họ tên, mối liên hệ với trẻ, số điện thoại, số CCCD.
   2. Giáo viên so khuôn mặt người đến đón với ảnh đã đăng ký, khi cần thì so số CCCD người đó xuất trình.
   3. Khớp một trong hai người → giao trẻ, ghi nhận theo FR-PICKUP-01.
   4. Không khớp → giáo viên gọi người đón chính; người chính không nghe máy thì gọi người dự phòng. Một trong hai xác nhận → giao trẻ, ghi nhận `PhoneConfirmed`. Không ai xác nhận → không giao trẻ.
 - **Kết quả mong đợi:** Trẻ chỉ được giao cho người đã đăng ký, hoặc người được một trong hai người đã đăng ký xác nhận qua điện thoại.
 - **Ưu tiên:** Cao
 - **Quy định:** Giáo viên **so khuôn mặt bằng mắt**; hệ thống không nhận diện khuôn mặt tự động (D24). Hệ thống không thực hiện hay kiểm tra cuộc gọi; thứ tự ưu tiên do giao diện luôn hiện người đón chính trước (D39 mục 11).
-- **Phân quyền & phạm vi:** Giáo viên chỉ **xem** thông tin người đón của trẻ thuộc lớp mình; trẻ lớp khác → 404 (D40 mục 2). Ảnh khuôn mặt mở qua URL ký hạn 60 phút do backend cấp sau khi kiểm phạm vi (D53). Giáo viên không tạo, sửa, xóa người đón.
+- **Phân quyền & phạm vi:** Giáo viên chỉ **xem** thông tin người đón và các bản ghi đón về của trẻ thuộc lớp mình; trẻ lớp khác → 404 (D40 mục 2). Ảnh khuôn mặt mở qua URL ký hạn 60 phút do backend cấp sau khi kiểm phạm vi (D53). Giáo viên không tạo, sửa, xóa người đón.
 
 ### FR-PICKUP-03 — Phụ huynh quản lý người đón đã đăng ký
 - **Tác nhân:** Phụ huynh
