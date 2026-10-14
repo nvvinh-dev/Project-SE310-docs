@@ -119,7 +119,7 @@ chưa xong của người kia.
 | `feature/menu` | Giang | `[FR-MENU-01, FR-MENU-02]` |
 | `feature/notification` | Giang | `[KT] Dựng INotificationService dùng chung`, `[FR-NOTI-01, FR-NOTI-02]`, `[FR-NOTI-03]` |
 | `feature/attendance` | Đức | `[FR-ATT-01]`, `[FR-ATT-02]`, `[FR-ATT-03]`, `[KT] Migration người đón`, `[FR-PICKUP-01]`, `[FR-PICKUP-02]`, `[FR-PICKUP-03]` |
-| `feature/health` | Đức | `[FR-HEALTH-01]` tới `[FR-HEALTH-07]`, `[FR-INCIDENT-01]`, `[FR-INCIDENT-02]`, `[FR-INCIDENT-03]` |
+| `feature/health` | Đức | `[FR-HEALTH-01]` tới `[FR-HEALTH-07]`, `[KT] API danh sách trẻ cho Y tế chọn`, `[FR-INCIDENT-01]`, `[FR-INCIDENT-02]`, `[FR-INCIDENT-03]` |
 | `feature/media` | Đức | `[KT] Dựng IFileStorageService`, `[FR-MEDIA-01]`, `[FR-MEDIA-02]` |
 | `feature/fe-teacher` | Tiền | `[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế`, `[FE][FR-ATT-01]`, `[FE][FR-ATT-03]`, `[FE][FR-HEALTH-01, FR-INCIDENT-01/02]`, `[FE][FR-PICKUP-01/02]`, `[FE][FR-HEALTH-07]`, `[FE][FR-MEDIA-01]` |
 | `feature/fe-medical` | Tiền | `[FE] Chuyển trang đăng nhập sang React Hook Form`, `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên`, `[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]` |

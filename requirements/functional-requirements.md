@@ -250,7 +250,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Quy tắc nghiệp vụ:** Chức năng liên quan sức khỏe không được mở rộng vượt quá đặc tả nếu chưa được duyệt.
 - **Ưu tiên:** Trung bình
 - **Quy định (D39 mục 9):** lịch sử gộp `incidents`, `growth_measurements`, `quick_health_statuses`.
-- **Phân quyền & phạm vi:** Chỉ Y tế xem **lịch sử gộp toàn trường** này; Admin, Kế toán, Giáo viên → 403 (D40 mục 3). Phụ huynh có đường xem riêng, giới hạn ở con mình (FR-HEALTH-05, FR-INCIDENT-03). Khi chọn trẻ, Y tế nhận thông tin nhận diện trẻ và lưu ý sức khỏe (FR-HEALTH-06), nhưng không nhận thông tin phân lớp hay điểm danh (D40 mục 3, D45).
+- **Phân quyền & phạm vi:** Chỉ Y tế xem **lịch sử gộp toàn trường** này; Admin, Kế toán, Giáo viên → 403 (D40 mục 3). Phụ huynh có đường xem riêng, giới hạn ở con mình (FR-HEALTH-05, FR-INCIDENT-03). Khi chọn trẻ, Y tế nhận thông tin nhận diện trẻ (id, họ tên, ngày sinh) và lưu ý sức khỏe (FR-HEALTH-06), nhưng không nhận thông tin phân lớp hay điểm danh (D40 mục 3, D45).
 
 ### FR-HEALTH-05 — Phụ huynh xem sức khỏe của con
 - **Tác nhân:** Phụ huynh

@@ -126,7 +126,7 @@ endpoint khác không cần (D54).
 | [KT] Middleware header bảo mật | AC-SEC-13, AC-SEC-14 | Hai header `X-Content-Type-Options: nosniff` và `X-Frame-Options: DENY` (D55); giữ `UseHttpsRedirection` (D56). **Không chờ migration** |
 | [Test] Kịch bản người dùng — Admin | AC-USER-01 … AC-USER-08, AC-CLASS-01 … AC-CLASS-04, AC-DASH-01 … AC-DASH-06 | Chờ Tiên (giao diện Admin, dashboard) và Giang (FR-USER, FR-CLASS). Lead chạy thay Tiên vì Tiên làm giao diện Admin, tự kiểm thử thì không khách quan. Gồm: tạo, vô hiệu hóa, đặt lại mật khẩu tài khoản; đổi vai trò; Admin tự vô hiệu hóa hay tự đổi vai trò → **409**; xếp trẻ sai nhóm tuổi bị từ chối; dashboard chỉ có số liệu tổng hợp |
 
-### 🔵 Đức — Backend Giáo viên + Y tế (**21 thẻ**)
+### 🔵 Đức — Backend Giáo viên + Y tế (**22 thẻ**)
 
 | Thẻ | AC liên quan | Ghi chú |
 | :---- | :---- | :---- |
@@ -142,9 +142,10 @@ endpoint khác không cần (D54).
 | [FR-HEALTH-01] Ghi nhận sức khỏe nhanh | AC-HEALTH-01, AC-HEALTH-05, AC-NOTI-04 | `Mood` dùng `HealthMoods.IsValid()`, `TemperatureCelsius` nullable (30–45 °C), `Notes` bắt buộc. DB có CHECK cho cả hai (D51). Lưu xong gọi `INotificationService` (thẻ `[KT]` của Giang) gửi phụ huynh của trẻ, không gửi Y tế (D39 mục 6) |
 | [FR-HEALTH-02] Theo dõi chiều cao | AC-HEALTH-02, AC-HEALTH-07 | Ít nhất 1 trong 2 giá trị cao/nặng. Miền hợp lệ: cao 0–200 cm (D51) |
 | [FR-HEALTH-03] Theo dõi cân nặng | AC-HEALTH-03 | Chung bảng `growth_measurements`. Miền hợp lệ: nặng 0–100 kg (D51) |
-| [FR-HEALTH-04] Xem lịch sử sức khỏe/sự cố | AC-HEALTH-04, AC-INCIDENT-04 | Gộp **cả 3 nguồn** theo thứ tự thời gian: `incidents` + `growth_measurements` + `quick_health_statuses` (D39) |
+| **[KT] API danh sách trẻ cho Y tế chọn** | AC-HEALTH-13 (câu cuối) | **Chặn các màn hình Y tế của Tiền** (`[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]`). Làm thành PR nhỏ riêng **trước FR-HEALTH-04 (hạn 19/10)**; FR-HEALTH-04 và FR-HEALTH-06 dùng lại, không viết lại. Chỉ Y tế, vai trò khác → **403**. Trẻ toàn trường, không lọc theo lớp (D43 mục 2). Trả `id`, `fullName`, `dateOfBirth` (để phân biệt trẻ trùng tên), `healthNotes` (rỗng hoặc chỉ khoảng trắng → `null` như FR-HEALTH-07); **không** kèm lớp, điểm danh hay ngày nhập học (D40 mục 3, D45). Xếp theo họ tên, không phân trang. Không dùng lại `GET /api/children` của Kế toán vì DTO khác (Kế toán không được thấy `health_notes`); route Đức đề xuất trong PR |
+| [FR-HEALTH-04] Xem lịch sử sức khỏe/sự cố | AC-HEALTH-04, AC-INCIDENT-04 | Gộp **cả 3 nguồn** theo thứ tự thời gian: `incidents` + `growth_measurements` + `quick_health_statuses` (D39). Chọn trẻ dùng lại `[KT] API danh sách trẻ cho Y tế chọn` |
 | [FR-HEALTH-05] API phụ huynh xem sức khỏe của con | AC-HEALTH-10, AC-HEALTH-11, AC-HEALTH-12 | Trả `children.health_notes` kèm `quick_health_statuses` + `growth_measurements`, lọc theo `child_guardians`; trẻ khác → **404**; phụ huynh chỉ đọc. Route số đo hiện có (`children/{childId}/growth-measurements`, `growth-measurements/{id}`) chỉ cho Y tế và không lọc phạm vi; dùng chung cho phụ huynh thì phải thêm lọc `child_guardians` theo `sub`, không chỉ thêm `Roles.Parent`. Dùng chung hay làm route riêng gộp cả ba loại dữ liệu thì chốt khi làm thẻ này |
-| [FR-HEALTH-06] API Y tế ghi lưu ý sức khỏe | AC-HEALTH-13, AC-HEALTH-14, AC-HEALTH-15 | Endpoint riêng của Y tế chỉ sửa `health_notes`, ví dụ `PUT /api/children/{id}/health-notes`; cho phép chuỗi rỗng, tối đa 1000 ký tự. Trim rồi mới đo độ dài và lưu; rỗng hoặc chỉ khoảng trắng → lưu `null`. Đây là chỗ chuẩn hóa duy nhất, `HealthService` phía đọc chỉ là chốt chặn. Y tế chọn trẻ ở FR-HEALTH-04 thì trả kèm lưu ý (D39 mục 14, D45). Kiểm cả ca Giáo viên gọi endpoint ghi → **403** (AC-HEALTH-15) |
+| [FR-HEALTH-06] API Y tế ghi lưu ý sức khỏe | AC-HEALTH-13, AC-HEALTH-14, AC-HEALTH-15 | Endpoint riêng của Y tế chỉ sửa `health_notes`, ví dụ `PUT /api/children/{id}/health-notes`; cho phép chuỗi rỗng, tối đa 1000 ký tự. Trim rồi mới đo độ dài và lưu; rỗng hoặc chỉ khoảng trắng → lưu `null`. Đây là chỗ chuẩn hóa duy nhất, `HealthService` phía đọc chỉ là chốt chặn. Y tế chọn trẻ bằng API của `[KT] API danh sách trẻ cho Y tế chọn`, đã kèm lưu ý (D39 mục 14, D45). Kiểm cả ca Giáo viên gọi endpoint ghi → **403** (AC-HEALTH-15) |
 | [FR-HEALTH-07] API giáo viên xem lưu ý sức khỏe trẻ lớp mình | AC-HEALTH-16, AC-HEALTH-17 | Chỉ trả id, họ tên + `health_notes`; id bắt buộc vì đây cũng là danh sách trẻ của lớp cho màn hình điểm danh (D45). Phạm vi từ `classes.homeroom_teacher_id`, lớp khác → **404**. Không trả bản ghi sức khỏe hay sự cố (D45) |
 | [FR-INCIDENT-01] Ghi nhận sự cố | AC-INCIDENT-01, AC-NOTI-03 | Người ghi nhận lấy từ phiên đăng nhập, không từ client (D44). Lưu xong thì gọi `INotificationService` (thẻ `[KT]` của Giang) để gửi phụ huynh của trẻ **và** mọi tài khoản Y tế đang hoạt động (D39 mục 6) |
 | [FR-INCIDENT-02] Đính ảnh sự cố | AC-INCIDENT-02, AC-INCIDENT-03 | ≤ 5 ảnh/lần, ≤ 5 MB/ảnh, JPEG/PNG — validate ở tầng Api trước khi tới Storage (D39). |
@@ -185,12 +186,12 @@ endpoint khác không cần (D54).
 | [FE][FR-ATT-01] Giao diện điểm danh vào lớp | API điểm danh đã có: `POST /api/attendances` gửi `{ childId, status }`, `status` là `Present` / `AbsentExcused` / `AbsentUnexcused` (hiển thị tiếng Việt); ngày và giờ do server đặt. Trẻ đã điểm danh hôm nay → 409, trẻ ngoài lớp mình → 404. Danh sách trẻ của lớp lấy từ `GET /api/homeroom-children` (FR-HEALTH-07, đã có), mỗi trẻ có `id`, `fullName` |
 | [FE][FR-PICKUP-01/02] Giao diện đón về + xác minh người đón | API đã có: `GET /api/homeroom-children/{childId}/pickup-persons` trả người đón chính trước, dự phòng sau, mỗi người `id`, `priority`, `fullName`, `relationship`, `phoneNumber`, `citizenIdNumber`, `facePhotoUrl` (URL ký 60 phút); trẻ chưa có người đón → danh sách rỗng, hiện "chưa đăng ký người đón". `GET /api/pickups?date=yyyy-MM-dd` trả bản ghi đón về trong ngày của các lớp mình (`childId`, `pickupTimeUtc`, `pickupMethod`, `pickerFullName`, `confirmedByName`, ...). `POST /api/pickups` gửi `childId`, `pickupPersonId` (`id` của người đón), `pickupMethod`, `pickerFullName` (chỉ khi `PhoneConfirmed`). Hiện người đón chính trước, dự phòng sau, mỗi người có ảnh khuôn mặt, họ tên, mối liên hệ, SĐT, CCCD. Mỗi người có nút "Giao cho người này", gửi `pickupMethod` theo `priority` của người đó (1 → `Primary`, 2 → `Backup`). Trẻ đã được đón trong ngày (ghép `GET /api/pickups?date=` với `GET /api/attendances?date=` theo `childId`) thì ẩn nút giao trẻ. Hệ thống **không** gọi điện: chỉ hiện số để giáo viên tự gọi bằng điện thoại của mình. Người lạ đến đón và đã được xác nhận qua điện thoại thì giáo viên bấm "Người khác đến đón — đã gọi xác nhận", nhập họ tên người đến đón và chọn ai đã đồng ý (người chính hoặc dự phòng). **Không** còn nút "Phụ huynh trực tiếp đón". Ảnh hết hạn thì gọi lại API người đón để nhận URL mới (D53) |
 | [FE][FR-HEALTH-01, FR-INCIDENT-01/02] Giao diện sức khỏe nhanh + ghi sự cố kèm ảnh | Chờ Đức. Form sức khỏe 3 trường: tâm trạng (dropdown 4 giá trị), nhiệt độ (tùy chọn), ghi chú (bắt buộc, tối đa 1000 ký tự). Chặn upload quá 5 ảnh hoặc ảnh > 5MB ngay ở FE. Ảnh sự cố hiển thị qua URL xin từ API (D53) |
-| [FE][FR-HEALTH-04] Giao diện xem lịch sử sức khỏe/sự cố | Chờ Đức. Hiển thị trộn 3 loại bản ghi theo thời gian, có nhãn phân biệt loại |
+| [FE][FR-HEALTH-04] Giao diện xem lịch sử sức khỏe/sự cố | Chờ Đức (FR-HEALTH-04; danh sách trẻ để chọn: `[KT] API danh sách trẻ cho Y tế chọn`). Hiển thị trộn 3 loại bản ghi theo thời gian, có nhãn phân biệt loại |
 | [FE][FR-ATT-03] Giao diện giáo viên xem lịch sử điểm danh lớp mình | API đã có: `GET /api/attendances?childId=&date=&classId=`. Chọn trẻ hoặc ngày (`yyyy-MM-dd`), thiếu cả hai → 400; `classId` chỉ để lọc khi giáo viên chủ nhiệm nhiều lớp. Trẻ hoặc lớp ngoài phạm vi → 404; ngày không có bản ghi hoặc giáo viên chưa có lớp → danh sách rỗng. Xem theo ngày làm được ngay; chọn theo trẻ lấy danh sách trẻ của lớp từ `GET /api/homeroom-children` (FR-HEALTH-07, đã có), mỗi trẻ có `id`, `fullName`. Chỉ xem, không có nút sửa (BR-ATTENDANCE-04) |
-| [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | API số đo đã có: `POST /api/children/{childId}/growth-measurements` gửi `{ heightCm, weightKg }`, mỗi trường tùy chọn nhưng phải có ít nhất một, lớn hơn 0, cao ≤ 200 cm, nặng ≤ 100 kg, tối đa 2 chữ số thập phân → 201. `GET /api/children/{childId}/growth-measurements` trả toàn bộ số đo, mới nhất trước, mỗi số đo `id`, `childId`, `measuredAtUtc`, `heightCm`, `weightKg` (không đo → `null`); trẻ chưa có số đo → danh sách rỗng. Thời điểm đo do server đặt, form không có ô ngày đo. Hiển thị số kiểu Việt Nam (dấu phẩy thập phân). Danh sách trẻ để Y tế chọn **chưa có API** |
+| [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | API số đo đã có: `POST /api/children/{childId}/growth-measurements` gửi `{ heightCm, weightKg }`, mỗi trường tùy chọn nhưng phải có ít nhất một, lớn hơn 0, cao ≤ 200 cm, nặng ≤ 100 kg, tối đa 2 chữ số thập phân → 201. `GET /api/children/{childId}/growth-measurements` trả toàn bộ số đo, mới nhất trước, mỗi số đo `id`, `childId`, `measuredAtUtc`, `heightCm`, `weightKg` (không đo → `null`); trẻ chưa có số đo → danh sách rỗng. Thời điểm đo do server đặt, form không có ô ngày đo. Hiển thị số kiểu Việt Nam (dấu phẩy thập phân). Danh sách trẻ để Y tế chọn chờ Đức (`[KT] API danh sách trẻ cho Y tế chọn`) |
 | [FE][FR-HEALTH-07] Đánh dấu lưu ý sức khỏe trong danh sách lớp của giáo viên | API đã có: `GET /api/homeroom-children` trả `id`, `fullName`, `healthNotes` (`null` khi trẻ không có lưu ý). Trẻ có lưu ý phải **nổi bật** (biểu tượng hoặc màu) ngay trên màn hình điểm danh; bấm vào xem nội dung. Giáo viên chỉ xem, không có nút sửa |
 | [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | Chờ **Đức** (FR-MEDIA-01). Chỉ ảnh, không video (D22). Chọn một hoặc nhiều ảnh, chặn ngay ở FE quá 5 ảnh một lần, ảnh > 5 MB hoặc không phải JPEG/PNG (D39 mục 5). Chỉ đăng cho lớp mình chủ nhiệm |
-| [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | Chờ Đức (lưu ý). API thông báo đã có: `GET /api/notifications?page=&pageSize=` trả `{ items: [{ id, message, createdAtUtc }], page, pageSize, totalCount }`, mới nhất trước, `pageSize` 1–100 (mặc định 20). Ô văn bản tối đa 1000 ký tự, có đếm ký tự, cho phép xóa trắng. Thông báo sự cố mở sang lịch sử của trẻ (FR-HEALTH-04) |
+| [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | Chờ Đức (lưu ý; danh sách trẻ để chọn: `[KT] API danh sách trẻ cho Y tế chọn`). API thông báo đã có: `GET /api/notifications?page=&pageSize=` trả `{ items: [{ id, message, createdAtUtc }], page, pageSize, totalCount }`, mới nhất trước, `pageSize` 1–100 (mặc định 20). Ô văn bản tối đa 1000 ký tự, có đếm ký tự, cho phép xóa trắng. Thông báo sự cố mở sang lịch sử của trẻ (FR-HEALTH-04) |
 
 ### 🔴 Trang — Frontend Kế toán/Văn phòng + Phụ huynh (**14 thẻ**)
 
@@ -235,12 +236,12 @@ endpoint khác không cần (D54).
 | Người | Số thẻ | Bắt đầu được ngay | Chờ người khác |
 | :---- | ----: | ----: | ----: |
 | Lead ⚫ | 9 | 6 | 3 |
-| Đức 🔵 | 21 | 16 | 5 |
+| Đức 🔵 | 22 | 17 | 5 |
 | Giang 🟢 | 18 | 18 | 0 |
 | Tiền 🟡 | 12 | 3 | 9 |
 | Trang 🔴 | 14 | 2 | 12 |
 | Tiên 🟣 | 12 | 4 | 8 |
-| **Tổng** | **86** | **49** | **37** |
+| **Tổng** | **87** | **50** | **37** |
 
 Lead có 3 thẻ `[Done]`, 2 thẻ chờ `[KT] Migration bảo mật gộp`, 1 thẻ kiểm thử chờ giao diện Admin của Tiên. Đức có 5 thẻ chờ
 Giang: hai thẻ lưu ý sức khỏe chờ cột `children.health_notes`; FR-HEALTH-01, FR-INCIDENT-01 và
@@ -258,13 +259,15 @@ tĩnh với dữ liệu giả rồi nối API sau, đừng để ngồi không.
 (Giang) là thẻ backend tương ứng với các màn hình phụ huynh của Trang — thiếu chúng thì Trang
 bị chặn.
 
-**3. Bảy thẻ kỹ thuật phải làm trước.** `[KT] Migration bảo mật gộp` chặn 2 thẻ khác của Lead;
+**3. Tám thẻ kỹ thuật phải làm trước.** `[KT] Migration bảo mật gộp` chặn 2 thẻ khác của Lead;
 `[KT] Đặt bucket Storage private` chặn `IFileStorageService` của Đức, mà thẻ này lại chặn
 FR-INCIDENT-02, FR-MEDIA-01 và FR-PICKUP-03; `[KT] Thêm cột children.health_notes` của Giang
 chặn FR-HEALTH-06 và FR-HEALTH-07 của Đức; `[KT] Migration người đón` của Đức chặn cả 3 thẻ
 FR-PICKUP; `[KT] Dựng INotificationService dùng chung` của Giang chặn FR-HEALTH-01, FR-INCIDENT-01
 và FR-MEDIA-01 của Đức; `[KT] API danh sách con của phụ huynh` của Giang chặn các màn hình phụ
-huynh cần chọn con của Trang (FR-ATT-02, FR-HEALTH-05/FR-INCIDENT-03, FR-PICKUP-03). Đừng nhảy cóc.
+huynh cần chọn con của Trang (FR-ATT-02, FR-HEALTH-05/FR-INCIDENT-03, FR-PICKUP-03);
+`[KT] API danh sách trẻ cho Y tế chọn` của Đức chặn các màn hình Y tế cần chọn trẻ của Tiền
+(FR-HEALTH-02/03, FR-HEALTH-04, FR-HEALTH-06). Đừng nhảy cóc.
 
 ---
 
