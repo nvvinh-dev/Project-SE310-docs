@@ -164,7 +164,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 
 | Mã FR | Yêu cầu | Mức hành động | Phạm vi / Điều kiện |
 |---|---|---|---|
-| FR-HEALTH-02 | Theo dõi chiều cao | Tạo / Xem | Không có lịch đo cố định (D40 mục 4). Người ghi nhận lấy từ phiên đăng nhập. |
+| FR-HEALTH-02 | Theo dõi chiều cao | Tạo / Xem | Không có lịch đo cố định (D40 mục 4). Người ghi nhận lấy từ phiên đăng nhập, thời điểm đo là giờ server. |
 | FR-HEALTH-03 | Theo dõi cân nặng | Tạo / Xem | Như trên. Mỗi lần đo phải có ít nhất chiều cao hoặc cân nặng. |
 | FR-HEALTH-04 | Xem lịch sử sức khỏe / sự cố | Xem | Gộp `incidents`, `growth_measurements`, `quick_health_statuses` (D39 mục 9). Khi chọn trẻ, kèm lưu ý sức khỏe. |
 | FR-HEALTH-06 | Y tế ghi lưu ý sức khỏe của trẻ | Tạo / Sửa / Xem | Mọi trẻ trong trường. Văn bản tự do ≤ 1000 ký tự, cho phép xóa trắng (D39 mục 14). Chỉ sửa `health_notes`, không sửa trường khác của hồ sơ trẻ. |

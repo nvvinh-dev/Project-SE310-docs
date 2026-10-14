@@ -186,7 +186,11 @@ tắc Admin cuối cùng — D39 mục 7; `ORDER BY id` để hai transaction kh
 deadlock), ghi nhận sức khỏe nhanh (FR-HEALTH-01: `HealthController` dùng chung cho các thẻ
 FR-HEALTH sau nên đặt `[Route("api")]` và route ở từng action; phạm vi lọc theo
 `classes.homeroom_teacher_id` như FR-ATT-01; lưu bản ghi xong mới gọi `NotifyParentsOfChildAsync`,
-tâm trạng trong thông báo viết tiếng Việt), xếp lớp và gán giáo viên chủ nhiệm (FR-CLASS-01:
+tâm trạng trong thông báo viết tiếng Việt), số đo chiều cao, cân nặng (FR-HEALTH-02, FR-HEALTH-03:
+`POST`/`GET /api/children/{childId}/growth-measurements` và `GET /api/growth-measurements/{id}`
+trong `HealthController`, chỉ Y tế; trẻ toàn trường nên chỉ trẻ không tồn tại mới 404; ít nhất một
+giá trị, tối đa 2 chữ số thập phân như cột `numeric(5,2)`; `measured_at` là giờ server; không sinh
+thông báo), xếp lớp và gán giáo viên chủ nhiệm (FR-CLASS-01:
 3 lớp seed bằng `HasData` trong `ClassConfiguration`, id cố định; `ClassesController` đặt
 `[Route("api")]` vì có hai tài nguyên `classes` và `class-placements`; tuổi tính ở hàm thuần
 `ClassAgeRules`; xếp sai nhóm tuổi trả 400 theo AC-CLASS-03, không phải 409; lưu lớp bằng

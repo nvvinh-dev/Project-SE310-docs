@@ -230,8 +230,8 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Y tế ghi nhận số đo chiều cao của trẻ tại các thời điểm.
 - **Kết quả mong đợi:** Mỗi trẻ có một lịch sử số đo chiều cao.
 - **Ưu tiên:** Trung bình
-- **Quy định (D40 mục 4):** không có lịch đo cố định, hệ thống không nhắc hạn.
-- **Phân quyền & phạm vi:** Chỉ Y tế **tạo** số đo. Y tế xem số đo của trẻ toàn trường; phụ huynh xem số đo của con mình (FR-HEALTH-05). Y tế không bị giới hạn theo lớp (D43 mục 2). Mỗi lần đo phải có ít nhất chiều cao hoặc cân nặng. Người ghi nhận lấy từ phiên đăng nhập (D44). Miền giá trị hợp lệ đã chốt ở D51: chiều cao 0–200 cm, cân nặng 0–100 kg; validator chặn, database chặn thêm một lớp bằng CHECK.
+- **Quy định (D40 mục 4):** không có lịch đo cố định, hệ thống không nhắc hạn. Thời điểm đo là giờ server lúc ghi; không nhập bù số đo của ngày trước.
+- **Phân quyền & phạm vi:** Chỉ Y tế **tạo** số đo. Y tế xem số đo của trẻ toàn trường; phụ huynh xem số đo của con mình (FR-HEALTH-05). Y tế không bị giới hạn theo lớp (D43 mục 2). Mỗi lần đo phải có ít nhất chiều cao hoặc cân nặng. Người ghi nhận lấy từ phiên đăng nhập (D44). Miền giá trị hợp lệ đã chốt ở D51: chiều cao 0–200 cm, cân nặng 0–100 kg; validator chặn, database chặn thêm một lớp bằng CHECK. Mỗi giá trị tối đa 2 chữ số thập phân như cột `numeric(5,2)`; quá thì 400, không để database tự làm tròn. Y tế xem toàn bộ số đo của một trẻ, mới nhất trước, không phân trang; trẻ chưa có số đo → danh sách rỗng. Không sửa, không xóa số đo đã tạo.
 
 ### FR-HEALTH-03 — Theo dõi cân nặng
 - **Tác nhân:** Y tế

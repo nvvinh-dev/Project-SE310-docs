@@ -348,7 +348,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Theo dõi chiều cao và cân nặng của trẻ theo thời gian.
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Y tế; trẻ tồn tại.
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Y tế (X-403 với vai trò khác). Phạm vi: trẻ toàn trường (D43 mục 2).
-- **Kiểm tra dữ liệu:** Có ít nhất chiều cao hoặc cân nặng (BR-HEALTH-05); người ghi nhận lấy từ phiên. Miền giá trị hợp lệ: chiều cao 0–200 cm, cân nặng 0–100 kg — validator chặn, database chặn thêm bằng CHECK (D51).
+- **Kiểm tra dữ liệu:** Có ít nhất chiều cao hoặc cân nặng (BR-HEALTH-05); người ghi nhận và thời điểm đo do server đặt (D44 mục 2). Miền giá trị hợp lệ: chiều cao 0–200 cm, cân nặng 0–100 kg — validator chặn, database chặn thêm bằng CHECK (D51); mỗi giá trị tối đa 2 chữ số thập phân.
 - **Luồng chính:**
   1. Y tế đo chiều cao và/hoặc cân nặng của trẻ.
   2. Y tế ghi nhận số đo cho trẻ.

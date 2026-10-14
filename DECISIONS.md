@@ -875,7 +875,8 @@ chính trẻ đó.
 ### 4. Không ràng buộc lịch đo và hạn thanh toán
 
 - **Lịch đo chiều cao/cân nặng:** không có lịch cố định, không nhắc hạn. Y tế đo
-  lúc nào thì ghi lúc đó.
+  lúc nào thì ghi lúc đó: thời điểm đo là giờ server lúc ghi, không nhập bù số đo
+  của ngày trước (D44 mục 2).
 - **Hóa đơn:** không có hạn thanh toán, không có chính sách hoàn tiền.
   `invoices.status` chỉ có hai giá trị `unpaid` / `paid`.
 
@@ -891,12 +892,17 @@ nguyên ở tầng Service. Không có bảng permission, không có permission 
 ```text
 Authenticate (401)
    → Role check (403)
-   → Nạp tài nguyên từ DB + kiểm tra phạm vi (404)
    → Validate input (400)
+   → Nạp tài nguyên từ DB + kiểm tra phạm vi (404)
    → Kiểm tra trạng thái nghiệp vụ (409)
    → Thực thi
    → Trả DTO tối thiểu (D45)
 ```
+
+Validator chỉ kiểm hình dạng dữ liệu, không đọc DB, nên Controller gọi nó trước khi
+gọi Service (khung Controller ở `api-conventions.md`). Kết quả 400 không phụ thuộc
+bản ghi có tồn tại hay thuộc phạm vi hay không, nên không lộ gì: dữ liệu sai gửi cho
+trẻ ngoài phạm vi nhận 400, dữ liệu đúng nhận 404.
 
 Phạm vi luôn tính từ **dữ liệu trong DB theo `sub`**, không từ tham số client gửi:
 client gửi `classId` của lớp khác thì vẫn bị so với lớp thật của giáo viên.
@@ -958,6 +964,7 @@ qua.
 | Danh tính và vai trò người gọi | `sub` trong JWT đã verify + bảng `users` |
 | `recorded_by_teacher_id`, `uploaded_by_teacher_id` | hồ sơ `teachers` của `sub` |
 | `growth_measurements.recorded_by_user_id` | `sub` |
+| `quick_health_statuses.recorded_at`, `growth_measurements.measured_at` | giờ server |
 | Danh sách "con mình" | `child_guardians` theo `sub` |
 | `invoices.status` khi tạo | luôn `unpaid` |
 | `invoices.status` → `paid` | chỉ qua Kế toán ghi nhận thanh toán (D21) |
@@ -1024,6 +1031,7 @@ chữ ký nội dung file.
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |
    | Thông báo (FR-NOTI-01, FR-NOTI-02) | `id`, `message`, `created_at` của chính người gọi |
    | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Thông tin nhận diện trẻ và `health_notes`; không kèm phân lớp |
+   | Số đo tăng trưởng (FR-HEALTH-02, FR-HEALTH-03) | `id`, `child_id`, `measured_at`, `height_cm`, `weight_kg`; không kèm họ tên trẻ, lớp hay người ghi nhận, vì Y tế đã chọn trẻ trước khi ghi hay xem số đo |
    | Giáo viên xem lưu ý sức khỏe (FR-HEALTH-07) | Id, họ tên và `health_notes` của trẻ lớp mình. Đây cũng là danh sách trẻ của lớp mà màn hình giáo viên dùng để chọn trẻ (ví dụ điểm danh), nên phải có id để gửi `childId` |
    | Hồ sơ trẻ phía Kế toán (FR-STU-01) | Họ tên, ngày sinh, ngày nhập học; không kèm `health_notes` |
    | Kế toán chọn tài khoản phụ huynh để liên kết (FR-STU-02) | Id, họ tên, email của tài khoản vai trò Phụ huynh đang hoạt động; không kèm vai trò hay trạng thái tài khoản. Id là mã Kế toán gửi lại khi liên kết hoặc gỡ liên kết |
