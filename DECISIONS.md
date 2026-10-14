@@ -751,7 +751,11 @@ Frontend  ──GET signed URL──►  Supabase Storage (không qua API)
   đó, hoặc phụ huynh có con trong lớp đó.
 - Ảnh sự cố: phạm vi theo `incidents.child_id`.
 - Ảnh khuôn mặt người đón: phạm vi theo `registered_pickup_persons.child_id` — phụ
-  huynh của trẻ đó, hoặc giáo viên chủ nhiệm lớp của trẻ đó.
+  huynh của trẻ đó, hoặc giáo viên chủ nhiệm lớp của trẻ đó. Mỗi trẻ có tối đa 2 ảnh,
+  nên URL ký trả ngay trong danh sách người đón của trẻ (FR-PICKUP-02), không có
+  endpoint xin URL riêng cho từng ảnh; URL hết hạn thì gọi lại API danh sách đó. Vẫn
+  đúng thứ tự của sơ đồ: kiểm phạm vi (bước 3) xong mới ký (bước 4), trẻ ngoài phạm vi
+  không có lời gọi nào tới Storage.
 - URL ký hết hạn thì frontend xin URL mới. Không cache URL ký vào database hay
   `localStorage`.
 
@@ -1014,7 +1018,7 @@ chữ ký nội dung file.
 
    | Chức năng | Chỉ cần |
    | :---- | :---- |
-   | Giáo viên đối chiếu người đón (FR-PICKUP-02) | Họ tên, mối liên hệ, số điện thoại, số CCCD và ảnh khuôn mặt (URL ký) của người đón chính và dự phòng **của trẻ đó** |
+   | Giáo viên đối chiếu người đón (FR-PICKUP-02) | Id, `priority`, họ tên, mối liên hệ, số điện thoại, số CCCD và ảnh khuôn mặt (URL ký) của người đón chính và dự phòng **của trẻ đó**. Id là mã giao diện gửi lại khi ghi nhận đón về (`pickupPersonId`); `priority` (1 chính, 2 dự phòng) để giao diện gửi đúng `pickupMethod` |
    | Lịch sử đón về | `pickup_method`, `picker_full_name`, `confirmed_by_name`, thời điểm đón; không kèm số CCCD hay số điện thoại |
    | Dashboard Admin (FR-DASH) | Số liệu tổng hợp; không danh sách hay tên trẻ |
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |

@@ -199,7 +199,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Trẻ chỉ được giao cho người đã đăng ký, hoặc người được một trong hai người đã đăng ký xác nhận qua điện thoại.
 - **Ưu tiên:** Cao
 - **Quy định:** Giáo viên **so khuôn mặt bằng mắt**; hệ thống không nhận diện khuôn mặt tự động (D24). Hệ thống không thực hiện hay kiểm tra cuộc gọi; thứ tự ưu tiên do giao diện luôn hiện người đón chính trước (D39 mục 11).
-- **Phân quyền & phạm vi:** Giáo viên chỉ **xem** thông tin người đón và các bản ghi đón về của trẻ thuộc lớp mình; trẻ lớp khác → 404 (D40 mục 2). Ảnh khuôn mặt mở qua URL ký hạn 60 phút do backend cấp sau khi kiểm phạm vi (D53). Giáo viên không tạo, sửa, xóa người đón.
+- **Phân quyền & phạm vi:** Giáo viên chỉ **xem** thông tin người đón và các bản ghi đón về của trẻ thuộc lớp mình; trẻ lớp khác → 404 (D40 mục 2). Mỗi người đón kèm thứ tự ưu tiên (1 chính, 2 dự phòng) để giao diện ghi đúng cách đón (D45). Ảnh khuôn mặt mở qua URL ký hạn 60 phút do backend cấp sau khi kiểm phạm vi, trả cùng thông tin người đón (D53). Trẻ lớp mình chưa có người đón → danh sách rỗng, không phải lỗi; ghi đón về cho trẻ đó mới bị 409 (FR-PICKUP-01). Bản ghi đón về xem theo từng ngày, gộp mọi lớp mình chủ nhiệm, không phân trang; giáo viên chưa được gán lớp không thấy bản ghi nào. Giáo viên không tạo, sửa, xóa người đón.
 
 ### FR-PICKUP-03 — Phụ huynh quản lý người đón đã đăng ký
 - **Tác nhân:** Phụ huynh

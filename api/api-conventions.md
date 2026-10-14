@@ -42,7 +42,8 @@ viết dòng đầu tiên.
 **Phân trang.** Endpoint có phân trang nhận `?page=` (từ 1, mặc định 1) và `?pageSize=` (1–100,
 mặc định do từng endpoint đặt, `api/notifications` là 20); giá trị ngoài miền → 400. `data` trả
 `{ items, page, pageSize, totalCount }`, `totalCount` là tổng số bản ghi để frontend tính số trang.
-Danh sách không ghi là có phân trang thì trả toàn bộ, ví dụ lịch sử điểm danh (FR-ATT-02, FR-ATT-03).
+Danh sách không ghi là có phân trang thì trả toàn bộ, ví dụ lịch sử điểm danh (FR-ATT-02, FR-ATT-03),
+bản ghi đón về trong ngày (FR-PICKUP-02).
 
 ### 2.2 Bảng route chuẩn cho một tài nguyên
 

@@ -196,7 +196,12 @@ khoản, backend tự tìm hồ sơ `teachers`; `null` nghĩa là gỡ lớp/b�
 (FR-PICKUP-01: `POST /api/pickups` gửi `childId`, backend tự tìm bản điểm danh hôm nay của trẻ;
 `Primary`/`Backup` chép họ tên người đón đã đăng ký, bỏ qua `pickerFullName` client gửi;
 `pickupPersonId` không thuộc trẻ → 404; chưa điểm danh hôm nay, trẻ vắng, đã đón hoặc cách đón
-không khớp người được chọn → 409), giáo viên xem lưu ý sức khỏe trẻ lớp mình (FR-HEALTH-07:
+không khớp người được chọn → 409), giáo viên xem người đón và bản ghi đón về (FR-PICKUP-02:
+`GET /api/homeroom-children/{childId}/pickup-persons` và `GET /api/pickups?date=` trong
+`PickupController`; người đón trả `id`, `priority`, họ tên, mối liên hệ, SĐT, CCCD và URL ký của
+ảnh ngay trong danh sách, kiểm phạm vi xong mới ký; trẻ lớp mình chưa có người đón → danh sách
+rỗng; đón về trong ngày lọc theo `attendances.attendance_date`, gộp các lớp chủ nhiệm, không
+phân trang, thiếu `date` → 400), giáo viên xem lưu ý sức khỏe trẻ lớp mình (FR-HEALTH-07:
 `GET /api/homeroom-children` và `/{childId}` trong `HealthController`, cũng là danh sách trẻ cho
 màn hình điểm danh; trả `id`, `fullName`, `healthNotes`, lưu ý rỗng → `null`), danh sách con của
 phụ huynh (`GET /api/children/mine` trong `ChildrenController`, giờ đặt `[Authorize]` ở mức class
