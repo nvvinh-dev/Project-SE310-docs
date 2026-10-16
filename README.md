@@ -25,6 +25,7 @@ mới bằng `git -C docs pull`.
 | `database/` | Thiết kế database và sơ đồ ERD |
 | `architecture/` | Kiến trúc 4 lớp, xử lý lỗi, log, ranh giới lưu ảnh và thanh toán |
 | `api/` | Quy ước viết API: route, status code, DTO, phân quyền |
+| `frontend/` | Màn hình (mã `SCR-*`), điều hướng theo vai trò, hành vi từng màn hình |
 | `onboarding/` | Hướng dẫn cài đặt, quy trình làm việc, cấu trúc board Trello |
 | `testing/` | Postman Collection dùng chung |
 

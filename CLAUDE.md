@@ -153,7 +153,7 @@ Authentication để preflight không bị 401. Rate limit chỉ gắn cho login
   Alias `@/*` → `src/*`. `src/types/auth.ts` phản chiếu `ApiResponse<T>` của backend.
 - Quy ước: React Hook Form cho mọi form (D12), TanStack Query cho đọc/ghi (D13); đủ 3 trạng thái
   đang tải / lỗi / rỗng; ảnh xin URL ký qua API và xử lý URL hết hạn (D53). Frontend không bao giờ
-  gọi Supabase trực tiếp (D17). Trang login hiện dùng `useState` vì là khung test tay, chưa theo D12.
+  gọi Supabase trực tiếp (D17).
 - Một font Be Vietnam Pro qua `next/font/google`, icon SVG viết thẳng, không nạp gì từ CDN (D11).
   `app/layout.tsx` và `app/globals.css` là file khung chung, sửa phải được Lead đồng ý.
 
@@ -170,6 +170,9 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
 - `docs/business/business-rules.md` (mã BR-*), `docs/requirements/functional-requirements.md`
   (mã FR-*), `docs/database/database-design.md` (thiết kế bảng).
 - `docs/onboarding/onboarding-guide.md` §8.1 — bảng nào thuộc thành viên nào.
+- `docs/frontend/ui-screens.md` — mã màn hình `SCR-*`, điều hướng theo vai trò, bố cục, API, trạng
+  thái và hành vi từng màn hình. Đọc trước khi làm một màn hình; đổi hành vi màn hình thì sửa file
+  này trước rồi mới sửa code. Thẻ `[FE]` trên Trello chỉ ghi mã SCR và phụ thuộc.
 
 Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth (gồm đăng xuất và thu hồi token: claim
 `tv` so với `users.token_version` ở `ActiveUserMiddleware` — D48), schema ban đầu, hồ sơ trẻ

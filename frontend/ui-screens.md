@@ -1,0 +1,1471 @@
+# Màn hình và Điều hướng — Hệ thống Quản lý Nhà trẻ
+
+## 0. Về tài liệu này
+
+Danh sách màn hình của frontend, mỗi màn hình có một mã `SCR-*`; cách điều hướng theo vai trò; và
+hành vi của từng màn hình: hiển thị gì, gọi API nào, có những trạng thái nào, bấm nút thì làm gì.
+File này gộp ba tài liệu thiết kế frontend thường viết tách riêng: luồng người dùng (§2),
+wireframe dạng chữ (khối **Bố cục** của từng màn hình) và mô tả màn hình (§5–§10).
+
+File này không quyết nghiệp vụ. Quy tắc, phân quyền và giới hạn dữ liệu nằm ở
+`requirements/functional-requirements.md` (FR), `business/business-rules.md` (BR),
+`business/use-cases.md` (UC), `requirements/acceptance-criteria.md` (AC) và `DECISIONS.md` (D);
+file này chỉ ghi chúng hiện ra trên giao diện như thế nào. Khi file này lệch với FR, BR hay D thì
+FR, BR, D đúng, file này phải sửa theo. Muốn đổi hành vi một màn hình thì sửa file này trước, rồi
+mới sửa code.
+
+Hành vi giao diện trước đây ghi trong mô tả các thẻ `[FE]` ở `onboarding/trello-board.md` §4. Nội
+dung đó đã được chuyển vào đây; thẻ chỉ cần ghi mã SCR.
+
+Route, menu và tên màn hình khớp với `frontend/src/app/` trên nhánh `develop` ngày 16/10/2026. Sơ
+đồ viết bằng chữ trong khối `text` để đọc được ngay trên GitHub. Sơ đồ chính thức của dự án dùng
+PlantUML (D32).
+
+---
+
+## 1. Mã màn hình và khuôn mô tả
+
+### 1.1 Mã màn hình
+
+Mã có dạng `SCR-<NHÓM>-<số>`. Nhóm đặt theo route group của Next.js:
+
+| Nhóm | Route group | Tiền tố URL | Vai trò (claim `role`) |
+| :---- | :---- | :---- | :---- |
+| `AUTH` | `(auth)` | — | Chưa đăng nhập |
+| `ADM` | `(admin)` | `/admin` | `Admin` |
+| `TCH` | `(teacher)` | `/teacher` | `Teacher` |
+| `MED` | `(medical)` | `/medical` | `Medical` |
+| `ACC` | `(accountant)` | `/accountant` | `Accountant` |
+| `PAR` | `(parent)` | `/parent` | `Parent` |
+
+Số thứ tự đi theo thứ tự trên menu. Trang gốc `/<vai-trò>` mà là màn hình thật (không chuyển tiếp)
+mang số `01`. Mã đã cấp không đổi; màn hình bị bỏ thì mã của nó không dùng lại.
+
+Route chỉ chuyển tiếp (`/`, `/admin`, `/teacher`, `/medical`) không phải màn hình nên không có mã;
+chúng nằm ở §2.
+
+### 1.2 Khuôn mô tả một màn hình
+
+Mỗi màn hình ở §5–§10 viết theo đúng khuôn sau:
+
+```markdown
+### SCR-XXX-NN — Tên màn hình
+
+- **Route:** `/...` · **Vai trò:** ...
+- **Yêu cầu:** FR-... · UC-... · AC-...
+- **Hiện trạng:** code đã làm, hoặc chỉ có khung `UnderConstruction` · API có đủ, hoặc còn chờ gì
+
+**Bố cục** — wireframe chữ, các vùng đánh số [1], [2]...
+
+**Vùng** — bảng: # | Thành phần | Dữ liệu | API
+
+**Trạng thái** — đang tải, lỗi, rỗng, ngoài phạm vi. Chỉ ghi chỗ khác với §4.2.
+
+**Hành vi** — từng thao tác: kiểm tra phía client, gọi API nào, thành công hay thất bại thì sao,
+chuyển đi đâu.
+
+**Quy tắc liên quan** — BR và D mà giao diện phải thể hiện.
+```
+
+"Chờ" nghĩa là endpoint chưa có trên `develop`. Tên endpoint chờ lấy theo thẻ backend và có thể
+đổi khi backend làm xong. Màn hình đang chờ API thì dựng giao diện với dữ liệu giả trước
+(`onboarding/team-workflow.md` §10).
+
+Wireframe chỉ cho biết các vùng nằm đâu và chứa gì, không quyết màu, cỡ chữ hay khoảng cách. Chữ
+mẫu trong wireframe (họ tên, số tiền, ngày) là ví dụ.
+
+---
+
+## 2. Điều hướng
+
+### 2.1 Vào app, đăng nhập, đăng xuất
+
+```text
+Mở một URL bất kỳ
+        │
+        ▼
+Đang khôi phục phiên (isLoading)? ── có ──▶ hiện vòng quay, chưa chuyển đi đâu
+        │ không
+        ▼
+Có phiên? ── không ──▶ /login (SCR-AUTH-01) ── đăng nhập thành công ──▶ "/"
+        │ có
+        ▼
+"/" chuyển tới /<role viết thường> ──▶ trang đầu của vai trò (bảng 2.2)
+```
+
+- Chỉ trang chủ `src/app/page.tsx` quyết định đi đâu theo vai trò. Đăng nhập xong, và layout gặp
+  người dùng sai vai trò, đều chỉ gọi `router.replace("/")`.
+- Mở `/login` khi đã có phiên → chuyển về `/`.
+- Layout của mỗi vai trò bọc `RoleGuard`. Đang khôi phục phiên → vòng quay. Không có phiên →
+  `/login`. Sai vai trò → `/`, rồi trang chủ đưa về trang đầu của vai trò đúng. Không có trang
+  "Không có quyền" riêng.
+- **Đăng xuất:** nút ở đầu trang (§4.1) gọi `logout()`. Hàm này gọi `POST /api/auth/logout` rồi
+  xóa phiên ở máy; `RoleGuard` thấy mất phiên thì chuyển `/login`. Đăng xuất có hiệu lực trên mọi
+  thiết bị của người đó (D48).
+- **Hết hạn phiên:** timer theo `expiresAtUtc` chỉ xóa phiên ở máy rồi về `/login`, không gọi API
+  đăng xuất (D48).
+- **Bị thu hồi phiên:** bất kỳ API nào trả 401 (bị vô hiệu hóa, bị đổi vai trò, bị đặt lại mật
+  khẩu, đã đăng xuất ở máy khác) thì interceptor của `apiClient` xóa phiên và chuyển `/login`. Dữ
+  liệu đang nhập dở trong form bị mất.
+
+### 2.2 Bản đồ màn hình theo vai trò
+
+| Vai trò | Nhãn hiển thị | Tên cổng | `/<vai-trò>` | Menu, theo thứ tự hiển thị |
+| :---- | :---- | :---- | :---- | :---- |
+| `Admin` | Quản trị viên | Cổng Quản Trị | chuyển tới `/admin/dashboard` | SCR-ADM-01 Tổng quan · SCR-ADM-02 Tài khoản và vai trò · SCR-ADM-03 Lớp và giáo viên chủ nhiệm |
+| `Teacher` | Giáo viên | Cổng Giáo Viên | chuyển tới `/teacher/attendance` | SCR-TCH-01 Điểm danh vào lớp · SCR-TCH-02 Lịch sử điểm danh lớp · SCR-TCH-03 Sức khỏe nhanh và sự cố · SCR-TCH-04 Đón về · SCR-TCH-05 Lưu ý sức khỏe của lớp · SCR-TCH-06 Ảnh hoạt động |
+| `Medical` | Nhân viên Y tế | Cổng Y Tế | chuyển tới `/medical/health` | SCR-MED-01 Chiều cao, cân nặng · SCR-MED-02 Lịch sử sức khỏe và sự cố · SCR-MED-03 Lưu ý sức khỏe · SCR-MED-04 Thông báo sự cố |
+| `Accountant` | Kế toán | Cổng Kế Toán | SCR-ACC-01 Tổng quan | SCR-ACC-02 Quản lý học phí và hóa đơn · SCR-ACC-03 Báo cáo doanh thu · SCR-ACC-04 Hồ sơ trẻ và phụ huynh · SCR-ACC-05 Hồ sơ giáo viên · SCR-ACC-06 Quản lý thực đơn tuần · SCR-ACC-07 Thông báo nghỉ học |
+| `Parent` | Phụ huynh | Cổng Phụ Huynh | SCR-PAR-01 Tổng quan | SCR-PAR-02 Điểm danh của con · SCR-PAR-03 Sức khỏe và sự cố của con · SCR-PAR-04 Đăng ký người đón · SCR-PAR-05 Ảnh hoạt động · SCR-PAR-06 Học phí và hóa đơn · SCR-PAR-07 Thực đơn tuần · SCR-PAR-08 Thông báo |
+
+Menu, nhãn và tên cổng khai báo trong `src/app/(<nhóm>)/layout.tsx`. Nhãn vai trò lấy từ
+`ROLE_VIETNAMESE_LABELS` trong `src/components/DashboardLayout.tsx`.
+
+SCR-ACC-01 và SCR-PAR-01 không có trên menu: rời trang là không quay lại được, trừ khi gõ URL hoặc
+đăng nhập lại (§11 mục 1).
+
+### 2.3 Thứ tự dữ liệu giữa các màn hình
+
+Nhiều màn hình chỉ có dữ liệu khi một vai trò khác đã làm xong bước trước. Bảng dưới ghi bước cần
+có, và màn hình phải hiện gì khi bước đó chưa làm:
+
+| Màn hình | Cần có trước | Chưa có thì hiện |
+| :---- | :---- | :---- |
+| SCR-ACC-05 lập hồ sơ giáo viên | Admin tạo tài khoản Giáo viên (SCR-ADM-02) | Danh sách chọn rỗng, nhắc nhờ Admin tạo tài khoản |
+| SCR-ADM-03 gán giáo viên chủ nhiệm | Kế toán lập hồ sơ giáo viên (SCR-ACC-05) | Message của backend khi gán |
+| SCR-ADM-03 xếp lớp | Kế toán lập hồ sơ trẻ (SCR-ACC-04) | Trẻ chưa có hồ sơ thì không có trong danh sách |
+| Mọi màn hình `TCH` | Admin gán giáo viên làm chủ nhiệm lớp và xếp trẻ vào lớp (SCR-ADM-03) | Rỗng: "Chưa có trẻ nào trong lớp chủ nhiệm của bạn. Nếu bạn chưa được phân công lớp, liên hệ Ban giám hiệu." |
+| Mọi màn hình `PAR` cần chọn con | Kế toán liên kết phụ huynh với trẻ (SCR-ACC-04) | Rỗng: "Tài khoản chưa được liên kết với trẻ nào. Liên hệ văn phòng nhà trường." |
+| SCR-TCH-04 giao trẻ | Trẻ được điểm danh Có mặt hôm nay (SCR-TCH-01); phụ huynh đã đăng ký người đón chính (SCR-PAR-04) | Không có nút giao trẻ, kèm lý do (§7, SCR-TCH-04) |
+| SCR-ACC-02 lập hóa đơn | Đã có biểu phí (cùng màn hình) | Nút lập hóa đơn bị khóa, nhắc tạo biểu phí trước |
+| SCR-PAR-06 thấy "Đã thanh toán" | Kế toán ghi nhận thanh toán (SCR-ACC-02) | Hóa đơn vẫn "Chưa thanh toán" |
+
+Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò khác:
+
+| Ghi ở | Hiện ở |
+| :---- | :---- |
+| SCR-MED-03 lưu ý sức khỏe | SCR-TCH-01 (đánh dấu), SCR-TCH-05, SCR-MED-02, SCR-PAR-03 (đầu trang) |
+| SCR-TCH-03 sức khỏe nhanh | Thông báo ở SCR-PAR-08; SCR-PAR-03; SCR-MED-02 |
+| SCR-TCH-03 sự cố | Thông báo ở SCR-PAR-08 và SCR-MED-04; SCR-PAR-03; SCR-MED-02 |
+| SCR-TCH-06 ảnh hoạt động | Thông báo ở SCR-PAR-08; SCR-PAR-05 |
+| SCR-ACC-02 hóa đơn mới hoặc hóa đơn chưa thanh toán bị sửa | Thông báo ở SCR-PAR-08; SCR-PAR-06 |
+| SCR-ACC-07 thông báo nghỉ học | SCR-PAR-08 |
+| SCR-ACC-02 hóa đơn và thanh toán | SCR-ACC-03, SCR-ADM-01 (doanh thu) |
+
+---
+
+## 3. Bảng tổng hợp
+
+"Khung" là trang chỉ có component `UnderConstruction`.
+
+| Mã | Màn hình | Route | FR | Code | API |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| SCR-AUTH-01 | Đăng nhập | `/login` | FR-AUTH-01, FR-AUTH-02 | Đã làm | Có |
+| SCR-ADM-01 | Tổng quan | `/admin/dashboard` | FR-DASH-01..04 | Khung | Chờ |
+| SCR-ADM-02 | Tài khoản và vai trò | `/admin/users` | FR-USER-01, FR-USER-02 | Đã làm | Có |
+| SCR-ADM-03 | Lớp và giáo viên chủ nhiệm | `/admin/classes` | FR-CLASS-01 | Khung | Có |
+| SCR-TCH-01 | Điểm danh vào lớp | `/teacher/attendance` | FR-ATT-01, FR-HEALTH-07 | Khung | Có |
+| SCR-TCH-02 | Lịch sử điểm danh lớp | `/teacher/attendance-history` | FR-ATT-03 | Khung | Có |
+| SCR-TCH-03 | Sức khỏe nhanh và sự cố | `/teacher/quick-health` | FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 | Khung | Một phần |
+| SCR-TCH-04 | Đón về | `/teacher/pickup` | FR-PICKUP-01, FR-PICKUP-02 | Khung | Một phần |
+| SCR-TCH-05 | Lưu ý sức khỏe của lớp | `/teacher/class-health-notes` | FR-HEALTH-07 | Khung | Có |
+| SCR-TCH-06 | Ảnh hoạt động | `/teacher/class-activities` | FR-MEDIA-01 | Khung | Chờ |
+| SCR-MED-01 | Chiều cao, cân nặng | `/medical/health` | FR-HEALTH-02, FR-HEALTH-03 | Khung | Chờ |
+| SCR-MED-02 | Lịch sử sức khỏe và sự cố | `/medical/history` | FR-HEALTH-04 | Khung | Chờ |
+| SCR-MED-03 | Lưu ý sức khỏe | `/medical/health-notes` | FR-HEALTH-06 | Khung | Chờ |
+| SCR-MED-04 | Thông báo sự cố | `/medical/incidents` | FR-NOTI-02 | Khung | Có |
+| SCR-ACC-01 | Tổng quan | `/accountant` | — | Khung | — |
+| SCR-ACC-02 | Quản lý học phí và hóa đơn | `/accountant/tuition` | FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 | Khung | Một phần |
+| SCR-ACC-03 | Báo cáo doanh thu | `/accountant/revenue` | FR-TUITION-03, FR-TUITION-04 | Khung | Có |
+| SCR-ACC-04 | Hồ sơ trẻ và phụ huynh | `/accountant/students` | FR-STU-01, FR-STU-02 | Khung | Có |
+| SCR-ACC-05 | Hồ sơ giáo viên | `/accountant/teachers` | FR-TEACHER-01 | Khung | Có |
+| SCR-ACC-06 | Quản lý thực đơn tuần | `/accountant/menu` | FR-MENU-01 | Khung | Chờ |
+| SCR-ACC-07 | Thông báo nghỉ học | `/accountant/notifications` | FR-NOTI-03 | Khung | Chờ |
+| SCR-PAR-01 | Tổng quan | `/parent` | — | Khung | — |
+| SCR-PAR-02 | Điểm danh của con | `/parent/attendance` | FR-ATT-02 | Khung | Có |
+| SCR-PAR-03 | Sức khỏe và sự cố của con | `/parent/health` | FR-HEALTH-05, FR-INCIDENT-03 | Khung | Chờ |
+| SCR-PAR-04 | Đăng ký người đón | `/parent/pickup` | FR-PICKUP-03 | Khung | Chờ |
+| SCR-PAR-05 | Ảnh hoạt động | `/parent/activities` | FR-MEDIA-02 | Khung | Chờ |
+| SCR-PAR-06 | Học phí và hóa đơn | `/parent/tuition` | FR-TUITION-05 | Khung | Chờ |
+| SCR-PAR-07 | Thực đơn tuần | `/parent/menu` | FR-MENU-02 | Khung | Chờ |
+| SCR-PAR-08 | Thông báo | `/parent/notifications` | FR-NOTI-01 | Khung | Có |
+
+Đối chiếu ngược: mọi FR trong `user-roles.md` §7 có mặt ở ít nhất một màn hình, trừ FR-AUTH-03 (nút
+Đăng xuất của khung trang, §4.1). Hai màn hình chưa ứng với FR nào là SCR-ACC-01 và SCR-PAR-01.
+
+---
+
+## 4. Quy ước chung cho mọi màn hình
+
+### 4.1 Khung trang
+
+Mọi màn hình trừ SCR-AUTH-01 nằm trong `DashboardLayout`, bọc ngoài bằng `RoleGuard`
+(`src/components/`).
+
+```text
+┌──────────────────┬─────────────────────────────────────────────────────────────┐
+│ [1] Hệ thống     │ [3] ☰  Dashboard / Tên cổng / Tên màn hình   [4] Họ tên  [5] │
+│     Mầm non      │                                                  Vai trò  ⏻  │
+│     Tên cổng     ├─────────────────────────────────────────────────────────────┤
+│     Tên nhóm     │                                                             │
+│ [2] Menu         │ [6] Nội dung màn hình                                       │
+│   ▸ Mục 1        │                                                             │
+│     Mục 2        │                                                             │
+│     ...          │                                                             │
+└──────────────────┴─────────────────────────────────────────────────────────────┘
+```
+
+| # | Thành phần | Dữ liệu |
+| :---- | :---- | :---- |
+| 1 | Thương hiệu, tên cổng, tên nhóm | Bảng 2.2 |
+| 2 | Menu | Mục đang mở được tô màu và có `aria-current="page"`. Từ `lg` trở lên menu cố định bên trái; nhỏ hơn thì ẩn, mở bằng [3] thành ngăn kéo có lớp phủ và nút "Đóng menu" |
+| 3 | Nút "Mở menu" (chỉ dưới `lg`) và đường dẫn (chỉ từ `sm`) | Tên mục menu đang mở; trang không có trên menu thì ghi "Tổng quan" |
+| 4 | Người dùng | `user.fullName` và nhãn vai trò tiếng Việt |
+| 5 | Đăng xuất | Dưới `sm` chỉ còn biểu tượng. Hành vi ở §2.1 |
+| 6 | Nội dung | Màn hình đang mở |
+
+### 4.2 Trạng thái và lỗi
+
+Mỗi vùng có dữ liệu từ API phải có đủ ba trạng thái (NFR-USE-02, AC-NFR-04). Dùng component trong
+`src/components/StateFeedback.tsx` và `src/components/Table.tsx`:
+
+| Trạng thái | Khi nào | Hiển thị | Component |
+| :---- | :---- | :---- | :---- |
+| Đang tải | Lần tải đầu (`isLoading`) | Vòng quay kèm chữ "Đang tải ..."; bảng thì có hàng chờ | `LoadingSpinner`, `TableLoading` |
+| Lỗi | `isError` | `message` lấy qua `toApiError`, kèm nút "Thử lại" | `ErrorAlert` (`onRetry`), `TableError` |
+| Rỗng | API trả danh sách rỗng | Một câu nói rõ vì sao rỗng, kèm bước tiếp theo nếu có | `EmptyState`, `TableEmpty` |
+
+Đã có dữ liệu mà lần tải lại bị lỗi thì giữ dữ liệu cũ và hiện cảnh báo phía trên, không xóa trắng
+bảng (khuôn của SCR-ADM-02).
+
+Lỗi đọc bằng `toApiError(err)`, hiển thị `message` tiếng Việt của backend, không viết `if/else`
+theo từng mã. Mỗi mã có cách hiển thị riêng:
+
+| Mã | Giao diện làm gì |
+| :---- | :---- |
+| 400 | Có `errors` thì liệt kê từng dòng (trong form: một khung phía trên các ô, như `ApiErrorAlert` của SCR-ADM-02); không có thì hiện một thông báo |
+| 401 | Interceptor tự xử lý (§2.1); màn hình không làm gì thêm |
+| 403 | Hiện thông báo, không đăng xuất. Bình thường không gặp, vì menu chỉ có màn hình của vai trò mình |
+| 404 | Bản ghi không tồn tại hoặc ngoài phạm vi (không phải con mình, không thuộc lớp mình). Hiện message của backend và tải lại danh sách; không ghi "không có quyền" |
+| 409 | Vi phạm nghiệp vụ, thường do người khác vừa đổi dữ liệu. Hiện message rồi tải lại dữ liệu liên quan |
+| 429 | Chỉ gặp ở SCR-AUTH-01 |
+| 500 | Message chung của backend |
+
+Thao tác ghi thành công thì hiện một dải thông báo `role="status"` phía trên nội dung, tự ẩn sau 6
+giây và có nút đóng (khuôn của SCR-ADM-02).
+
+### 4.3 Form
+
+- Mọi form dùng React Hook Form (D12); đọc và ghi qua TanStack Query (D13), sau mỗi lần ghi thì làm
+  mới query liên quan.
+- Kiểm tra phía client lặp lại đúng giới hạn và đúng câu thông báo của validator backend (mẫu:
+  `src/app/(admin)/admin/users/_lib/user-rules.ts`). Lỗi hiện ngay dưới ô. Backend vẫn là nơi quyết
+  định (AC-NFR-01).
+- Họ tên, email, mô tả đo độ dài sau khi bỏ khoảng trắng hai đầu, khớp với backend. Mật khẩu không
+  bỏ khoảng trắng.
+- Ô chọn giá trị liệt kê (vai trò, tâm trạng, hình thức thanh toán) bắt đầu rỗng, không chọn sẵn.
+- Đang gửi thì khóa nút gửi. Chỉ đóng hộp thoại hay xóa form khi gửi thành công.
+- Thao tác không hoàn tác được thì luôn đi qua `ConfirmDialog`, nêu rõ đối tượng và hậu quả: ghi
+  nhận thanh toán, phát thông báo nghỉ học, gỡ liên kết phụ huynh, vô hiệu hóa tài khoản, đổi vai
+  trò, đặt lại mật khẩu, xóa người đón dự phòng.
+
+### 4.4 Hiển thị dữ liệu
+
+**Giá trị liệt kê** lưu bằng tiếng Anh, hiển thị bằng tiếng Việt. Mỗi bảng nhãn khai báo một chỗ
+trong frontend; hiện mới có bảng nhãn vai trò.
+
+| Loại | Giá trị → nhãn | Nguồn |
+| :---- | :---- | :---- |
+| Vai trò | `Admin` → Quản trị viên · `Teacher` → Giáo viên · `Accountant` → Kế toán · `Medical` → Nhân viên Y tế · `Parent` → Phụ huynh | `ROLE_VIETNAMESE_LABELS` |
+| Trạng thái tài khoản | `isActive = true` → Đang hoạt động · `false` → Đã vô hiệu hóa | SCR-ADM-02 |
+| Điểm danh | `Present` → Có mặt · `AbsentExcused` → Vắng có phép · `AbsentUnexcused` → Vắng không phép | D23 |
+| Tâm trạng | `Happy` → Vui vẻ · `Normal` → Bình thường · `Tired` → Mệt · `Fussy` → Quấy khóc | D39 mục 1 |
+| Cách đón | `Primary` → Người đón chính · `Backup` → Người dự phòng · `PhoneConfirmed` → Người khác, đã gọi xác nhận | File này |
+| Hóa đơn | `unpaid` → Chưa thanh toán · `paid` → Đã thanh toán | `InvoiceStatuses` |
+| Hình thức thanh toán | `Cash` → Tiền mặt · `BankTransfer` → Chuyển khoản | D21 |
+
+**Ngày giờ.** Trường kết thúc bằng `Utc` (`checkInTimeUtc`, `createdAtUtc`, `issuedAtUtc`...) đổi
+sang giờ Việt Nam (`Asia/Ho_Chi_Minh`) khi hiển thị, dạng `dd/MM/yyyy HH:mm`. Trường chỉ có ngày
+(`attendanceDate`, `dateOfBirth`, `enrollmentDate`) về dạng `yyyy-MM-dd`, hiển thị `dd/MM/yyyy` và
+không đổi múi giờ. Tham số `date` gửi lên dạng `yyyy-MM-dd`. "Hôm nay" tính theo giờ Việt Nam,
+không theo giờ của máy đang dùng.
+
+**Tiền.** `amount`, `totalCollected` hiển thị theo định dạng `vi-VN`, đơn vị đồng, ví dụ
+`1.500.000 ₫`.
+
+**Văn bản người dùng nhập** (ghi chú, mô tả, lưu ý, thông báo) hiển thị dạng văn bản thuần, giữ
+xuống dòng, không render HTML. `message` của thông báo do backend soạn sẵn; frontend hiển thị
+nguyên văn, không ghép chuỗi (D25).
+
+**Ảnh.** Luôn hiển thị bằng URL ký do API cấp, hạn 60 phút; không lưu URL lâu dài. Ảnh tải lỗi
+(thường do URL hết hạn) thì gọi lại API để lấy URL mới (D53). Khi tải ảnh lên, chặn ngay phía
+client: quá 5 ảnh một lần, ảnh lớn hơn 5 MB, ảnh không phải JPEG/PNG (D39 mục 5); backend vẫn kiểm
+lại. Chỉ ảnh, không video (D22).
+
+**Dữ liệu nhạy cảm.** Số CCCD và số điện thoại của người đón không ghi ra `console`, không đưa vào
+URL (NFR-SEC-04).
+
+### 4.5 Responsive
+
+- Dùng được trên điện thoại và desktop (NFR-USE-01, AC-NFR-03). Breakpoint là mặc định của
+  Tailwind (`sm` 640px, `lg` 1024px, `xl` 1280px).
+- Bảng nhiều cột thì trên màn hình hẹp đổi thành danh sách thẻ (khuôn SCR-ADM-02: bảng từ `xl`,
+  thẻ dưới `xl`).
+- Ba màn hình giáo viên dùng hằng ngày (SCR-TCH-01, SCR-TCH-03, SCR-TCH-04) thiết kế cho điện thoại
+  trước: mỗi trẻ một dòng, thao tác chính một lần bấm, nút đủ lớn để bấm bằng ngón tay
+  (NFR-USE-04).
+
+---
+
+## 5. Đăng nhập
+
+### SCR-AUTH-01 — Đăng nhập
+
+- **Route:** `/login` · **Vai trò:** chưa đăng nhập
+- **Yêu cầu:** FR-AUTH-01, FR-AUTH-02 · UC-AUTH-01 · AC-AUTH-01, AC-AUTH-03, AC-AUTH-04
+- **Hiện trạng:** đã làm, dùng React Hook Form · API có: `POST /api/auth/login` (gọi qua
+  `login()` của `AuthContext`)
+
+**Bố cục**
+
+```text
+┌────────────────────────────────────┐
+│ Đăng nhập                          │
+│ Hệ thống Quản lý Nhà trẻ ...       │
+│ [1] (khung lỗi)                    │
+│ [2] Email     [                  ] │
+│ [3] Mật khẩu  [                  ] │
+│ [4] (          Đăng nhập         ) │
+└────────────────────────────────────┘
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Lỗi từ server | Danh sách `errors`, hoặc một `message` | — |
+| 2 | Email | Bỏ khoảng trắng hai đầu; bắt buộc; ≤ 254 ký tự; đúng định dạng | — |
+| 3 | Mật khẩu | Bắt buộc; không bỏ khoảng trắng | — |
+| 4 | Nút Đăng nhập | "Đang đăng nhập..." khi đang gửi; "Thử lại sau (Ns)" khi bị giới hạn tần suất | `POST /api/auth/login` |
+
+**Trạng thái**
+
+- Đang khôi phục phiên, hoặc đã có phiên: chỉ hiện vòng quay, rồi chuyển về `/`.
+- Đang gửi: khóa hai ô và nút.
+
+**Hành vi**
+
+1. Kiểm tra khi rời ô: "Vui lòng nhập email", "Email không đúng định dạng", "Email không được
+   vượt quá 254 ký tự", "Vui lòng nhập mật khẩu".
+2. Đăng nhập thành công → `router.replace("/")`; trang chủ chuyển tới trang đầu của vai trò.
+3. Sai email hoặc mật khẩu (401) → một thông báo chung "Email hoặc mật khẩu không đúng.", không
+   cho biết sai ô nào (AC-AUTH-03). Chữ đã gõ giữ nguyên, trang không tải lại.
+4. 400 có `errors` → liệt kê từng dòng.
+5. 429 → hiện message của backend, khóa form, nút đếm ngược 60 giây (D54, AC-AUTH-04).
+6. Không có đăng ký tài khoản và không có "quên mật khẩu": Admin tạo tài khoản và đặt lại mật khẩu
+   (FR-AUTH-01).
+
+**Quy tắc liên quan** — BR-AUTH-05; D20, D54.
+
+---
+
+## 6. Admin
+
+### SCR-ADM-01 — Tổng quan
+
+- **Route:** `/admin/dashboard` (`/admin` chuyển tiếp tới đây) · **Vai trò:** Admin
+- **Yêu cầu:** FR-DASH-01..04 · UC-DASH-01 · AC-DASH-01..06
+- **Hiện trạng:** khung · API chờ: các thẻ FR-DASH, làm cả backend lẫn giao diện trên nhánh
+  `feature/dashboard`
+
+**Bố cục**
+
+```text
+[1] Số trẻ          [2] Điểm danh tháng 10/2026      [3] Doanh thu tháng 10/2026
+    120 trẻ             Có mặt 92% toàn trường           Đã thu 45.000.000 ₫
+    Mầm 40              Mầm 90% · Chồi 93%               7 hóa đơn chưa thanh toán
+    Chồi 42             Lá 94%                           (tất cả các kỳ)
+    Lá 38
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Số trẻ (FR-DASH-02) | Tổng số trẻ, tách theo 3 lớp | Chờ |
+| 2 | Điểm danh (FR-DASH-03) | Tỷ lệ có mặt trong tháng hiện tại, toàn trường và theo lớp; chỉ đếm `Present` (D23) | Chờ |
+| 3 | Doanh thu (FR-DASH-04) | Cùng số liệu với SCR-ACC-03, lấy qua `ITuitionService.GetRevenueReportAsync()` | Chờ |
+
+**Trạng thái** — chưa có dữ liệu thì hiện số 0 và tỷ lệ "—", không dùng `EmptyState`.
+
+**Hành vi**
+
+- Chỉ xem. Không có bộ lọc khoảng ngày, không có nút xuất file (xuất file chỉ có ở SCR-ACC-03).
+- Kỳ hiển thị bằng `year`/`month`; không dùng `periodEndUtc` làm "đến ngày", vì đó là 00:00 ngày 01
+  của tháng sau.
+- Không có danh sách trẻ hay bản ghi chi tiết, không có liên kết đi vào từng trẻ (AC-DASH-06).
+
+**Quy tắc liên quan** — D39 mục 12, D40 mục 3, D45.
+
+### SCR-ADM-02 — Tài khoản và vai trò
+
+- **Route:** `/admin/users` · **Vai trò:** Admin
+- **Yêu cầu:** FR-USER-01, FR-USER-02 · UC-USER-01, UC-USER-02 · AC-USER-01..08, AC-AUTH-07
+- **Hiện trạng:** đã làm · API có: `GET /api/users`, `POST /api/users`, `PUT /api/users/{id}`,
+  `POST /api/users/{id}/change-role`, `POST /api/users/{id}/reset-password`,
+  `POST /api/users/{id}/deactivate`, `POST /api/users/{id}/activate`
+
+Đây là màn hình hoàn chỉnh nhất hiện có, chia thành `page.tsx` → `_components/` →
+`_lib/users-api.ts` (hook TanStack Query) → `src/types/user.ts`.
+
+**Bố cục**
+
+```text
+Tài khoản và vai trò                                         [1] ( + Thêm tài khoản )
+[2] ✓ Đã đổi vai trò của Trần Thị B.                                              ✕
+[3] [ Tìm theo họ tên hoặc email        ] [ Tất cả vai trò ▾ ] [ Tất cả trạng thái ▾ ]
+[4] Họ tên                  | Vai trò       | Trạng thái     | Thao tác
+    Nguyễn Văn A (bạn)      | Quản trị viên | Đang hoạt động | Sửa · Đặt lại mật khẩu
+    Trần Thị B              | Giáo viên     | Đang hoạt động | Sửa · Đổi vai trò · Đặt lại mật khẩu · Vô hiệu hóa
+    Lê Văn C                | Phụ huynh     | Đã vô hiệu hóa | Sửa · Đổi vai trò · Đặt lại mật khẩu · Mở lại
+[5] ‹ 1 2 3 ›
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Thêm tài khoản | Mở hộp thoại tạo | `POST /api/users` |
+| 2 | Thông báo thành công | Câu mô tả thao tác vừa xong | — |
+| 3 | Bộ lọc | Tìm theo họ tên/email, không phân biệt hoa thường và dấu ("nguyen" ra "Nguyễn"); lọc theo vai trò, theo trạng thái. Lọc ở client; đổi bộ lọc thì về trang 1 | — |
+| 4 | Danh sách | `id`, `fullName`, `email`, `role`, `isActive`; tài khoản mới tạo ở đầu. Từ `xl` là bảng, email thành cột riêng từ `2xl`; dưới `xl` là thẻ. Không bao giờ có mật khẩu (D45) | `GET /api/users` |
+| 5 | Phân trang | 10 tài khoản một trang, phân trang ở client | — |
+
+**Trạng thái**
+
+- Rỗng khi không lọc: "Bấm “Thêm tài khoản” để tạo tài khoản đầu tiên."
+- Rỗng do bộ lọc: "Không có tài khoản nào khớp với bộ lọc đang chọn.", kèm nút "Xóa bộ lọc".
+- Lỗi khi tải lại mà đã có danh sách: cảnh báo "Không tải lại được danh sách", vẫn giữ danh sách
+  cũ.
+
+**Hành vi**
+
+1. **Thêm tài khoản:** Họ tên (bắt buộc, ≤ 100 ký tự), Email đăng nhập (bắt buộc, đúng định dạng,
+   ≤ 254 ký tự), Mật khẩu và Nhập lại mật khẩu (8–128 ký tự, phải trùng nhau), Vai trò (bắt buộc; ô
+   bắt đầu rỗng vì không có vai trò mặc định — D43 mục 5). Email đã có → 409.
+2. **Sửa:** chỉ Họ tên và Email (D39 mục 7) → `PUT /api/users/{id}`.
+3. **Đổi vai trò**, hai bước: chọn vai trò mới (vai trò đang có ghi "(hiện tại)") → hộp thoại xác
+   nhận → gửi. Người bị đổi vai trò bị đăng xuất khỏi mọi thiết bị (D48).
+4. **Đặt lại mật khẩu**, hai bước: nhập và nhập lại mật khẩu mới → hộp thoại xác nhận → gửi. Người
+   đó bị đăng xuất khỏi mọi thiết bị (D48).
+5. **Vô hiệu hóa / Mở lại:** hộp thoại xác nhận → gửi. Không xóa tài khoản (D39 mục 7).
+6. Trên chính tài khoản đang đăng nhập: không có nút Đổi vai trò và Vô hiệu hóa. Backend vẫn chặn
+   (409). Thao tác làm hệ thống không còn Admin đang hoạt động → 409, hiện message.
+7. Sau mọi thao tác ghi, kể cả khi lỗi, tải lại danh sách: 404 hay 409 lúc này thường do một Admin
+   khác vừa đổi chính tài khoản đó.
+
+**Quy tắc liên quan** — BR-USER-*; D20, D39 mục 7, D40 mục 1, D43 mục 5, D45, D48.
+
+### SCR-ADM-03 — Lớp và giáo viên chủ nhiệm
+
+- **Route:** `/admin/classes` · **Vai trò:** Admin
+- **Yêu cầu:** FR-CLASS-01 · UC-CLASS-01 · AC-CLASS-01..04
+- **Hiện trạng:** khung · API có: `GET /api/classes`, `PUT /api/classes/{id}/homeroom-teacher`,
+  `GET /api/class-placements`, `PUT /api/class-placements/{childId}`; danh sách giáo viên để chọn
+  lấy từ `GET /api/users`
+
+**Bố cục**
+
+```text
+[1] Lớp
+    Mầm · 36–48 tháng · GVCN: Nguyễn Văn A          ( Đổi GVCN ) ( Bỏ GVCN )
+    Chồi · 48–60 tháng · GVCN: chưa có              ( Gán GVCN )
+    Lá  · 60–72 tháng · GVCN: Trần Thị B            ( Đổi GVCN ) ( Bỏ GVCN )
+[2] Xếp lớp   [ Tìm theo họ tên ] [ Tất cả | Chưa xếp lớp | Mầm | Chồi | Lá ▾ ]
+    Họ tên         | Ngày sinh  | Lớp hiện tại | Thao tác
+    Nguyễn Văn D   | 12/03/2022 | Chưa xếp     | ( Xếp lớp ▾ )
+    Lê Thị E       | 01/01/2021 | Chồi         | ( Chuyển lớp ▾ ) ( Gỡ lớp )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Ba lớp cố định | `name`, `minAgeMonths`–`maxAgeMonths`, `homeroomTeacher.fullName` hoặc "Chưa có". Không có nút tạo hay xóa lớp (D39 mục 3) | `GET /api/classes` |
+| 2 | Danh sách trẻ | Chỉ `fullName`, `dateOfBirth`, `className` (D45, AC-CLASS-04). Tìm và lọc ở client | `GET /api/class-placements` |
+
+**Hành vi**
+
+1. **Gán hoặc đổi GVCN:** chọn một tài khoản vai trò Giáo viên đang hoạt động (lọc từ
+   `GET /api/users`) → `PUT /api/classes/{id}/homeroom-teacher` gửi `{ teacherUserId }`. Tài khoản
+   chưa có hồ sơ giáo viên (chưa qua SCR-ACC-05), không phải Giáo viên, đã bị vô hiệu hóa, hoặc đã
+   là GVCN của chính lớp đó → hiện message của backend.
+2. **Bỏ GVCN:** hộp thoại xác nhận → gửi `{ teacherUserId: null }`. Trường này bắt buộc có mặt
+   trong body (`[JsonRequired]`); `null` nghĩa là bỏ.
+3. **Xếp hoặc chuyển lớp:** chọn lớp → `PUT /api/class-placements/{childId}` gửi `{ classId }`.
+   Sai nhóm tuổi → 400, hiện nguyên message của backend (AC-CLASS-03). Ngày sinh của trẻ vừa bị Kế
+   toán sửa → 409, tải lại danh sách.
+4. **Gỡ lớp:** hộp thoại xác nhận → gửi `{ classId: null }`.
+5. Hộp thoại xác nhận nói rõ hậu quả: gán hay bỏ GVCN quyết định giáo viên đó thấy những trẻ nào;
+   xếp, chuyển hay gỡ lớp làm trẻ hiện hoặc mất ngay ở màn hình của giáo viên (AUTH-RULE-06).
+
+**Quy tắc liên quan** — BR-CLASS-03; D39 mục 3, D45.
+
+---
+
+## 7. Giáo viên
+
+Mọi màn hình giáo viên lấy trẻ của lớp từ `GET /api/homeroom-children` (`id`, `fullName`,
+`healthNotes`). Backend đã lọc theo lớp giáo viên chủ nhiệm, nên giao diện không gửi id lớp. Một
+giáo viên có thể chủ nhiệm nhiều lớp; khi đó danh sách gộp trẻ của mọi lớp đó. Danh sách rỗng →
+câu ở §2.3.
+
+### SCR-TCH-01 — Điểm danh vào lớp
+
+- **Route:** `/teacher/attendance` (`/teacher` chuyển tiếp tới đây) · **Vai trò:** Giáo viên
+- **Yêu cầu:** FR-ATT-01, FR-HEALTH-07 · UC-ATT-01, UC-HEALTH-06 · AC-ATT-01, AC-ATT-02,
+  AC-ATT-05, AC-ATT-06, AC-ATT-07, AC-ATT-10, AC-HEALTH-16
+- **Hiện trạng:** khung · API có: `GET /api/homeroom-children`,
+  `GET /api/attendances?date=<hôm nay>`, `POST /api/attendances`
+
+**Bố cục**
+
+```text
+Điểm danh vào lớp — Thứ Sáu, 16/10/2026                   [1] Đã điểm danh 12/20
+[2] ⚠ Nguyễn Văn A                ( Có mặt ) ( Vắng có phép ) ( Vắng không phép )
+      Trần Thị B                  ✓ Có mặt · 07:42
+      Lê Văn C                    Vắng có phép · 07:55
+    ⚠ Phạm Thị D                  ( Có mặt ) ( Vắng có phép ) ( Vắng không phép )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Ngày và tiến độ | Ngày hôm nay theo giờ Việt Nam; số trẻ đã điểm danh trên tổng số trẻ | — |
+| 2 | Danh sách trẻ | Họ tên. Trẻ có `healthNotes` khác `null` được đánh dấu nổi bật (biểu tượng ⚠ hoặc màu); bấm vào thì mở nội dung lưu ý, chỉ đọc. Trẻ đã có bản ghi hôm nay hiện trạng thái và giờ ghi nhận | `GET /api/homeroom-children`, `GET /api/attendances?date=` |
+
+**Hành vi**
+
+1. Mỗi trẻ chưa điểm danh có ba nút trạng thái. Bấm một nút → `POST /api/attendances` gửi
+   `{ childId, status }`. Không gửi ngày giờ: server tự đặt (D23, AC-ATT-10).
+2. Thành công → dòng của trẻ chuyển sang đã điểm danh, ba nút biến mất.
+3. 409 (trẻ đã được điểm danh, ví dụ ở máy khác) → hiện message, tải lại điểm danh hôm nay. 404
+   (trẻ vừa bị chuyển khỏi lớp) → hiện message, tải lại danh sách lớp.
+4. Không có nút sửa hay xóa: bản ghi điểm danh không sửa được sau khi tạo (BR-ATTENDANCE-04).
+   Không có trạng thái "Đi muộn" (D23).
+
+**Quy tắc liên quan** — BR-ATTENDANCE-04; D23, D40 mục 2.
+
+### SCR-TCH-02 — Lịch sử điểm danh lớp
+
+- **Route:** `/teacher/attendance-history` · **Vai trò:** Giáo viên
+- **Yêu cầu:** FR-ATT-03 · UC-ATT-03 · AC-ATT-08, AC-ATT-09
+- **Hiện trạng:** khung · API có: `GET /api/attendances?childId=&date=&classId=`,
+  `GET /api/homeroom-children`
+
+**Bố cục**
+
+```text
+[1] Xem theo:  (•) Ngày [ 16/10/2026 ]     ( ) Trẻ [ Chọn trẻ ▾ ]
+[2] Ngày        | Trẻ           | Trạng thái     | Giờ ghi nhận
+    16/10/2026  | Nguyễn Văn A  | Có mặt         | 07:42
+    16/10/2026  | Trần Thị B    | Vắng có phép   | 07:55
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn cách xem | Một ngày (mặc định hôm nay) hoặc một trẻ trong lớp | `GET /api/homeroom-children` |
+| 2 | Kết quả | `attendanceDate`, `childFullName`, `status`, `checkInTimeUtc` | `GET /api/attendances` |
+
+**Trạng thái** — rỗng: "Không có bản ghi điểm danh nào cho lựa chọn này."
+
+**Hành vi**
+
+1. Luôn gửi đúng một trong hai tham số `date` hoặc `childId`; thiếu cả hai thì backend trả 400.
+2. Không có ô chọn lớp và không gửi `classId`, vì chưa có API trả danh sách lớp của giáo viên.
+3. Trẻ ngoài lớp (ví dụ vừa bị chuyển lớp) → 404, hiện message.
+4. Chỉ xem, không sửa, không xóa (BR-ATTENDANCE-04).
+
+**Quy tắc liên quan** — BR-ATTENDANCE-04; D40 mục 2.
+
+### SCR-TCH-03 — Sức khỏe nhanh và sự cố
+
+- **Route:** `/teacher/quick-health` · **Vai trò:** Giáo viên
+- **Yêu cầu:** FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 · UC-HEALTH-01, UC-INCIDENT-01 ·
+  AC-HEALTH-01, AC-HEALTH-05, AC-HEALTH-06, AC-INCIDENT-01, AC-INCIDENT-02, AC-INCIDENT-03,
+  AC-INCIDENT-05, AC-INCIDENT-06, AC-NOTI-04
+- **Hiện trạng:** khung · API sức khỏe nhanh có: `POST /api/quick-health-statuses`; API sự cố và
+  ảnh sự cố chờ (thẻ FR-INCIDENT-01, FR-INCIDENT-02)
+
+**Bố cục**
+
+```text
+[1] ( Sức khỏe nhanh ) ( Ghi sự cố )
+[2] Trẻ [ Chọn trẻ trong lớp ▾ ]   ⚠ Có lưu ý sức khỏe — xem
+──── thẻ Sức khỏe nhanh ────
+[3] Tâm trạng [ Chọn ▾ ]    Nhiệt độ [      ] °C (không bắt buộc)
+    Ghi chú   [                                        ]  0/1000
+                                                           ( Lưu )
+──── thẻ Ghi sự cố ────
+[4] Thời điểm xảy ra [ 16/10/2026 10:15 ]
+    Mô tả [                                            ]
+    Ảnh (không bắt buộc) [ Chọn ảnh ]  tối đa 5 ảnh, mỗi ảnh ≤ 5 MB, JPEG/PNG
+    Sơ cứu, gọi cấp cứu và gọi phụ huynh làm theo quy trình của trường trước khi ghi.
+                                                           ( Lưu sự cố )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Hai thẻ | Sức khỏe nhanh, Ghi sự cố | — |
+| 2 | Chọn trẻ | Trẻ của lớp; nhắc lưu ý sức khỏe như SCR-TCH-01 | `GET /api/homeroom-children` |
+| 3 | Form sức khỏe nhanh | Tâm trạng: 4 giá trị (nhãn ở §4.4), không chọn sẵn. Nhiệt độ: không bắt buộc, 30–45 °C, tối đa 1 chữ số thập phân. Ghi chú: bắt buộc, ≤ 1000 ký tự, có đếm ký tự | `POST /api/quick-health-statuses` |
+| 4 | Form sự cố | Thời điểm xảy ra, mô tả, ảnh. Giới hạn của thời điểm và mô tả chốt khi có API | Chờ |
+
+**Hành vi**
+
+1. **Lưu sức khỏe nhanh** → gửi `{ childId, mood, temperatureCelsius, notes }`; không nhập nhiệt độ
+   thì gửi `null`. Thành công → xóa form, giữ trẻ đang chọn, báo đã lưu. Phụ huynh của trẻ nhận
+   thông báo; Y tế không nhận (AC-NOTI-04).
+2. **Lưu sự cố** → API chờ. Phụ huynh của trẻ và mọi tài khoản Y tế đang hoạt động nhận thông báo.
+   Một sự việc ảnh hưởng nhiều trẻ thì ghi mỗi trẻ một sự cố (D39 mục 15).
+3. **Ảnh sự cố** không bắt buộc (AC-INCIDENT-03). Kiểm tra phía client theo §4.4; vi phạm thì
+   không gửi và báo lỗi ngay ở ô ảnh. Backend từ chối thì không lưu file nào (AC-INCIDENT-06).
+4. Không sửa, không xóa sau khi lưu. Màn hình không có danh sách bản ghi cũ: giáo viên không xem
+   lịch sử sức khỏe gộp (FR-HEALTH-04 chỉ dành cho Y tế).
+
+**Quy tắc liên quan** — BR-HEALTH-*, BR-INCIDENT-*; D39 mục 1, 5, 6, 15; D22, D53.
+
+### SCR-TCH-04 — Đón về
+
+- **Route:** `/teacher/pickup` · **Vai trò:** Giáo viên
+- **Yêu cầu:** FR-PICKUP-01, FR-PICKUP-02 · UC-PICKUP-01 · AC-PICKUP-01, AC-PICKUP-02,
+  AC-PICKUP-04, AC-PICKUP-05, AC-PICKUP-06, AC-PICKUP-09, AC-PICKUP-14, AC-PICKUP-16
+- **Hiện trạng:** khung · API có: `POST /api/pickups`, `GET /api/homeroom-children`,
+  `GET /api/attendances?date=`; chờ: thông tin người đón của một trẻ (thẻ FR-PICKUP-02) và
+  `GET /api/pickups?date=`
+
+**Bố cục**
+
+```text
+Đón về — 16/10/2026                                  [1] Đã đón 8/18 trẻ có mặt
+[2] Nguyễn Văn A   Có mặt           ( Xác minh người đón › )
+    Trần Thị B     Đã đón 16:35 · Nguyễn Thị C · Người đón chính
+    Lê Văn D       Vắng có phép     — không giao trẻ
+    Phạm Văn E     Chưa điểm danh   — không giao trẻ
+──── Khi mở "Xác minh người đón" của Nguyễn Văn A ────
+[3] Người đón chính                         [4] Người dự phòng
+    [ ảnh khuôn mặt ]                           [ ảnh khuôn mặt ]
+    Nguyễn Thị C · Mẹ                           Nguyễn Văn F · Bác
+    SĐT 0901234567                              SĐT 0912345678
+    CCCD 079123456789                           CCCD 079987654321
+    ( Giao cho người này )                      ( Giao cho người này )
+[5] ( Người khác đến đón — đã gọi xác nhận )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Ngày và tiến độ | Hôm nay; số trẻ đã đón trên số trẻ có mặt | — |
+| 2 | Danh sách trẻ hôm nay | Ghép danh sách lớp với điểm danh hôm nay và lượt đón hôm nay theo `childId`. Trẻ đã đón hiện giờ đón (`pickupTimeUtc`), `pickerFullName`, cách đón | `GET /api/homeroom-children`, `GET /api/attendances?date=`, `GET /api/pickups?date=` (chờ) |
+| 3, 4 | Người đón chính, người dự phòng | Ảnh khuôn mặt (URL ký 60 phút), họ tên, mối liên hệ, số điện thoại, số CCCD, `priority` | Chờ (FR-PICKUP-02) |
+| 5 | Người khác đến đón | Mở form xác nhận qua điện thoại | `POST /api/pickups` |
+
+**Hành vi**
+
+1. Chỉ trẻ Có mặt và chưa được đón mới có nút "Xác minh người đón". Trẻ đã đón không giao lần nữa
+   (BR-PICKUP-06). Trẻ vắng hoặc chưa điểm danh không có nút (backend trả 409 nếu bị gọi thẳng —
+   AC-PICKUP-16).
+2. Khung xác minh luôn hiện người đón chính trước, người dự phòng sau; giao diện là nơi bảo đảm thứ
+   tự ưu tiên (D39 mục 11). Giáo viên so mặt người đến đón với ảnh bằng mắt; hệ thống không nhận
+   diện khuôn mặt (D24).
+3. **Khớp một người** → "Giao cho người này" → `POST /api/pickups` gửi
+   `{ childId, pickupMethod, pickupPersonId }`, trong đó `pickupMethod` là `Primary` hoặc `Backup`
+   theo `priority` của người đó. Không gửi `pickerFullName`: backend chép họ tên từ người đã đăng
+   ký.
+4. **Không khớp ai** → giáo viên tự gọi người đón chính bằng điện thoại của mình; người chính không
+   nghe máy thì gọi người dự phòng. Hệ thống không gọi điện, chỉ hiện số (D24).
+   - Một trong hai người xác nhận → bấm [5], nhập họ tên người đến đón (bắt buộc, ≤ 100 ký tự), chọn
+     ai đã đồng ý (người chính hoặc người dự phòng) → gửi `{ childId, pickupMethod:
+     "PhoneConfirmed", pickupPersonId: <người đã xác nhận>, pickerFullName }`.
+   - Không ai xác nhận → không giao trẻ, không tạo bản ghi (D39 mục 11).
+5. Không có nút "Phụ huynh trực tiếp đón". Phụ huynh muốn tự đón thì đăng ký chính mình làm người
+   đón ở SCR-PAR-04.
+6. Trẻ chưa có người đón chính → khung xác minh ghi "Phụ huynh chưa đăng ký người đón chính", không
+   có nút giao trẻ (backend trả 409 — AC-PICKUP-14).
+7. Ghi thành công → dòng của trẻ chuyển sang đã đón. 409 (đã được đón ở máy khác, trẻ vắng, cách
+   đón không khớp người được chọn) → hiện message, tải lại. 404 (người đón không thuộc trẻ này) →
+   hiện message.
+8. Ảnh tải lỗi thì xin URL mới (D53). Số CCCD và số điện thoại không ghi ra `console`.
+
+**Quy tắc liên quan** — BR-PICKUP-04..07; D24, D39 mục 11, D53.
+
+### SCR-TCH-05 — Lưu ý sức khỏe của lớp
+
+- **Route:** `/teacher/class-health-notes` · **Vai trò:** Giáo viên
+- **Yêu cầu:** FR-HEALTH-07 · UC-HEALTH-06 · AC-HEALTH-16, AC-HEALTH-17
+- **Hiện trạng:** khung · API có: `GET /api/homeroom-children`,
+  `GET /api/homeroom-children/{childId}`
+
+**Bố cục**
+
+```text
+[1] ⚠ Nguyễn Văn A
+      Dị ứng hải sản và sữa bò.
+      Không dùng thuốc có ibuprofen.
+    ⚠ Phạm Thị D
+      Hen suyễn, mang theo bình xịt.
+      Trần Thị B — Không có lưu ý
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Danh sách trẻ và lưu ý | `fullName`, `healthNotes`; trẻ có lưu ý được đánh dấu nổi bật; `null` → "Không có lưu ý" | `GET /api/homeroom-children` |
+
+**Hành vi**
+
+- Chỉ xem, không sửa; Y tế sửa ở SCR-MED-03. Lưu ý hiển thị dạng văn bản thuần, giữ xuống dòng.
+- Cùng dữ liệu với phần đánh dấu ở SCR-TCH-01. Màn hình này để giáo viên đọc trước giờ ăn hay giờ
+  hoạt động (FR-HEALTH-07).
+
+**Quy tắc liên quan** — BR-HEALTH-*; D39 mục 14, D45.
+
+### SCR-TCH-06 — Ảnh hoạt động
+
+- **Route:** `/teacher/class-activities` · **Vai trò:** Giáo viên
+- **Yêu cầu:** FR-MEDIA-01 · UC-MEDIA-01 · AC-MEDIA-01, AC-MEDIA-03, AC-MEDIA-05
+- **Hiện trạng:** khung · API chờ (thẻ FR-MEDIA-01)
+
+**Bố cục**
+
+```text
+Chia sẻ ảnh hoạt động cho lớp chủ nhiệm
+[1] ( Chọn ảnh )   tối đa 5 ảnh một lần, mỗi ảnh ≤ 5 MB, JPEG/PNG
+[2] [ảnh ✕] [ảnh ✕] [ảnh ✕]
+                                                           ( Chia sẻ )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn ảnh | `accept="image/jpeg,image/png"`, chọn được nhiều ảnh | — |
+| 2 | Xem trước | Ảnh đã chọn, bỏ được từng ảnh | — |
+
+**Hành vi**
+
+1. Kiểm tra phía client theo §4.4 trước khi bật nút Chia sẻ.
+2. Chia sẻ → API chờ. Không có ô chọn lớp: backend lấy lớp từ tài khoản đang đăng nhập (D44).
+   Thành công → xóa ảnh đã chọn, báo đã chia sẻ; phụ huynh của các trẻ trong lớp nhận thông báo.
+3. Không có thư viện ảnh đã chia sẻ: giáo viên chỉ có quyền Tạo (`user-roles.md` §7).
+
+**Quy tắc liên quan** — BR-MEDIA-*; D22, D39 mục 5, 6.
+
+---
+
+## 8. Y tế
+
+Y tế xem trẻ toàn trường, không bị giới hạn theo lớp (D43 mục 2), nhưng không thấy lớp hay điểm
+danh của trẻ (D40 mục 3, D45). SCR-MED-01, SCR-MED-02 và SCR-MED-03 cùng cần một ô chọn trẻ toàn
+trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của thẻ FR-HEALTH-04, hiện còn chờ
+(§11 mục 5).
+
+### SCR-MED-01 — Chiều cao, cân nặng
+
+- **Route:** `/medical/health` (`/medical` chuyển tiếp tới đây) · **Vai trò:** Y tế
+- **Yêu cầu:** FR-HEALTH-02, FR-HEALTH-03 · UC-HEALTH-02 · AC-HEALTH-02, AC-HEALTH-03,
+  AC-HEALTH-07, AC-HEALTH-09
+- **Hiện trạng:** khung · API chờ (thẻ FR-HEALTH-02, FR-HEALTH-03)
+
+**Bố cục**
+
+```text
+[1] Trẻ [ Tìm theo họ tên ▾ ]
+[2] Số đo mới   Chiều cao [      ] cm    Cân nặng [      ] kg     ( Lưu )
+[3] Lịch sử số đo
+    Thời điểm đo      | Chiều cao | Cân nặng
+    16/10/2026 09:10  | 102,5 cm  | 16,2 kg
+    15/09/2026 09:05  | —         | 15,8 kg
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn trẻ | Toàn trường | Chờ |
+| 2 | Form số đo | Chiều cao 0–200 cm, cân nặng 0–100 kg (D51); phải có ít nhất một trong hai | Chờ |
+| 3 | Lịch sử số đo của trẻ | Thời điểm đo, chiều cao, cân nặng; mới nhất trước | Chờ |
+
+**Hành vi**
+
+1. Cả hai ô trống → báo lỗi ngay ở client, không gửi (AC-HEALTH-07).
+2. Lưu thành công → thêm vào lịch sử, xóa form. Người ghi nhận do server lấy từ phiên
+   (AC-HEALTH-09). Thời điểm đo do server đặt hay Y tế nhập: chốt khi có API (§11 mục 6).
+3. Không có lịch đo, không nhắc hạn (D40 mục 4). Số đo không sinh thông báo. Không sửa, không xóa.
+
+**Quy tắc liên quan** — BR-HEALTH-02, BR-HEALTH-03, BR-HEALTH-05; D40 mục 4, D51.
+
+### SCR-MED-02 — Lịch sử sức khỏe và sự cố
+
+- **Route:** `/medical/history` · **Vai trò:** Y tế
+- **Yêu cầu:** FR-HEALTH-04 · UC-HEALTH-03 · AC-HEALTH-04, AC-HEALTH-08, AC-INCIDENT-04
+- **Hiện trạng:** khung · API chờ (thẻ FR-HEALTH-04)
+
+**Bố cục**
+
+```text
+[1] Trẻ [ Tìm theo họ tên ▾ ]
+[2] Lưu ý sức khỏe: Dị ứng hải sản và sữa bò.                ( Sửa lưu ý › )
+[3] Dòng thời gian (mới nhất trước)
+    [Sự cố]          16/10/2026 10:15  Ngã ở sân chơi, trầy đầu gối...   [ảnh][ảnh]
+    [Sức khỏe nhanh] 16/10/2026 08:00  Mệt · 37,8 °C · Ho nhẹ buổi sáng
+    [Số đo]          01/10/2026 09:00  102,5 cm · 16,2 kg
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn trẻ | Toàn trường | Chờ |
+| 2 | Lưu ý sức khỏe | Lưu ý của trẻ, hoặc "Không có lưu ý"; nút sang SCR-MED-03 | Chờ |
+| 3 | Dòng thời gian | Gộp sự cố, sức khỏe nhanh và số đo, thời gian giảm dần, mỗi mục có nhãn loại. Ảnh sự cố qua URL ký | Chờ |
+
+**Hành vi**
+
+- Chỉ xem.
+- Không có thông tin lớp hay điểm danh của trẻ (D40 mục 3).
+- Ảnh tải lỗi thì xin URL mới (D53).
+
+**Quy tắc liên quan** — D39 mục 9, D40 mục 3, D45, D53.
+
+### SCR-MED-03 — Lưu ý sức khỏe
+
+- **Route:** `/medical/health-notes` · **Vai trò:** Y tế
+- **Yêu cầu:** FR-HEALTH-06 · UC-HEALTH-05 · AC-HEALTH-13, AC-HEALTH-14, AC-HEALTH-15
+- **Hiện trạng:** khung · API chờ (thẻ FR-HEALTH-06, ví dụ `PUT /api/children/{id}/health-notes`)
+
+**Bố cục**
+
+```text
+[1] Trẻ [ Tìm theo họ tên ▾ ]
+[2] Lưu ý sức khỏe — dị ứng (thức ăn, thuốc), bệnh nền, điều cần chú ý khi chăm sóc
+    [                                                            ]
+    [                                                            ]   245/1000
+                                                                   ( Lưu )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn trẻ | Toàn trường | Chờ |
+| 2 | Ô lưu ý | Văn bản tự do, ≤ 1000 ký tự sau khi bỏ khoảng trắng hai đầu, có đếm ký tự; được để trống | Chờ |
+
+**Hành vi**
+
+1. Lưu → gửi nội dung lưu ý. Để trống nghĩa là trẻ không còn lưu ý; backend lưu `null`, và các màn
+   hình khác hiện "Không có lưu ý".
+2. Lưu thành công → lưu ý hiện ngay cho giáo viên chủ nhiệm (SCR-TCH-01, SCR-TCH-05) và phụ huynh
+   (SCR-PAR-03).
+3. Không có danh mục dị nguyên; hệ thống không đối chiếu lưu ý với thực đơn (D39 mục 14).
+
+**Quy tắc liên quan** — BR-HEALTH-*; D39 mục 14.
+
+### SCR-MED-04 — Thông báo sự cố
+
+- **Route:** `/medical/incidents` · **Vai trò:** Y tế
+- **Yêu cầu:** FR-NOTI-02 · UC-NOTI-01 · AC-NOTI-03, AC-NOTI-04, AC-NOTI-05
+- **Hiện trạng:** khung · API có: `GET /api/notifications?page=&pageSize=`
+
+**Bố cục**
+
+```text
+[1] 16/10/2026 10:20  <message do backend soạn: họ tên trẻ, thời điểm xảy ra sự cố>
+    15/10/2026 14:02  <message>
+    ...
+[2] ‹ 1 2 3 ›                                       ( Mở lịch sử sức khỏe › )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Danh sách thông báo | `message` nguyên văn, `createdAtUtc`; mới nhất trước | `GET /api/notifications` |
+| 2 | Phân trang | `page`, `pageSize` (mặc định 20, tối đa 100), `totalCount` | như trên |
+
+**Trạng thái** — rỗng: "Chưa có thông báo sự cố nào."
+
+**Hành vi**
+
+- Không có đã đọc hay chưa đọc, không xóa thông báo (D25).
+- Thông báo chỉ có `id`, `message`, `createdAtUtc`, không có id trẻ hay id sự cố. Vì vậy chưa mở
+  thẳng được lịch sử của đúng trẻ; nút "Mở lịch sử sức khỏe" chỉ sang SCR-MED-02 để Y tế tự chọn
+  trẻ (§11 mục 2).
+- Thông báo không thay thế việc gọi điện báo Y tế khi khẩn cấp (D39 mục 15).
+
+**Quy tắc liên quan** — D25, D39 mục 6, 15; D40 mục 3.
+
+---
+
+## 9. Kế toán
+
+### SCR-ACC-01 — Tổng quan
+
+- **Route:** `/accountant` · **Vai trò:** Kế toán
+- **Yêu cầu:** chưa có FR
+- **Hiện trạng:** khung · API: —
+
+**Bố cục** — chưa chốt.
+
+**Vùng** — chưa chốt.
+
+**Hành vi** — chưa chốt (§11 mục 1). Nếu làm trang tóm tắt thì chỉ dùng dữ liệu Kế toán được xem
+và API đã có (ví dụ số liệu tháng từ `GET /api/revenue-reports/current`), không đưa điểm danh hay
+sức khỏe vào (AUTH-RULE-07).
+
+### SCR-ACC-02 — Quản lý học phí và hóa đơn
+
+- **Route:** `/accountant/tuition` · **Vai trò:** Kế toán
+- **Yêu cầu:** FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 · UC-TUITION-01, UC-TUITION-02,
+  UC-TUITION-05 · AC-TUITION-01, AC-TUITION-02, AC-TUITION-06, AC-TUITION-08..16
+- **Hiện trạng:** khung · API có: `GET`, `POST`, `PUT /api/tuition-fees`;
+  `GET /api/invoices?childId=&status=`, `GET /api/invoices/{id}`, `POST /api/invoices`,
+  `PUT /api/invoices/{id}`; chọn trẻ qua `GET /api/children`. Ghi nhận thanh toán chờ (thẻ
+  FR-TUITION-06)
+
+**Bố cục**
+
+```text
+[1] Biểu phí chung: Học phí tháng · 1.500.000 ₫                            ( Sửa biểu phí )
+[2] Hóa đơn   [ Tất cả trẻ ▾ ] [ Tất cả | Chưa thanh toán | Đã thanh toán ▾ ]  ( + Lập hóa đơn )
+[3] Ngày lập   | Trẻ          | Mô tả                  | Số tiền     | Trạng thái      | Thao tác
+    01/10/2026 | Nguyễn Văn A | Học phí tháng 10/2026  | 1.500.000 ₫ | Chưa thanh toán | Sửa · Ghi nhận đã thu
+    01/09/2026 | Nguyễn Văn A | Học phí tháng 9/2026   | 1.500.000 ₫ | Đã thanh toán   | —
+──── Hộp thoại "Ghi nhận đã thu", bước 1 ────
+[4] Hình thức  (•) Tiền mặt  ( ) Chuyển khoản      Mã giao dịch [            ]
+──── Bước 2 ────
+[5] Xác nhận ghi nhận: Nguyễn Văn A · Học phí tháng 10/2026 · 1.500.000 ₫ · Tiền mặt
+    Ghi nhận không sửa và không hủy được.                   ( Quay lại ) ( Ghi nhận )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Biểu phí | Một mức chung toàn trường: `description`, `amount`. Chưa có → nút "Tạo biểu phí"; đã có → chỉ có "Sửa" | `GET`, `POST`, `PUT /api/tuition-fees` |
+| 2 | Bộ lọc | Trẻ, trạng thái; gửi lên server dưới dạng `childId`, `status` | — |
+| 3 | Danh sách hóa đơn | `issuedAtUtc`, `childFullName`, `description`, `amount`, `status` | `GET /api/invoices` |
+| 4, 5 | Ghi nhận đã thu | Hình thức, mã giao dịch; bước xác nhận lại | Chờ |
+
+**Hành vi**
+
+1. **Biểu phí:** mô tả bắt buộc, ≤ 500 ký tự; số tiền > 0, tối đa 10 chữ số phần nguyên và 2 chữ
+   số phần thập phân. Tạo thêm khi đã có → 409. Hộp thoại sửa ghi rõ: sửa biểu phí không làm đổi
+   hóa đơn đã lập.
+2. **Lập hóa đơn:** chọn trẻ; số tiền và mô tả điền sẵn từ biểu phí, Kế toán sửa mô tả để ghi kỳ
+   thu (ví dụ "Học phí tháng 10/2026"). Mô tả bắt buộc, ≤ 1000 ký tự; số tiền như biểu phí. Không
+   có ô trạng thái: hóa đơn mới luôn "Chưa thanh toán" (BR-TUITION-09). Chưa có biểu phí → nút lập
+   hóa đơn bị khóa, kèm nhắc tạo biểu phí trước (backend trả 409). Lưu xong → phụ huynh của trẻ
+   nhận thông báo.
+3. **Sửa hóa đơn:** chỉ hóa đơn "Chưa thanh toán"; hóa đơn "Đã thanh toán" không có nút sửa
+   (BR-TUITION-12). Hóa đơn được ghi nhận thanh toán đúng lúc đang sửa → 409, tải lại. Đổi sang trẻ
+   khác thì phụ huynh của trẻ cũ nhận thông báo không cần thanh toán; hộp thoại sửa ghi rõ điều
+   này.
+4. **Ghi nhận đã thu** (chỉ hóa đơn "Chưa thanh toán"), hai bước:
+   1. Chọn Tiền mặt hoặc Chuyển khoản. Chuyển khoản thì nhập mã giao dịch (bắt buộc, ≤ 100 ký tự);
+      tiền mặt thì không có ô này.
+   2. Hộp thoại xác nhận lại trẻ, mô tả, số tiền hóa đơn, hình thức và mã giao dịch, kèm câu "Ghi
+      nhận không sửa và không hủy được."
+
+   Gửi lên API (chờ). Không gửi số tiền: server lấy số tiền của hóa đơn, thu đủ, không thu một
+   phần. Bấm hai lần hoặc ghi nhận ở hai máy → lần sau trả 409 (AC-TUITION-11), tải lại. Thành công
+   → hóa đơn chuyển "Đã thanh toán" và mất hai nút.
+5. Không xóa biểu phí, không xóa hóa đơn (D40 mục 1).
+
+**Quy tắc liên quan** — BR-TUITION-09, BR-TUITION-11, BR-TUITION-12; D21, D39 mục 4, 6; D44 mục 4.
+
+### SCR-ACC-03 — Báo cáo doanh thu
+
+- **Route:** `/accountant/revenue` · **Vai trò:** Kế toán
+- **Yêu cầu:** FR-TUITION-03, FR-TUITION-04 · UC-TUITION-03 · AC-TUITION-03, AC-TUITION-04
+- **Hiện trạng:** khung · API có: `GET /api/revenue-reports/current`. Xuất Excel/PDF cần thư viện
+  mới, phải hỏi Lead trước (D35)
+
+**Bố cục**
+
+```text
+Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Excel ) ( Xuất PDF )
+[1] Tổng thu trong tháng          [2] Hóa đơn chưa thanh toán
+    45.000.000 ₫                      7 hóa đơn (tất cả các kỳ)
+[3] Lập lúc 16/10/2026 14:05
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Tổng thu | `totalCollected` của tháng hiện tại theo giờ Việt Nam | `GET /api/revenue-reports/current` |
+| 2 | Hóa đơn chưa thanh toán | `unpaidInvoiceCount`, đếm mọi hóa đơn còn chưa thanh toán, không lọc theo tháng; nhãn phải nói rõ "tất cả các kỳ" | như trên |
+| 3 | Thời điểm lập | `generatedAtUtc` | như trên |
+
+**Hành vi**
+
+1. Tiêu đề kỳ lấy từ `month`/`year`. Không dùng `periodEndUtc` làm "đến ngày", vì đó là 00:00 ngày
+   01 của tháng sau.
+2. Không có bộ lọc khoảng ngày; kỳ luôn là tháng hiện tại (D39 mục 12).
+3. "Làm mới" gọi lại API.
+4. Xuất Excel/PDF tạo file từ đúng dữ liệu đang hiển thị, không gọi thêm API. Chỉ màn hình này có
+   nút xuất (D39 mục 8).
+
+**Quy tắc liên quan** — D35, D39 mục 8, 12.
+
+### SCR-ACC-04 — Hồ sơ trẻ và phụ huynh
+
+- **Route:** `/accountant/students` · **Vai trò:** Kế toán
+- **Yêu cầu:** FR-STU-01, FR-STU-02 · UC-STU-01, UC-STU-02 · AC-STU-01..06
+- **Hiện trạng:** khung · API có: `GET /api/children`, `GET /api/children/{id}`,
+  `POST /api/children`, `PUT /api/children/{id}`, `GET /api/parent-accounts?search=`,
+  `GET /api/children/{childId}/guardians`, `POST /api/children/{childId}/guardians`,
+  `DELETE /api/children/{childId}/guardians/{guardianUserId}`
+
+**Bố cục**
+
+```text
+[1] [ Tìm theo họ tên ]                                         ( + Thêm hồ sơ trẻ )
+[2] Họ tên        | Ngày sinh  | Ngày nhập học | Thao tác
+    Nguyễn Văn A  | 12/03/2022 | 05/09/2025    | Sửa · Phụ huynh
+──── Khi mở "Phụ huynh" của Nguyễn Văn A ────
+[3] Phụ huynh đã liên kết
+    Trần Thị B · tranthib@email.com                              ( Gỡ liên kết )
+[4] Thêm phụ huynh  [ Tìm tài khoản Phụ huynh theo họ tên hoặc email ]
+    Lê Văn C · levanc@email.com                                  ( Liên kết )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Tìm, thêm | Tìm theo họ tên ở client, không phân biệt dấu như SCR-ADM-02 | — |
+| 2 | Danh sách trẻ | Chỉ `fullName`, `dateOfBirth`, `enrollmentDate`. Không có lớp (Admin xếp ở SCR-ADM-03), không có lưu ý sức khỏe (của Y tế — D45, AC-STU-02) | `GET /api/children` |
+| 3 | Phụ huynh đã liên kết | `userId`, `fullName`, `email`; gồm cả tài khoản đã bị vô hiệu hóa hay đổi vai trò, để gỡ được liên kết sai | `GET /api/children/{childId}/guardians` |
+| 4 | Tìm phụ huynh | Chỉ tài khoản vai trò Phụ huynh đang hoạt động; `userId`, `fullName`, `email` (D45) | `GET /api/parent-accounts?search=` |
+
+**Hành vi**
+
+1. **Thêm hoặc sửa hồ sơ trẻ:** họ tên bắt buộc, ≤ 100 ký tự; ngày sinh bắt buộc, không sau hôm
+   nay; ngày nhập học bắt buộc, không trước ngày sinh. Không có ô lưu ý sức khỏe, ô lớp hay ô trạng
+   thái. Không xóa hồ sơ (D40 mục 1).
+2. **Liên kết phụ huynh:** gõ để tìm → kết quả hiện họ tên và email để đối chiếu → "Liên kết" →
+   `POST .../guardians` gửi `{ guardianUserId }`. Tài khoản không hợp lệ → 400 với một câu chung;
+   đã liên kết → 409. Phụ huynh thấy dữ liệu của trẻ ngay từ request kế tiếp.
+3. Không tìm thấy tài khoản → nhắc "Nhờ Admin tạo tài khoản Phụ huynh trước". Kế toán không tạo hay
+   sửa tài khoản.
+4. **Gỡ liên kết:** hộp thoại xác nhận nêu tên phụ huynh, tên trẻ và hậu quả "phụ huynh mất quyền
+   xem dữ liệu của trẻ ngay" → `DELETE .../guardians/{guardianUserId}`. Đây là một trong hai
+   endpoint `DELETE` của hệ thống.
+
+**Quy tắc liên quan** — D39 mục 2, 16; D40 mục 1, D45, D50.
+
+### SCR-ACC-05 — Hồ sơ giáo viên
+
+- **Route:** `/accountant/teachers` · **Vai trò:** Kế toán
+- **Yêu cầu:** FR-TEACHER-01 · UC-TEACHER-01 · AC-TEACHER-01
+- **Hiện trạng:** khung · API có: `GET /api/teachers`, `GET /api/teachers/{id}`,
+  `GET /api/teacher-accounts`, `POST /api/teachers`
+
+**Bố cục**
+
+```text
+                                                        [1] ( + Lập hồ sơ giáo viên )
+[2] Họ tên        | Email               | Ngày lập
+    Nguyễn Văn A  | a@email.com         | 01/09/2026
+──── Hộp thoại lập hồ sơ ────
+[3] Tài khoản Giáo viên chưa có hồ sơ [ Họ tên — email ▾ ]       ( Lập hồ sơ )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Lập hồ sơ | Mở hộp thoại | — |
+| 2 | Danh sách hồ sơ | `fullName`, `email`, `createdAtUtc`; gồm cả hồ sơ của tài khoản đã bị vô hiệu hóa hay đổi vai trò | `GET /api/teachers` |
+| 3 | Chọn tài khoản | Tài khoản Giáo viên đang hoạt động, chưa có hồ sơ: `userId`, `fullName`, `email` | `GET /api/teacher-accounts` |
+
+**Hành vi**
+
+1. Chọn tài khoản → `POST /api/teachers` gửi `{ userId }`. 400 hoặc 409 → hiện message.
+2. Danh sách chọn rỗng → "Không còn tài khoản Giáo viên nào chưa có hồ sơ. Tài khoản mới do Admin
+   tạo."
+3. Chỉ Tạo và Xem, không sửa, không xóa (D40 mục 1).
+4. Hồ sơ phải có trước khi Admin gán giáo viên làm chủ nhiệm ở SCR-ADM-03.
+
+**Quy tắc liên quan** — D40 mục 1, D45.
+
+### SCR-ACC-06 — Quản lý thực đơn tuần
+
+- **Route:** `/accountant/menu` · **Vai trò:** Kế toán
+- **Yêu cầu:** FR-MENU-01 · UC-MENU-01 · AC-MENU-01
+- **Hiện trạng:** khung · API chờ (thẻ FR-MENU-01, FR-MENU-02)
+
+**Bố cục**
+
+```text
+[1] Tuần bắt đầu  ‹  12/10/2026  ›                                       ( Lưu )
+[2] Thứ 2  [ Cháo thịt bằm; sữa chua                              ]
+    Thứ 3  [                                                      ]
+    ...
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn tuần | `week_start_date`; mỗi tuần có tối đa một thực đơn | Chờ |
+| 2 | Mô tả từng ngày | `day_of_week`, `description`; mỗi ngày tối đa một mô tả | Chờ |
+
+**Hành vi**
+
+1. Tuần chưa có thực đơn → các ô trống, Lưu sẽ tạo mới. Tuần đã có → sửa.
+2. Không xóa thực đơn (D40 mục 1).
+3. Những ngày nào trong tuần, ngày bắt đầu tuần là thứ mấy và độ dài tối đa của mô tả: chốt khi có
+   API (§11 mục 7).
+
+**Quy tắc liên quan** — BR-MENU-01.
+
+### SCR-ACC-07 — Thông báo nghỉ học
+
+- **Route:** `/accountant/notifications` · **Vai trò:** Kế toán
+- **Yêu cầu:** FR-NOTI-03 · UC-NOTI-02 · AC-NOTI-06, AC-NOTI-07
+- **Hiện trạng:** khung · API chờ (thẻ FR-NOTI-03)
+
+**Bố cục**
+
+```text
+[1] Nội dung (ví dụ ngày nghỉ và lý do)
+    [                                                            ]   120/500
+[2] Phụ huynh sẽ nhận: "Nhà trường thông báo nghỉ học: <nội dung>"
+                                                     ( Gửi tới mọi phụ huynh )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Nội dung | Bắt buộc, ≤ 500 ký tự, có đếm ký tự | Chờ |
+| 2 | Xem trước | Câu đầy đủ có tiền tố cố định. Backend mới là nơi ghép tiền tố; frontend chỉ hiện để xem trước | — |
+
+**Hành vi**
+
+1. Gửi → hộp thoại xác nhận "Gửi tới mọi phụ huynh đang hoạt động; thông báo không sửa và không thu
+   hồi được" → API.
+2. Thành công → xóa ô nội dung, báo đã gửi.
+3. Không có danh sách thông báo đã gửi; Kế toán không nhận thông báo (FR-NOTI-03).
+
+**Quy tắc liên quan** — D25, D39 mục 6.
+
+---
+
+## 10. Phụ huynh
+
+Các màn hình cần chọn con lấy danh sách từ `GET /api/children/mine` (`id`, `fullName`, xếp theo họ
+tên). Một con thì chọn sẵn và không cần ô chọn; nhiều con thì ô chọn ở đầu màn hình. Nên giữ con
+đang chọn khi chuyển giữa các màn hình phụ huynh. Chưa có con nào → câu ở §2.3. API trả 404 cho một
+trẻ (ví dụ vừa bị gỡ liên kết) → hiện message và tải lại danh sách con.
+
+### SCR-PAR-01 — Tổng quan
+
+- **Route:** `/parent` · **Vai trò:** Phụ huynh
+- **Yêu cầu:** chưa có FR
+- **Hiện trạng:** khung · API: —
+
+**Bố cục** — chưa chốt.
+
+**Vùng** — chưa chốt.
+
+**Hành vi** — chưa chốt (§11 mục 1). Nếu làm trang tóm tắt thì chỉ dùng dữ liệu của con mình và
+API đã có (ví dụ danh sách con, vài thông báo mới nhất).
+
+### SCR-PAR-02 — Điểm danh của con
+
+- **Route:** `/parent/attendance` · **Vai trò:** Phụ huynh
+- **Yêu cầu:** FR-ATT-02 · UC-ATT-02 · AC-ATT-03, AC-ATT-04
+- **Hiện trạng:** khung · API có: `GET /api/children/mine`,
+  `GET /api/children/{childId}/attendances`
+
+**Bố cục**
+
+```text
+[1] Con [ Nguyễn Văn A ▾ ]
+[2] Ngày        | Trạng thái       | Giờ ghi nhận
+    16/10/2026  | Có mặt           | 07:42
+    15/10/2026  | Vắng có phép     | —
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn con | Danh sách con | `GET /api/children/mine` |
+| 2 | Lịch sử | `attendanceDate`, `status`, `checkInTimeUtc`; ngày mới nhất trước | `GET /api/children/{childId}/attendances` |
+
+**Trạng thái** — rỗng: "Chưa có bản ghi điểm danh nào của con."
+
+**Hành vi**
+
+- Chỉ xem.
+- Cột ghi "Giờ ghi nhận", không ghi "Giờ đến": đó là lúc giáo viên ghi nhận, không hẳn là giờ trẻ
+  đến (D23). Dòng vắng hiện "—" thay vì giờ.
+
+**Quy tắc liên quan** — BR-SCOPE-01; D23, D39 mục 10.
+
+### SCR-PAR-03 — Sức khỏe và sự cố của con
+
+- **Route:** `/parent/health` · **Vai trò:** Phụ huynh
+- **Yêu cầu:** FR-HEALTH-05, FR-INCIDENT-03 · UC-HEALTH-04, UC-INCIDENT-02 · AC-HEALTH-10,
+  AC-HEALTH-11, AC-HEALTH-12, AC-INCIDENT-07, AC-INCIDENT-08
+- **Hiện trạng:** khung · API có: `GET /api/children/mine`; sức khỏe và sự cố chờ (thẻ
+  FR-HEALTH-05, FR-INCIDENT-03)
+
+**Bố cục**
+
+```text
+[1] Con [ Nguyễn Văn A ▾ ]
+[2] Lưu ý sức khỏe: Dị ứng hải sản và sữa bò.
+    Lưu ý sai hoặc còn thiếu? Báo bộ phận Y tế của trường để cập nhật.
+[3] ( Sức khỏe hằng ngày ) ( Chiều cao, cân nặng ) ( Sự cố )
+    16/10/2026 08:00  Mệt · 37,8 °C · Ho nhẹ buổi sáng
+    15/10/2026 08:10  Vui vẻ · Ăn hết suất
+──── thẻ Sự cố ────
+    16/10/2026 10:15  Ngã ở sân chơi, trầy đầu gối, đã sát trùng.   [ảnh][ảnh]
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn con | Danh sách con | `GET /api/children/mine` |
+| 2 | Lưu ý sức khỏe | Ở đầu trang; `null` → "Chưa có lưu ý sức khỏe"; kèm dòng nhắc báo Y tế | Chờ |
+| 3 | Bản ghi | Sức khỏe nhanh, số đo, sự cố; mỗi loại mới nhất trước. Ảnh sự cố qua URL ký 60 phút | Chờ |
+
+**Hành vi**
+
+- Chỉ xem: không tạo, không sửa (AC-HEALTH-12).
+- Ảnh tải lỗi thì xin URL mới (D53).
+
+**Quy tắc liên quan** — BR-SCOPE-01; D39 mục 10, D45, D53.
+
+### SCR-PAR-04 — Đăng ký người đón
+
+- **Route:** `/parent/pickup` · **Vai trò:** Phụ huynh
+- **Yêu cầu:** FR-PICKUP-03 · UC-PICKUP-02 · AC-PICKUP-03, AC-PICKUP-07, AC-PICKUP-08,
+  AC-PICKUP-10, AC-PICKUP-11, AC-PICKUP-15
+- **Hiện trạng:** khung · API có: `GET /api/children/mine`; quản lý người đón chờ (thẻ
+  FR-PICKUP-03, gửi multipart)
+
+**Bố cục**
+
+```text
+[1] Con [ Nguyễn Văn A ▾ ]
+[2] Người đón chính (bắt buộc)               [3] Người đón dự phòng (không bắt buộc)
+    [ ảnh ] Nguyễn Thị C · Mẹ                    Chưa có
+    SĐT 0901234567 · CCCD 079123456789           ( + Thêm người dự phòng )
+    ( Sửa )                                      (chỉ bấm được khi đã có người đón chính)
+──── Form thêm hoặc sửa ────
+[4] Họ tên [            ]  Mối liên hệ với trẻ [         ]
+    Số điện thoại [          ]  Số CCCD [            ]
+    Ảnh khuôn mặt [ Chọn ảnh ]  1 ảnh JPEG/PNG, ≤ 5 MB
+    [ ] Tôi xác nhận người được đăng ký (hoặc chính tôi, nếu tôi tự đăng ký) đồng ý ...
+                                                    ( Hủy ) ( Lưu )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn con | Danh sách con | `GET /api/children/mine` |
+| 2 | Người đón chính | Ảnh (URL ký), họ tên, mối liên hệ, số điện thoại, số CCCD | Chờ |
+| 3 | Người đón dự phòng | Như trên, hoặc "Chưa có" | Chờ |
+| 4 | Form | Năm thông tin bắt buộc và ô xác nhận đồng ý | Chờ |
+
+**Hành vi**
+
+1. Kiểm tra phía client: họ tên ≤ 100 ký tự; mối liên hệ ≤ 50 ký tự; số điện thoại đúng 10 chữ số,
+   bắt đầu bằng 0; số CCCD đúng 12 chữ số; đúng 1 ảnh JPEG/PNG ≤ 5 MB. Ảnh bắt buộc khi thêm; khi
+   sửa thì không chọn ảnh mới nghĩa là giữ ảnh cũ.
+2. **Ô xác nhận đồng ý** chưa đánh dấu sẵn, dùng nguyên câu chữ ở D24:
+
+   > Tôi xác nhận người được đăng ký (hoặc chính tôi, nếu tôi tự đăng ký) đồng ý cung cấp họ tên,
+   > số điện thoại, số CCCD và ảnh khuôn mặt để nhà trường xác minh khi đón trẻ. Thông tin chỉ phụ
+   > huynh của trẻ và giáo viên chủ nhiệm lớp xem được, và bị xóa khi người này không còn được
+   > đăng ký.
+
+   Mỗi lần thêm hay sửa đều phải đánh dấu lại; nút Lưu chỉ bấm được khi đã đánh dấu; gửi
+   `consentConfirmed: true`.
+3. Người dự phòng chỉ thêm được khi đã có người đón chính, và không được trùng số CCCD với người
+   chính (backend trả 409).
+4. Người đón chính không có nút xóa, chỉ sửa hoặc thay người. Người dự phòng có nút xóa, qua hộp
+   thoại xác nhận, không cần ô đồng ý.
+5. Phụ huynh muốn tự đón con thì đăng ký chính mình làm một trong hai người.
+6. Thay ảnh, thay người hay xóa người dự phòng thì ảnh cũ bị xóa khỏi hệ thống; lịch sử đón đã có
+   không đổi (AC-PICKUP-12).
+7. Số CCCD và số điện thoại không ghi ra `console`, không đưa vào URL.
+
+**Quy tắc liên quan** — BR-PICKUP-03, BR-PICKUP-07, BR-PICKUP-08; D24, D39 mục 5, D53.
+
+### SCR-PAR-05 — Ảnh hoạt động
+
+- **Route:** `/parent/activities` · **Vai trò:** Phụ huynh
+- **Yêu cầu:** FR-MEDIA-02 · UC-MEDIA-02 · AC-MEDIA-02, AC-MEDIA-04, AC-SEC-12
+- **Hiện trạng:** khung · API có: `GET /api/children/mine`; ảnh chờ (thẻ FR-MEDIA-02)
+
+**Bố cục**
+
+```text
+[1] Con [ Nguyễn Văn A ▾ ]   Ảnh của lớp con đang học
+[2] 16/10/2026   [ảnh] [ảnh] [ảnh]
+    15/10/2026   [ảnh]
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn con | Danh sách con | `GET /api/children/mine` |
+| 2 | Ảnh theo ngày | Thời điểm tải lên, ảnh qua URL ký 60 phút; bấm ảnh để xem lớn | Chờ |
+
+**Hành vi**
+
+- Chỉ ảnh của lớp hiện tại của con đang chọn. Con chưa được xếp lớp thì hiện gì: chốt theo API.
+- URL ảnh không lưu lâu dài; ảnh tải lỗi thì xin URL mới (D53).
+
+**Quy tắc liên quan** — BR-MEDIA-*; D22, D39 mục 10, D53.
+
+### SCR-PAR-06 — Học phí và hóa đơn
+
+- **Route:** `/parent/tuition` · **Vai trò:** Phụ huynh
+- **Yêu cầu:** FR-TUITION-05 · UC-TUITION-04 · AC-TUITION-05, AC-TUITION-06, AC-TUITION-07
+- **Hiện trạng:** khung · API có: `GET /api/children/mine`; hóa đơn chờ (thẻ FR-TUITION-05)
+
+**Bố cục**
+
+```text
+[1] Con [ Nguyễn Văn A ▾ ]
+[2] Ngày lập    | Mô tả                  | Số tiền      | Trạng thái
+    01/10/2026  | Học phí tháng 10/2026  | 1.500.000 ₫  | Chưa thanh toán
+    01/09/2026  | Học phí tháng 9/2026   | 1.500.000 ₫  | Đã thanh toán
+[3] Phụ huynh nộp học phí bằng tiền mặt hoặc chuyển khoản trực tiếp cho nhà trường;
+    văn phòng sẽ cập nhật trạng thái sau khi nhận tiền.
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn con | Danh sách con | `GET /api/children/mine` |
+| 2 | Hóa đơn | Ngày lập, mô tả, số tiền, trạng thái bằng tiếng Việt | Chờ |
+| 3 | Hướng dẫn nộp tiền | Văn bản cố định | — |
+
+**Hành vi** — chỉ xem. Không có nút thanh toán: phụ huynh nộp tiền trực tiếp cho nhà trường, Kế toán
+ghi nhận ở SCR-ACC-02 (D21).
+
+**Quy tắc liên quan** — BR-SCOPE-01; D21, D39 mục 10.
+
+### SCR-PAR-07 — Thực đơn tuần
+
+- **Route:** `/parent/menu` · **Vai trò:** Phụ huynh
+- **Yêu cầu:** FR-MENU-02 · UC-MENU-02 · AC-MENU-02, AC-MENU-03
+- **Hiện trạng:** khung · API chờ (thẻ FR-MENU-01, FR-MENU-02)
+
+**Bố cục**
+
+```text
+[1] Tuần 12/10 – 16/10/2026     ‹ Tuần trước   Tuần sau ›
+[2] Thứ 2   Cháo thịt bằm; sữa chua
+    Thứ 3   ...
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn tuần | Những tuần nào xem được: chốt theo API | Chờ |
+| 2 | Thực đơn | Mô tả từng ngày, văn bản thuần | Chờ |
+
+**Trạng thái** — rỗng: "Nhà trường chưa đăng thực đơn cho tuần này."
+
+**Hành vi** — chỉ đọc. Không có ô chọn con: thực đơn áp dụng cho toàn trường.
+
+**Quy tắc liên quan** — BR-MENU-02.
+
+### SCR-PAR-08 — Thông báo
+
+- **Route:** `/parent/notifications` · **Vai trò:** Phụ huynh
+- **Yêu cầu:** FR-NOTI-01 · UC-NOTI-01 · AC-NOTI-01, AC-NOTI-02
+- **Hiện trạng:** khung · API có: `GET /api/notifications?page=&pageSize=`
+
+**Bố cục**
+
+```text
+[1] 16/10/2026 10:20  <message do backend soạn>
+    16/10/2026 08:05  <message>
+    ...
+[2] ‹ 1 2 3 ›
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Danh sách thông báo | `message` nguyên văn, `createdAtUtc`; mới nhất trước | `GET /api/notifications` |
+| 2 | Phân trang | `page`, `pageSize` (mặc định 20, tối đa 100), `totalCount` | như trên |
+
+**Trạng thái** — rỗng: "Chưa có thông báo nào."
+
+**Hành vi**
+
+- Thông báo của tài khoản, không lọc theo con. Có bốn loại sự kiện: hóa đơn mới hoặc hóa đơn chưa
+  thanh toán bị sửa; sự cố hoặc sức khỏe nhanh mới; thông báo nghỉ học; ảnh hoạt động mới
+  (FR-NOTI-01).
+- Không có đã đọc hay chưa đọc, không xóa (D25).
+- Chưa mở thẳng tới chi tiết được, cùng lý do như SCR-MED-04 (§11 mục 2).
+
+**Quy tắc liên quan** — D25, D39 mục 6.
+
+---
+
+## 11. Điểm còn mở
+
+Các điểm Lead cần chốt. Chốt xong thì sửa màn hình liên quan ở trên và bỏ mục khỏi danh sách này.
+
+1. **SCR-ACC-01 và SCR-PAR-01 làm gì.** Không có FR nào; hai trang không có trên menu nên rời đi là
+   không quay lại được. Hai hướng: chuyển tiếp tới màn hình đầu menu như ba vai trò còn lại, hoặc
+   chốt nội dung tóm tắt từ API đã có và thêm mục vào menu.
+2. **Mở thông báo sang chi tiết.** Thẻ Trello muốn mở thông báo sự cố sang lịch sử của trẻ
+   (SCR-MED-04 → SCR-MED-02), FR-INCIDENT-03 nói phụ huynh "mở thông báo sự cố". Nhưng
+   `NotificationResponse` chỉ có `id`, `message`, `createdAtUtc`. Cần thêm trường tham chiếu (cân
+   nhắc D45), hoặc bỏ yêu cầu mở thẳng.
+3. **Xác nhận trước thao tác một lần bấm.** Điểm danh (SCR-TCH-01) và giao trẻ (SCR-TCH-04) không
+   sửa được sau khi lưu (BR-ATTENDANCE-04, BR-PICKUP-06), nhưng NFR-USE-04 đòi thao tác nhanh. Chốt
+   có hộp thoại xác nhận hay không.
+4. **Đính thêm ảnh vào sự cố đã lưu.** `user-roles.md` §7 cho giáo viên "Tạo / đính thêm" ảnh sự cố,
+   nhưng giáo viên không có danh sách sự cố, nên chỉ đính được ngay sau khi tạo. Chốt phạm vi.
+5. **Danh sách trẻ cho Y tế.** SCR-MED-01..03 cần chọn trẻ toàn trường; API đi cùng thẻ FR-HEALTH-04.
+   Chốt endpoint và trường trả về: thông tin nhận diện trẻ và lưu ý, không có lớp (D40 mục 3).
+6. **Thời điểm do ai nhập.** Thời điểm đo (SCR-MED-01) và thời điểm xảy ra sự cố (SCR-TCH-03): server
+   đặt hay người dùng nhập, có chặn thời điểm trong tương lai không.
+7. **Thực đơn tuần.** Miền giá trị `day_of_week` (thứ 2 đến thứ 6 hay cả tuần), ngày bắt đầu tuần,
+   độ dài tối đa của mô tả, và phụ huynh xem được những tuần nào.
+8. **Chọn GVCN.** SCR-ADM-03 lọc giáo viên từ `GET /api/users`, không biết tài khoản nào đã có hồ sơ
+   giáo viên; chọn nhầm thì backend mới báo lỗi. Chốt có cần API trả riêng giáo viên đã có hồ sơ
+   không.
+9. **Xuất Excel/PDF (SCR-ACC-03)** cần thư viện mới: chọn thư viện và Lead duyệt (D35).
+10. **Giao diện trang đăng nhập.** SCR-AUTH-01 dùng màu xám/đen mặc định của Tailwind, chưa dùng
+    token màu trong `app/globals.css` như các màn hình có khung trang. Chốt khi viết tài liệu
+    design system.

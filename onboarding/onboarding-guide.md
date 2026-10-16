@@ -246,9 +246,9 @@ npm run dev
 ```
 
 Mở `http://localhost:3000` — trang chủ **tự chuyển sang `/login`**, đó là dấu hiệu cài đặt đúng.
-Đăng nhập bằng tài khoản Admin bootstrap (`admin@nhatre.local` / `Admin@123456`) — nếu ra
-`alert("Đăng nhập thành công!")`, nghĩa là toàn bộ chuỗi Axios + AuthProvider + CORS + backend
-đã thông, sẵn sàng code tiếp.
+Đăng nhập bằng tài khoản Admin bootstrap (`admin@nhatre.local` / `Admin@123456`) — nếu được
+chuyển sang `/admin/dashboard` (Cổng Quản Trị, đầu trang có họ tên và nút Đăng xuất), nghĩa là toàn
+bộ chuỗi Axios + AuthProvider + CORS + backend đã thông, sẵn sàng code tiếp.
 
 Thử luôn một lần **cố tình gõ sai mật khẩu**: phải thấy khung đỏ ghi
 *"Email hoặc mật khẩu không đúng."*, form giữ nguyên chữ đã gõ, trang **không** tải lại. Nếu
@@ -290,22 +290,28 @@ frontend/
 ├── .env.example           ← mẫu biến môi trường, chép thành .env.local
 └── src/
     ├── app/
-    │   ├── (auth)/login/page.tsx  ← trang login MẪU, chưa dùng React Hook Form (xem ghi chú dưới)
+    │   ├── (auth)/login/page.tsx  ← trang đăng nhập (SCR-AUTH-01), React Hook Form, xem 4.0.4
+    │   ├── (admin)/ (teacher)/ (medical)/ (accountant)/ (parent)/
+    │   │                          ← mỗi vai trò: layout.tsx (menu + RoleGuard) và một page.tsx cho mỗi mục menu
     │   ├── layout.tsx             ← đã bọc sẵn <Providers>, ĐỪNG bỏ ra
     │   ├── providers.tsx          ← QueryClientProvider + AuthProvider, xem 4.0.4
-    │   ├── page.tsx               ← trang chủ, hiện chỉ redirect sang /login (sẽ chuyển theo vai trò, xem dưới)
+    │   ├── page.tsx               ← trang chủ: chuyển sang /login hoặc trang đầu của vai trò (xem dưới)
     │   └── globals.css
+    ├── components/                ← component dùng chung, xuất qua index.ts
     ├── lib/
     │   └── axios.ts               ← Axios instance + ApiError dùng chung, xem 4.0.2
     ├── context/
     │   └── AuthContext.tsx        ← AuthProvider + hook useAuth(), xem 4.0.3
     └── types/
-        └── auth.ts                ← type Role, LoginResponseData, ApiResponse<T>
+        ├── auth.ts                ← type Role, LoginResponseData, ApiResponse<T>
+        └── user.ts                ← type tài khoản của màn hình Admin
 ```
 
-**Thư mục theo vai trò chưa được tạo sẵn.** Khi bắt đầu module đầu tiên của mình, tự tạo
-**Route Group** và thư mục tiền tố tương ứng ngay trong `src/app/` theo đúng quy ước tên dưới
-đây, để mọi người đặt tên thống nhất:
+**Thư mục theo vai trò đã có sẵn.** Mỗi vai trò có Route Group, thư mục tiền tố, `layout.tsx` gắn
+menu và `RoleGuard`, và một `page.tsx` cho mỗi mục menu. Trang chưa làm chỉ hiện component
+`UnderConstruction`. Danh sách màn hình, mã SCR và hành vi từng màn hình ở
+`docs/frontend/ui-screens.md`. Làm một màn hình thì thay nội dung `page.tsx` đã có, không tạo route
+mới; cần thêm hay đổi màn hình thì báo Lead sửa `ui-screens.md` trước. Quy ước tên thư mục:
 
 | Thư mục | Của ai | Trang đầu của vai trò | Ví dụ trang |
 | :---- | :---- | :---- | :---- |
@@ -315,8 +321,10 @@ frontend/
 | `(parent)/parent/` | Kiệt | `/parent` — trang tổng quan | `(parent)/parent/menu/page.tsx` → `/parent/menu` |
 | `(admin)/admin/` | Giang | `/admin` → chuyển tiếp sang `/admin/dashboard` | `(admin)/admin/dashboard/page.tsx`, `(admin)/admin/users/page.tsx`, `(admin)/admin/classes/page.tsx` |
 
-Component dùng chung cho nhiều vai trò thì đặt trong `src/components/` — ai cần trước thì tạo
-thư mục đó.
+Component dùng chung cho nhiều vai trò nằm trong `src/components/`: khung trang
+(`DashboardLayout`, `RoleGuard`), `Button`, ô nhập trong `Form`, `Table`, `Pagination`, `Modal`,
+`ConfirmDialog`, ba trạng thái tải/lỗi/rỗng trong `StateFeedback`, `Icons`. Component mới dùng cho
+nhiều vai trò cũng đặt ở đây và xuất qua `src/components/index.ts`.
 
 Tên trong dấu ngoặc đơn `(teacher)`, `(accountant)`... là **Route Group** của Next.js — không
 xuất hiện trong URL, chỉ dùng để nhóm route và gắn `layout.tsx` riêng theo vai trò (VD: menu
@@ -337,8 +345,8 @@ không, người đã đăng nhập bị đẩy sang `/login` trước khi phiê
 khi đăng nhập thành công, chỉ gọi `router.replace("/")` chứ không tự chọn trang theo vai trò.
 Layout của một vai trò gặp người dùng sai vai trò cũng chỉ `router.replace("/")`.
 
-Trang chủ hiện vẫn chỉ chuyển sang `/login`. Phần chuyển theo vai trò làm trong thẻ
-`[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế` của Kiệt.
+Cả ba phần trên đã có trong code: trang chủ `src/app/page.tsx`, và `src/components/RoleGuard.tsx`
+mà layout của mỗi vai trò bọc ngoài. Sơ đồ điều hướng đầy đủ ở `docs/frontend/ui-screens.md` §2.
 
 ### 4.0.2 `src/lib/axios.ts` — dùng thế nào
 
@@ -443,9 +451,9 @@ như vậy mọi người dùng trên server sẽ dùng chung một cache.
 
 Cần thêm provider toàn cục mới (theme, toast...) thì thêm vào **file này**, không sửa `layout.tsx`.
 
-`(auth)/login/page.tsx` hiện là **bản khung xương** dùng `useState` thuần để test luồng, **chưa
-dùng React Hook Form** (D12). Người nhận phần login chính thức thay `useState` bằng
-`useForm()` + validate phía client, giữ nguyên cách gọi `login()` từ `useAuth()`.
+`(auth)/login/page.tsx` dùng React Hook Form (D12): kiểm tra ô ngay ở client, gọi `login()` từ
+`useAuth()`, gặp 429 thì khóa form và đếm ngược 60 giây (D54). Hành vi đầy đủ ở SCR-AUTH-01 trong
+`docs/frontend/ui-screens.md`.
 
 ### 4.1 CORS — ✅ đã bật, bạn không cần làm gì
 
@@ -880,6 +888,7 @@ Năm điểm dễ làm sai, đọc kỹ trước khi code:
 | `docs/business/business-rules.md` | Nghiệp vụ chi tiết từng module |
 | `docs/business/user-roles.md` | Ma trận vai trò – quyền, dùng để quyết định `[Authorize(Roles = ...)]` |
 | `docs/requirements/functional-requirements.md` | Mã FR của từng chức năng, dùng để đặt tên task và mô tả PR |
+| `docs/frontend/ui-screens.md` | **Frontend:** mã màn hình SCR, điều hướng theo vai trò, bố cục, API, trạng thái và hành vi từng màn hình — đọc trước khi làm một màn hình |
 
 Quản lý task trên **Trello**. Mọi PR nên ghi mã FR tương ứng.
 
