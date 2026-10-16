@@ -254,6 +254,11 @@ theo từng mã. Mỗi mã có cách hiển thị riêng:
 Thao tác ghi thành công thì hiện một dải thông báo `role="status"` phía trên nội dung, tự ẩn sau 6
 giây và có nút đóng (khuôn của SCR-ADM-02).
 
+Thao tác ghi thất bại thì hiện dải lỗi `role="alert"` ở cùng chỗ, **không tự ẩn**: dải chỉ mất khi
+người dùng bấm đóng hoặc bắt đầu một thao tác ghi khác. Dải lỗi báo rằng dữ liệu chưa được lưu,
+nên người dùng phải kịp đọc; giáo viên vừa thao tác vừa trông trẻ rất dễ bỏ lỡ một dòng chỉ hiện 6
+giây.
+
 ### 4.3 Form
 
 - Mọi form dùng React Hook Form (D12); đọc và ghi qua TanStack Query (D13), sau mỗi lần ghi thì làm
@@ -267,7 +272,10 @@ giây và có nút đóng (khuôn của SCR-ADM-02).
 - Đang gửi thì khóa nút gửi. Chỉ đóng hộp thoại hay xóa form khi gửi thành công.
 - Thao tác không hoàn tác được thì luôn đi qua `ConfirmDialog`, nêu rõ đối tượng và hậu quả: ghi
   nhận thanh toán, phát thông báo nghỉ học, gỡ liên kết phụ huynh, vô hiệu hóa tài khoản, đổi vai
-  trò, đặt lại mật khẩu, xóa người đón dự phòng.
+  trò, đặt lại mật khẩu, xóa người đón dự phòng, điểm danh vắng.
+- Hai ngoại lệ, vì lặp lại cho cả lớp mỗi ngày (NFR-USE-04): điểm danh "Có mặt" bấm một lần là ghi
+  (SCR-TCH-01), và giao trẻ không có hộp thoại riêng vì khung xác minh người đón đã là bước kiểm
+  tra (SCR-TCH-04).
 
 ### 4.4 Hiển thị dữ liệu
 
@@ -531,8 +539,10 @@ câu ở §2.3.
 **Bố cục**
 
 ```text
-Điểm danh vào lớp — Thứ Sáu, 16/10/2026                   [1] Đã điểm danh 12/20
-[2] ⚠ Nguyễn Văn A                ( Có mặt ) ( Vắng có phép ) ( Vắng không phép )
+Điểm danh vào lớp — Thứ Sáu, 16/10/2026         [1] Đã điểm danh 12/20   ( Làm mới )
+[2] ( Tổng sĩ số 20 ) ( Có mặt 10 ) ( Vắng có phép 1 ) ( Vắng không phép 1 ) ( Chưa điểm danh 8 )
+[3] [ Tìm theo tên trẻ                     ]
+[4] ⚠ Nguyễn Văn A                ( Có mặt ) ( Vắng có phép ) ( Vắng không phép )
       Trần Thị B                  ✓ Có mặt · 07:42
       Lê Văn C                    Vắng có phép · 07:55
     ⚠ Phạm Thị D                  ( Có mặt ) ( Vắng có phép ) ( Vắng không phép )
@@ -542,18 +552,33 @@ câu ở §2.3.
 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
-| 1 | Ngày và tiến độ | Ngày hôm nay theo giờ Việt Nam; số trẻ đã điểm danh trên tổng số trẻ | — |
-| 2 | Danh sách trẻ | Họ tên. Trẻ có `healthNotes` khác `null` được đánh dấu nổi bật (biểu tượng ⚠ hoặc màu); bấm vào thì mở nội dung lưu ý, chỉ đọc. Trẻ đã có bản ghi hôm nay hiện trạng thái và giờ ghi nhận | `GET /api/homeroom-children`, `GET /api/attendances?date=` |
+| 1 | Ngày và tiến độ | Ngày hôm nay theo giờ Việt Nam; số trẻ đã điểm danh trên tổng số trẻ. Nút "Làm mới" tính lại "hôm nay" rồi tải lại danh sách lớp và điểm danh, cho trường hợp giáo viên khác vừa điểm danh trên máy khác | — |
+| 2 | Đếm theo trạng thái | Số trẻ theo từng trạng thái và số trẻ chưa điểm danh. Bấm một ô thì lọc danh sách theo ô đó, "Tổng sĩ số" bỏ lọc. Cuối buổi, lọc "Chưa điểm danh" để chốt sổ những trẻ còn lại. Dưới `sm` thu thành hàng nhãn nhỏ để danh sách trẻ hiện ngay trên điện thoại | — |
+| 3 | Tìm trẻ | Theo họ tên, không phân biệt hoa thường và dấu; lọc ở client. Dùng khi trẻ đến lớp và giáo viên cần tìm nhanh tên trong lớp đông | — |
+| 4 | Danh sách trẻ | Họ tên. Trẻ có `healthNotes` khác `null` được đánh dấu nổi bật (biểu tượng ⚠ hoặc màu); bấm vào thì mở nội dung lưu ý, chỉ đọc. Trẻ đã có bản ghi hôm nay hiện trạng thái và giờ ghi nhận | `GET /api/homeroom-children`, `GET /api/attendances?date=` |
+
+**Trạng thái** — lọc không ra: "Không có trẻ nào khớp với bộ lọc đang chọn.", kèm nút "Xóa bộ
+lọc".
 
 **Hành vi**
 
-1. Mỗi trẻ chưa điểm danh có ba nút trạng thái. Bấm một nút → `POST /api/attendances` gửi
-   `{ childId, status }`. Không gửi ngày giờ: server tự đặt (D23, AC-ATT-10).
-2. Thành công → dòng của trẻ chuyển sang đã điểm danh, ba nút biến mất.
-3. 409 (trẻ đã được điểm danh, ví dụ ở máy khác) → hiện message, tải lại điểm danh hôm nay. 404
-   (trẻ vừa bị chuyển khỏi lớp) → hiện message, tải lại danh sách lớp.
-4. Không có nút sửa hay xóa: bản ghi điểm danh không sửa được sau khi tạo (BR-ATTENDANCE-04).
+1. Mỗi trẻ chưa điểm danh có ba nút trạng thái.
+2. **Có mặt** bấm một lần là ghi, không hỏi lại. Đây là thao tác lặp lại cho cả lớp mỗi sáng, lúc
+   trẻ lần lượt đến và giáo viên vừa bấm vừa đón trẻ (NFR-USE-04).
+3. **Vắng có phép** và **Vắng không phép** mở `ConfirmDialog` ghi tên trẻ, trạng thái sắp ghi và
+   hậu quả: bản ghi không sửa được, và trẻ vắng không có nút giao trẻ ở SCR-TCH-04. Trẻ vắng thường
+   được ghi một lượt lúc chốt sổ (D23), mỗi ngày vài trẻ, nên thêm một bước không làm chậm buổi
+   sáng. Ngược lại, ghi nhầm "vắng" cho một trẻ đang ở lớp thì chiều hôm đó không giao trẻ được
+   trên hệ thống.
+4. Ghi → `POST /api/attendances` gửi `{ childId, status }`. Không gửi ngày giờ: server tự đặt
+   (D23, AC-ATT-10). Đang gửi thì khóa mọi nút điểm danh, nút vừa bấm hiện vòng quay.
+5. Thành công → dòng của trẻ chuyển ngay sang đã điểm danh, ba nút biến mất, không chờ tải lại.
+6. 409 (trẻ đã được điểm danh, ví dụ ở máy khác) → hiện message, tải lại điểm danh hôm nay. 404
+   (trẻ vừa bị chuyển khỏi lớp) → hiện message, tải lại danh sách lớp. Không rẽ nhánh theo mã
+   lỗi: lỗi nào cũng tải lại cả hai.
+7. Không có nút sửa hay xóa: bản ghi điểm danh không sửa được sau khi tạo (BR-ATTENDANCE-04).
    Không có trạng thái "Đi muộn" (D23).
+8. Không có ô lọc theo lưu ý sức khỏe: xem lưu ý của cả lớp ở SCR-TCH-05.
 
 **Quy tắc liên quan** — BR-ATTENDANCE-04; D23, D40 mục 2.
 
@@ -567,20 +592,31 @@ câu ở §2.3.
 **Bố cục**
 
 ```text
-[1] Xem theo:  (•) Ngày [ 16/10/2026 ]     ( ) Trẻ [ Chọn trẻ ▾ ]
-[2] Ngày        | Trẻ           | Trạng thái     | Giờ ghi nhận
+[1] Xem theo:  (•) Ngày [ 16/10/2026 ] ( Hôm nay ) ( Hôm qua )    ( ) Trẻ [ Chọn trẻ ▾ ]
+[2] ( Tổng 20 ) ( Có mặt 18 ) ( Vắng có phép 1 ) ( Vắng không phép 1 )
+[3] [ Tìm theo tên trẻ                ]                           chỉ khi xem theo ngày
+[4] Ngày        | Trẻ           | Trạng thái     | Giờ ghi nhận
     16/10/2026  | Nguyễn Văn A  | Có mặt         | 07:42
     16/10/2026  | Trần Thị B    | Vắng có phép   | 07:55
+[5] ‹ 1 2 3 ›                                                     chỉ khi xem theo trẻ
 ```
 
 **Vùng**
 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
-| 1 | Chọn cách xem | Một ngày (mặc định hôm nay) hoặc một trẻ trong lớp | `GET /api/homeroom-children` |
-| 2 | Kết quả | `attendanceDate`, `childFullName`, `status`, `checkInTimeUtc` | `GET /api/attendances` |
+| 1 | Chọn cách xem | Một ngày (mặc định hôm nay, có nút "Hôm nay", "Hôm qua", không chọn được ngày sau hôm nay) hoặc một trẻ trong lớp. Đổi ô ngày hay ô trẻ thì tự chuyển sang cách xem đó | `GET /api/homeroom-children` |
+| 2 | Đếm theo trạng thái | Số bản ghi theo từng trạng thái trong kết quả; bấm một ô thì lọc bảng theo trạng thái đó, "Tổng" bỏ lọc. Xem theo trẻ thì đây là số buổi có mặt, vắng có phép, vắng không phép của trẻ, dùng khi trao đổi với phụ huynh. Không có tỷ lệ có mặt (Hành vi 5) | — |
+| 3 | Tìm trẻ | Chỉ khi xem theo ngày. Theo họ tên, không phân biệt hoa thường và dấu; lọc ở client | — |
+| 4 | Kết quả | `attendanceDate`, `childFullName`, `status`, `checkInTimeUtc`; ngày mới nhất trước (thứ tự của backend) | `GET /api/attendances` |
+| 5 | Phân trang | Chỉ khi xem theo trẻ: 20 bản ghi một trang, khoảng một tháng đi học. Xem theo ngày thì cả lớp nằm trên một trang để giáo viên nhìn hết lớp một lượt | — |
 
-**Trạng thái** — rỗng: "Không có bản ghi điểm danh nào cho lựa chọn này."
+**Trạng thái**
+
+- Xem theo trẻ mà chưa chọn trẻ: "Chọn một trẻ trong lớp để xem lịch sử điểm danh của trẻ đó.";
+  chưa gọi API.
+- Rỗng: "Không có bản ghi điểm danh nào cho lựa chọn này."
+- Lọc không ra: "Không có bản ghi nào khớp với bộ lọc đang chọn.", kèm nút "Xóa bộ lọc".
 
 **Hành vi**
 
@@ -588,6 +624,9 @@ câu ở §2.3.
 2. Không có ô chọn lớp và không gửi `classId`, vì chưa có API trả danh sách lớp của giáo viên.
 3. Trẻ ngoài lớp (ví dụ vừa bị chuyển lớp) → 404, hiện message.
 4. Chỉ xem, không sửa, không xóa (BR-ATTENDANCE-04).
+5. Không hiện tỷ lệ có mặt. Xem theo ngày mà lớp chưa điểm danh hết thì chia cho số bản ghi sẽ ra
+   số sai (5/20 trẻ đã điểm danh, cả 5 có mặt → 100%). Tỷ lệ có mặt là chỉ số của SCR-ADM-01
+   (FR-DASH-03), chỉ đếm `Present` (D23).
 
 **Quy tắc liên quan** — BR-ATTENDANCE-04; D40 mục 2.
 
@@ -687,7 +726,8 @@ câu ở §2.3.
 3. **Khớp một người** → "Giao cho người này" → `POST /api/pickups` gửi
    `{ childId, pickupMethod, pickupPersonId }`, trong đó `pickupMethod` là `Primary` hoặc `Backup`
    theo `priority` của người đó. Không gửi `pickerFullName`: backend chép họ tên từ người đã đăng
-   ký.
+   ký. Không có `ConfirmDialog` sau nút này: mở khung xác minh, so mặt rồi chọn đúng người đã là
+   bước kiểm tra (§4.3).
 4. **Không khớp ai** → giáo viên tự gọi người đón chính bằng điện thoại của mình; người chính không
    nghe máy thì gọi người dự phòng. Hệ thống không gọi điện, chỉ hiện số (D24).
    - Một trong hai người xác nhận → bấm [5], nhập họ tên người đến đón (bắt buộc, ≤ 100 ký tự), chọn
@@ -775,7 +815,7 @@ Chia sẻ ảnh hoạt động cho lớp chủ nhiệm
 Y tế xem trẻ toàn trường, không bị giới hạn theo lớp (D43 mục 2), nhưng không thấy lớp hay điểm
 danh của trẻ (D40 mục 3, D45). SCR-MED-01, SCR-MED-02 và SCR-MED-03 cùng cần một ô chọn trẻ toàn
 trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của thẻ FR-HEALTH-04, hiện còn chờ
-(§11 mục 5).
+(§11 mục 4).
 
 ### SCR-MED-01 — Chiều cao, cân nặng
 
@@ -807,7 +847,7 @@ trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của 
 
 1. Cả hai ô trống → báo lỗi ngay ở client, không gửi (AC-HEALTH-07).
 2. Lưu thành công → thêm vào lịch sử, xóa form. Người ghi nhận do server lấy từ phiên
-   (AC-HEALTH-09). Thời điểm đo do server đặt hay Y tế nhập: chốt khi có API (§11 mục 6).
+   (AC-HEALTH-09). Thời điểm đo do server đặt hay Y tế nhập: chốt khi có API (§11 mục 5).
 3. Không có lịch đo, không nhắc hạn (D40 mục 4). Số đo không sinh thông báo. Không sửa, không xóa.
 
 **Quy tắc liên quan** — BR-HEALTH-02, BR-HEALTH-03, BR-HEALTH-05; D40 mục 4, D51.
@@ -1135,7 +1175,7 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 1. Tuần chưa có thực đơn → các ô trống, Lưu sẽ tạo mới. Tuần đã có → sửa.
 2. Không xóa thực đơn (D40 mục 1).
 3. Những ngày nào trong tuần, ngày bắt đầu tuần là thứ mấy và độ dài tối đa của mô tả: chốt khi có
-   API (§11 mục 7).
+   API (§11 mục 6).
 
 **Quy tắc liên quan** — BR-MENU-01.
 
@@ -1451,21 +1491,18 @@ Các điểm Lead cần chốt. Chốt xong thì sửa màn hình liên quan ở
    (SCR-MED-04 → SCR-MED-02), FR-INCIDENT-03 nói phụ huynh "mở thông báo sự cố". Nhưng
    `NotificationResponse` chỉ có `id`, `message`, `createdAtUtc`. Cần thêm trường tham chiếu (cân
    nhắc D45), hoặc bỏ yêu cầu mở thẳng.
-3. **Xác nhận trước thao tác một lần bấm.** Điểm danh (SCR-TCH-01) và giao trẻ (SCR-TCH-04) không
-   sửa được sau khi lưu (BR-ATTENDANCE-04, BR-PICKUP-06), nhưng NFR-USE-04 đòi thao tác nhanh. Chốt
-   có hộp thoại xác nhận hay không.
-4. **Đính thêm ảnh vào sự cố đã lưu.** `user-roles.md` §7 cho giáo viên "Tạo / đính thêm" ảnh sự cố,
+3. **Đính thêm ảnh vào sự cố đã lưu.** `user-roles.md` §7 cho giáo viên "Tạo / đính thêm" ảnh sự cố,
    nhưng giáo viên không có danh sách sự cố, nên chỉ đính được ngay sau khi tạo. Chốt phạm vi.
-5. **Danh sách trẻ cho Y tế.** SCR-MED-01..03 cần chọn trẻ toàn trường; API đi cùng thẻ FR-HEALTH-04.
+4. **Danh sách trẻ cho Y tế.** SCR-MED-01..03 cần chọn trẻ toàn trường; API đi cùng thẻ FR-HEALTH-04.
    Chốt endpoint và trường trả về: thông tin nhận diện trẻ và lưu ý, không có lớp (D40 mục 3).
-6. **Thời điểm do ai nhập.** Thời điểm đo (SCR-MED-01) và thời điểm xảy ra sự cố (SCR-TCH-03): server
+5. **Thời điểm do ai nhập.** Thời điểm đo (SCR-MED-01) và thời điểm xảy ra sự cố (SCR-TCH-03): server
    đặt hay người dùng nhập, có chặn thời điểm trong tương lai không.
-7. **Thực đơn tuần.** Miền giá trị `day_of_week` (thứ 2 đến thứ 6 hay cả tuần), ngày bắt đầu tuần,
+6. **Thực đơn tuần.** Miền giá trị `day_of_week` (thứ 2 đến thứ 6 hay cả tuần), ngày bắt đầu tuần,
    độ dài tối đa của mô tả, và phụ huynh xem được những tuần nào.
-8. **Chọn GVCN.** SCR-ADM-03 lọc giáo viên từ `GET /api/users`, không biết tài khoản nào đã có hồ sơ
+7. **Chọn GVCN.** SCR-ADM-03 lọc giáo viên từ `GET /api/users`, không biết tài khoản nào đã có hồ sơ
    giáo viên; chọn nhầm thì backend mới báo lỗi. Chốt có cần API trả riêng giáo viên đã có hồ sơ
    không.
-9. **Xuất Excel/PDF (SCR-ACC-03)** cần thư viện mới: chọn thư viện và Lead duyệt (D35).
-10. **Giao diện trang đăng nhập.** SCR-AUTH-01 dùng màu xám/đen mặc định của Tailwind, chưa dùng
-    token màu trong `app/globals.css` như các màn hình có khung trang. Chốt khi viết tài liệu
-    design system.
+8. **Xuất Excel/PDF (SCR-ACC-03)** cần thư viện mới: chọn thư viện và Lead duyệt (D35).
+9. **Giao diện trang đăng nhập.** SCR-AUTH-01 dùng màu xám/đen mặc định của Tailwind, chưa dùng
+   token màu trong `app/globals.css` như các màn hình có khung trang. Chốt khi viết tài liệu
+   design system.
