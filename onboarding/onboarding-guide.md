@@ -324,7 +324,9 @@ mới; cần thêm hay đổi màn hình thì báo Lead sửa `ui-screens.md` tr
 Component dùng chung cho nhiều vai trò nằm trong `src/components/`: khung trang
 (`DashboardLayout`, `RoleGuard`), `Button`, ô nhập trong `Form`, `Table`, `Pagination`, `Modal`,
 `ConfirmDialog`, ba trạng thái tải/lỗi/rỗng trong `StateFeedback`, `Icons`. Component mới dùng cho
-nhiều vai trò cũng đặt ở đây và xuất qua `src/components/index.ts`.
+nhiều vai trò cũng đặt ở đây và xuất qua `src/components/index.ts`. Props, màu và cách dùng từng
+component ở `docs/frontend/design-system.md`; thư mục một màn hình, đặt tên và cách gọi API ở
+`docs/frontend/frontend-conventions.md`.
 
 Tên trong dấu ngoặc đơn `(teacher)`, `(accountant)`... là **Route Group** của Next.js — không
 xuất hiện trong URL, chỉ dùng để nhóm route và gắn `layout.tsx` riêng theo vai trò (VD: menu
@@ -889,6 +891,8 @@ Năm điểm dễ làm sai, đọc kỹ trước khi code:
 | `docs/business/user-roles.md` | Ma trận vai trò – quyền, dùng để quyết định `[Authorize(Roles = ...)]` |
 | `docs/requirements/functional-requirements.md` | Mã FR của từng chức năng, dùng để đặt tên task và mô tả PR |
 | `docs/frontend/ui-screens.md` | **Frontend:** mã màn hình SCR, điều hướng theo vai trò, bố cục, API, trạng thái và hành vi từng màn hình — đọc trước khi làm một màn hình |
+| `docs/frontend/design-system.md` | **Frontend:** màu, tông trạng thái, chữ, khoảng cách, component dùng chung, responsive, truy cập |
+| `docs/frontend/frontend-conventions.md` | **Frontend:** thư mục, đặt tên, gọi API và query key, form, lỗi, ngày giờ, từ ngữ, danh sách cấm; module mẫu SCR-ADM-02 |
 
 Quản lý task trên **Trello**. Mọi PR nên ghi mã FR tương ứng.
 

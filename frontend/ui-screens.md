@@ -17,6 +17,10 @@ mới sửa code.
 Hành vi giao diện trước đây ghi trong mô tả các thẻ `[FE]` ở `onboarding/trello-board.md` §4. Nội
 dung đó đã được chuyển vào đây; thẻ chỉ cần ghi mã SCR.
 
+Hai tài liệu frontend đi cùng: `frontend/design-system.md` (màu, chữ, component dùng chung,
+responsive, truy cập) và `frontend/frontend-conventions.md` (thư mục, đặt tên, gọi API, form, danh
+sách cấm). File này nói màn hình làm gì; hai file kia nói hiện ra bằng gì và viết code thế nào.
+
 Route, menu và tên màn hình khớp với `frontend/src/app/` trên nhánh `develop` ngày 16/10/2026. Sơ
 đồ viết bằng chữ trong khối `text` để đọc được ngay trên GitHub. Sơ đồ chính thức của dự án dùng
 PlantUML (D32).
@@ -1503,6 +1507,3 @@ Các điểm Lead cần chốt. Chốt xong thì sửa màn hình liên quan ở
    giáo viên; chọn nhầm thì backend mới báo lỗi. Chốt có cần API trả riêng giáo viên đã có hồ sơ
    không.
 8. **Xuất Excel/PDF (SCR-ACC-03)** cần thư viện mới: chọn thư viện và Lead duyệt (D35).
-9. **Giao diện trang đăng nhập.** SCR-AUTH-01 dùng màu xám/đen mặc định của Tailwind, chưa dùng
-   token màu trong `app/globals.css` như các màn hình có khung trang. Chốt khi viết tài liệu
-   design system.

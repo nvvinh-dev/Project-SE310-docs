@@ -173,6 +173,11 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
 - `docs/frontend/ui-screens.md` — mã màn hình `SCR-*`, điều hướng theo vai trò, bố cục, API, trạng
   thái và hành vi từng màn hình. Đọc trước khi làm một màn hình; đổi hành vi màn hình thì sửa file
   này trước rồi mới sửa code. Thẻ `[FE]` trên Trello chỉ ghi mã SCR và phụ thuộc.
+- `docs/frontend/design-system.md` — token màu, tông trạng thái, chữ, khoảng cách, component dùng
+  chung và props, responsive, truy cập. Đọc trước khi dựng giao diện một màn hình.
+- `docs/frontend/frontend-conventions.md` — thư mục một màn hình, đặt tên, query key và làm mới sau
+  khi ghi, form, lỗi, ngày giờ, từ ngữ trên giao diện, danh sách cấm. Module mẫu là SCR-ADM-02
+  (`src/app/(admin)/admin/users/`).
 
 Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth (gồm đăng xuất và thu hồi token: claim
 `tv` so với `users.token_version` ở `ActiveUserMiddleware` — D48), schema ban đầu, hồ sơ trẻ
