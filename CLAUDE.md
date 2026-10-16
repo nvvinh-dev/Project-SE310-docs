@@ -211,6 +211,10 @@ màn hình điểm danh; trả `id`, `fullName`, `healthNotes`, lưu ý rỗng �
 phụ huynh (`GET /api/children/mine` trong `ChildrenController`, giờ đặt `[Authorize]` ở mức class
 và `Roles` ở từng action; lọc qua `child_guardians` theo `sub`; trả `id`, `fullName`; chưa liên
 kết trẻ nào → danh sách rỗng; các route `{id:guid}` còn lại của Kế toán, phụ huynh gọi → 403),
+danh sách trẻ cho Y tế chọn (`GET /api/school-children` trong `HealthController`, chỉ Y tế; trẻ toàn
+trường kể cả trẻ chưa xếp lớp, xếp theo họ tên rồi id, không phân trang; trả `id`, `fullName`,
+`dateOfBirth`, `healthNotes`, không kèm lớp; lưu ý rỗng → `null` qua hàm dùng chung
+`HealthNotesOrNull` trong `HealthService`, FR-HEALTH-04 và FR-HEALTH-06 dùng lại),
 xem thông báo của chính mình (FR-NOTI-01, FR-NOTI-02: `GET /api/notifications?page=&pageSize=`
 trong `NotificationsController`, Phụ huynh và Y tế; trả `{ items, page, pageSize, totalCount }`,
 mới nhất trước; khuôn phân trang chung ở `api-conventions.md` §2.1),
