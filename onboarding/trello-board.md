@@ -49,6 +49,7 @@ Mỗi thẻ còn được gán đúng một thành viên là người phụ trá
 ```
 **Người phụ trách:** <tên> · **Tầng:** <BE | FE | test | docs>
 **Hạn:** 23:59 ngày <dd/mm/yyyy>
+**Màn hình:** SCR-XXX-NN — đặc tả ở `docs/frontend/ui-screens.md`
 
 **Tiêu chí nghiệm thu:** AC-XXX-YY, ... — chép Cho trước / Khi / Thì từ `acceptance-criteria.md`
 
@@ -57,6 +58,11 @@ Mỗi thẻ còn được gán đúng một thành viên là người phụ trá
 ```
 
 Dòng "Tiêu chí nghiệm thu" chỉ có ở thẻ mà mục 4 ghi mã AC. Thẻ `[Done]` không có dòng hạn.
+
+Dòng "Màn hình" chỉ có ở thẻ giao diện, kể cả ba thẻ dashboard. Bố cục, API, trạng thái và hành vi
+của màn hình nằm ở `frontend/ui-screens.md` theo mã SCR, không chép vào thẻ; "Ghi chú" của thẻ giao
+diện chỉ ghi phụ thuộc (API nào đã có, còn chờ ai). Đổi hành vi một màn hình thì sửa
+`ui-screens.md`, không sửa thẻ.
 
 ### 3.3 Checklist "Definition of Done"
 
@@ -151,12 +157,12 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 
 | Thẻ | Phụ thuộc |
 | :---- | :---- |
-| [FE][FR-STU-01/02] Giao diện hồ sơ trẻ + liên kết phụ huynh | Chờ Giang. 3 trường họ tên, ngày sinh, ngày nhập học; **không** có ô lưu ý sức khỏe (của Y tế). Khung "Phụ huynh": tìm tài khoản theo họ tên/email, hiện họ tên + email để đối chiếu trước khi lưu; nút gỡ liên kết có hộp thoại xác nhận |
-| [FE][FR-TEACHER-01] Giao diện hồ sơ giáo viên | Chờ Giang |
-| [FE][FR-TUITION-01/02/06] Giao diện học phí + hóa đơn + ghi nhận thanh toán | Chờ Giang. Biểu phí chỉ 1 mức chung. Hóa đơn `paid` không có nút sửa. Nút "Ghi nhận đã thu" cho hóa đơn `unpaid`: chọn tiền mặt/chuyển khoản (ô mã giao dịch khi chuyển khoản), rồi hộp thoại xác nhận lại hóa đơn, số tiền, hình thức — ghi nhận không hủy được |
-| [FE][FR-NOTI-03] Kế toán phát thông báo nghỉ học | Chờ Giang. Ô nội dung ≤ 500 ký tự có đếm ký tự; hộp thoại xác nhận trước khi gửi vì không thu hồi được |
-| [FE][FR-MENU-01] Giao diện thực đơn tuần cho Kế toán (tạo/sửa) | Chờ Giang |
-| [FE][FR-TUITION-03/04] Kế toán xem + xuất báo cáo doanh thu | API đã có: `GET /api/revenue-reports/current` trả `year`, `month`, `periodStartUtc`, `periodEndUtc`, `generatedAtUtc`, `totalCollected`, `unpaidInvoiceCount`. Hiển thị kỳ bằng `year`/`month`: `periodEndUtc` là mốc không tính vào kỳ (00:00 ngày 01 tháng sau, giờ Việt Nam), lấy làm "đến ngày" sẽ ra ngày 01 tháng sau. Kỳ báo cáo là **tháng hiện tại**, không có bộ lọc khoảng ngày: tổng thu trong tháng + số hóa đơn chưa thanh toán (D39 mục 12). Nút xuất Excel/PDF (FR-TUITION-04) tạo file từ dữ liệu báo cáo đang hiển thị, chỉ có ở báo cáo doanh thu (D39 mục 8); thư viện tạo file là package mới, hỏi Lead trước (D35). Chỉ Kế toán có màn hình này; Admin xem số liệu doanh thu qua dashboard |
+| [FE][FR-STU-01/02] Giao diện hồ sơ trẻ + liên kết phụ huynh | SCR-ACC-04. API đã có |
+| [FE][FR-TEACHER-01] Giao diện hồ sơ giáo viên | SCR-ACC-05. API đã có |
+| [FE][FR-TUITION-01/02/06] Giao diện học phí + hóa đơn + ghi nhận thanh toán | SCR-ACC-02. API biểu phí và hóa đơn đã có; ghi nhận thanh toán chờ Giang (FR-TUITION-06) |
+| [FE][FR-NOTI-03] Kế toán phát thông báo nghỉ học | SCR-ACC-07. Chờ Giang (FR-NOTI-03) |
+| [FE][FR-MENU-01] Giao diện thực đơn tuần cho Kế toán (tạo/sửa) | SCR-ACC-06. Chờ Giang (FR-MENU-01) |
+| [FE][FR-TUITION-03/04] Kế toán xem + xuất báo cáo doanh thu | SCR-ACC-03. API đã có. Thư viện xuất Excel/PDF là package mới, hỏi Lead trước (D35) |
 | **[Test] Dựng Postman Collection dùng chung** | **Làm ngay, không phụ thuộc ai.** Bắt đầu từ 2 request Auth đã chạy được |
 | [Test] Kịch bản người dùng — Y tế / Phụ huynh | Chạy song song khi Đức và Giang xong từng module. Nhớ test cả 3 luồng phụ huynh xem trẻ khác → phải ra **404**. Với lưu ý sức khỏe: Kế toán không thấy, giáo viên lớp khác ra **404**, chỉ Y tế sửa được; tạo sự cố thì Y tế đang hoạt động nhận thông báo, Y tế bị vô hiệu hóa thì không |
 
@@ -226,38 +232,38 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 
 | Thẻ | Ghi chú |
 | :---- | :---- |
-| **[FE] Layout + menu điều hướng cho vai trò Admin** | **Không phụ thuộc ai — làm ngay.** Nhóm route `(admin)/`, dùng chung cho dashboard và các màn hình quản lý. Menu phải có nút **Đăng xuất** gọi `POST /api/auth/logout` **trước khi** xóa Context và `localStorage` (D48) |
-| [FE][FR-USER-01/02] Giao diện quản lý tài khoản + đổi vai trò | Chờ backend FR-USER-01, FR-USER-02. Tạo tài khoản bắt buộc chọn 1 trong 5 vai trò, không có giá trị chọn sẵn (D43 mục 5). Danh sách không bao giờ hiện mật khẩu. Ẩn nút vô hiệu hóa và đổi vai trò trên chính tài khoản đang đăng nhập — backend vẫn chặn (409, D39 mục 7). Vô hiệu hóa, đổi vai trò, đặt lại mật khẩu đều có hộp thoại xác nhận |
-| [FE][FR-CLASS-01] Giao diện xếp trẻ vào lớp + gán giáo viên chủ nhiệm | Chờ backend FR-CLASS-01. 3 lớp cố định, không có nút tạo lớp (D39 mục 3). Danh sách trẻ chỉ hiện họ tên, ngày sinh, lớp hiện tại (D45). Xếp sai nhóm tuổi thì hiện nguyên message từ backend |
-| [FR-DASH-01/02] Dashboard tổng quan + thống kê số trẻ | Cần FR-STU-01. Tổng số trẻ + tách theo 3 lớp |
-| [FR-DASH-03] Thống kê điểm danh | Chờ Đức xong FR-ATT-01. Tỷ lệ có mặt **theo tháng hiện tại**, tách theo lớp. Nhớ lọc `status = 'Present'` (xem ghi chú `check_in_time` ở D23) |
-| [FR-DASH-04] Thống kê doanh thu | Tổng thu **tháng hiện tại** + số hóa đơn chưa thanh toán. Lấy số liệu bằng `ITuitionService.GetRevenueReportAsync()` (FR-TUITION-03, đã có, cùng nguồn với `GET /api/revenue-reports/current`), không tự tính lại. Hiển thị kỳ bằng `year`/`month`, không lấy `periodEndUtc` làm "đến ngày". Không có nút xuất file: xuất Excel/PDF chỉ dành cho Kế toán (FR-TUITION-04) |
+| **[FE] Layout + menu điều hướng cho vai trò Admin** | Đã xong. Khung trang và điều hướng: `ui-screens.md` §2.1, §4.1 |
+| [FE][FR-USER-01/02] Giao diện quản lý tài khoản + đổi vai trò | SCR-ADM-02. API đã có |
+| [FE][FR-CLASS-01] Giao diện xếp trẻ vào lớp + gán giáo viên chủ nhiệm | SCR-ADM-03. API đã có |
+| [FR-DASH-01/02] Dashboard tổng quan + thống kê số trẻ | Cần FR-STU-01. Tổng số trẻ + tách theo 3 lớp. Màn hình: SCR-ADM-01 |
+| [FR-DASH-03] Thống kê điểm danh | Chờ Đức xong FR-ATT-01. Tỷ lệ có mặt **theo tháng hiện tại**, tách theo lớp. Nhớ lọc `status = 'Present'` (xem ghi chú `check_in_time` ở D23). Màn hình: SCR-ADM-01 |
+| [FR-DASH-04] Thống kê doanh thu | Tổng thu **tháng hiện tại** + số hóa đơn chưa thanh toán. Lấy số liệu bằng `ITuitionService.GetRevenueReportAsync()` (FR-TUITION-03, đã có, cùng nguồn với `GET /api/revenue-reports/current`), không tự tính lại. Màn hình: SCR-ADM-01 |
 | [Test] Kịch bản người dùng — Giáo viên | Chạy song song khi Đức xong từng module và Kiệt xong giao diện Giáo viên (D31). Với đón trả: khớp người chính, khớp người dự phòng, không khớp nhưng gọi xác nhận được, không ai xác nhận (không có bản ghi), trẻ chưa có người đón chính (409) |
 
 ### 🟡 Kiệt — Giao diện Giáo viên + Y tế + Phụ huynh (**20 thẻ**)
 
 | Thẻ | Phụ thuộc |
 | :---- | :---- |
-| **[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế** | **Không phụ thuộc ai — làm ngay.** Menu phải có nút **Đăng xuất** gọi `POST /api/auth/logout` **trước khi** xóa Context và `localStorage` (D48); timer hết hạn token chỉ xóa phiên ở máy, không gọi API (`onboarding-guide.md` §4.0.3). Làm luôn trang chủ `src/app/page.tsx`: chờ khôi phục phiên xong (`isLoading` = `false`), chưa đăng nhập thì sang `/login`, đã đăng nhập thì chuyển tới trang đầu của vai trò (§4.0.1); layout gặp người sai vai trò thì `router.replace("/")` |
-| **[FE] Chuyển trang đăng nhập sang React Hook Form** | **Không phụ thuộc ai — làm ngay.** Hiện là bản khung dùng `useState`, chưa đúng D12. Xử lý thêm trạng thái 429 khi vượt giới hạn tần suất đăng nhập (D54). Đăng nhập xong chỉ gọi `router.replace("/")`; trang chủ `/` lo việc chuyển tới trang đầu của vai trò (`/teacher`, `/medical`, `/accountant`, `/parent`, `/admin`, xem `onboarding-guide.md` §4.0.1). Mở trang đăng nhập khi đã có phiên thì cũng chuyển về `/`; phần này cần trang chủ đã chuyển theo vai trò (làm trong thẻ layout Giáo viên và Y tế), nếu không `/` và `/login` sẽ chuyển qua lại mãi |
-| **[FE] Đọc `fullName` từ `GET /api/auth/me` khi khôi phục phiên** | **Không phụ thuộc ai — làm ngay.** Backend đã trả `fullName` trong `GET /api/auth/me`, nhưng `restoreSession` trong `AuthContext.tsx` vẫn gán `fullName: ""` nên header mất họ tên sau khi reload. Đọc `fullName` từ `data` và thêm trường này vào kiểu response của `/me` |
-| [FE][FR-ATT-01] Giao diện điểm danh vào lớp | API điểm danh đã có: `POST /api/attendances` gửi `{ childId, status }`, `status` là `Present` / `AbsentExcused` / `AbsentUnexcused` (hiển thị tiếng Việt); ngày và giờ do server đặt. Trẻ đã điểm danh hôm nay → 409, trẻ ngoài lớp mình → 404. Danh sách trẻ của lớp lấy từ API FR-HEALTH-07, còn chờ Đức |
-| [FE][FR-PICKUP-01/02] Giao diện đón về + xác minh người đón | Chờ Đức. Hiện người đón chính trước, dự phòng sau, mỗi người có ảnh khuôn mặt, họ tên, mối liên hệ, SĐT, CCCD. Mỗi người có nút "Giao cho người này", gửi `pickupMethod` theo `priority` của người đó. Trẻ đã được đón trong ngày (ghép `GET /api/pickups?date=` với `GET /api/attendances?date=` theo `childId`) thì ẩn nút giao trẻ. Hệ thống **không** gọi điện: chỉ hiện số để giáo viên tự gọi bằng điện thoại của mình. Người lạ đến đón và đã được xác nhận qua điện thoại thì giáo viên bấm "Người khác đến đón — đã gọi xác nhận", nhập họ tên người đến đón và chọn ai đã đồng ý (người chính hoặc dự phòng). **Không** còn nút "Phụ huynh trực tiếp đón". Ảnh hết hạn thì xin URL mới (D53) |
-| [FE][FR-HEALTH-01, FR-INCIDENT-01/02] Giao diện sức khỏe nhanh + ghi sự cố kèm ảnh | Chờ Đức. Form sức khỏe 3 trường: tâm trạng (dropdown 4 giá trị), nhiệt độ (tùy chọn), ghi chú (bắt buộc, tối đa 1000 ký tự). Chặn upload quá 5 ảnh hoặc ảnh > 5MB ngay ở FE. Ảnh sự cố hiển thị qua URL xin từ API (D53) |
-| [FE][FR-HEALTH-04] Giao diện xem lịch sử sức khỏe/sự cố | Chờ Đức. Hiển thị trộn 3 loại bản ghi theo thời gian, có nhãn phân biệt loại |
-| [FE][FR-ATT-03] Giao diện giáo viên xem lịch sử điểm danh lớp mình | API đã có: `GET /api/attendances?childId=&date=&classId=`. Chọn trẻ hoặc ngày (`yyyy-MM-dd`), thiếu cả hai → 400; `classId` chỉ để lọc khi giáo viên chủ nhiệm nhiều lớp. Trẻ hoặc lớp ngoài phạm vi → 404; ngày không có bản ghi hoặc giáo viên chưa có lớp → danh sách rỗng. Xem theo ngày làm được ngay; chọn theo trẻ lấy danh sách trẻ của lớp từ `GET /api/homeroom-children` (FR-HEALTH-07, đã có), mỗi trẻ có `id`, `fullName`. Chỉ xem, không có nút sửa (BR-ATTENDANCE-04) |
-| [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | Chờ Đức |
-| [FE][FR-HEALTH-07] Đánh dấu lưu ý sức khỏe trong danh sách lớp của giáo viên | API đã có: `GET /api/homeroom-children` trả `id`, `fullName`, `healthNotes` (`null` khi trẻ không có lưu ý). Trẻ có lưu ý phải **nổi bật** (biểu tượng hoặc màu) ngay trên màn hình điểm danh; bấm vào xem nội dung. Giáo viên chỉ xem, không có nút sửa |
-| [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | Chờ **Đức** (FR-MEDIA-01). Chỉ ảnh, không video (D22). Chọn một hoặc nhiều ảnh, chặn ngay ở FE quá 5 ảnh một lần, ảnh > 5 MB hoặc không phải JPEG/PNG (D39 mục 5). Chỉ đăng cho lớp mình chủ nhiệm |
-| [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | Chờ Đức (lưu ý). API thông báo đã có: `GET /api/notifications?page=&pageSize=` trả `{ items: [{ id, message, createdAtUtc }], page, pageSize, totalCount }`, mới nhất trước, `pageSize` 1–100 (mặc định 20). Ô văn bản tối đa 1000 ký tự, có đếm ký tự, cho phép xóa trắng. Thông báo sự cố mở sang lịch sử của trẻ (FR-HEALTH-04) |
-| **[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh** | **Không phụ thuộc ai — làm ngay.** Menu phải có nút **Đăng xuất** gọi `POST /api/auth/logout` **trước khi** xóa Context và `localStorage` (D48) |
-| **[FE] Bộ component dùng chung: bảng, form, phân trang, hộp thoại xác nhận** | **Không phụ thuộc ai — làm ngay.** Lead và Giang cũng dùng lại |
-| [FE][FR-MENU-02] Giao diện thực đơn tuần cho phụ huynh (chỉ đọc) | Chờ Giang |
-| [FE][FR-ATT-02] Phụ huynh xem lịch sử điểm danh | API đã có: `GET /api/children/{childId}/attendances`, trả `id`, `attendanceDate`, `checkInTimeUtc`, `status` (`Present` / `AbsentExcused` / `AbsentUnexcused`, hiển thị tiếng Việt), ngày mới nhất trước. Trẻ không phải con mình → 404; con mình chưa có bản ghi → danh sách rỗng. Chỉ xem, không có nút sửa (BR-ATTENDANCE-04). Danh sách con để chọn trẻ lấy từ `GET /api/children/mine` (`[KT] API danh sách con của phụ huynh`), còn chờ Giang |
-| [FE][FR-MEDIA-02] Phụ huynh xem ảnh hoạt động | Chờ **Đức** (FR-MEDIA-02). Ảnh hiển thị bằng URL xin từ API, hạn 60 phút — hết hạn thì xin lại, **không** cache URL (D53) |
-| [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | Chờ **Đức** (sức khỏe, sự cố) và **Giang** (danh sách con để chọn trẻ, `GET /api/children/mine`). Lưu ý sức khỏe hiện ở đầu trang, kèm một dòng nhắc "sai hoặc thiếu thì báo Y tế". Ảnh sự cố hiển thị bằng URL xin từ API, hạn 60 phút |
-| [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | Chờ Giang. Hiện trạng thái chưa thanh toán / đã thanh toán bằng tiếng Việt. **Không** có nút thanh toán — phụ huynh nộp tiền trực tiếp cho nhà trường, Kế toán ghi nhận (D21) |
-| [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | Chờ Đức (người đón). API đã có: danh sách con để chọn trẻ `GET /api/children/mine`; thông báo `GET /api/notifications?page=&pageSize=` trả `{ items: [{ id, message, createdAtUtc }], page, pageSize, totalCount }`, mới nhất trước, `pageSize` 1–100 (mặc định 20). Hai khung: người đón chính (bắt buộc) và người dự phòng (tùy chọn, chỉ mở khi đã có người chính). Mỗi khung đủ họ tên, mối liên hệ, SĐT, CCCD, 1 ảnh khuôn mặt, và **ô xác nhận đồng ý** chưa đánh dấu sẵn, dùng đúng câu chữ ở D24; nút Lưu chỉ bật khi đã đánh dấu. Kiểm tra định dạng và ảnh ≤ 5 MB ngay ở FE. Người chính không có nút xóa |
+| **[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế** | Đã xong. Khung trang và điều hướng: `ui-screens.md` §2.1, §4.1 |
+| **[FE] Chuyển trang đăng nhập sang React Hook Form** | Đã xong. SCR-AUTH-01 |
+| **[FE] Đọc `fullName` từ `GET /api/auth/me` khi khôi phục phiên** | Đã xong |
+| [FE][FR-ATT-01] Giao diện điểm danh vào lớp | SCR-TCH-01. API đã có |
+| [FE][FR-PICKUP-01/02] Giao diện đón về + xác minh người đón | SCR-TCH-04. `POST /api/pickups` đã có; chờ Đức: API thông tin người đón (FR-PICKUP-02) và `GET /api/pickups?date=` |
+| [FE][FR-HEALTH-01, FR-INCIDENT-01/02] Giao diện sức khỏe nhanh + ghi sự cố kèm ảnh | SCR-TCH-03. API sức khỏe nhanh đã có; sự cố và ảnh sự cố chờ Đức (FR-INCIDENT-01/02) |
+| [FE][FR-HEALTH-04] Giao diện xem lịch sử sức khỏe/sự cố | SCR-MED-02. Chờ Đức (FR-HEALTH-04) |
+| [FE][FR-ATT-03] Giao diện giáo viên xem lịch sử điểm danh lớp mình | SCR-TCH-02. API đã có |
+| [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | SCR-MED-01. Chờ Đức (FR-HEALTH-02/03) |
+| [FE][FR-HEALTH-07] Đánh dấu lưu ý sức khỏe trong danh sách lớp của giáo viên | SCR-TCH-01 (đánh dấu trên danh sách điểm danh), SCR-TCH-05. API đã có |
+| [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | SCR-TCH-06. Chờ Đức (FR-MEDIA-01) |
+| [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | SCR-MED-03, SCR-MED-04. API thông báo đã có; lưu ý sức khỏe chờ Đức (FR-HEALTH-06) |
+| **[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh** | Đã xong. Khung trang và điều hướng: `ui-screens.md` §2.1, §4.1 |
+| **[FE] Bộ component dùng chung: bảng, form, phân trang, hộp thoại xác nhận** | Đã xong. Cách dùng trong màn hình: `ui-screens.md` §4.2, §4.3 |
+| [FE][FR-MENU-02] Giao diện thực đơn tuần cho phụ huynh (chỉ đọc) | SCR-PAR-07. Chờ Giang (FR-MENU-02) |
+| [FE][FR-ATT-02] Phụ huynh xem lịch sử điểm danh | SCR-PAR-02. API đã có |
+| [FE][FR-MEDIA-02] Phụ huynh xem ảnh hoạt động | SCR-PAR-05. Chờ Đức (FR-MEDIA-02) |
+| [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | SCR-PAR-03. Chờ Đức (FR-HEALTH-05, FR-INCIDENT-03); danh sách con đã có |
+| [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | SCR-PAR-06. Chờ Giang (FR-TUITION-05) |
+| [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | SCR-PAR-04, SCR-PAR-08. API thông báo và danh sách con đã có; người đón chờ Đức (FR-PICKUP-03) |
 
 ---
 
