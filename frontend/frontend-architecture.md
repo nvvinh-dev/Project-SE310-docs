@@ -110,10 +110,11 @@ hai vai trò trở lên mới đưa lên `src/components/`, `src/lib/`, `src/typ
   lỗi (D38); kiểu này ở `src/types/auth.ts`.
 - **Lỗi** đọc qua `toApiError(err)` → `ApiError { message, errors, status }`. Cách hiện từng mã:
   `ui-screens.md` §4.2.
-- **Kiểu dữ liệu** viết tay trong `src/types/`, phản chiếu record DTO của backend
-  (`backend/NhaTre.Application/DTOs/<Module>/`), giữ nguyên tên trường camelCase của JSON. Chưa sinh
-  kiểu từ OpenAPI; khi viết kiểu, đối chiếu với DTO trong code backend hoặc Swagger
-  (`http://localhost:5015/swagger`, chỉ có khi backend chạy ở Development).
+- **Kiểu dữ liệu** viết tay trong `src/types/`, phản chiếu record DTO của backend, giữ nguyên tên
+  trường camelCase của JSON. Khi viết kiểu, đối chiếu schema trùng tên DTO trong
+  `api/openapi.json`; trường `nullable` và giá trị liệt kê thì xem thêm `api/api-notes.md` §1, vì
+  Swagger ghi chưa đúng. Không sinh kiểu từ OpenAPI (cần thêm package, D35).
+- **Vai trò được gọi** từng endpoint và status thành công: `api/api-notes.md` §3.
 - **Hook gọi API** đặt trong `_lib/*-api.ts` của màn hình; query key, làm mới sau khi ghi và mặc định
   của QueryClient ở `frontend-conventions.md` §3.
 - **Ảnh** luôn xin URL ký hạn 60 phút qua API, URL hết hạn thì xin lại (D53); frontend không gọi

@@ -168,6 +168,9 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
 
 - `docs/api/api-conventions.md` — Controller mẫu, route, status code, checklist PR. Đọc trước khi
   viết Controller.
+- `docs/api/openapi.json` — hợp đồng API xuất từ Swagger của backend trên `develop` (sinh ra, không
+  sửa tay). `docs/api/api-notes.md` bổ sung vai trò và status thành công của từng endpoint, mã lỗi
+  chung, những gì `openapi.json` ghi chưa đúng, và cách tạo lại file.
 - `docs/business/user-roles.md` §7 — ma trận vai trò–quyền, dùng để quyết định `[Authorize]`.
 - `docs/business/business-rules.md` (mã BR-*), `docs/requirements/functional-requirements.md`
   (mã FR-*), `docs/database/database-design.md` (thiết kế bảng).
@@ -190,7 +193,7 @@ tính từ `docs/`):
 
 | Việc | Đọc |
 | :---- | :---- |
-| Code một màn hình | Mục SCR của màn hình và §4 trong `frontend/ui-screens.md`; `frontend/design-system.md`; `frontend/frontend-conventions.md`; `frontend/frontend-architecture.md` khi đụng routing, phiên đăng nhập hay cách gọi API; FR, BR, AC ghi ở dòng "Yêu cầu" của màn hình; DTO backend của endpoint (`backend/NhaTre.Application/DTOs/<Module>/`) vì chưa có file OpenAPI; module mẫu `src/app/(admin)/admin/users/` |
+| Code một màn hình | Mục SCR của màn hình và §4 trong `frontend/ui-screens.md`; `frontend/design-system.md`; `frontend/frontend-conventions.md`; `frontend/frontend-architecture.md` khi đụng routing, phiên đăng nhập hay cách gọi API; FR, BR, AC ghi ở dòng "Yêu cầu" của màn hình; schema của endpoint trong `api/openapi.json`, vai trò và chỗ Swagger ghi chưa đúng ở `api/api-notes.md`; module mẫu `src/app/(admin)/admin/users/` |
 | Thêm hay sửa component dùng chung | `frontend/design-system.md` §1, §5; `frontend/frontend-conventions.md`; các component đang có trong `src/components/` |
 | Code một API | `api/api-conventions.md`; FR, BR, UC, AC của thẻ; `business/user-roles.md` §7; `database/database-design.md`; các mục D được trích; khuôn module Auth (mục "Kiến trúc backend") |
 | Đổi bảng hay viết migration | `database/database-design.md`; BR liên quan; D51; quy tắc migration ở mục "Backend và tài liệu nghiệp vụ" |
@@ -318,6 +321,8 @@ bộ nhiều file (FR, BR, use case, user-roles, acceptance criteria, database d
   (Supabase project `Project-SE310`) ngay khi code vào `develop`. Không `database update` về
   migration cũ. Bảng mới tạo ra thì bật RLS ngay sau khi chạy (quy tắc RLS ở mục "Kiến trúc
   backend" → EF Core / dữ liệu).
+- Sau mỗi commit `chore: cập nhật backend`, tạo lại `docs/api/openapi.json` và cập nhật
+  `docs/api/api-notes.md` theo §4 của file đó.
 - `UserSecretsId` trong `backend/NhaTre.API/NhaTre.API.csproj` là của riêng repo này; không đổi.
 - File nghiệp vụ (FR, BR, UC, AC, database, API, `DECISIONS.md`) chỉ Lead cập nhật.
 - README chỉ nói về phần mềm.

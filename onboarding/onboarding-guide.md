@@ -885,6 +885,7 @@ Năm điểm dễ làm sai, đọc kỹ trước khi code:
 | :---- | :---- |
 | `DECISIONS.md` | Mọi quyết định kỹ thuật của hệ thống — đặc biệt **D20/D48** (xác thực), **D35** (không tự thêm công nghệ), **D37** (delete behavior của khóa ngoại), **D38** (khuôn response), **D43/D44** (phân quyền và dữ liệu từ client) |
 | `docs/api/api-conventions.md` | **Quy ước viết API — bắt buộc đọc trước khi viết Controller đầu tiên** |
+| `docs/api/openapi.json`, `docs/api/api-notes.md` | Hợp đồng API xuất từ Swagger: đường dẫn, tham số, schema request và response; ghi chú kèm vai trò, status thành công, mã lỗi của từng endpoint |
 | `docs/database/database-design.md` | Toàn bộ 21 bảng, traceability về Business Rules |
 | `docs/architecture/architecture.md` | Kiến trúc 4 lớp, error handling, logging, ranh giới media/payment |
 | `docs/business/business-rules.md` | Nghiệp vụ chi tiết từng module |
