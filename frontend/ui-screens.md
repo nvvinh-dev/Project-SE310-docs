@@ -57,6 +57,7 @@ Mỗi màn hình ở §5–§10 viết theo đúng khuôn sau:
 ```markdown
 ### SCR-XXX-NN — Tên màn hình
 
+- **Mục đích:** một câu: ai dùng màn hình này để làm gì
 - **Route:** `/...` · **Vai trò:** ...
 - **Yêu cầu:** FR-... · UC-... · AC-...
 - **Hiện trạng:** code đã làm, hoặc chỉ có khung `UnderConstruction` · API có đủ, hoặc còn chờ gì
@@ -335,6 +336,7 @@ URL (NFR-SEC-04).
 
 ### SCR-AUTH-01 — Đăng nhập
 
+- **Mục đích:** Mọi người dùng đăng nhập bằng email và mật khẩu do Admin cấp để vào cổng của vai trò mình.
 - **Route:** `/login` · **Vai trò:** chưa đăng nhập
 - **Yêu cầu:** FR-AUTH-01, FR-AUTH-02 · UC-AUTH-01 · AC-AUTH-01, AC-AUTH-03, AC-AUTH-04
 - **Hiện trạng:** đã làm, dùng React Hook Form · API có: `POST /api/auth/login` (gọi qua
@@ -387,6 +389,7 @@ URL (NFR-SEC-04).
 
 ### SCR-ADM-01 — Tổng quan
 
+- **Mục đích:** Admin xem nhanh số trẻ theo lớp, tỷ lệ có mặt và doanh thu của tháng hiện tại, không đi vào từng trẻ.
 - **Route:** `/admin/dashboard` (`/admin` chuyển tiếp tới đây) · **Vai trò:** Admin
 - **Yêu cầu:** FR-DASH-01..04 · UC-DASH-01 · AC-DASH-01..06
 - **Hiện trạng:** khung · API chờ: các thẻ FR-DASH, làm cả backend lẫn giao diện trên nhánh
@@ -423,6 +426,7 @@ URL (NFR-SEC-04).
 
 ### SCR-ADM-02 — Tài khoản và vai trò
 
+- **Mục đích:** Admin tạo, sửa, đổi vai trò, đặt lại mật khẩu, vô hiệu hóa hay mở lại tài khoản của mọi người dùng.
 - **Route:** `/admin/users` · **Vai trò:** Admin
 - **Yêu cầu:** FR-USER-01, FR-USER-02 · UC-USER-01, UC-USER-02 · AC-USER-01..08, AC-AUTH-07
 - **Hiện trạng:** đã làm · API có: `GET /api/users`, `POST /api/users`, `PUT /api/users/{id}`,
@@ -482,6 +486,7 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
 
 ### SCR-ADM-03 — Lớp và giáo viên chủ nhiệm
 
+- **Mục đích:** Admin gán giáo viên chủ nhiệm cho ba lớp và xếp, chuyển, gỡ trẻ khỏi lớp theo nhóm tuổi.
 - **Route:** `/admin/classes` · **Vai trò:** Admin
 - **Yêu cầu:** FR-CLASS-01 · UC-CLASS-01 · AC-CLASS-01..04
 - **Hiện trạng:** khung · API có: `GET /api/classes`, `PUT /api/classes/{id}/homeroom-teacher`,
@@ -536,6 +541,7 @@ câu ở §2.3.
 
 ### SCR-TCH-01 — Điểm danh vào lớp
 
+- **Mục đích:** Giáo viên ghi trẻ có mặt hay vắng cho cả lớp chủ nhiệm mỗi sáng, và thấy ngay trẻ nào có lưu ý sức khỏe.
 - **Route:** `/teacher/attendance` (`/teacher` chuyển tiếp tới đây) · **Vai trò:** Giáo viên
 - **Yêu cầu:** FR-ATT-01, FR-HEALTH-07 · UC-ATT-01, UC-HEALTH-06 · AC-ATT-01, AC-ATT-02,
   AC-ATT-05, AC-ATT-06, AC-ATT-07, AC-ATT-10, AC-HEALTH-16
@@ -590,6 +596,7 @@ lọc".
 
 ### SCR-TCH-02 — Lịch sử điểm danh lớp
 
+- **Mục đích:** Giáo viên xem lại điểm danh của cả lớp trong một ngày, hoặc của một trẻ qua các ngày; chỉ xem.
 - **Route:** `/teacher/attendance-history` · **Vai trò:** Giáo viên
 - **Yêu cầu:** FR-ATT-03 · UC-ATT-03 · AC-ATT-08, AC-ATT-09
 - **Hiện trạng:** khung · API có: `GET /api/attendances?childId=&date=&classId=`,
@@ -638,6 +645,7 @@ lọc".
 
 ### SCR-TCH-03 — Sức khỏe nhanh và sự cố
 
+- **Mục đích:** Giáo viên ghi tình trạng sức khỏe trong ngày và ghi sự cố xảy ra với một trẻ trong lớp, để phụ huynh (và Y tế khi có sự cố) được báo.
 - **Route:** `/teacher/quick-health` · **Vai trò:** Giáo viên
 - **Yêu cầu:** FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 · UC-HEALTH-01, UC-INCIDENT-01 ·
   AC-HEALTH-01, AC-HEALTH-05, AC-HEALTH-06, AC-INCIDENT-01, AC-INCIDENT-02, AC-INCIDENT-03,
@@ -687,6 +695,7 @@ lọc".
 
 ### SCR-TCH-04 — Đón về
 
+- **Mục đích:** Giáo viên xác minh người đến đón với người phụ huynh đã đăng ký, rồi ghi nhận giao trẻ cuối ngày.
 - **Route:** `/teacher/pickup` · **Vai trò:** Giáo viên
 - **Yêu cầu:** FR-PICKUP-01, FR-PICKUP-02 · UC-PICKUP-01 · AC-PICKUP-01, AC-PICKUP-02,
   AC-PICKUP-04, AC-PICKUP-05, AC-PICKUP-06, AC-PICKUP-09, AC-PICKUP-14, AC-PICKUP-16
@@ -753,6 +762,7 @@ lọc".
 
 ### SCR-TCH-05 — Lưu ý sức khỏe của lớp
 
+- **Mục đích:** Giáo viên đọc lưu ý sức khỏe của cả lớp (dị ứng, bệnh nền) trước giờ ăn hay giờ hoạt động.
 - **Route:** `/teacher/class-health-notes` · **Vai trò:** Giáo viên
 - **Yêu cầu:** FR-HEALTH-07 · UC-HEALTH-06 · AC-HEALTH-16, AC-HEALTH-17
 - **Hiện trạng:** khung · API có: `GET /api/homeroom-children`,
@@ -785,6 +795,7 @@ lọc".
 
 ### SCR-TCH-06 — Ảnh hoạt động
 
+- **Mục đích:** Giáo viên chia sẻ ảnh hoạt động của lớp chủ nhiệm cho phụ huynh.
 - **Route:** `/teacher/class-activities` · **Vai trò:** Giáo viên
 - **Yêu cầu:** FR-MEDIA-01 · UC-MEDIA-01 · AC-MEDIA-01, AC-MEDIA-03, AC-MEDIA-05
 - **Hiện trạng:** khung · API chờ (thẻ FR-MEDIA-01)
@@ -825,6 +836,7 @@ trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của 
 
 ### SCR-MED-01 — Chiều cao, cân nặng
 
+- **Mục đích:** Y tế ghi chiều cao, cân nặng của một trẻ và xem các lần đo trước.
 - **Route:** `/medical/health` (`/medical` chuyển tiếp tới đây) · **Vai trò:** Y tế
 - **Yêu cầu:** FR-HEALTH-02, FR-HEALTH-03 · UC-HEALTH-02 · AC-HEALTH-02, AC-HEALTH-03,
   AC-HEALTH-07, AC-HEALTH-09
@@ -860,6 +872,7 @@ trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của 
 
 ### SCR-MED-02 — Lịch sử sức khỏe và sự cố
 
+- **Mục đích:** Y tế xem sự cố, sức khỏe nhanh và số đo của một trẻ trên cùng một dòng thời gian.
 - **Route:** `/medical/history` · **Vai trò:** Y tế
 - **Yêu cầu:** FR-HEALTH-04 · UC-HEALTH-03 · AC-HEALTH-04, AC-HEALTH-08, AC-INCIDENT-04
 - **Hiện trạng:** khung · API chờ (thẻ FR-HEALTH-04)
@@ -893,6 +906,7 @@ trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của 
 
 ### SCR-MED-03 — Lưu ý sức khỏe
 
+- **Mục đích:** Y tế ghi và cập nhật lưu ý sức khỏe của trẻ theo thông tin phụ huynh cung cấp.
 - **Route:** `/medical/health-notes` · **Vai trò:** Y tế
 - **Yêu cầu:** FR-HEALTH-06 · UC-HEALTH-05 · AC-HEALTH-13, AC-HEALTH-14, AC-HEALTH-15
 - **Hiện trạng:** khung · API chờ (thẻ FR-HEALTH-06, ví dụ `PUT /api/children/{id}/health-notes`)
@@ -926,6 +940,7 @@ trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của 
 
 ### SCR-MED-04 — Thông báo sự cố
 
+- **Mục đích:** Y tế xem các thông báo sự cố do giáo viên ghi.
 - **Route:** `/medical/incidents` · **Vai trò:** Y tế
 - **Yêu cầu:** FR-NOTI-02 · UC-NOTI-01 · AC-NOTI-03, AC-NOTI-04, AC-NOTI-05
 - **Hiện trạng:** khung · API có: `GET /api/notifications?page=&pageSize=`
@@ -964,6 +979,7 @@ trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của 
 
 ### SCR-ACC-01 — Tổng quan
 
+- **Mục đích:** Trang đầu của Kế toán; nội dung chưa chốt (§11 mục 1).
 - **Route:** `/accountant` · **Vai trò:** Kế toán
 - **Yêu cầu:** chưa có FR
 - **Hiện trạng:** khung · API: —
@@ -978,6 +994,7 @@ sức khỏe vào (AUTH-RULE-07).
 
 ### SCR-ACC-02 — Quản lý học phí và hóa đơn
 
+- **Mục đích:** Kế toán đặt biểu phí chung, lập và sửa hóa đơn cho từng trẻ, và ghi nhận khi phụ huynh đã nộp tiền.
 - **Route:** `/accountant/tuition` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 · UC-TUITION-01, UC-TUITION-02,
   UC-TUITION-05 · AC-TUITION-01, AC-TUITION-02, AC-TUITION-06, AC-TUITION-08..16
@@ -1039,6 +1056,7 @@ sức khỏe vào (AUTH-RULE-07).
 
 ### SCR-ACC-03 — Báo cáo doanh thu
 
+- **Mục đích:** Kế toán xem tổng thu và số hóa đơn chưa thanh toán của tháng hiện tại, và xuất ra file.
 - **Route:** `/accountant/revenue` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-TUITION-03, FR-TUITION-04 · UC-TUITION-03 · AC-TUITION-03, AC-TUITION-04
 - **Hiện trạng:** khung · API có: `GET /api/revenue-reports/current`. Xuất Excel/PDF cần thư viện
@@ -1074,6 +1092,7 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 
 ### SCR-ACC-04 — Hồ sơ trẻ và phụ huynh
 
+- **Mục đích:** Kế toán lập, sửa hồ sơ nhập học của trẻ và liên kết hay gỡ liên kết tài khoản phụ huynh với trẻ.
 - **Route:** `/accountant/students` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-STU-01, FR-STU-02 · UC-STU-01, UC-STU-02 · AC-STU-01..06
 - **Hiện trạng:** khung · API có: `GET /api/children`, `GET /api/children/{id}`,
@@ -1121,6 +1140,7 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 
 ### SCR-ACC-05 — Hồ sơ giáo viên
 
+- **Mục đích:** Kế toán lập hồ sơ giáo viên cho tài khoản Giáo viên, để Admin gán làm chủ nhiệm được.
 - **Route:** `/accountant/teachers` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-TEACHER-01 · UC-TEACHER-01 · AC-TEACHER-01
 - **Hiện trạng:** khung · API có: `GET /api/teachers`, `GET /api/teachers/{id}`,
@@ -1156,6 +1176,7 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 
 ### SCR-ACC-06 — Quản lý thực đơn tuần
 
+- **Mục đích:** Kế toán nhập thực đơn từng ngày của một tuần để phụ huynh xem.
 - **Route:** `/accountant/menu` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-MENU-01 · UC-MENU-01 · AC-MENU-01
 - **Hiện trạng:** khung · API chờ (thẻ FR-MENU-01, FR-MENU-02)
@@ -1187,6 +1208,7 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 
 ### SCR-ACC-07 — Thông báo nghỉ học
 
+- **Mục đích:** Kế toán gửi thông báo nghỉ học tới mọi phụ huynh.
 - **Route:** `/accountant/notifications` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-NOTI-03 · UC-NOTI-02 · AC-NOTI-06, AC-NOTI-07
 - **Hiện trạng:** khung · API chờ (thẻ FR-NOTI-03)
@@ -1227,6 +1249,7 @@ trẻ (ví dụ vừa bị gỡ liên kết) → hiện message và tải lại 
 
 ### SCR-PAR-01 — Tổng quan
 
+- **Mục đích:** Trang đầu của Phụ huynh; nội dung chưa chốt (§11 mục 1).
 - **Route:** `/parent` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** chưa có FR
 - **Hiện trạng:** khung · API: —
@@ -1240,6 +1263,7 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 
 ### SCR-PAR-02 — Điểm danh của con
 
+- **Mục đích:** Phụ huynh xem con có mặt hay vắng ở trường qua các ngày.
 - **Route:** `/parent/attendance` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-ATT-02 · UC-ATT-02 · AC-ATT-03, AC-ATT-04
 - **Hiện trạng:** khung · API có: `GET /api/children/mine`,
@@ -1273,6 +1297,7 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 
 ### SCR-PAR-03 — Sức khỏe và sự cố của con
 
+- **Mục đích:** Phụ huynh xem lưu ý sức khỏe, tình trạng hằng ngày, số đo và sự cố của con.
 - **Route:** `/parent/health` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-HEALTH-05, FR-INCIDENT-03 · UC-HEALTH-04, UC-INCIDENT-02 · AC-HEALTH-10,
   AC-HEALTH-11, AC-HEALTH-12, AC-INCIDENT-07, AC-INCIDENT-08
@@ -1309,6 +1334,7 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 
 ### SCR-PAR-04 — Đăng ký người đón
 
+- **Mục đích:** Phụ huynh đăng ký người đón chính và người dự phòng của con, kèm ảnh khuôn mặt để giáo viên xác minh khi đón.
 - **Route:** `/parent/pickup` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-PICKUP-03 · UC-PICKUP-02 · AC-PICKUP-03, AC-PICKUP-07, AC-PICKUP-08,
   AC-PICKUP-10, AC-PICKUP-11, AC-PICKUP-15
@@ -1367,6 +1393,7 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 
 ### SCR-PAR-05 — Ảnh hoạt động
 
+- **Mục đích:** Phụ huynh xem ảnh hoạt động của lớp con đang học.
 - **Route:** `/parent/activities` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-MEDIA-02 · UC-MEDIA-02 · AC-MEDIA-02, AC-MEDIA-04, AC-SEC-12
 - **Hiện trạng:** khung · API có: `GET /api/children/mine`; ảnh chờ (thẻ FR-MEDIA-02)
@@ -1395,6 +1422,7 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 
 ### SCR-PAR-06 — Học phí và hóa đơn
 
+- **Mục đích:** Phụ huynh xem hóa đơn học phí của con và biết hóa đơn nào đã nộp, chưa nộp.
 - **Route:** `/parent/tuition` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-TUITION-05 · UC-TUITION-04 · AC-TUITION-05, AC-TUITION-06, AC-TUITION-07
 - **Hiện trạng:** khung · API có: `GET /api/children/mine`; hóa đơn chờ (thẻ FR-TUITION-05)
@@ -1425,6 +1453,7 @@ ghi nhận ở SCR-ACC-02 (D21).
 
 ### SCR-PAR-07 — Thực đơn tuần
 
+- **Mục đích:** Phụ huynh xem thực đơn từng ngày trong tuần của trường.
 - **Route:** `/parent/menu` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-MENU-02 · UC-MENU-02 · AC-MENU-02, AC-MENU-03
 - **Hiện trạng:** khung · API chờ (thẻ FR-MENU-01, FR-MENU-02)
@@ -1452,6 +1481,7 @@ ghi nhận ở SCR-ACC-02 (D21).
 
 ### SCR-PAR-08 — Thông báo
 
+- **Mục đích:** Phụ huynh xem thông báo nhà trường gửi: hóa đơn, sự cố, sức khỏe, ảnh hoạt động, nghỉ học.
 - **Route:** `/parent/notifications` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-NOTI-01 · UC-NOTI-01 · AC-NOTI-01, AC-NOTI-02
 - **Hiện trạng:** khung · API có: `GET /api/notifications?page=&pageSize=`

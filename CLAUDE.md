@@ -181,7 +181,7 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
 - `docs/frontend/design-system.md` — token màu, tông trạng thái, chữ, khoảng cách, component dùng
   chung và props, responsive, truy cập. Đọc trước khi dựng giao diện một màn hình.
 - `docs/frontend/frontend-conventions.md` — thư mục một màn hình, đặt tên, query key và làm mới sau
-  khi ghi, form, lỗi, ngày giờ, từ ngữ trên giao diện, danh sách cấm. Module mẫu là SCR-ADM-02
+  khi ghi, phân trang, form, lỗi, ngày giờ, từ ngữ trên giao diện, danh sách cấm. Module mẫu là SCR-ADM-02
   (`src/app/(admin)/admin/users/`).
 - `docs/frontend/frontend-architecture.md` — công nghệ và phiên bản, thư mục, routing và
   `RoleGuard`, render và lấy dữ liệu, state, xác thực, biến môi trường, cách chạy.

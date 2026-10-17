@@ -114,6 +114,30 @@ thích; không đưa các mã này lên giao diện.
 Lần tải đầu dùng `isPending` (chưa có dữ liệu). `isLoading` là `isPending && isFetching`, nên query
 đang tắt có `isLoading` = `false`.
 
+### 3.4 Phân trang
+
+Phân trang ở đâu tùy endpoint (`api/api-conventions.md` §2.1):
+
+| Endpoint | Phân trang ở | Cách làm |
+| :---- | :---- | :---- |
+| Trả `{ items, page, pageSize, totalCount }` (hiện có `GET /api/notifications`) | Server | Gửi `page` và `pageSize` qua `params`; số trang tính từ `totalCount`. Đưa `page` vào query key; thêm `placeholderData: keepPreviousData` để trang cũ còn hiện trong lúc tải trang mới |
+| Trả toàn bộ danh sách | Client | Lọc và tìm trên toàn bộ danh sách trước, rồi mới cắt trang bằng `slice`, để bộ lọc áp lên mọi bản ghi chứ không chỉ trang đang xem |
+
+Quy tắc chung:
+
+- **Cỡ trang mặc định là 20 bản ghi**, trùng mặc định `pageSize` của backend. Màn hình cần cỡ khác thì
+  ghi ở mục SCR trong `ui-screens.md` (ví dụ SCR-ADM-02 dùng 10).
+- **Không phân trang** danh sách có giới hạn tự nhiên mà người dùng cần nhìn hết một lượt, như cả lớp
+  trong một ngày (SCR-TCH-01; SCR-TCH-02 khi xem theo ngày).
+- Đổi bộ lọc, ô tìm hay cách xem thì về trang 1.
+- Trang đang xem lớn hơn số trang (dữ liệu vừa ít đi sau khi tải lại hay sau khi lọc) thì hiện trang
+  cuối: `Math.min(page, totalPages)`.
+- Chỉ hiện `Pagination` khi có hơn một trang và đã có dữ liệu; lúc đang tải lần đầu hay lỗi thay cả
+  danh sách thì không hiện.
+- Giữ thứ tự backend trả về; không tự sắp xếp lại trừ khi mục SCR ghi.
+- Bảng trên màn rộng và thẻ trên màn hẹp dùng chung một trang và một `Pagination`.
+- Cột số thứ tự (nếu có) đánh liền qua các trang: `(page - 1) * pageSize + index + 1`.
+
 ---
 
 ## 4. Form
