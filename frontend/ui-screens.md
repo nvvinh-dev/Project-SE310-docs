@@ -17,9 +17,11 @@ mới sửa code.
 Hành vi giao diện trước đây ghi trong mô tả các thẻ `[FE]` ở `onboarding/trello-board.md` §4. Nội
 dung đó đã được chuyển vào đây; thẻ chỉ cần ghi mã SCR.
 
-Hai tài liệu frontend đi cùng: `frontend/design-system.md` (màu, chữ, component dùng chung,
-responsive, truy cập) và `frontend/frontend-conventions.md` (thư mục, đặt tên, gọi API, form, danh
-sách cấm). File này nói màn hình làm gì; hai file kia nói hiện ra bằng gì và viết code thế nào.
+Ba tài liệu frontend đi cùng: `frontend/design-system.md` (màu, chữ, component dùng chung,
+responsive, truy cập), `frontend/frontend-conventions.md` (thư mục, đặt tên, gọi API, form, danh
+sách cấm) và `frontend/frontend-architecture.md` (công nghệ, routing, state, xác thực, cách chạy).
+File này nói màn hình làm gì; ba file kia nói hiện ra bằng gì, viết code thế nào và frontend được
+dựng ra sao.
 
 Route, menu và tên màn hình khớp với `frontend/src/app/` trên nhánh `develop` ngày 16/10/2026. Sơ
 đồ viết bằng chữ trong khối `text` để đọc được ngay trên GitHub. Sơ đồ chính thức của dự án dùng

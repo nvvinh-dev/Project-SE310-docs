@@ -14,6 +14,7 @@ Ba tài liệu frontend chia việc như sau:
 | `frontend/ui-screens.md` | Màn hình hiện gì, gọi API nào, bấm nút thì làm gì |
 | File này | Hiện bằng component nào, màu gì, cỡ nào, trên điện thoại ra sao |
 | `frontend/frontend-conventions.md` | Viết code thế nào: thư mục, tên, gọi API, form, danh sách cấm |
+| `frontend/frontend-architecture.md` | Frontend được dựng thế nào: công nghệ, routing, state, xác thực, cách chạy |
 
 Khi lệch nhau: FR, BR, D đúng trước hết; về hành vi thì `ui-screens.md` đúng, về hình thức thì
 file này đúng. Dự án không có Figma; bố cục từng màn hình là wireframe dạng chữ trong

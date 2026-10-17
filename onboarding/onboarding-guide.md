@@ -893,6 +893,7 @@ Năm điểm dễ làm sai, đọc kỹ trước khi code:
 | `docs/frontend/ui-screens.md` | **Frontend:** mã màn hình SCR, điều hướng theo vai trò, bố cục, API, trạng thái và hành vi từng màn hình — đọc trước khi làm một màn hình |
 | `docs/frontend/design-system.md` | **Frontend:** màu, tông trạng thái, chữ, khoảng cách, component dùng chung, responsive, truy cập |
 | `docs/frontend/frontend-conventions.md` | **Frontend:** thư mục, đặt tên, gọi API và query key, form, lỗi, ngày giờ, từ ngữ, danh sách cấm; module mẫu SCR-ADM-02 |
+| `docs/frontend/frontend-architecture.md` | **Frontend:** công nghệ và phiên bản, thư mục, routing và `RoleGuard`, state, xác thực, biến môi trường, cách chạy |
 
 Quản lý task trên **Trello**. Mọi PR nên ghi mã FR tương ứng.
 

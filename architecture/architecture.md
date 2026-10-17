@@ -66,14 +66,18 @@ Infrastructure → DbContext của EF Core, cấu hình EF, hiện thực lưu t
 
 ## 3. Kiến trúc Frontend
 
+Mục này tóm tắt; chi tiết về công nghệ, thư mục, routing, state, xác thực và cách chạy ở
+`docs/frontend/frontend-architecture.md`.
+
 ### 3.1 Cấu trúc
 
 ```
-app/                  → route, nhóm theo vùng vai trò (admin, teacher, accountant, medical, parent, auth)
-components/           → khối giao diện dùng lại được (form, bảng, card, layout)
-lib/                  → Axios instance + hàm gọi API dùng chung
-context/              → AuthProvider (React Context) và các provider toàn cục khác
-types/                → kiểu TypeScript phản chiếu DTO của backend
+src/app/              → route, nhóm theo vai trò: (auth) (admin) (teacher) (medical) (accountant) (parent);
+                        mỗi màn hình có page.tsx, _components/ và _lib/ của riêng nó
+src/components/       → component dùng chung cho nhiều vai trò (form, bảng, hộp thoại, khung trang)
+src/lib/              → Axios instance và hàm dùng chung cho nhiều vai trò
+src/context/          → AuthProvider (React Context) giữ phiên đăng nhập
+src/types/            → kiểu TypeScript phản chiếu DTO của backend
 ```
 
 Nhóm route theo vai trò giúp điều hướng khớp với ma trận Vai trò → Use Case trong `docs/business/user-roles.md`, và dễ chặn cả một nhóm route sau một lần kiểm tra vai trò.
@@ -81,7 +85,7 @@ Nhóm route theo vai trò giúp điều hướng khớp với ma trận Vai trò
 ### 3.2 Giao tiếp với API
 
 - Mọi giao tiếp với server đi qua **một Axios instance** đã cấu hình sẵn (base URL, header JSON, và điểm đính token xác thực).
-- **TanStack Query** bọc mọi lời gọi Axios: `useQuery` cho các thao tác đọc (lịch sử điểm danh, hóa đơn, thống kê dashboard…), `useMutation` cho các thao tác ghi (điểm danh, ghi nhận sự cố, đăng ký người đón, ghi nhận thanh toán…), kèm việc làm mới cache theo query key liên quan sau mỗi mutation thành công.
+- **TanStack Query** bọc mọi lời gọi Axios: `useQuery` cho các thao tác đọc (lịch sử điểm danh, hóa đơn, thống kê dashboard…), `useMutation` cho các thao tác ghi (điểm danh, ghi nhận sự cố, đăng ký người đón, ghi nhận thanh toán…), kèm việc làm mới cache theo query key liên quan sau mỗi mutation, kể cả khi lỗi (`docs/frontend/frontend-conventions.md` §3).
 - **React Hook Form** quản lý state của form và validate phía client chỉ để trải nghiệm mượt hơn (ví dụ nhắc trường bắt buộc trước khi submit); nó **không bao giờ thay thế** validate ở backend (NFR-SEC-02) — backend validate lại và là nơi có tiếng nói cuối cùng.
 
 ### 3.3 Trách nhiệm client/server
@@ -91,7 +95,7 @@ Nhóm route theo vai trò giúp điều hướng khớp với ma trận Vai trò
 
 ### 3.4 Trạng thái đang tải / lỗi / rỗng
 
-Mọi nơi dùng TanStack Query đều theo cùng một khuôn ba trạng thái (`isLoading`, `isError`, kiểm tra dữ liệu rỗng) trước khi hiển thị nội dung thật, nhất quán với NFR-USE-02. Trạng thái lỗi hiển thị thông báo an toàn, chung chung (không bao giờ là nội dung exception thô của backend — xem §8).
+Mọi nơi dùng TanStack Query đều theo cùng một khuôn ba trạng thái (đang tải lần đầu, lỗi, dữ liệu rỗng) trước khi hiển thị nội dung thật, nhất quán với NFR-USE-02. Trạng thái lỗi hiển thị `message` tiếng Việt mà backend trả về, đọc qua `toApiError`; backend đã bảo đảm message này không chứa nội dung exception thô (§8), nên frontend không thay nó bằng câu viết cứng. Đã có dữ liệu mà lần tải lại bị lỗi thì giữ dữ liệu cũ và cảnh báo phía trên. Cách hiện từng mã lỗi: `docs/frontend/ui-screens.md` §4.2.
 
 ---
 

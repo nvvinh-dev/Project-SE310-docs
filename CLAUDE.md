@@ -135,6 +135,8 @@ Authentication để preflight không bị 401. Rate limit chỉ gắn cho login
 
 ## Kiến trúc frontend
 
+Tóm tắt; đầy đủ ở `docs/frontend/frontend-architecture.md`.
+
 - `src/lib/axios.ts` export `apiClient` — Axios instance duy nhất. Token giữ trong biến in-memory
   (`setAuthToken`), localStorage chỉ để khôi phục phiên lúc tải lại trang. Interceptor tự đính
   `Bearer`; gặp 401 (trừ request login) thì xóa token và chuyển về `/login`.
@@ -178,6 +180,38 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
 - `docs/frontend/frontend-conventions.md` — thư mục một màn hình, đặt tên, query key và làm mới sau
   khi ghi, form, lỗi, ngày giờ, từ ngữ trên giao diện, danh sách cấm. Module mẫu là SCR-ADM-02
   (`src/app/(admin)/admin/users/`).
+- `docs/frontend/frontend-architecture.md` — công nghệ và phiên bản, thư mục, routing và
+  `RoleGuard`, render và lấy dữ liệu, state, xác thực, biến môi trường, cách chạy.
+
+**Làm việc gì thì đọc file nào.** Không đọc hết tài liệu; mỗi việc đọc đúng các file dưới (đường dẫn
+tính từ `docs/`):
+
+| Việc | Đọc |
+| :---- | :---- |
+| Code một màn hình | Mục SCR của màn hình và §4 trong `frontend/ui-screens.md`; `frontend/design-system.md`; `frontend/frontend-conventions.md`; `frontend/frontend-architecture.md` khi đụng routing, phiên đăng nhập hay cách gọi API; FR, BR, AC ghi ở dòng "Yêu cầu" của màn hình; DTO backend của endpoint (`backend/NhaTre.Application/DTOs/<Module>/`) vì chưa có file OpenAPI; module mẫu `src/app/(admin)/admin/users/` |
+| Thêm hay sửa component dùng chung | `frontend/design-system.md` §1, §5; `frontend/frontend-conventions.md`; các component đang có trong `src/components/` |
+| Code một API | `api/api-conventions.md`; FR, BR, UC, AC của thẻ; `business/user-roles.md` §7; `database/database-design.md`; các mục D được trích; khuôn module Auth (mục "Kiến trúc backend") |
+| Đổi bảng hay viết migration | `database/database-design.md`; BR liên quan; D51; quy tắc migration ở mục "Backend và tài liệu nghiệp vụ" |
+| Review PR frontend | Mục SCR trong `frontend/ui-screens.md`; `frontend/design-system.md`; `frontend/frontend-conventions.md` §8, §9; Definition of Done thẻ frontend ở `onboarding/trello-board.md` §3.3 |
+| Review PR backend | Checklist PR trong `api/api-conventions.md`; BR và AC của thẻ; `business/user-roles.md` §7 |
+| Đổi hành vi một màn hình hay một quy tắc | Sửa D, BR, FR liên quan trước, rồi `frontend/ui-screens.md`, rồi mới sửa code |
+| Chạy thử API | `testing/NhaTre.postman_collection.json`; mục "Lệnh" ở trên |
+
+**Khi tài liệu mâu thuẫn**, tài liệu đứng trước trong danh sách dưới đúng, tài liệu đứng sau phải sửa
+theo:
+
+1. `DECISIONS.md` (D) — quyết định hiện hành.
+2. `business/business-rules.md` (BR) và ma trận quyền `business/user-roles.md` §7.
+3. `requirements/functional-requirements.md` (FR), rồi `business/use-cases.md` (UC), rồi
+   `requirements/acceptance-criteria.md` (AC).
+4. Tài liệu thiết kế: `database/database-design.md`, `api/api-conventions.md`,
+   `architecture/architecture.md`.
+5. Tài liệu frontend: `frontend/ui-screens.md` về hành vi màn hình; `frontend/design-system.md` về
+   hình thức; `frontend/frontend-conventions.md` và `frontend/frontend-architecture.md` về cách viết
+   code.
+6. Mô tả thẻ Trello, chú thích trong code, code hiện có.
+
+Gặp mâu thuẫn thì báo Lead (`onboarding/team-workflow.md` §10), không tự chọn một bên rồi code theo.
 
 Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth (gồm đăng xuất và thu hồi token: claim
 `tv` so với `users.token_version` ở `ActiveUserMiddleware` — D48), schema ban đầu, hồ sơ trẻ

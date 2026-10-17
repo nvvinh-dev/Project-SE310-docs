@@ -9,8 +9,9 @@ Cách viết code frontend để mọi màn hình theo cùng một khuôn. Nội
 
 - `frontend/ui-screens.md` — màn hình hiện gì và làm gì. Hành vi ghi ở đó, file này không chép lại.
 - `frontend/design-system.md` — màu, chữ, component dùng chung, responsive, truy cập.
-- `onboarding/onboarding-guide.md` §4 — cách dùng `apiClient`, `toApiError`, `AuthContext`,
-  `providers.tsx` và cây thư mục `src/`.
+- `frontend/frontend-architecture.md` — công nghệ, thư mục, routing, state, xác thực, cách chạy.
+- `onboarding/onboarding-guide.md` §4 — ví dụ code dùng `apiClient`, `toApiError`, `AuthContext`,
+  `providers.tsx`.
 
 **Module mẫu:** SCR-ADM-02, thư mục `src/app/(admin)/admin/users/`. Làm một màn hình mới thì chép
 khuôn của module này: `page.tsx` → `_components/` → `_lib/users-api.ts`, `_lib/user-rules.ts` →
