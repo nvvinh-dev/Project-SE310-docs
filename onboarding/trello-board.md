@@ -84,7 +84,7 @@ và khóa JWT cho nhóm`, thẻ `[Test]` và `[Done]` không có checklist.
 - [ ] dotnet build sạch 0 warning
 - [ ] Mở PR vào develop, ghi số PR vào bình luận của thẻ
 
-**Thẻ frontend (8 mục):**
+**Thẻ frontend (9 mục):**
 
 - [ ] Gọi API qua apiClient dùng chung
 - [ ] Đọc lỗi bằng toApiError(), hiện message tiếng Việt từ backend
@@ -92,6 +92,7 @@ và khóa JWT cho nhóm`, thẻ `[Test]` và `[Done]` không có checklist.
 - [ ] Đủ 3 trạng thái: đang tải / lỗi / rỗng (AC-NFR-04)
 - [ ] Ảnh: xin URL qua API, xử lý URL hết hạn (D53)
 - [ ] Responsive desktop + điện thoại (AC-NFR-03)
+- [ ] Kiểm tay theo checklist testing-strategy.md §3.3, ghi kết quả theo mã AC trong PR
 - [ ] npm run build sạch
 - [ ] Mở PR vào develop, ghi số PR vào bình luận của thẻ
 
@@ -105,8 +106,12 @@ nên không có PR:
 - [ ] Gửi service key riêng cho từng thành viên chạy backend, ghi vào bình luận của thẻ ngày đã gửi
 
 Ba thẻ dashboard của Giang (`[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]`)
-làm cả backend lẫn giao diện nên có **17 mục**: 10 mục đầu của danh sách backend, rồi 6 mục
+làm cả backend lẫn giao diện nên có **18 mục**: 10 mục đầu của danh sách backend, rồi 7 mục
 frontend (bỏ mục ảnh vì dashboard không có ảnh), cuối cùng là mục mở PR.
+
+Mục "Kiểm tay theo checklist testing-strategy.md §3.3" thêm ngày 17/10/2026, sau khi có
+`testing/testing-strategy.md`. Đã thêm vào checklist của mọi thẻ frontend và dashboard chưa xong;
+thẻ đã xong trước ngày đó giữ checklist cũ.
 
 Mục nào không áp dụng cho thẻ (ví dụ thẻ không đụng dữ liệu một trẻ cụ thể) thì vẫn tick, và ghi
 "không áp dụng" trong mô tả PR. Về rate limit: chỉ endpoint đăng nhập gắn `LoginPolicy`, các

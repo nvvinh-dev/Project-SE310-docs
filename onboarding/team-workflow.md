@@ -75,7 +75,7 @@ Mở thẻ ra sẽ thấy:
 | **Tiêu đề** | Mã FR và mô tả ngắn, ví dụ `[FR-ATT-01] Điểm danh vào lớp`. Thẻ kỹ thuật bắt đầu bằng `[KT]`, thẻ giao diện có `[FE]`, thẻ kiểm thử có `[Test]` |
 | **Ngày hạn** | 23:59 của ngày ghi trên thẻ. Thẻ chuyển vàng khi sắp tới hạn, đỏ khi quá hạn |
 | **Mô tả** | Người phụ trách, tầng, hạn, mã tiêu chí nghiệm thu (AC-*), và phần **Ghi chú** nói rõ phải làm gì, bị chặn bởi thẻ nào |
-| **Checklist "Definition of Done"** | Những việc phải xong trước khi được mở PR. Thẻ frontend có 8 mục, ba thẻ dashboard (cả backend lẫn giao diện) 17 mục, thẻ `[KT] Đặt bucket Storage sang private` 5 mục. Các thẻ backend còn lại không có checklist trên board này (§3.4) |
+| **Checklist "Definition of Done"** | Những việc phải xong trước khi được mở PR. Thẻ frontend có 9 mục, ba thẻ dashboard (cả backend lẫn giao diện) 18 mục, thẻ `[KT] Đặt bucket Storage sang private` 5 mục. Các thẻ backend còn lại không có checklist trên board này (§3.4) |
 
 Đọc phần Ghi chú trước tiên: nếu ghi "chờ ..." hoặc "làm sau ..." thì thẻ đó đang bị một thẻ
 khác chặn.
