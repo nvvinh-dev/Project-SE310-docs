@@ -286,9 +286,12 @@ bộ nhiều file (FR, BR, use case, user-roles, acceptance criteria, database d
 - Nội dung file này nằm ở `docs/CLAUDE.md` trong repo tài liệu (repo này không đưa thầy đọc).
   `CLAUDE.md` ở gốc dự án chỉ có một dòng `@docs/CLAUDE.md` và bị bỏ qua qua `.git/info/exclude`.
   Sửa hướng dẫn thì sửa `docs/CLAUDE.md`, commit trong repo tài liệu.
-- Sửa tài liệu thì làm trên một nhánh riêng trong repo tài liệu (`git -C docs ...`), mở PR vào
-  `main` rồi merge bằng merge commit, chỉ khi người dùng yêu cầu; thành viên nhận bản mới bằng
-  `git -C docs pull`, không gửi file qua chat nữa.
+- Sửa tài liệu thì commit thẳng lên `main` của repo tài liệu, không tạo nhánh, không mở PR; chỉ
+  push khi người dùng đồng ý. Phiên làm việc chạy trong `git worktree` không ghi được vào `docs/`
+  của thư mục chính, nên làm qua một worktree tạm của repo tài liệu:
+  `git -C <thư mục chính>/docs worktree add --detach <thư mục tạm> origin/main`, sửa và commit ở
+  đó, `git push origin HEAD:main`, rồi `git -C <thư mục chính>/docs pull --ff-only` và gỡ worktree
+  tạm. Thành viên nhận bản mới bằng `git -C docs pull`, không gửi file qua chat nữa.
 - Không commit thẳng lên `develop`; làm trên `feature/<module>` rồi mở PR vào `develop`. Không ai
   mở PR vào `main`. Bảng ghép thẻ Trello vào nhánh ở `docs/onboarding/team-workflow.md` §3.1;
   mỗi nhánh chỉ một người làm.
