@@ -167,9 +167,10 @@ npm run build    # Definition of Done: build sạch
 npm run lint
 ```
 
-- Chưa có công cụ test tự động cho frontend. Trước khi mở PR kiểm tay theo
-  `frontend-conventions.md` §9.
-- Màn hình đang chờ API thì dựng với dữ liệu giả trước (`onboarding/team-workflow.md` §10).
+- Chưa có công cụ test tự động cho frontend. Trước khi mở PR kiểm tay theo checklist ở
+  `testing/testing-strategy.md` §3.3.
+- Màn hình đang chờ API thì dựng với dữ liệu giả trước; cách làm ở `testing/testing-strategy.md`
+  §3.2.
 
 ---
 

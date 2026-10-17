@@ -182,6 +182,8 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
   (`src/app/(admin)/admin/users/`).
 - `docs/frontend/frontend-architecture.md` — công nghệ và phiên bản, thư mục, routing và
   `RoleGuard`, render và lấy dữ liệu, state, xác thực, biến môi trường, cách chạy.
+- `docs/testing/testing-strategy.md` — các loại kiểm thử, gắn ca kiểm với mã AC, dữ liệu test trên
+  DB dùng chung, Postman cho backend, dữ liệu giả và checklist kiểm tay một màn hình cho frontend.
 
 **Làm việc gì thì đọc file nào.** Không đọc hết tài liệu; mỗi việc đọc đúng các file dưới (đường dẫn
 tính từ `docs/`):
@@ -192,10 +194,11 @@ tính từ `docs/`):
 | Thêm hay sửa component dùng chung | `frontend/design-system.md` §1, §5; `frontend/frontend-conventions.md`; các component đang có trong `src/components/` |
 | Code một API | `api/api-conventions.md`; FR, BR, UC, AC của thẻ; `business/user-roles.md` §7; `database/database-design.md`; các mục D được trích; khuôn module Auth (mục "Kiến trúc backend") |
 | Đổi bảng hay viết migration | `database/database-design.md`; BR liên quan; D51; quy tắc migration ở mục "Backend và tài liệu nghiệp vụ" |
-| Review PR frontend | Mục SCR trong `frontend/ui-screens.md`; `frontend/design-system.md`; `frontend/frontend-conventions.md` §8, §9; Definition of Done thẻ frontend ở `onboarding/trello-board.md` §3.3 |
+| Kiểm thử một màn hình trước khi mở PR | `testing/testing-strategy.md` §0.2, §0.3, §3; mục SCR trong `frontend/ui-screens.md` |
+| Review PR frontend | Mục SCR trong `frontend/ui-screens.md`; `frontend/design-system.md`; `frontend/frontend-conventions.md` §8, §9; checklist và cách review ở `testing/testing-strategy.md` §3.3, §3.4; Definition of Done thẻ frontend ở `onboarding/trello-board.md` §3.3 |
 | Review PR backend | Checklist PR trong `api/api-conventions.md`; BR và AC của thẻ; `business/user-roles.md` §7 |
 | Đổi hành vi một màn hình hay một quy tắc | Sửa D, BR, FR liên quan trước, rồi `frontend/ui-screens.md`, rồi mới sửa code |
-| Chạy thử API | `testing/NhaTre.postman_collection.json`; mục "Lệnh" ở trên |
+| Chạy thử API | `testing/testing-strategy.md` §0.3, §2; `testing/NhaTre.postman_collection.json`; mục "Lệnh" ở trên |
 
 **Khi tài liệu mâu thuẫn**, tài liệu đứng trước trong danh sách dưới đúng, tài liệu đứng sau phải sửa
 theo:

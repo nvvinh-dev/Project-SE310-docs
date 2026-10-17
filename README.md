@@ -27,7 +27,7 @@ mới bằng `git -C docs pull`.
 | `api/` | Quy ước viết API: route, status code, DTO, phân quyền |
 | `frontend/` | Màn hình (mã `SCR-*`), điều hướng theo vai trò, hành vi từng màn hình; design system; quy ước code và kiến trúc frontend |
 | `onboarding/` | Hướng dẫn cài đặt, quy trình làm việc, cấu trúc board Trello |
-| `testing/` | Postman Collection dùng chung |
+| `testing/` | Chiến lược kiểm thử; Postman Collection dùng chung |
 
 ## Quy trình
 

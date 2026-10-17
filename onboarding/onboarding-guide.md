@@ -894,6 +894,7 @@ Năm điểm dễ làm sai, đọc kỹ trước khi code:
 | `docs/frontend/design-system.md` | **Frontend:** màu, tông trạng thái, chữ, khoảng cách, component dùng chung, responsive, truy cập |
 | `docs/frontend/frontend-conventions.md` | **Frontend:** thư mục, đặt tên, gọi API và query key, form, lỗi, ngày giờ, từ ngữ, danh sách cấm; module mẫu SCR-ADM-02 |
 | `docs/frontend/frontend-architecture.md` | **Frontend:** công nghệ và phiên bản, thư mục, routing và `RoleGuard`, state, xác thực, biến môi trường, cách chạy |
+| `docs/testing/testing-strategy.md` | Cách kiểm thử: gắn ca kiểm với mã AC, dữ liệu test trên DB dùng chung, Postman, dữ liệu giả và checklist kiểm tay một màn hình |
 
 Quản lý task trên **Trello**. Mọi PR nên ghi mã FR tương ứng.
 

@@ -210,6 +210,7 @@ Văn bản người dùng nhập (ghi chú, lưu ý, mô tả) hiển thị dạ
 ## 9. Trước khi mở PR
 
 - `npm run build` sạch (Definition of Done). Chạy `npm run lint`, file mình sửa không thêm cảnh báo.
-- Đối chiếu màn hình với mục SCR trong `ui-screens.md`: bố cục, câu rỗng, câu lỗi, hành vi từng nút.
-- Thử ở 375px và ở màn rộng; đủ ba trạng thái đang tải, lỗi, rỗng; thử ít nhất một lỗi 4xx của
-  backend để thấy `message` hiện đúng.
+- Kiểm tay theo checklist ở `testing/testing-strategy.md` §3.3: đúng đặc tả, ba trạng thái, lỗi từ
+  backend, điện thoại, truy cập, phân quyền.
+- Ghi kết quả vào mục "Đã test thế nào" của PR theo mã AC (`testing/testing-strategy.md` §0.2).
+- Không còn dữ liệu giả trong code (`testing/testing-strategy.md` §3.2).

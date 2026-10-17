@@ -356,14 +356,16 @@ git push origin feature/fe-teacher
 Màn hình giáo viên điểm danh trẻ trong lớp mình cho ngày hôm nay.
 
 ## Endpoint / màn hình
-- Trang /attendance, gọi POST /api/attendances
+- Trang /teacher/attendance (SCR-TCH-01), gọi GET /api/homeroom-children, GET /api/attendances?date=, POST /api/attendances
 
 ## Mã FR
-FR-ATT-01 — tiêu chí nghiệm thu AC-ATT-01, AC-ATT-02
+FR-ATT-01 — tiêu chí nghiệm thu AC-ATT-01, AC-ATT-02, AC-ATT-06
 
 ## Đã test thế nào
-- Điểm danh đủ lớp → hiện thông báo thành công; điểm danh lần hai → hiện message 409 từ backend
-- Đang tải / lỗi / rỗng hiển thị đúng; dùng được trên điện thoại và desktop
+- AC-ATT-01: bấm "Có mặt" cho một trẻ [TEST] → dòng chuyển sang đã điểm danh, có giờ ghi nhận
+- AC-ATT-06: điểm danh cùng trẻ ở tab thứ hai → hiện message 409 của backend, không ghi đè
+- AC-NFR-03, AC-NFR-04: đủ ba trạng thái; 375px không cuộn ngang (checklist testing-strategy.md §3.3)
+- Không kiểm được: AC-ATT-02 (chưa có trẻ chưa xếp lớp trên DB dùng chung)
 - npm run build: sạch
 
 ## Thẻ Trello
@@ -427,7 +429,7 @@ kết quả vào bình luận của thẻ, báo Lead, rồi kéo thẻ sang **Do
 
 | Tình huống | Làm gì |
 | :---- | :---- |
-| Thẻ đang chờ một thẻ khác chưa xong | Chuyển sang thẻ khác của mình; nếu là frontend thì làm trước giao diện với dữ liệu giả, nối API sau |
+| Thẻ đang chờ một thẻ khác chưa xong | Chuyển sang thẻ khác của mình; nếu là frontend thì làm trước giao diện với dữ liệu giả, nối API sau (cách làm: `testing/testing-strategy.md` §3.2) |
 | Thẻ bị chặn quá 3 ngày | Kéo sang **Chờ quyết định**, báo Lead trong group |
 | Kẹt cùng một lỗi quá 30 phút | Hỏi trong group, kèm thông báo lỗi và việc đã thử |
 | Không chắc một lệnh git sẽ làm gì | Hỏi trước khi Enter |
