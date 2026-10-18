@@ -174,12 +174,12 @@ Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò k
 | SCR-TCH-01 | Điểm danh vào lớp | `/teacher/attendance` | FR-ATT-01, FR-HEALTH-07 | Khung | Có |
 | SCR-TCH-02 | Lịch sử điểm danh lớp | `/teacher/attendance-history` | FR-ATT-03 | Khung | Có |
 | SCR-TCH-03 | Sức khỏe nhanh và sự cố | `/teacher/quick-health` | FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 | Khung | Một phần |
-| SCR-TCH-04 | Đón về | `/teacher/pickup` | FR-PICKUP-01, FR-PICKUP-02 | Khung | Một phần |
+| SCR-TCH-04 | Đón về | `/teacher/pickup` | FR-PICKUP-01, FR-PICKUP-02 | Khung | Có |
 | SCR-TCH-05 | Lưu ý sức khỏe của lớp | `/teacher/class-health-notes` | FR-HEALTH-07 | Khung | Có |
 | SCR-TCH-06 | Ảnh hoạt động | `/teacher/class-activities` | FR-MEDIA-01 | Khung | Chờ |
-| SCR-MED-01 | Chiều cao, cân nặng | `/medical/health` | FR-HEALTH-02, FR-HEALTH-03 | Khung | Chờ |
-| SCR-MED-02 | Lịch sử sức khỏe và sự cố | `/medical/history` | FR-HEALTH-04 | Khung | Chờ |
-| SCR-MED-03 | Lưu ý sức khỏe | `/medical/health-notes` | FR-HEALTH-06 | Khung | Chờ |
+| SCR-MED-01 | Chiều cao, cân nặng | `/medical/health` | FR-HEALTH-02, FR-HEALTH-03 | Khung | Có |
+| SCR-MED-02 | Lịch sử sức khỏe và sự cố | `/medical/history` | FR-HEALTH-04 | Khung | Một phần |
+| SCR-MED-03 | Lưu ý sức khỏe | `/medical/health-notes` | FR-HEALTH-06 | Khung | Một phần |
 | SCR-MED-04 | Thông báo sự cố | `/medical/incidents` | FR-NOTI-02 | Khung | Có |
 | SCR-ACC-01 | Tổng quan | `/accountant` | — | Khung | — |
 | SCR-ACC-02 | Quản lý học phí và hóa đơn | `/accountant/tuition` | FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 | Khung | Một phần |
@@ -191,9 +191,9 @@ Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò k
 | SCR-PAR-01 | Tổng quan | `/parent` | — | Khung | — |
 | SCR-PAR-02 | Điểm danh của con | `/parent/attendance` | FR-ATT-02 | Khung | Có |
 | SCR-PAR-03 | Sức khỏe và sự cố của con | `/parent/health` | FR-HEALTH-05, FR-INCIDENT-03 | Khung | Chờ |
-| SCR-PAR-04 | Đăng ký người đón | `/parent/pickup` | FR-PICKUP-03 | Khung | Chờ |
+| SCR-PAR-04 | Đăng ký người đón | `/parent/pickup` | FR-PICKUP-03 | Khung | Có |
 | SCR-PAR-05 | Ảnh hoạt động | `/parent/activities` | FR-MEDIA-02 | Khung | Chờ |
-| SCR-PAR-06 | Học phí và hóa đơn | `/parent/tuition` | FR-TUITION-05 | Khung | Chờ |
+| SCR-PAR-06 | Học phí và hóa đơn | `/parent/tuition` | FR-TUITION-05 | Khung | Có |
 | SCR-PAR-07 | Thực đơn tuần | `/parent/menu` | FR-MENU-02 | Khung | Chờ |
 | SCR-PAR-08 | Thông báo | `/parent/notifications` | FR-NOTI-01 | Khung | Có |
 
@@ -650,8 +650,8 @@ lọc".
 - **Yêu cầu:** FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 · UC-HEALTH-01, UC-INCIDENT-01 ·
   AC-HEALTH-01, AC-HEALTH-05, AC-HEALTH-06, AC-INCIDENT-01, AC-INCIDENT-02, AC-INCIDENT-03,
   AC-INCIDENT-05, AC-INCIDENT-06, AC-NOTI-04
-- **Hiện trạng:** khung · API sức khỏe nhanh có: `POST /api/quick-health-statuses`; API sự cố và
-  ảnh sự cố chờ (thẻ FR-INCIDENT-01, FR-INCIDENT-02)
+- **Hiện trạng:** khung · API có: `GET /api/homeroom-children`, `POST /api/quick-health-statuses`,
+  `POST /api/incidents`; ảnh sự cố chờ (thẻ FR-INCIDENT-02)
 
 **Bố cục**
 
@@ -677,21 +677,28 @@ lọc".
 | 1 | Hai thẻ | Sức khỏe nhanh, Ghi sự cố | — |
 | 2 | Chọn trẻ | Trẻ của lớp; nhắc lưu ý sức khỏe như SCR-TCH-01 | `GET /api/homeroom-children` |
 | 3 | Form sức khỏe nhanh | Tâm trạng: 4 giá trị (nhãn ở §4.4), không chọn sẵn. Nhiệt độ: không bắt buộc, 30–45 °C, tối đa 1 chữ số thập phân. Ghi chú: bắt buộc, ≤ 1000 ký tự, có đếm ký tự | `POST /api/quick-health-statuses` |
-| 4 | Form sự cố | Thời điểm xảy ra, mô tả, ảnh. Giới hạn của thời điểm và mô tả chốt khi có API | Chờ |
+| 4 | Form sự cố | Thời điểm xảy ra: bắt buộc, ngày và giờ theo giờ Việt Nam, không được sau thời điểm hiện tại, không giới hạn phía quá khứ. Mô tả: bắt buộc, ≤ 1000 ký tự sau khi bỏ khoảng trắng hai đầu, có đếm ký tự. Ảnh: theo §4.4 | `POST /api/incidents`; ảnh chờ (FR-INCIDENT-02) |
 
 **Hành vi**
 
 1. **Lưu sức khỏe nhanh** → gửi `{ childId, mood, temperatureCelsius, notes }`; không nhập nhiệt độ
    thì gửi `null`. Thành công → xóa form, giữ trẻ đang chọn, báo đã lưu. Phụ huynh của trẻ nhận
    thông báo; Y tế không nhận (AC-NOTI-04).
-2. **Lưu sự cố** → API chờ. Phụ huynh của trẻ và mọi tài khoản Y tế đang hoạt động nhận thông báo.
-   Một sự việc ảnh hưởng nhiều trẻ thì ghi mỗi trẻ một sự cố (D39 mục 15).
-3. **Ảnh sự cố** không bắt buộc (AC-INCIDENT-03). Kiểm tra phía client theo §4.4; vi phạm thì
-   không gửi và báo lỗi ngay ở ô ảnh. Backend từ chối thì không lưu file nào (AC-INCIDENT-06).
+2. **Lưu sự cố** → gửi `{ childId, occurredAtUtc, description }`. `occurredAtUtc` là thời điểm giáo
+   viên chọn theo giờ Việt Nam, gửi dạng chuỗi có múi giờ (`2026-10-16T10:15:00+07:00`, hoặc bản UTC
+   có `Z`); chuỗi không có múi giờ hay thời điểm sau hiện tại quá 5 phút thì backend trả 400 (D39
+   mục 17). Chặn thời điểm trong tương lai ngay ở client. Thành công (201) → xóa form, giữ trẻ đang
+   chọn, báo đã lưu. Trẻ không còn thuộc lớp mình → 404, hiện message.
+   Phụ huynh của trẻ và mọi tài khoản Y tế đang hoạt động nhận cùng một thông báo: họ tên trẻ, thời
+   điểm xảy ra theo giờ Việt Nam và mô tả, không ghi lớp (D39 mục 6). Một sự việc ảnh hưởng nhiều trẻ
+   thì ghi mỗi trẻ một sự cố (D39 mục 15).
+3. **Ảnh sự cố** không bắt buộc (AC-INCIDENT-03); API ảnh còn chờ (FR-INCIDENT-02), đính vào sự cố
+   thế nào còn mở (§11 mục 3). Kiểm tra phía client theo §4.4; vi phạm thì không gửi và báo lỗi
+   ngay ở ô ảnh. Backend từ chối thì không lưu file nào (AC-INCIDENT-06).
 4. Không sửa, không xóa sau khi lưu. Màn hình không có danh sách bản ghi cũ: giáo viên không xem
    lịch sử sức khỏe gộp (FR-HEALTH-04 chỉ dành cho Y tế).
 
-**Quy tắc liên quan** — BR-HEALTH-*, BR-INCIDENT-*; D39 mục 1, 5, 6, 15; D22, D53.
+**Quy tắc liên quan** — BR-HEALTH-*, BR-INCIDENT-*; D39 mục 1, 5, 6, 15, 17; D22, D53.
 
 ### SCR-TCH-04 — Đón về
 
@@ -699,9 +706,9 @@ lọc".
 - **Route:** `/teacher/pickup` · **Vai trò:** Giáo viên
 - **Yêu cầu:** FR-PICKUP-01, FR-PICKUP-02 · UC-PICKUP-01 · AC-PICKUP-01, AC-PICKUP-02,
   AC-PICKUP-04, AC-PICKUP-05, AC-PICKUP-06, AC-PICKUP-09, AC-PICKUP-14, AC-PICKUP-16
-- **Hiện trạng:** khung · API có: `POST /api/pickups`, `GET /api/homeroom-children`,
-  `GET /api/attendances?date=`; chờ: thông tin người đón của một trẻ (thẻ FR-PICKUP-02) và
-  `GET /api/pickups?date=`
+- **Hiện trạng:** khung · API có: `GET /api/homeroom-children`, `GET /api/attendances?date=`,
+  `GET /api/pickups?date=`, `GET /api/homeroom-children/{childId}/pickup-persons`,
+  `POST /api/pickups`
 
 **Bố cục**
 
@@ -726,8 +733,8 @@ lọc".
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
 | 1 | Ngày và tiến độ | Hôm nay; số trẻ đã đón trên số trẻ có mặt | — |
-| 2 | Danh sách trẻ hôm nay | Ghép danh sách lớp với điểm danh hôm nay và lượt đón hôm nay theo `childId`. Trẻ đã đón hiện giờ đón (`pickupTimeUtc`), `pickerFullName`, cách đón | `GET /api/homeroom-children`, `GET /api/attendances?date=`, `GET /api/pickups?date=` (chờ) |
-| 3, 4 | Người đón chính, người dự phòng | Ảnh khuôn mặt (URL ký 60 phút), họ tên, mối liên hệ, số điện thoại, số CCCD, `priority` | Chờ (FR-PICKUP-02) |
+| 2 | Danh sách trẻ hôm nay | Ghép danh sách lớp với điểm danh hôm nay và lượt đón hôm nay theo `childId`; `date` là hôm nay theo giờ Việt Nam (thiếu `date` → 400). Trẻ đã đón hiện giờ đón (`pickupTimeUtc`), `pickerFullName`, cách đón (`pickupMethod`) | `GET /api/homeroom-children`, `GET /api/attendances?date=`, `GET /api/pickups?date=` |
+| 3, 4 | Người đón chính, người dự phòng | Người chính (`priority` 1) trước, dự phòng (`priority` 2) sau; mỗi người `id`, `fullName`, `relationship`, `phoneNumber`, `citizenIdNumber`, `facePhotoUrl` (URL ký 60 phút). Gọi khi mở khung xác minh của một trẻ | `GET /api/homeroom-children/{childId}/pickup-persons` |
 | 5 | Người khác đến đón | Mở form xác nhận qua điện thoại | `POST /api/pickups` |
 
 **Hành vi**
@@ -751,12 +758,14 @@ lọc".
    - Không ai xác nhận → không giao trẻ, không tạo bản ghi (D39 mục 11).
 5. Không có nút "Phụ huynh trực tiếp đón". Phụ huynh muốn tự đón thì đăng ký chính mình làm người
    đón ở SCR-PAR-04.
-6. Trẻ chưa có người đón chính → khung xác minh ghi "Phụ huynh chưa đăng ký người đón chính", không
-   có nút giao trẻ (backend trả 409 — AC-PICKUP-14).
+6. Trẻ chưa có người đón chính (API người đón trả danh sách rỗng) → khung xác minh ghi "Phụ huynh
+   chưa đăng ký người đón chính", không có nút giao trẻ (backend trả 409 — AC-PICKUP-14).
 7. Ghi thành công → dòng của trẻ chuyển sang đã đón. 409 (đã được đón ở máy khác, trẻ vắng, cách
-   đón không khớp người được chọn) → hiện message, tải lại. 404 (người đón không thuộc trẻ này) →
-   hiện message.
-8. Ảnh tải lỗi thì xin URL mới (D53). Số CCCD và số điện thoại không ghi ra `console`.
+   đón không khớp người được chọn) → hiện message, tải lại. 404 (người đón không thuộc trẻ này, hoặc
+   trẻ không còn thuộc lớp mình) → hiện message.
+8. Ảnh tải lỗi (URL hết hạn) thì gọi lại `GET /api/homeroom-children/{childId}/pickup-persons` để
+   nhận URL mới; không có endpoint xin URL riêng cho từng ảnh (D53). Số CCCD và số điện thoại không
+   ghi ra `console`.
 
 **Quy tắc liên quan** — BR-PICKUP-04..07; D24, D39 mục 11, D53.
 
@@ -831,8 +840,10 @@ Chia sẻ ảnh hoạt động cho lớp chủ nhiệm
 
 Y tế xem trẻ toàn trường, không bị giới hạn theo lớp (D43 mục 2), nhưng không thấy lớp hay điểm
 danh của trẻ (D40 mục 3, D45). SCR-MED-01, SCR-MED-02 và SCR-MED-03 cùng cần một ô chọn trẻ toàn
-trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của thẻ FR-HEALTH-04, hiện còn chờ
-(§11 mục 4).
+trường, tìm theo họ tên. Danh sách lấy từ `GET /api/school-children`: trẻ toàn trường kể cả trẻ chưa
+xếp lớp, xếp theo họ tên, không phân trang; mỗi trẻ có `id`, `fullName`, `dateOfBirth`,
+`healthNotes` (`null` khi không có lưu ý), không kèm lớp. Ô chọn lọc theo họ tên ở client và hiện
+ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 
 ### SCR-MED-01 — Chiều cao, cân nặng
 
@@ -840,7 +851,8 @@ trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của 
 - **Route:** `/medical/health` (`/medical` chuyển tiếp tới đây) · **Vai trò:** Y tế
 - **Yêu cầu:** FR-HEALTH-02, FR-HEALTH-03 · UC-HEALTH-02 · AC-HEALTH-02, AC-HEALTH-03,
   AC-HEALTH-07, AC-HEALTH-09
-- **Hiện trạng:** khung · API chờ (thẻ FR-HEALTH-02, FR-HEALTH-03)
+- **Hiện trạng:** khung · API có: `GET /api/school-children`,
+  `GET`/`POST /api/children/{childId}/growth-measurements`
 
 **Bố cục**
 
@@ -857,25 +869,27 @@ trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của 
 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
-| 1 | Chọn trẻ | Toàn trường | Chờ |
-| 2 | Form số đo | Chiều cao 0–200 cm, cân nặng 0–100 kg (D51); phải có ít nhất một trong hai | Chờ |
-| 3 | Lịch sử số đo của trẻ | Thời điểm đo, chiều cao, cân nặng; mới nhất trước | Chờ |
+| 1 | Chọn trẻ | Toàn trường (mở đầu §8) | `GET /api/school-children` |
+| 2 | Form số đo | Chiều cao lớn hơn 0 và ≤ 200 cm, cân nặng lớn hơn 0 và ≤ 100 kg, mỗi số tối đa 2 chữ số thập phân (D51); phải có ít nhất một trong hai, ô để trống gửi `null`. Không có ô thời điểm | `POST /api/children/{childId}/growth-measurements` |
+| 3 | Lịch sử số đo của trẻ | `measuredAtUtc`, `heightCm`, `weightKg` (`null` hiện "—"); mới nhất trước | `GET /api/children/{childId}/growth-measurements` |
 
 **Hành vi**
 
 1. Cả hai ô trống → báo lỗi ngay ở client, không gửi (AC-HEALTH-07).
-2. Lưu thành công → thêm vào lịch sử, xóa form. Người ghi nhận do server lấy từ phiên
-   (AC-HEALTH-09). Thời điểm đo do server đặt hay Y tế nhập: chốt khi có API (§11 mục 5).
+2. Lưu → gửi `{ heightCm, weightKg }`. Thành công (201) → làm mới lịch sử, xóa form. Thời điểm đo
+   là giờ server lúc lưu, không nhập bù số đo của ngày trước (D40 mục 4); người ghi nhận do server
+   lấy từ phiên (AC-HEALTH-09). Trẻ không còn tồn tại → 404, tải lại danh sách trẻ.
 3. Không có lịch đo, không nhắc hạn (D40 mục 4). Số đo không sinh thông báo. Không sửa, không xóa.
 
-**Quy tắc liên quan** — BR-HEALTH-02, BR-HEALTH-03, BR-HEALTH-05; D40 mục 4, D51.
+**Quy tắc liên quan** — BR-HEALTH-02, BR-HEALTH-03, BR-HEALTH-05; D40 mục 4, D44 mục 2, D51.
 
 ### SCR-MED-02 — Lịch sử sức khỏe và sự cố
 
 - **Mục đích:** Y tế xem sự cố, sức khỏe nhanh và số đo của một trẻ trên cùng một dòng thời gian.
 - **Route:** `/medical/history` · **Vai trò:** Y tế
 - **Yêu cầu:** FR-HEALTH-04 · UC-HEALTH-03 · AC-HEALTH-04, AC-HEALTH-08, AC-INCIDENT-04
-- **Hiện trạng:** khung · API chờ (thẻ FR-HEALTH-04)
+- **Hiện trạng:** khung · API có: `GET /api/school-children` (chọn trẻ, lưu ý); dòng thời gian chờ
+  (thẻ FR-HEALTH-04)
 
 **Bố cục**
 
@@ -892,9 +906,9 @@ trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của 
 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
-| 1 | Chọn trẻ | Toàn trường | Chờ |
-| 2 | Lưu ý sức khỏe | Lưu ý của trẻ, hoặc "Không có lưu ý"; nút sang SCR-MED-03 | Chờ |
-| 3 | Dòng thời gian | Gộp sự cố, sức khỏe nhanh và số đo, thời gian giảm dần, mỗi mục có nhãn loại. Ảnh sự cố qua URL ký | Chờ |
+| 1 | Chọn trẻ | Toàn trường (mở đầu §8) | `GET /api/school-children` |
+| 2 | Lưu ý sức khỏe | `healthNotes` của trẻ đang chọn, hoặc "Không có lưu ý" khi `null`; nút sang SCR-MED-03 | `GET /api/school-children` |
+| 3 | Dòng thời gian | Gộp sự cố, sức khỏe nhanh và số đo, thời gian giảm dần, mỗi mục có nhãn loại. Ảnh sự cố qua URL ký | Chờ (FR-HEALTH-04) |
 
 **Hành vi**
 
@@ -909,7 +923,8 @@ trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của 
 - **Mục đích:** Y tế ghi và cập nhật lưu ý sức khỏe của trẻ theo thông tin phụ huynh cung cấp.
 - **Route:** `/medical/health-notes` · **Vai trò:** Y tế
 - **Yêu cầu:** FR-HEALTH-06 · UC-HEALTH-05 · AC-HEALTH-13, AC-HEALTH-14, AC-HEALTH-15
-- **Hiện trạng:** khung · API chờ (thẻ FR-HEALTH-06, ví dụ `PUT /api/children/{id}/health-notes`)
+- **Hiện trạng:** khung · API có: `GET /api/school-children` (chọn trẻ, lưu ý hiện tại); ghi lưu ý
+  chờ (thẻ FR-HEALTH-06, ví dụ `PUT /api/children/{id}/health-notes`)
 
 **Bố cục**
 
@@ -925,14 +940,15 @@ trường, tìm theo họ tên. Danh sách trẻ cho Y tế đi cùng API của 
 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
-| 1 | Chọn trẻ | Toàn trường | Chờ |
-| 2 | Ô lưu ý | Văn bản tự do, ≤ 1000 ký tự sau khi bỏ khoảng trắng hai đầu, có đếm ký tự; được để trống | Chờ |
+| 1 | Chọn trẻ | Toàn trường (mở đầu §8) | `GET /api/school-children` |
+| 2 | Ô lưu ý | Văn bản tự do, ≤ 1000 ký tự sau khi bỏ khoảng trắng hai đầu, có đếm ký tự; được để trống. Nội dung ban đầu là `healthNotes` của trẻ đang chọn | Đọc: `GET /api/school-children`; lưu: chờ (FR-HEALTH-06) |
 
 **Hành vi**
 
 1. Lưu → gửi nội dung lưu ý. Để trống nghĩa là trẻ không còn lưu ý; backend lưu `null`, và các màn
    hình khác hiện "Không có lưu ý".
-2. Lưu thành công → lưu ý hiện ngay cho giáo viên chủ nhiệm (SCR-TCH-01, SCR-TCH-05) và phụ huynh
+2. Lưu thành công → làm mới danh sách trẻ (`GET /api/school-children`) để ô chọn và SCR-MED-02 thấy
+   lưu ý mới. Lưu ý hiện ngay cho giáo viên chủ nhiệm (SCR-TCH-01, SCR-TCH-05) và phụ huynh
    (SCR-PAR-03).
 3. Không có danh mục dị nguyên; hệ thống không đối chiếu lưu ý với thực đơn (D39 mục 14).
 
@@ -1202,7 +1218,7 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 1. Tuần chưa có thực đơn → các ô trống, Lưu sẽ tạo mới. Tuần đã có → sửa.
 2. Không xóa thực đơn (D40 mục 1).
 3. Những ngày nào trong tuần, ngày bắt đầu tuần là thứ mấy và độ dài tối đa của mô tả: chốt khi có
-   API (§11 mục 6).
+   API (§11 mục 4).
 
 **Quy tắc liên quan** — BR-MENU-01.
 
@@ -1338,8 +1354,9 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 - **Route:** `/parent/pickup` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-PICKUP-03 · UC-PICKUP-02 · AC-PICKUP-03, AC-PICKUP-07, AC-PICKUP-08,
   AC-PICKUP-10, AC-PICKUP-11, AC-PICKUP-15
-- **Hiện trạng:** khung · API có: `GET /api/children/mine`; quản lý người đón chờ (thẻ
-  FR-PICKUP-03, gửi multipart)
+- **Hiện trạng:** khung · API có: `GET /api/children/mine`,
+  `GET`/`POST /api/children/{childId}/pickup-persons`,
+  `PUT`/`DELETE /api/children/{childId}/pickup-persons/{id}`
 
 **Bố cục**
 
@@ -1362,9 +1379,9 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
 | 1 | Chọn con | Danh sách con | `GET /api/children/mine` |
-| 2 | Người đón chính | Ảnh (URL ký), họ tên, mối liên hệ, số điện thoại, số CCCD | Chờ |
-| 3 | Người đón dự phòng | Như trên, hoặc "Chưa có" | Chờ |
-| 4 | Form | Năm thông tin bắt buộc và ô xác nhận đồng ý | Chờ |
+| 2 | Người đón chính | Người có `priority` 1: `facePhotoUrl` (URL ký 60 phút), `fullName`, `relationship`, `phoneNumber`, `citizenIdNumber`. Danh sách rỗng nghĩa là chưa đăng ký ai | `GET /api/children/{childId}/pickup-persons` |
+| 3 | Người đón dự phòng | Người có `priority` 2, hoặc "Chưa có" | `GET /api/children/{childId}/pickup-persons` |
+| 4 | Form | Năm thông tin bắt buộc và ô xác nhận đồng ý | Thêm: `POST /api/children/{childId}/pickup-persons`; sửa: `PUT .../pickup-persons/{id}`; xóa người dự phòng: `DELETE .../pickup-persons/{id}` |
 
 **Hành vi**
 
@@ -1380,14 +1397,22 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 
    Mỗi lần thêm hay sửa đều phải đánh dấu lại; nút Lưu chỉ bấm được khi đã đánh dấu; gửi
    `consentConfirmed: true`.
-3. Người dự phòng chỉ thêm được khi đã có người đón chính, và không được trùng số CCCD với người
-   chính (backend trả 409).
-4. Người đón chính không có nút xóa, chỉ sửa hoặc thay người. Người dự phòng có nút xóa, qua hộp
-   thoại xác nhận, không cần ô đồng ý.
-5. Phụ huynh muốn tự đón con thì đăng ký chính mình làm một trong hai người.
-6. Thay ảnh, thay người hay xóa người dự phòng thì ảnh cũ bị xóa khỏi hệ thống; lịch sử đón đã có
-   không đổi (AC-PICKUP-12).
-7. Số CCCD và số điện thoại không ghi ra `console`, không đưa vào URL.
+3. **Gửi form** dạng `multipart/form-data`: `fullName`, `relationship`, `phoneNumber`,
+   `citizenIdNumber`, `consentConfirmed` và ảnh ở trường `facePhoto`. Thêm mới gửi thêm `priority`
+   (1 người đón chính, 2 người dự phòng); sửa không đổi được `priority`. Gọi qua `apiClient` thì
+   đặt `headers: { "Content-Type": "multipart/form-data" }` cho request đó: `apiClient` mặc định
+   `application/json`, khi đó Axios đổi `FormData` thành JSON và ảnh bị mất. Cả request quá 10 MB
+   thì backend trả 413.
+4. Thêm thành công (201) hay sửa thành công → làm mới danh sách người đón. Người dự phòng chỉ thêm
+   được khi đã có người đón chính, và không được trùng số CCCD với người chính; thêm người chính
+   khi đã có, thêm dự phòng khi đã có, hay người đón vừa bị đổi ở máy khác → 409, hiện message của
+   backend rồi tải lại. Con không thuộc mình hoặc người đón không thuộc con đang chọn → 404.
+5. Người đón chính không có nút xóa, chỉ sửa hoặc thay người (backend trả 409 nếu bị gọi xóa).
+   Người dự phòng có nút xóa, qua hộp thoại xác nhận, không cần ô đồng ý.
+6. Phụ huynh muốn tự đón con thì đăng ký chính mình làm một trong hai người.
+7. Thay ảnh, thay người hay xóa người dự phòng thì ảnh cũ bị xóa khỏi hệ thống; lịch sử đón đã có
+   không đổi (AC-PICKUP-12). Ảnh tải lỗi (URL hết hạn) thì gọi lại API danh sách người đón (D53).
+8. Số CCCD và số điện thoại không ghi ra `console`, không đưa vào URL.
 
 **Quy tắc liên quan** — BR-PICKUP-03, BR-PICKUP-07, BR-PICKUP-08; D24, D39 mục 5, D53.
 
@@ -1425,7 +1450,7 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 - **Mục đích:** Phụ huynh xem hóa đơn học phí của con và biết hóa đơn nào đã nộp, chưa nộp.
 - **Route:** `/parent/tuition` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-TUITION-05 · UC-TUITION-04 · AC-TUITION-05, AC-TUITION-06, AC-TUITION-07
-- **Hiện trạng:** khung · API có: `GET /api/children/mine`; hóa đơn chờ (thẻ FR-TUITION-05)
+- **Hiện trạng:** khung · API có: `GET /api/children/mine`, `GET /api/children/{childId}/invoices`
 
 **Bố cục**
 
@@ -1443,11 +1468,11 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
 | 1 | Chọn con | Danh sách con | `GET /api/children/mine` |
-| 2 | Hóa đơn | Ngày lập, mô tả, số tiền, trạng thái bằng tiếng Việt | Chờ |
+| 2 | Hóa đơn | Ngày lập (`issuedAtUtc`), mô tả (ghi kỳ thu), số tiền (`amount`), trạng thái bằng tiếng Việt (§4.4); mới lập trước, không phân trang. Con chưa có hóa đơn → danh sách rỗng | `GET /api/children/{childId}/invoices` |
 | 3 | Hướng dẫn nộp tiền | Văn bản cố định | — |
 
 **Hành vi** — chỉ xem. Không có nút thanh toán: phụ huynh nộp tiền trực tiếp cho nhà trường, Kế toán
-ghi nhận ở SCR-ACC-02 (D21).
+ghi nhận ở SCR-ACC-02 (D21). Con không thuộc mình → 404 (§4.2).
 
 **Quy tắc liên quan** — BR-SCOPE-01; D21, D39 mục 10.
 
@@ -1529,13 +1554,9 @@ Các điểm Lead cần chốt. Chốt xong thì sửa màn hình liên quan ở
    nhắc D45), hoặc bỏ yêu cầu mở thẳng.
 3. **Đính thêm ảnh vào sự cố đã lưu.** `user-roles.md` §7 cho giáo viên "Tạo / đính thêm" ảnh sự cố,
    nhưng giáo viên không có danh sách sự cố, nên chỉ đính được ngay sau khi tạo. Chốt phạm vi.
-4. **Danh sách trẻ cho Y tế.** SCR-MED-01..03 cần chọn trẻ toàn trường; API đi cùng thẻ FR-HEALTH-04.
-   Chốt endpoint và trường trả về: thông tin nhận diện trẻ và lưu ý, không có lớp (D40 mục 3).
-5. **Thời điểm do ai nhập.** Thời điểm đo (SCR-MED-01) và thời điểm xảy ra sự cố (SCR-TCH-03): server
-   đặt hay người dùng nhập, có chặn thời điểm trong tương lai không.
-6. **Thực đơn tuần.** Miền giá trị `day_of_week` (thứ 2 đến thứ 6 hay cả tuần), ngày bắt đầu tuần,
+4. **Thực đơn tuần.** Miền giá trị `day_of_week` (thứ 2 đến thứ 6 hay cả tuần), ngày bắt đầu tuần,
    độ dài tối đa của mô tả, và phụ huynh xem được những tuần nào.
-7. **Chọn GVCN.** SCR-ADM-03 lọc giáo viên từ `GET /api/users`, không biết tài khoản nào đã có hồ sơ
+5. **Chọn GVCN.** SCR-ADM-03 lọc giáo viên từ `GET /api/users`, không biết tài khoản nào đã có hồ sơ
    giáo viên; chọn nhầm thì backend mới báo lỗi. Chốt có cần API trả riêng giáo viên đã có hồ sơ
    không.
-8. **Xuất Excel/PDF (SCR-ACC-03)** cần thư viện mới: chọn thư viện và Lead duyệt (D35).
+6. **Xuất Excel/PDF (SCR-ACC-03)** cần thư viện mới: chọn thư viện và Lead duyệt (D35).

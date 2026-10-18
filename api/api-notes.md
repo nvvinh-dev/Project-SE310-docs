@@ -3,8 +3,8 @@
 ## 0. Về tài liệu này
 
 `api/openapi.json` là hợp đồng API giữa frontend và backend, xuất từ Swagger của backend
-(`/swagger/v1/swagger.json`) theo code trên nhánh `develop` ở commit `e9cc11a`, ngày 17/10/2026:
-OpenAPI 3.0.4, 48 endpoint, 66 schema. File được sinh ra, không sửa tay; cách tạo lại ở §4.
+(`/swagger/v1/swagger.json`) theo code trên nhánh `develop` ở commit `e6b67da`, ngày 18/10/2026:
+OpenAPI 3.0.4, 63 endpoint, 82 schema. File được sinh ra, không sửa tay; cách tạo lại ở §4.
 
 File này bổ sung những gì `openapi.json` không có hoặc ghi chưa đúng: vai trò được gọi từng endpoint,
 status thành công thật, mã lỗi và quy ước chung.
@@ -35,6 +35,9 @@ nên có thêm schema ghép như `AttendanceResponseApiResponse`,
 | Giá trị liệt kê chỉ ghi `type: string` | Chỉ nhận đúng các giá trị trong `NhaTre.Domain.Constants` (`AttendanceStatuses`, `HealthMoods`, `Roles`...) | `frontend/ui-screens.md` §4.4 |
 | Nhiều trường chuỗi ghi `nullable: true` | Swagger không đọc nullable của C#; trường như `childFullName`, `status` luôn có giá trị | DTO trong `backend/NhaTre.Application/DTOs/<Module>/` (`string?` mới là cho phép `null`) |
 | Không có ràng buộc độ dài, định dạng, bắt buộc | Kiểm ở validator FluentValidation | `backend/NhaTre.Application/Validators/<Module>/`; giới hạn hiển thị trên form ghi ở mục SCR của `ui-screens.md` |
+| Tham số query đều ghi không bắt buộc | `GET /api/attendances` phải có `childId` hoặc `date`, `GET /api/pickups` phải có `date`; thiếu thì 400 | Mục SCR gọi endpoint đó trong `ui-screens.md` |
+| Trường thời điểm trong body chỉ ghi `format: date-time` | `occurredAtUtc` của `POST /api/incidents` phải kèm múi giờ (`...Z` hoặc `...+07:00`) và không được sau hiện tại quá 5 phút; thiếu múi giờ thì 400 | D39 mục 17; SCR-TCH-03 |
+| Body multipart của `POST` và `PUT /api/children/{childId}/pickup-persons...` ghi tên trường PascalCase (`FullName`...), `facePhoto` là mảng | Tên trường form không phân biệt hoa thường nên gửi camelCase như JSON. `facePhoto` đúng 1 ảnh khi thêm, tối đa 1 khi sửa; JPEG hoặc PNG, tối đa 5 MB; cả request tối đa 10 MB, quá thì 413 | D24, D39 mục 5; SCR-PAR-04 |
 | Không có mô tả nghiệp vụ | | FR, BR, UC, AC của chức năng |
 
 ---
@@ -52,6 +55,7 @@ Quy ước chung (`api/api-conventions.md` §4):
 | 404 | Bản ghi không tồn tại, hoặc ngoài phạm vi của người gọi (không phải con mình, không thuộc lớp mình) |
 | 405, 415 | Sai method, sai `Content-Type` (framework sinh) |
 | 409 | Dữ liệu hợp lệ nhưng xung đột trạng thái nghiệp vụ (gần như mọi vi phạm BR) |
+| 413 | Body vượt giới hạn dung lượng: hiện chỉ request multipart người đón, quá 10 MB (framework sinh, message chung) |
 | 429 | Chỉ `POST /api/auth/login`: quá 5 lần một phút theo IP |
 | 500 | Lỗi ngoài dự đoán; message chung, không lộ chi tiết |
 
@@ -64,7 +68,7 @@ Một endpoint cụ thể trả những mã nào thì xem `switch` theo `Outcome
 
 Vai trò ghi theo claim `role` (`Admin`, `Teacher`, `Accountant`, `Medical`, `Parent`). "Thành công"
 là status khi thao tác thành công. Nhóm là tag trong `openapi.json`, trùng tên controller. Bảng lấy
-từ code controller và khớp đủ 48 endpoint của `openapi.json`.
+từ code controller và khớp đủ 63 endpoint của `openapi.json`.
 
 | Nhóm | Method | Đường dẫn | Vai trò | Thành công |
 | :---- | :---- | :---- | :---- | :---- |
@@ -88,17 +92,32 @@ từ code controller và khớp đủ 48 endpoint của `openapi.json`.
 | Classes | PUT | `/api/class-placements/{childId}` | Admin | 200 |
 | Classes | GET | `/api/classes` | Admin | 200 |
 | Classes | PUT | `/api/classes/{id}/homeroom-teacher` | Admin | 200 |
+| Health | GET | `/api/children/{childId}/growth-measurements` | Medical | 200 |
+| Health | POST | `/api/children/{childId}/growth-measurements` | Medical | 201 |
+| Health | GET | `/api/growth-measurements/{id}` | Medical | 200 |
 | Health | GET | `/api/homeroom-children` | Teacher | 200 |
 | Health | GET | `/api/homeroom-children/{childId}` | Teacher | 200 |
 | Health | POST | `/api/quick-health-statuses` | Teacher | 201 |
 | Health | GET | `/api/quick-health-statuses/{id}` | Teacher | 200 |
+| Health | GET | `/api/school-children` | Medical | 200 |
+| Incidents | POST | `/api/incidents` | Teacher | 201 |
+| Incidents | GET | `/api/incidents/{id}` | Teacher | 200 |
 | Notifications | GET | `/api/notifications` | Parent, Medical | 200 |
+| Pickup | GET | `/api/children/{childId}/pickup-persons` | Parent | 200 |
+| Pickup | POST | `/api/children/{childId}/pickup-persons` | Parent | 201 |
+| Pickup | GET | `/api/children/{childId}/pickup-persons/{id}` | Parent | 200 |
+| Pickup | PUT | `/api/children/{childId}/pickup-persons/{id}` | Parent | 200 |
+| Pickup | DELETE | `/api/children/{childId}/pickup-persons/{id}` | Parent | 200 |
+| Pickup | GET | `/api/homeroom-children/{childId}/pickup-persons` | Teacher | 200 |
+| Pickup | GET | `/api/pickups` | Teacher | 200 |
 | Pickup | POST | `/api/pickups` | Teacher | 201 |
 | Pickup | GET | `/api/pickups/{id}` | Teacher | 200 |
 | Teachers | GET | `/api/teacher-accounts` | Accountant | 200 |
 | Teachers | GET | `/api/teachers` | Accountant | 200 |
 | Teachers | POST | `/api/teachers` | Accountant | 201 |
 | Teachers | GET | `/api/teachers/{id}` | Accountant | 200 |
+| Tuition | GET | `/api/children/{childId}/invoices` | Parent | 200 |
+| Tuition | GET | `/api/children/{childId}/invoices/{invoiceId}` | Parent | 200 |
 | Tuition | GET | `/api/invoices` | Accountant | 200 |
 | Tuition | POST | `/api/invoices` | Accountant | 201 |
 | Tuition | GET | `/api/invoices/{id}` | Accountant | 200 |
