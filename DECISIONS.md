@@ -1039,6 +1039,7 @@ chữ ký nội dung file.
    | Kế toán chọn tài khoản giáo viên để lập hồ sơ (FR-TEACHER-01) | Id, họ tên, email của tài khoản vai trò Giáo viên đang hoạt động chưa có hồ sơ; không kèm vai trò hay trạng thái tài khoản. Id là mã Kế toán gửi lại khi lập hồ sơ |
    | Kế toán xem hồ sơ giáo viên (FR-TEACHER-01) | Id hồ sơ, id tài khoản, họ tên, email và thời điểm lập hồ sơ, kể cả hồ sơ của tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò; không kèm vai trò hay trạng thái tài khoản |
    | Phụ huynh chọn con (danh sách con của mình) | Id và họ tên của các trẻ có liên kết với chính mình; không kèm ngày sinh, lớp, `health_notes`. Đây là danh sách mà các màn hình phụ huynh dùng để chọn trẻ, nên phải có id để gửi `childId` |
+   | Phụ huynh xem hóa đơn (FR-TUITION-05) | `id`, `amount`, `description` (ghi kỳ thu — D39 mục 4), `status`, `issued_at` của hóa đơn thuộc con mình; không kèm id, họ tên trẻ hay biểu phí, vì phụ huynh đã chọn trẻ trước khi xem. Id là mã giao diện gửi lại khi xem một hóa đơn |
    | Danh sách người dùng (FR-USER-01) | Họ tên, email, vai trò, `is_active` |
 
 4. Ngoài phạm vi → **404**, không lộ việc bản ghi tồn tại.

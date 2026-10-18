@@ -163,7 +163,13 @@ Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth (gồm
 (FR-STU-01), biểu phí, hóa đơn và báo cáo doanh thu (FR-TUITION-01, FR-TUITION-02,
 FR-TUITION-03: `GET /api/revenue-reports/current`, kỳ là tháng hiện tại theo giờ Việt Nam,
 `[periodStartUtc, periodEndUtc)`; `unpaidInvoiceCount` đếm mọi hóa đơn còn `unpaid`, không lọc theo
-tháng; dashboard FR-DASH-04 gọi lại `ITuitionService.GetRevenueReportAsync()`), điểm danh vào lớp (FR-ATT-01:
+tháng; dashboard FR-DASH-04 gọi lại `ITuitionService.GetRevenueReportAsync()`), phụ huynh xem
+hóa đơn của con (FR-TUITION-05: `GET /api/children/{childId}/invoices` và `.../{invoiceId}` trong
+`TuitionController`, giờ đặt `[Authorize]` ở mức class và `Roles` ở từng action; phạm vi lọc qua
+`child_guardians` theo `sub` ngay trong truy vấn, Service kiểm liên kết trước bằng
+`IChildGuardianRepository.LinkExistsAsync` để tách trẻ ngoài phạm vi (404) với con mình chưa có
+hóa đơn (danh sách rỗng); hóa đơn không thuộc trẻ trên URL → 404; trả `id`, `amount`,
+`description`, `status`, `issuedAtUtc`, mới lập trước, không phân trang), điểm danh vào lớp (FR-ATT-01:
 phạm vi giáo viên lọc ngay trong truy vấn theo `classes.homeroom_teacher_id` của `sub`; ngày
 "hôm nay" theo `Asia/Ho_Chi_Minh` lấy từ `VietnamTime.DateOf` (`NhaTre.Application/common/`), riêng
 `ClassService` và `TuitionService` còn tự tính; trùng UNIQUE

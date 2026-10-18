@@ -591,7 +591,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   1. Phụ huynh yêu cầu xem hóa đơn của con mình.
   2. Hệ thống kiểm tra hóa đơn thuộc trẻ có liên kết với phụ huynh.
   3. Hệ thống hiển thị hóa đơn.
-- **Dữ liệu trả về:** Số tiền, ngày phát hành, trạng thái hóa đơn của con mình.
+- **Dữ liệu trả về:** Số tiền, mô tả ghi kỳ thu (D39 mục 4), ngày phát hành, trạng thái hóa đơn của con mình; không kèm biểu phí hay dữ liệu trẻ khác (D45).
 - **Luồng lạm dụng:**
   - **A1 — Đổi id hóa đơn trên URL:** X-404 (D39 mục 10).
 - **Hậu điều kiện:** Phụ huynh đã xem hóa đơn của con mình.
