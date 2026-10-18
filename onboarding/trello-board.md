@@ -171,7 +171,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | **[Test] Dựng Postman Collection dùng chung** | **Làm ngay, không phụ thuộc ai.** Bắt đầu từ 2 request Auth đã chạy được |
 | [Test] Kịch bản người dùng — Y tế / Phụ huynh | Chạy song song khi Đức và Giang xong từng module. Nhớ test cả 3 luồng phụ huynh xem trẻ khác → phải ra **404**. Với lưu ý sức khỏe: Kế toán không thấy, giáo viên lớp khác ra **404**, chỉ Y tế sửa được; tạo sự cố thì Y tế đang hoạt động nhận thông báo, Y tế bị vô hiệu hóa thì không |
 
-### 🔵 Đức — Backend Giáo viên + Y tế, kiểm thử (**25 thẻ**)
+### 🔵 Đức — Backend Giáo viên + Y tế, kiểm thử (**26 thẻ**)
 
 #### Backend
 
@@ -185,13 +185,14 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | **[KT] Migration người đón** | — | **Làm trước 3 thẻ FR-PICKUP.** `registered_pickup_persons` thêm `priority`, `relationship`, `phone_number`, `citizen_id_number`, `face_photo_reference`, `consent_confirmed_at`, `consent_confirmed_by_user_id` (FK RESTRICT tới `users`) + UNIQUE (`child_id`,`priority`) + CHECK `priority`; `pickups` bỏ `pickup_person_id`, thêm `pickup_method`, `picker_full_name`, `confirmed_by_name` + 2 CHECK (D24, D51). Hằng số `PickupMethods`. Dữ liệu người đón thử nghiệm hiện có chỉ có họ tên, không thỏa cột NOT NULL mới — Lead duyệt cách xử lý trước khi chạy |
 | [FR-PICKUP-01] Điểm danh đón về | AC-PICKUP-01, AC-PICKUP-04, AC-PICKUP-09, AC-PICKUP-14, AC-PICKUP-16 | Unique theo `attendance_id` → mỗi bản điểm danh 1 lần đón. Chỉ trẻ có điểm danh hôm nay `Present`; trẻ vắng → **409**. Nhận `pickupMethod` + `pickupPersonId` (người đón hoặc người xác nhận) + `pickerFullName` (chỉ khi `PhoneConfirmed`). Nạp người đón, so `child_id` với bản điểm danh, rồi **chép họ tên** — không nhận họ tên từ client khi `Primary`/`Backup`. Trẻ chưa có người đón chính → **409** |
 | [FR-PICKUP-02] API giáo viên xem thông tin người đón để xác minh | AC-PICKUP-02, AC-PICKUP-05, AC-PICKUP-06 | Trả người đón chính trước, dự phòng sau: họ tên, mối liên hệ, SĐT, CCCD, URL ký hạn 60 phút của ảnh khuôn mặt (D24, D53), kèm `priority` (1 chính, 2 dự phòng) để giao diện gửi đúng `pickupMethod`. Chỉ trẻ lớp mình, lớp khác → **404**. Làm kèm `GET /api/pickups?date=`: chỉ Giáo viên, lọc theo lớp chủ nhiệm ngay trong truy vấn như FR-ATT-03, trả danh sách `PickupResponse` của ngày đó; thiếu `date` → **400** |
-| [FR-PICKUP-03] API phụ huynh quản lý người đón (FE do Kiệt làm) | AC-PICKUP-03, AC-PICKUP-07, AC-PICKUP-08, AC-PICKUP-10, AC-PICKUP-11, AC-PICKUP-12, AC-PICKUP-13, AC-PICKUP-15 | Multipart: 4 trường + đúng 1 ảnh (bắt buộc khi thêm, tùy chọn khi sửa) + `consentConfirmed` phải là `true` ở mọi lần thêm/sửa, thiếu → **400**. `consent_confirmed_at` = giờ server, `consent_confirmed_by_user_id` = `sub`, không nhận từ client. SĐT 10 số bắt đầu bằng 0, CCCD 12 số. Người dự phòng cần người chính và khác CCCD → **409**. Người chính không xóa được; xóa người dự phòng hoặc thay ảnh thì xóa file cũ trên Storage (dùng `DeleteAsync` của `IFileStorageService`). Không log CCCD/SĐT |
+| [FR-PICKUP-03] API phụ huynh quản lý người đón (FE do Kiệt làm) | AC-PICKUP-03, AC-PICKUP-07, AC-PICKUP-08, AC-PICKUP-10, AC-PICKUP-11, AC-PICKUP-12, AC-PICKUP-13, AC-PICKUP-15 | Route `api/children/{childId}/pickup-persons`, cùng tên tài nguyên với route của giáo viên `api/homeroom-children/{childId}/pickup-persons` (FR-PICKUP-02). Multipart: 4 trường + đúng 1 ảnh (bắt buộc khi thêm, tùy chọn khi sửa) + `consentConfirmed` phải là `true` ở mọi lần thêm/sửa, thiếu → **400**. `consent_confirmed_at` = giờ server, `consent_confirmed_by_user_id` = `sub`, không nhận từ client. SĐT 10 số bắt đầu bằng 0, CCCD 12 số. Người dự phòng cần người chính và khác CCCD → **409**. Người chính không xóa được; xóa người dự phòng hoặc thay ảnh thì xóa file cũ trên Storage (dùng `DeleteAsync` của `IFileStorageService`). Không log CCCD/SĐT |
 | [FR-HEALTH-01] Ghi nhận sức khỏe nhanh | AC-HEALTH-01, AC-HEALTH-05, AC-NOTI-04 | `Mood` dùng `HealthMoods.IsValid()`, `TemperatureCelsius` nullable (30–45 °C), `Notes` bắt buộc. DB có CHECK cho cả hai (D51). Lưu xong gọi `INotificationService` (thẻ `[KT]` của Giang) gửi phụ huynh của trẻ, không gửi Y tế (D39 mục 6) |
 | [FR-HEALTH-02] Theo dõi chiều cao | AC-HEALTH-02, AC-HEALTH-07 | Ít nhất 1 trong 2 giá trị cao/nặng. Miền hợp lệ: cao 0–200 cm (D51) |
 | [FR-HEALTH-03] Theo dõi cân nặng | AC-HEALTH-03 | Chung bảng `growth_measurements`. Miền hợp lệ: nặng 0–100 kg (D51) |
-| [FR-HEALTH-04] Xem lịch sử sức khỏe/sự cố | AC-HEALTH-04, AC-INCIDENT-04 | Gộp **cả 3 nguồn** theo thứ tự thời gian: `incidents` + `growth_measurements` + `quick_health_statuses` (D39) |
-| [FR-HEALTH-05] API phụ huynh xem sức khỏe của con | AC-HEALTH-10, AC-HEALTH-11, AC-HEALTH-12 | Trả `children.health_notes` kèm `quick_health_statuses` + `growth_measurements`, lọc theo `child_guardians`; trẻ khác → **404**; phụ huynh chỉ đọc |
-| [FR-HEALTH-06] API Y tế ghi lưu ý sức khỏe | AC-HEALTH-13, AC-HEALTH-14, AC-HEALTH-15 | Endpoint riêng của Y tế chỉ sửa `health_notes`, ví dụ `PUT /api/children/{id}/health-notes`; cho phép chuỗi rỗng, tối đa 1000 ký tự. Trim rồi mới đo độ dài và lưu; rỗng hoặc chỉ khoảng trắng → lưu `null`. Đây là chỗ chuẩn hóa duy nhất, `HealthService` phía đọc chỉ là chốt chặn. Y tế chọn trẻ ở FR-HEALTH-04 thì trả kèm lưu ý (D39 mục 14, D45). Kiểm cả ca Giáo viên gọi endpoint ghi → **403** (AC-HEALTH-15) |
+| **[KT] API danh sách trẻ cho Y tế chọn** | AC-HEALTH-13 (câu cuối) | **Chặn các màn hình Y tế của Kiệt** (`[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]`). Làm **trước FR-HEALTH-04**; FR-HEALTH-04 và FR-HEALTH-06 dùng lại, không viết lại. Chỉ Y tế, vai trò khác → **403**. Trẻ toàn trường, không lọc theo lớp (D43 mục 2). Trả `id`, `fullName`, `dateOfBirth` (để phân biệt trẻ trùng tên), `healthNotes` (rỗng hoặc chỉ khoảng trắng → `null` như FR-HEALTH-07); **không** kèm lớp, điểm danh hay ngày nhập học (D40 mục 3, D45). Xếp theo họ tên, không phân trang. Không dùng lại `GET /api/children` của Kế toán vì DTO khác (Kế toán không được thấy `health_notes`) |
+| [FR-HEALTH-04] Xem lịch sử sức khỏe/sự cố | AC-HEALTH-04, AC-INCIDENT-04 | Gộp **cả 3 nguồn** theo thứ tự thời gian: `incidents` + `growth_measurements` + `quick_health_statuses` (D39). Chọn trẻ dùng lại `[KT] API danh sách trẻ cho Y tế chọn` |
+| [FR-HEALTH-05] API phụ huynh xem sức khỏe của con | AC-HEALTH-10, AC-HEALTH-11, AC-HEALTH-12 | Trả `children.health_notes` kèm `quick_health_statuses` + `growth_measurements`, lọc theo `child_guardians`; trẻ khác → **404**; phụ huynh chỉ đọc. Route số đo hiện có (`children/{childId}/growth-measurements`, `growth-measurements/{id}`) chỉ cho Y tế và không lọc phạm vi; dùng chung cho phụ huynh thì phải thêm lọc `child_guardians` theo `sub`, không chỉ thêm `Roles.Parent`. Dùng chung hay làm route riêng gộp cả ba loại dữ liệu thì chốt khi làm thẻ này |
+| [FR-HEALTH-06] API Y tế ghi lưu ý sức khỏe | AC-HEALTH-13, AC-HEALTH-14, AC-HEALTH-15 | Endpoint riêng của Y tế chỉ sửa `health_notes`, ví dụ `PUT /api/children/{id}/health-notes`; cho phép chuỗi rỗng, tối đa 1000 ký tự. Trim rồi mới đo độ dài và lưu; rỗng hoặc chỉ khoảng trắng → lưu `null`. Đây là chỗ chuẩn hóa duy nhất, `HealthService` phía đọc chỉ là chốt chặn. Y tế chọn trẻ bằng API của `[KT] API danh sách trẻ cho Y tế chọn`, đã kèm lưu ý (D39 mục 14, D45). Kiểm cả ca Giáo viên gọi endpoint ghi → **403** (AC-HEALTH-15) |
 | [FR-HEALTH-07] API giáo viên xem lưu ý sức khỏe trẻ lớp mình | AC-HEALTH-16, AC-HEALTH-17 | Chỉ trả id, họ tên + `health_notes`; id bắt buộc vì đây cũng là danh sách trẻ của lớp cho màn hình điểm danh (D45). Phạm vi từ `classes.homeroom_teacher_id`, lớp khác → **404**. Không trả bản ghi sức khỏe hay sự cố (D45) |
 | [FR-INCIDENT-01] Ghi nhận sự cố | AC-INCIDENT-01, AC-NOTI-03 | Người ghi nhận lấy từ phiên đăng nhập, không từ client (D44). Lưu xong thì gọi `INotificationService` (thẻ `[KT]` của Giang) để gửi phụ huynh của trẻ **và** mọi tài khoản Y tế đang hoạt động (D39 mục 6) |
 | [FR-INCIDENT-02] Đính ảnh sự cố | AC-INCIDENT-02, AC-INCIDENT-03 | ≤ 5 ảnh/lần, ≤ 5 MB/ảnh, JPEG/PNG — validate ở tầng Api trước khi tới Storage (D39). |
@@ -253,22 +254,22 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | **[FE] Chuyển trang đăng nhập sang React Hook Form** | Đã xong. SCR-AUTH-01 |
 | **[FE] Đọc `fullName` từ `GET /api/auth/me` khi khôi phục phiên** | Đã xong |
 | [FE][FR-ATT-01] Giao diện điểm danh vào lớp | SCR-TCH-01. API đã có |
-| [FE][FR-PICKUP-01/02] Giao diện đón về + xác minh người đón | SCR-TCH-04. `POST /api/pickups` đã có; chờ Đức: API thông tin người đón (FR-PICKUP-02) và `GET /api/pickups?date=` |
-| [FE][FR-HEALTH-01, FR-INCIDENT-01/02] Giao diện sức khỏe nhanh + ghi sự cố kèm ảnh | SCR-TCH-03. API sức khỏe nhanh đã có; sự cố và ảnh sự cố chờ Đức (FR-INCIDENT-01/02) |
-| [FE][FR-HEALTH-04] Giao diện xem lịch sử sức khỏe/sự cố | SCR-MED-02. Chờ Đức (FR-HEALTH-04) |
+| [FE][FR-PICKUP-01/02] Giao diện đón về + xác minh người đón | SCR-TCH-04. API đã có |
+| [FE][FR-HEALTH-01, FR-INCIDENT-01/02] Giao diện sức khỏe nhanh + ghi sự cố kèm ảnh | SCR-TCH-03. API sức khỏe nhanh và ghi sự cố đã có; ảnh sự cố chờ Đức (FR-INCIDENT-02) |
+| [FE][FR-HEALTH-04] Giao diện xem lịch sử sức khỏe/sự cố | SCR-MED-02. Danh sách trẻ để chọn đã có; lịch sử chờ Đức (FR-HEALTH-04) |
 | [FE][FR-ATT-03] Giao diện giáo viên xem lịch sử điểm danh lớp mình | SCR-TCH-02. API đã có |
-| [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | SCR-MED-01. Chờ Đức (FR-HEALTH-02/03) |
+| [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | SCR-MED-01. API đã có |
 | [FE][FR-HEALTH-07] Đánh dấu lưu ý sức khỏe trong danh sách lớp của giáo viên | SCR-TCH-01 (đánh dấu trên danh sách điểm danh), SCR-TCH-05. API đã có |
 | [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | SCR-TCH-06. Chờ Đức (FR-MEDIA-01) |
-| [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | SCR-MED-03, SCR-MED-04. API thông báo đã có; lưu ý sức khỏe chờ Đức (FR-HEALTH-06) |
+| [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | SCR-MED-03, SCR-MED-04. API thông báo và danh sách trẻ để chọn đã có; lưu ý sức khỏe chờ Đức (FR-HEALTH-06) |
 | **[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh** | Đã xong. Khung trang và điều hướng: `ui-screens.md` §2.1, §4.1 |
 | **[FE] Bộ component dùng chung: bảng, form, phân trang, hộp thoại xác nhận** | Đã xong. Props và cách dùng: `design-system.md` §5; trong màn hình: `ui-screens.md` §4.2, §4.3 |
 | [FE][FR-MENU-02] Giao diện thực đơn tuần cho phụ huynh (chỉ đọc) | SCR-PAR-07. Chờ Giang (FR-MENU-02) |
 | [FE][FR-ATT-02] Phụ huynh xem lịch sử điểm danh | SCR-PAR-02. API đã có |
 | [FE][FR-MEDIA-02] Phụ huynh xem ảnh hoạt động | SCR-PAR-05. Chờ Đức (FR-MEDIA-02) |
 | [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | SCR-PAR-03. Chờ Đức (FR-HEALTH-05, FR-INCIDENT-03); danh sách con đã có |
-| [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | SCR-PAR-06. Chờ Giang (FR-TUITION-05) |
-| [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | SCR-PAR-04, SCR-PAR-08. API thông báo và danh sách con đã có; người đón chờ Đức (FR-PICKUP-03) |
+| [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | SCR-PAR-06. API đã có |
+| [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | SCR-PAR-04, SCR-PAR-08. API đã có |
 
 ---
 
@@ -277,10 +278,10 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | Người | Số thẻ | Cập nhật backend | Làm trên repo này |
 | :---- | ----: | ----: | ----: |
 | Lead 🔴 | 21 | 7 | 14 |
-| Đức 🔵 | 25 | 21 | 4 |
+| Đức 🔵 | 26 | 22 | 4 |
 | Giang 🟢 | 25 | 18 | 7 |
 | Kiệt 🟡 | 20 | 0 | 20 |
-| **Tổng** | **91** | **46** | **45** |
+| **Tổng** | **92** | **47** | **45** |
 
 Thẻ cập nhật backend sang Done khi code vào `develop` (§3.4). Việc làm trên repo này tập trung ở
 giao diện và kiểm thử: Kiệt 20 thẻ giao diện; Lead 5 thẻ dựng dự án, 6 thẻ giao diện Kế
@@ -298,8 +299,8 @@ backend chưa có thì làm giao diện với dữ liệu giả rồi nối API 
 
 **2. Kiệt có nhiều thẻ giao diện nhất.** 20 thẻ, phần lớn dồn vào lúc backend Giáo viên, Y tế và
 Phụ huynh xong. Giang review PR của Kiệt sớm để Kiệt không bị kẹt nhiều PR cùng lúc; các API phía
-phụ huynh FR-MEDIA-02 (Đức), FR-TUITION-05 và `[KT] API danh sách con của phụ huynh` (Giang) cần
-vào `develop` sớm vì các màn hình phụ huynh của Kiệt chờ chúng.
+phụ huynh còn lại (FR-MEDIA-02, FR-HEALTH-05, FR-INCIDENT-03 của Đức) cần vào `develop` sớm vì
+các màn hình phụ huynh của Kiệt chờ chúng.
 
 **3. Bucket Storage phải đặt trước khi chức năng ảnh vào `develop`.** `[KT] Đặt bucket Storage
 sang private` là cấu hình trên Supabase của repo này. Chưa làm thẻ này thì `IFileStorageService`
