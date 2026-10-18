@@ -118,8 +118,9 @@ khi** file tới `IFileStorageService`.
    Phụ huynh đang hoạt động.
 4. Có ảnh hoạt động mới của lớp con → gửi phụ huynh trong lớp.
 
-Chỉ Phụ huynh và Y tế nhận thông báo. Thông báo gửi Y tế ghi họ tên trẻ và thời
-điểm xảy ra sự cố, không ghi lớp (D40 mục 3).
+Chỉ Phụ huynh và Y tế nhận thông báo. Thông báo sự cố gửi phụ huynh và Y tế cùng
+một nội dung: họ tên trẻ, thời điểm xảy ra theo giờ Việt Nam và mô tả, không ghi lớp
+(D40 mục 3).
 
 Mọi thông báo được ghi qua một service dùng chung, `INotificationService`. Chức năng
 phát sinh sự kiện tự soạn nội dung, lưu xong bản ghi của mình rồi gọi service với một
@@ -299,6 +300,26 @@ phân quyền (ASSET-02): gán nhầm là lộ toàn bộ dữ liệu của tr�
 giao diện phải hiện họ tên và email của tài khoản để Kế toán đối chiếu trước khi
 lưu, và mỗi lần tạo hay gỡ liên kết đều được ghi vào `security_events` loại
 `guardian_link_changed` (D50).
+
+
+### 17. Dữ liệu sự cố (FR-INCIDENT-01)
+
+Bảng `incidents` ghi 2 trường do giáo viên nhập; trẻ là khóa tra cứu, người ghi nhận
+lấy từ phiên (D44 mục 2):
+
+| Trường | Bắt buộc | Mô tả |
+| :---- | :---- | :---- |
+| `occurred_at` | Có | Thời điểm xảy ra. Phải ghi rõ múi giờ (`...Z` hoặc `...+07:00`), không được sau thời điểm hiện tại (cho phép đồng hồ máy lệch 5 phút), không giới hạn phía quá khứ |
+| `description` | Có | Văn bản tự do, tối đa 1000 ký tự; bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu |
+
+Sự cố đã tạo không sửa mô tả, không xóa.
+
+**Reason:** Sự cố được ghi sau khi đã xử lý (mục 15), nên thời điểm xảy ra khác giờ
+ghi và phải do giáo viên nhập, không lấy giờ server như `quick_health_statuses.recorded_at`.
+Chuỗi thời gian không có múi giờ không biết là giờ Việt Nam hay UTC, nên bị từ chối
+thay vì đoán. Không chặn phía quá khứ để giáo viên ghi bù được sự cố của những ngày
+trước. Giới hạn mô tả bằng ghi chú sức khỏe nhanh (mục 1) để chặn chuỗi quá dài từ
+client (D44 mục 1).
 
 ---
 
@@ -759,7 +780,11 @@ Frontend  ──GET signed URL──►  Supabase Storage (không qua API)
   đó, hoặc phụ huynh có con trong lớp đó.
 - Ảnh sự cố: phạm vi theo `incidents.child_id`.
 - Ảnh khuôn mặt người đón: phạm vi theo `registered_pickup_persons.child_id` — phụ
-  huynh của trẻ đó, hoặc giáo viên chủ nhiệm lớp của trẻ đó.
+  huynh của trẻ đó, hoặc giáo viên chủ nhiệm lớp của trẻ đó. Mỗi trẻ có tối đa 2 ảnh,
+  nên URL ký trả ngay trong danh sách người đón của trẻ (FR-PICKUP-02), không có
+  endpoint xin URL riêng cho từng ảnh; URL hết hạn thì gọi lại API danh sách đó. Vẫn
+  đúng thứ tự của sơ đồ: kiểm phạm vi (bước 3) xong mới ký (bước 4), trẻ ngoài phạm vi
+  không có lời gọi nào tới Storage.
 - URL ký hết hạn thì frontend xin URL mới. Không cache URL ký vào database hay
   `localStorage`.
 
@@ -879,7 +904,8 @@ chính trẻ đó.
 ### 4. Không ràng buộc lịch đo và hạn thanh toán
 
 - **Lịch đo chiều cao/cân nặng:** không có lịch cố định, không nhắc hạn. Y tế đo
-  lúc nào thì ghi lúc đó.
+  lúc nào thì ghi lúc đó: thời điểm đo là giờ server lúc ghi, không nhập bù số đo
+  của ngày trước (D44 mục 2).
 - **Hóa đơn:** không có hạn thanh toán, không có chính sách hoàn tiền.
   `invoices.status` chỉ có hai giá trị `unpaid` / `paid`.
 
@@ -895,12 +921,17 @@ nguyên ở tầng Service. Không có bảng permission, không có permission 
 ```text
 Authenticate (401)
    → Role check (403)
-   → Nạp tài nguyên từ DB + kiểm tra phạm vi (404)
    → Validate input (400)
+   → Nạp tài nguyên từ DB + kiểm tra phạm vi (404)
    → Kiểm tra trạng thái nghiệp vụ (409)
    → Thực thi
    → Trả DTO tối thiểu (D45)
 ```
+
+Validator chỉ kiểm hình dạng dữ liệu, không đọc DB, nên Controller gọi nó trước khi
+gọi Service (khung Controller ở `api-conventions.md`). Kết quả 400 không phụ thuộc
+bản ghi có tồn tại hay thuộc phạm vi hay không, nên không lộ gì: dữ liệu sai gửi cho
+trẻ ngoài phạm vi nhận 400, dữ liệu đúng nhận 404.
 
 Phạm vi luôn tính từ **dữ liệu trong DB theo `sub`**, không từ tham số client gửi:
 client gửi `classId` của lớp khác thì vẫn bị so với lớp thật của giáo viên.
@@ -962,6 +993,7 @@ qua.
 | Danh tính và vai trò người gọi | `sub` trong JWT đã verify + bảng `users` |
 | `recorded_by_teacher_id`, `uploaded_by_teacher_id` | hồ sơ `teachers` của `sub` |
 | `growth_measurements.recorded_by_user_id` | `sub` |
+| `quick_health_statuses.recorded_at`, `growth_measurements.measured_at` | giờ server |
 | Danh sách "con mình" | `child_guardians` theo `sub` |
 | `invoices.status` khi tạo | luôn `unpaid` |
 | `invoices.status` → `paid` | chỉ qua Kế toán ghi nhận thanh toán (D21) |
@@ -1022,12 +1054,13 @@ chữ ký nội dung file.
 
    | Chức năng | Chỉ cần |
    | :---- | :---- |
-   | Giáo viên đối chiếu người đón (FR-PICKUP-02) | Họ tên, mối liên hệ, số điện thoại, số CCCD và ảnh khuôn mặt (URL ký) của người đón chính và dự phòng **của trẻ đó** |
+   | Giáo viên đối chiếu người đón (FR-PICKUP-02) | Id, `priority`, họ tên, mối liên hệ, số điện thoại, số CCCD và ảnh khuôn mặt (URL ký) của người đón chính và dự phòng **của trẻ đó**. Id là mã giao diện gửi lại khi ghi nhận đón về (`pickupPersonId`); `priority` (1 chính, 2 dự phòng) để giao diện gửi đúng `pickupMethod` |
    | Lịch sử đón về | `pickup_method`, `picker_full_name`, `confirmed_by_name`, thời điểm đón; không kèm số CCCD hay số điện thoại |
    | Dashboard Admin (FR-DASH) | Số liệu tổng hợp; không danh sách hay tên trẻ |
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |
    | Thông báo (FR-NOTI-01, FR-NOTI-02) | `id`, `message`, `created_at` của chính người gọi |
-   | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Thông tin nhận diện trẻ và `health_notes`; không kèm phân lớp |
+   | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Id, họ tên, ngày sinh và `health_notes` của trẻ toàn trường; không kèm phân lớp, điểm danh hay ngày nhập học. Đây là danh sách mà các màn hình Y tế dùng để chọn trẻ, nên phải có id để gửi `childId`; ngày sinh để phân biệt trẻ trùng tên |
+   | Số đo tăng trưởng (FR-HEALTH-02, FR-HEALTH-03) | `id`, `child_id`, `measured_at`, `height_cm`, `weight_kg`; không kèm họ tên trẻ, lớp hay người ghi nhận, vì Y tế đã chọn trẻ trước khi ghi hay xem số đo |
    | Giáo viên xem lưu ý sức khỏe (FR-HEALTH-07) | Id, họ tên và `health_notes` của trẻ lớp mình. Đây cũng là danh sách trẻ của lớp mà màn hình giáo viên dùng để chọn trẻ (ví dụ điểm danh), nên phải có id để gửi `childId` |
    | Hồ sơ trẻ phía Kế toán (FR-STU-01) | Họ tên, ngày sinh, ngày nhập học; không kèm `health_notes` |
    | Kế toán chọn tài khoản phụ huynh để liên kết (FR-STU-02) | Id, họ tên, email của tài khoản vai trò Phụ huynh đang hoạt động; không kèm vai trò hay trạng thái tài khoản. Id là mã Kế toán gửi lại khi liên kết hoặc gỡ liên kết |
@@ -1035,6 +1068,7 @@ chữ ký nội dung file.
    | Kế toán chọn tài khoản giáo viên để lập hồ sơ (FR-TEACHER-01) | Id, họ tên, email của tài khoản vai trò Giáo viên đang hoạt động chưa có hồ sơ; không kèm vai trò hay trạng thái tài khoản. Id là mã Kế toán gửi lại khi lập hồ sơ |
    | Kế toán xem hồ sơ giáo viên (FR-TEACHER-01) | Id hồ sơ, id tài khoản, họ tên, email và thời điểm lập hồ sơ, kể cả hồ sơ của tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò; không kèm vai trò hay trạng thái tài khoản |
    | Phụ huynh chọn con (danh sách con của mình) | Id và họ tên của các trẻ có liên kết với chính mình; không kèm ngày sinh, lớp, `health_notes`. Đây là danh sách mà các màn hình phụ huynh dùng để chọn trẻ, nên phải có id để gửi `childId` |
+   | Phụ huynh xem hóa đơn (FR-TUITION-05) | `id`, `amount`, `description` (ghi kỳ thu — D39 mục 4), `status`, `issued_at` của hóa đơn thuộc con mình; không kèm id, họ tên trẻ hay biểu phí, vì phụ huynh đã chọn trẻ trước khi xem. Id là mã giao diện gửi lại khi xem một hóa đơn |
    | Danh sách người dùng (FR-USER-01) | Họ tên, email, vai trò, `is_active` |
 
 4. Ngoài phạm vi → **404**, không lộ việc bản ghi tồn tại.

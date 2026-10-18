@@ -295,7 +295,7 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 ### `growth_measurements`
 - Khóa chính: `id`
 - Khóa ngoại: `child_id` → `children.id` **not null**; `recorded_by_user_id` → `users.id` **not null** (Y tế; không có bảng hồ sơ riêng — bất đối xứng với `teachers` vì không yêu cầu chức năng nào đòi hồ sơ nhân sự Y tế) (`ON DELETE RESTRICT` — D37)
-- Trường: `measured_at` timestamptz **not null**; `height_cm` numeric **cho phép rỗng**; `weight_kg` numeric **cho phép rỗng**
+- Trường: `measured_at` timestamptz **not null**; `height_cm` numeric(5,2) **cho phép rỗng**; `weight_kg` numeric(5,2) **cho phép rỗng**
 - Check: `height_cm is not null or weight_kg is not null`
 - Index: `child_id`
 
@@ -304,6 +304,7 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 - Khóa ngoại: `child_id` → `children.id` **not null**; `recorded_by_teacher_id` → `teachers.id` **not null** (`ON DELETE RESTRICT` — D37)
 - Trường: `occurred_at` timestamptz **not null**; `description` text **not null**
 - Index: `child_id`
+- **Ghi chú (D39 mục 17):** `occurred_at` do giáo viên nhập (sự cố ghi sau khi đã xử lý), không lấy giờ server; client phải gửi kèm múi giờ, backend đổi về UTC trước khi lưu. `description` tối đa 1000 ký tự, chỉ kiểm ở validator; cột vẫn là `text`. Bảng không có CHECK của D51.
 
 ### `incident_photos`
 - Khóa chính: `id`

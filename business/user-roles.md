@@ -88,7 +88,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-PICKUP-02 | Hỗ trợ người đón đã đăng ký trước | Xem | Trẻ lớp mình. Xem họ tên, mối liên hệ, số điện thoại, số CCCD và ảnh khuôn mặt (URL ký 60 phút) của người đón chính và dự phòng để xác minh (D24); xem bản ghi đón về của lớp mình trong một ngày để biết trẻ nào đã được đón. Không tạo, sửa, xóa người đón. |
 | FR-HEALTH-01 | Giáo viên ghi nhận sức khỏe nhanh | Tạo | Trẻ lớp mình. 3 trường: `mood` (4 giá trị), `temperature_celsius` (tùy chọn), `notes` ≤ 1000 ký tự (D39 mục 1). |
 | FR-HEALTH-07 | Giáo viên xem lưu ý sức khỏe của trẻ lớp mình | Xem | Trẻ lớp mình; hiện trong danh sách trẻ của lớp. Chỉ id, họ tên và lưu ý, không kèm lịch sử sức khỏe (D39 mục 14, D45). |
-| FR-INCIDENT-01 | Ghi nhận sự cố / tai nạn | Tạo | Trẻ lớp mình. Ghi sau khi nhà trường đã xử lý theo quy trình khẩn cấp; sự việc ảnh hưởng nhiều trẻ ghi một sự cố cho mỗi trẻ (D39 mục 15). |
+| FR-INCIDENT-01 | Ghi nhận sự cố / tai nạn | Tạo | Trẻ lớp mình. 2 trường: thời điểm xảy ra (ghi rõ múi giờ, không sau hiện tại), mô tả ≤ 1000 ký tự (D39 mục 17). Ghi sau khi nhà trường đã xử lý theo quy trình khẩn cấp; sự việc ảnh hưởng nhiều trẻ ghi một sự cố cho mỗi trẻ (D39 mục 15). |
 | FR-INCIDENT-02 | Đính kèm ảnh sự cố | Tạo / Sửa | "Sửa" ở đây là **đính thêm ảnh** vào sự cố đã có, không phải sửa mô tả sự cố. Sự cố của trẻ lớp mình; ≤ 5 ảnh/lần, ≤ 5 MB/ảnh, JPEG/PNG (D39 mục 5). |
 | FR-MEDIA-01 | Chia sẻ ảnh hoạt động theo nhóm / lớp | Tạo | Chỉ cho lớp mình chủ nhiệm; giới hạn upload như trên. |
 
@@ -164,7 +164,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 
 | Mã FR | Yêu cầu | Mức hành động | Phạm vi / Điều kiện |
 |---|---|---|---|
-| FR-HEALTH-02 | Theo dõi chiều cao | Tạo / Xem | Không có lịch đo cố định (D40 mục 4). Người ghi nhận lấy từ phiên đăng nhập. |
+| FR-HEALTH-02 | Theo dõi chiều cao | Tạo / Xem | Không có lịch đo cố định (D40 mục 4). Người ghi nhận lấy từ phiên đăng nhập, thời điểm đo là giờ server. |
 | FR-HEALTH-03 | Theo dõi cân nặng | Tạo / Xem | Như trên. Mỗi lần đo phải có ít nhất chiều cao hoặc cân nặng. |
 | FR-HEALTH-04 | Xem lịch sử sức khỏe / sự cố | Xem | Gộp `incidents`, `growth_measurements`, `quick_health_statuses` (D39 mục 9). Khi chọn trẻ, kèm lưu ý sức khỏe. |
 | FR-HEALTH-06 | Y tế ghi lưu ý sức khỏe của trẻ | Tạo / Sửa / Xem | Mọi trẻ trong trường. Văn bản tự do ≤ 1000 ký tự, cho phép xóa trắng (D39 mục 14). Chỉ sửa `health_notes`, không sửa trường khác của hồ sơ trẻ. |

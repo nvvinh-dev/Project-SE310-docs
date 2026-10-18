@@ -199,7 +199,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Trẻ chỉ được giao cho người đã đăng ký, hoặc người được một trong hai người đã đăng ký xác nhận qua điện thoại.
 - **Ưu tiên:** Cao
 - **Quy định:** Giáo viên **so khuôn mặt bằng mắt**; hệ thống không nhận diện khuôn mặt tự động (D24). Hệ thống không thực hiện hay kiểm tra cuộc gọi; thứ tự ưu tiên do giao diện luôn hiện người đón chính trước (D39 mục 11).
-- **Phân quyền & phạm vi:** Giáo viên chỉ **xem** thông tin người đón và các bản ghi đón về của trẻ thuộc lớp mình; trẻ lớp khác → 404 (D40 mục 2). Ảnh khuôn mặt mở qua URL ký hạn 60 phút do backend cấp sau khi kiểm phạm vi (D53). Giáo viên không tạo, sửa, xóa người đón.
+- **Phân quyền & phạm vi:** Giáo viên chỉ **xem** thông tin người đón và các bản ghi đón về của trẻ thuộc lớp mình; trẻ lớp khác → 404 (D40 mục 2). Mỗi người đón kèm thứ tự ưu tiên (1 chính, 2 dự phòng) để giao diện ghi đúng cách đón (D45). Ảnh khuôn mặt mở qua URL ký hạn 60 phút do backend cấp sau khi kiểm phạm vi, trả cùng thông tin người đón (D53). Trẻ lớp mình chưa có người đón → danh sách rỗng, không phải lỗi; ghi đón về cho trẻ đó mới bị 409 (FR-PICKUP-01). Bản ghi đón về xem theo từng ngày, gộp mọi lớp mình chủ nhiệm, không phân trang; giáo viên chưa được gán lớp không thấy bản ghi nào. Giáo viên không tạo, sửa, xóa người đón.
 
 ### FR-PICKUP-03 — Phụ huynh quản lý người đón đã đăng ký
 - **Tác nhân:** Phụ huynh
@@ -230,8 +230,8 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Y tế ghi nhận số đo chiều cao của trẻ tại các thời điểm.
 - **Kết quả mong đợi:** Mỗi trẻ có một lịch sử số đo chiều cao.
 - **Ưu tiên:** Trung bình
-- **Quy định (D40 mục 4):** không có lịch đo cố định, hệ thống không nhắc hạn.
-- **Phân quyền & phạm vi:** Chỉ Y tế **tạo** số đo. Y tế xem số đo của trẻ toàn trường; phụ huynh xem số đo của con mình (FR-HEALTH-05). Y tế không bị giới hạn theo lớp (D43 mục 2). Mỗi lần đo phải có ít nhất chiều cao hoặc cân nặng. Người ghi nhận lấy từ phiên đăng nhập (D44). Miền giá trị hợp lệ đã chốt ở D51: chiều cao 0–200 cm, cân nặng 0–100 kg; validator chặn, database chặn thêm một lớp bằng CHECK.
+- **Quy định (D40 mục 4):** không có lịch đo cố định, hệ thống không nhắc hạn. Thời điểm đo là giờ server lúc ghi; không nhập bù số đo của ngày trước.
+- **Phân quyền & phạm vi:** Chỉ Y tế **tạo** số đo. Y tế xem số đo của trẻ toàn trường; phụ huynh xem số đo của con mình (FR-HEALTH-05). Y tế không bị giới hạn theo lớp (D43 mục 2). Mỗi lần đo phải có ít nhất chiều cao hoặc cân nặng. Người ghi nhận lấy từ phiên đăng nhập (D44). Miền giá trị hợp lệ đã chốt ở D51: chiều cao 0–200 cm, cân nặng 0–100 kg; validator chặn, database chặn thêm một lớp bằng CHECK. Mỗi giá trị tối đa 2 chữ số thập phân như cột `numeric(5,2)`; quá thì 400, không để database tự làm tròn. Y tế xem toàn bộ số đo của một trẻ, mới nhất trước, không phân trang; trẻ chưa có số đo → danh sách rỗng. Không sửa, không xóa số đo đã tạo.
 
 ### FR-HEALTH-03 — Theo dõi cân nặng
 - **Tác nhân:** Y tế
@@ -250,7 +250,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Quy tắc nghiệp vụ:** Chức năng liên quan sức khỏe không được mở rộng vượt quá đặc tả nếu chưa được duyệt.
 - **Ưu tiên:** Trung bình
 - **Quy định (D39 mục 9):** lịch sử gộp `incidents`, `growth_measurements`, `quick_health_statuses`.
-- **Phân quyền & phạm vi:** Chỉ Y tế xem **lịch sử gộp toàn trường** này; Admin, Kế toán, Giáo viên → 403 (D40 mục 3). Phụ huynh có đường xem riêng, giới hạn ở con mình (FR-HEALTH-05, FR-INCIDENT-03). Khi chọn trẻ, Y tế nhận thông tin nhận diện trẻ và lưu ý sức khỏe (FR-HEALTH-06), nhưng không nhận thông tin phân lớp hay điểm danh (D40 mục 3, D45).
+- **Phân quyền & phạm vi:** Chỉ Y tế xem **lịch sử gộp toàn trường** này; Admin, Kế toán, Giáo viên → 403 (D40 mục 3). Phụ huynh có đường xem riêng, giới hạn ở con mình (FR-HEALTH-05, FR-INCIDENT-03). Khi chọn trẻ, Y tế nhận thông tin nhận diện trẻ (id, họ tên, ngày sinh) và lưu ý sức khỏe (FR-HEALTH-06), nhưng không nhận thông tin phân lớp hay điểm danh (D40 mục 3, D45).
 
 ### FR-HEALTH-05 — Phụ huynh xem sức khỏe của con
 - **Tác nhân:** Phụ huynh
@@ -290,8 +290,8 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Giáo viên tạo một bản ghi sự cố mô tả điều đã xảy ra.
 - **Kết quả mong đợi:** Một bản ghi sự cố được tạo và trở thành một phần lịch sử sự cố của trẻ (Y tế xem theo FR-HEALTH-04, phụ huynh của trẻ xem theo FR-INCIDENT-03).
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 15):** Ghi sự cố là ghi nhận sau khi đã xử lý. Sơ cứu, gọi cấp cứu và gọi điện cho phụ huynh khi trẻ bị dị ứng cấp, ngộ độc hay tai nạn làm theo quy trình của nhà trường, bên ngoài hệ thống. Một sự việc ảnh hưởng nhiều trẻ (ví dụ ngộ độc thực phẩm) được ghi thành một sự cố cho mỗi trẻ.
-- **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** sự cố cho trẻ thuộc lớp mình; trẻ khác → 404 (D40 mục 2). Người ghi nhận lấy từ phiên đăng nhập (D44). Không sửa mô tả, không xóa sau khi tạo. Tạo sự cố sinh thông báo cho phụ huynh của đúng trẻ đó và cho mọi tài khoản Y tế đang hoạt động (D39 mục 6, FR-NOTI-02).
+- **Quy định (D39 mục 15, 17):** Ghi sự cố là ghi nhận sau khi đã xử lý. Sơ cứu, gọi cấp cứu và gọi điện cho phụ huynh khi trẻ bị dị ứng cấp, ngộ độc hay tai nạn làm theo quy trình của nhà trường, bên ngoài hệ thống. Một sự việc ảnh hưởng nhiều trẻ (ví dụ ngộ độc thực phẩm) được ghi thành một sự cố cho mỗi trẻ. Giáo viên nhập 2 trường: thời điểm xảy ra (bắt buộc, ghi rõ múi giờ, không sau thời điểm hiện tại, không giới hạn phía quá khứ) và mô tả (bắt buộc, tối đa 1000 ký tự).
+- **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** sự cố cho trẻ thuộc lớp mình; trẻ khác → 404 (D40 mục 2). Thiếu mô tả hoặc thời điểm, mô tả quá 1000 ký tự, thời điểm không có múi giờ hoặc ở tương lai → 400. Người ghi nhận lấy từ phiên đăng nhập (D44). Không sửa mô tả, không xóa sau khi tạo. Tạo sự cố sinh thông báo cho phụ huynh của đúng trẻ đó và cho mọi tài khoản Y tế đang hoạt động (D39 mục 6, FR-NOTI-02).
 
 ### FR-INCIDENT-02 — Đính kèm ảnh sự cố
 - **Tác nhân:** Giáo viên
@@ -425,7 +425,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Hệ thống sinh một thông báo cho mỗi tài khoản Y tế đang hoạt động; Y tế mở danh sách thông báo của mình, rồi xem chi tiết sự cố trong lịch sử của trẻ (FR-HEALTH-04).
 - **Kết quả mong đợi:** Y tế biết có sự cố ngay, không phải tự mở lịch sử để kiểm tra.
 - **Ưu tiên:** Trung bình
-- **Quy định (D39 mục 6, D25):** Chỉ sự cố; bản ghi sức khỏe nhanh không sinh thông báo cho Y tế. Cùng kênh in-app, không đánh dấu đã đọc, nên thông báo không thay thế việc gọi điện báo Y tế khi khẩn cấp (D39 mục 15). Nội dung ghi họ tên trẻ và thời điểm xảy ra sự cố, không ghi lớp (D40 mục 3).
+- **Quy định (D39 mục 6, D25):** Chỉ sự cố; bản ghi sức khỏe nhanh không sinh thông báo cho Y tế. Cùng kênh in-app, không đánh dấu đã đọc, nên thông báo không thay thế việc gọi điện báo Y tế khi khẩn cấp (D39 mục 15). Nội dung ghi họ tên trẻ, thời điểm xảy ra sự cố và mô tả, không ghi lớp (D40 mục 3); phụ huynh của trẻ nhận cùng nội dung này.
 - **Phân quyền & phạm vi:** Y tế chỉ **xem** thông báo có người nhận là chính mình. Người nhận do backend xác định từ các tài khoản Y tế có `is_active = true` lúc tạo sự cố, không do client gửi (D44).
 
 ### FR-NOTI-03 — Kế toán phát thông báo nghỉ học

@@ -348,7 +348,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Theo dõi chiều cao và cân nặng của trẻ theo thời gian.
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Y tế; trẻ tồn tại.
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Y tế (X-403 với vai trò khác). Phạm vi: trẻ toàn trường (D43 mục 2).
-- **Kiểm tra dữ liệu:** Có ít nhất chiều cao hoặc cân nặng (BR-HEALTH-05); người ghi nhận lấy từ phiên. Miền giá trị hợp lệ: chiều cao 0–200 cm, cân nặng 0–100 kg — validator chặn, database chặn thêm bằng CHECK (D51).
+- **Kiểm tra dữ liệu:** Có ít nhất chiều cao hoặc cân nặng (BR-HEALTH-05); người ghi nhận và thời điểm đo do server đặt (D44 mục 2). Miền giá trị hợp lệ: chiều cao 0–200 cm, cân nặng 0–100 kg — validator chặn, database chặn thêm bằng CHECK (D51); mỗi giá trị tối đa 2 chữ số thập phân.
 - **Luồng chính:**
   1. Y tế đo chiều cao và/hoặc cân nặng của trẻ.
   2. Y tế ghi nhận số đo cho trẻ.
@@ -445,7 +445,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Giáo viên; trẻ thuộc lớp của giáo viên.
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Giáo viên (X-403 với vai trò khác).
 - **Phạm vi:** Trẻ thuộc lớp giáo viên chủ nhiệm (BR-SCOPE-02). Trẻ khác → X-404.
-- **Kiểm tra dữ liệu:** Mô tả và thời điểm xảy ra bắt buộc. Ảnh (nếu có): ≤ 5 ảnh/lần, ≤ 5 MB/ảnh, chỉ JPEG/PNG, kiểm tra **trước** khi lưu vào Storage (D39 mục 5). Người ghi nhận lấy từ phiên.
+- **Kiểm tra dữ liệu:** Mô tả bắt buộc, tối đa 1000 ký tự. Thời điểm xảy ra bắt buộc, ghi rõ múi giờ, không sau thời điểm hiện tại, không giới hạn phía quá khứ (D39 mục 17). Ảnh (nếu có): ≤ 5 ảnh/lần, ≤ 5 MB/ảnh, chỉ JPEG/PNG, kiểm tra **trước** khi lưu vào Storage (D39 mục 5). Người ghi nhận lấy từ phiên.
 - **Luồng chính:**
   1. Xảy ra một sự cố hoặc tai nạn liên quan tới trẻ. Nhà trường xử lý trước theo quy trình riêng — sơ cứu, gọi cấp cứu, gọi điện cho phụ huynh — bên ngoài hệ thống (BR-INCIDENT-07).
   2. Giáo viên tạo bản ghi sự cố mô tả điều đã xảy ra.
@@ -457,6 +457,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   - **E2 — Trẻ lớp khác:** X-404.
   - **E3 — Không đính ảnh:** Bản ghi vẫn hợp lệ (BR-INCIDENT-03).
   - **E4 — Một sự việc ảnh hưởng nhiều trẻ (ví dụ ngộ độc thực phẩm):** Giáo viên ghi một sự cố cho mỗi trẻ; hệ thống không có sự cố tập thể (D39 mục 15).
+  - **E5 — Thiếu mô tả hoặc thời điểm, mô tả quá 1000 ký tự, thời điểm không có múi giờ hoặc ở tương lai:** X-400; không lưu sự cố.
 - **Luồng lạm dụng:**
   - **A1 — File đổi đuôi thành `.jpg` nhưng không phải ảnh:** Từ chối (X-400) nếu `Content-Type` không phải JPEG/PNG. Hệ thống không đọc chữ ký nội dung file, nên file khai đúng `Content-Type` vẫn lọt qua.
   - **A2 — Upload lặp nhiều lần làm đầy Storage:** Giới hạn 5 ảnh mỗi lần và 5 MB mỗi ảnh (D39 mục 5). Hệ thống không giới hạn số lượt upload theo thời gian.
@@ -591,7 +592,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   1. Phụ huynh yêu cầu xem hóa đơn của con mình.
   2. Hệ thống kiểm tra hóa đơn thuộc trẻ có liên kết với phụ huynh.
   3. Hệ thống hiển thị hóa đơn.
-- **Dữ liệu trả về:** Số tiền, ngày phát hành, trạng thái hóa đơn của con mình.
+- **Dữ liệu trả về:** Số tiền, mô tả ghi kỳ thu (D39 mục 4), ngày phát hành, trạng thái hóa đơn của con mình; không kèm biểu phí hay dữ liệu trẻ khác (D45).
 - **Luồng lạm dụng:**
   - **A1 — Đổi id hóa đơn trên URL:** X-404 (D39 mục 10).
 - **Hậu điều kiện:** Phụ huynh đã xem hóa đơn của con mình.
@@ -670,7 +671,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   1. Một trong 4 sự kiện đã chốt xảy ra: có hóa đơn mới hoặc hóa đơn chưa thanh toán được sửa, có bản ghi sự cố/sức khỏe nhanh mới, Kế toán phát thông báo nghỉ học (UC-NOTI-02), hoặc có ảnh hoạt động mới của lớp con (D39 mục 6).
   2. Hệ thống tự sinh thông báo cho đúng phụ huynh liên quan. Nếu sự kiện là sự cố, hệ thống sinh thêm một thông báo cho mỗi tài khoản Y tế đang hoạt động. Người nhận và nội dung do hệ thống quyết định (D25, D44).
   3. Người nhận xem danh sách thông báo của mình trong ứng dụng.
-- **Dữ liệu trả về:** Nội dung và thời điểm tạo của thông báo gửi cho chính người gọi. Thông báo gửi Y tế ghi họ tên trẻ và thời điểm sự cố, không ghi lớp (D40 mục 3).
+- **Dữ liệu trả về:** Nội dung và thời điểm tạo của thông báo gửi cho chính người gọi. Thông báo sự cố gửi phụ huynh và Y tế cùng một nội dung: họ tên trẻ, thời điểm sự cố và mô tả, không ghi lớp (D40 mục 3).
 - **Luồng lạm dụng:**
   - **A1 — Yêu cầu xem thông báo của người khác:** Không nằm trong danh sách trả về; yêu cầu trực tiếp theo id → X-404.
 - **Hậu điều kiện:** Người nhận đã được thông tin về sự kiện. Kênh gửi **chỉ in-app**, **không** đánh dấu đã đọc được (D25), nên thông báo không thay thế việc gọi điện khi khẩn cấp (D39 mục 15).

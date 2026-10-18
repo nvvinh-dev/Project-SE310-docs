@@ -226,7 +226,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Y tế.
 
 ### BR-HEALTH-05 — Giá trị hợp lệ của bản ghi sức khỏe
-- **Quy tắc:** `mood` chỉ nhận `Happy`, `Normal`, `Tired`, `Fussy`; `notes` bắt buộc, tối đa 1000 ký tự; nhiệt độ tùy chọn. Mỗi lần đo tăng trưởng phải có ít nhất chiều cao hoặc cân nặng. Miền giá trị: nhiệt độ 30–45 °C, chiều cao lớn hơn 0 và không quá 200 cm, cân nặng lớn hơn 0 và không quá 100 kg. Giá trị ngoài các điều kiện này bị từ chối ở backend và bị chặn thêm một lần nữa bằng ràng buộc CHECK ở database.
+- **Quy tắc:** `mood` chỉ nhận `Happy`, `Normal`, `Tired`, `Fussy`; `notes` bắt buộc, tối đa 1000 ký tự; nhiệt độ tùy chọn. Mỗi lần đo tăng trưởng phải có ít nhất chiều cao hoặc cân nặng. Miền giá trị: nhiệt độ 30–45 °C, chiều cao lớn hơn 0 và không quá 200 cm, cân nặng lớn hơn 0 và không quá 100 kg; chiều cao, cân nặng tối đa 2 chữ số thập phân. Giá trị ngoài các điều kiện này bị từ chối ở backend và bị chặn thêm một lần nữa bằng ràng buộc CHECK ở database.
 - **Áp dụng cho:** Giáo viên, Y tế.
 - **Ghi chú:** Miền giá trị trên là **giới hạn an toàn** chống dữ liệu nhập nhầm, không phải ngưỡng y tế. Hệ thống không cảnh báo theo chuẩn tăng trưởng.
 
@@ -252,7 +252,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-INCIDENT-02 — Bản ghi sự cố gắn với một trẻ cụ thể
-- **Quy tắc:** Bản ghi sự cố phải gắn với trẻ liên quan.
+- **Quy tắc:** Bản ghi sự cố phải gắn với trẻ liên quan, có thời điểm xảy ra và mô tả. Thời điểm xảy ra do giáo viên nhập, ghi rõ múi giờ, không sau thời điểm hiện tại; mô tả tối đa 1000 ký tự (D39 mục 17).
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-INCIDENT-03 — Đính kèm ảnh sự cố là tùy chọn

@@ -224,7 +224,13 @@ Tài liệu mô tả **thiết kế đích**; code mới xong phần Auth (gồm
 (FR-STU-01), biểu phí, hóa đơn và báo cáo doanh thu (FR-TUITION-01, FR-TUITION-02,
 FR-TUITION-03: `GET /api/revenue-reports/current`, kỳ là tháng hiện tại theo giờ Việt Nam,
 `[periodStartUtc, periodEndUtc)`; `unpaidInvoiceCount` đếm mọi hóa đơn còn `unpaid`, không lọc theo
-tháng; dashboard FR-DASH-04 gọi lại `ITuitionService.GetRevenueReportAsync()`), điểm danh vào lớp (FR-ATT-01:
+tháng; dashboard FR-DASH-04 gọi lại `ITuitionService.GetRevenueReportAsync()`), phụ huynh xem
+hóa đơn của con (FR-TUITION-05: `GET /api/children/{childId}/invoices` và `.../{invoiceId}` trong
+`TuitionController`, giờ đặt `[Authorize]` ở mức class và `Roles` ở từng action; phạm vi lọc qua
+`child_guardians` theo `sub` ngay trong truy vấn, Service kiểm liên kết trước bằng
+`IChildGuardianRepository.LinkExistsAsync` để tách trẻ ngoài phạm vi (404) với con mình chưa có
+hóa đơn (danh sách rỗng); hóa đơn không thuộc trẻ trên URL → 404; trả `id`, `amount`,
+`description`, `status`, `issuedAtUtc`, mới lập trước, không phân trang), điểm danh vào lớp (FR-ATT-01:
 phạm vi giáo viên lọc ngay trong truy vấn theo `classes.homeroom_teacher_id` của `sub`; ngày
 "hôm nay" theo `Asia/Ho_Chi_Minh` lấy từ `VietnamTime.DateOf` (`NhaTre.Application/common/`), riêng
 `ClassService` và `TuitionService` còn tự tính; trùng UNIQUE
@@ -247,7 +253,11 @@ tắc Admin cuối cùng — D39 mục 7; `ORDER BY id` để hai transaction kh
 deadlock), ghi nhận sức khỏe nhanh (FR-HEALTH-01: `HealthController` dùng chung cho các thẻ
 FR-HEALTH sau nên đặt `[Route("api")]` và route ở từng action; phạm vi lọc theo
 `classes.homeroom_teacher_id` như FR-ATT-01; lưu bản ghi xong mới gọi `NotifyParentsOfChildAsync`,
-tâm trạng trong thông báo viết tiếng Việt), xếp lớp và gán giáo viên chủ nhiệm (FR-CLASS-01:
+tâm trạng trong thông báo viết tiếng Việt), số đo chiều cao, cân nặng (FR-HEALTH-02, FR-HEALTH-03:
+`POST`/`GET /api/children/{childId}/growth-measurements` và `GET /api/growth-measurements/{id}`
+trong `HealthController`, chỉ Y tế; trẻ toàn trường nên chỉ trẻ không tồn tại mới 404; ít nhất một
+giá trị, tối đa 2 chữ số thập phân như cột `numeric(5,2)`; `measured_at` là giờ server; không sinh
+thông báo), xếp lớp và gán giáo viên chủ nhiệm (FR-CLASS-01:
 3 lớp seed bằng `HasData` trong `ClassConfiguration`, id cố định; `ClassesController` đặt
 `[Route("api")]` vì có hai tài nguyên `classes` và `class-placements`; tuổi tính ở hàm thuần
 `ClassAgeRules`; xếp sai nhóm tuổi trả 400 theo AC-CLASS-03, không phải 409; lưu lớp bằng
@@ -257,12 +267,28 @@ khoản, backend tự tìm hồ sơ `teachers`; `null` nghĩa là gỡ lớp/b�
 (FR-PICKUP-01: `POST /api/pickups` gửi `childId`, backend tự tìm bản điểm danh hôm nay của trẻ;
 `Primary`/`Backup` chép họ tên người đón đã đăng ký, bỏ qua `pickerFullName` client gửi;
 `pickupPersonId` không thuộc trẻ → 404; chưa điểm danh hôm nay, trẻ vắng, đã đón hoặc cách đón
-không khớp người được chọn → 409), giáo viên xem lưu ý sức khỏe trẻ lớp mình (FR-HEALTH-07:
+không khớp người được chọn → 409), giáo viên xem người đón và bản ghi đón về (FR-PICKUP-02:
+`GET /api/homeroom-children/{childId}/pickup-persons` và `GET /api/pickups?date=` trong
+`PickupController`; người đón trả `id`, `priority`, họ tên, mối liên hệ, SĐT, CCCD và URL ký của
+ảnh ngay trong danh sách, kiểm phạm vi xong mới ký; trẻ lớp mình chưa có người đón → danh sách
+rỗng; đón về trong ngày lọc theo `attendances.attendance_date`, gộp các lớp chủ nhiệm, không
+phân trang, thiếu `date` → 400), giáo viên xem lưu ý sức khỏe trẻ lớp mình (FR-HEALTH-07:
 `GET /api/homeroom-children` và `/{childId}` trong `HealthController`, cũng là danh sách trẻ cho
 màn hình điểm danh; trả `id`, `fullName`, `healthNotes`, lưu ý rỗng → `null`), danh sách con của
 phụ huynh (`GET /api/children/mine` trong `ChildrenController`, giờ đặt `[Authorize]` ở mức class
 và `Roles` ở từng action; lọc qua `child_guardians` theo `sub`; trả `id`, `fullName`; chưa liên
 kết trẻ nào → danh sách rỗng; các route `{id:guid}` còn lại của Kế toán, phụ huynh gọi → 403),
+danh sách trẻ cho Y tế chọn (`GET /api/school-children` trong `HealthController`, chỉ Y tế; trẻ toàn
+trường kể cả trẻ chưa xếp lớp, xếp theo họ tên rồi id, không phân trang; trả `id`, `fullName`,
+`dateOfBirth`, `healthNotes`, không kèm lớp; lưu ý rỗng → `null` qua hàm dùng chung
+`HealthNotesOrNull` trong `HealthService`, FR-HEALTH-04 và FR-HEALTH-06 dùng lại),
+ghi nhận sự cố (FR-INCIDENT-01: module riêng `IncidentsController` → `IncidentService` →
+`IncidentRepository`, FR-INCIDENT-02/03 thêm action vào đây; `POST /api/incidents` gửi
+`{ childId, occurredAtUtc, description }` → 201, `GET /api/incidents/{id}` cho `Location`, chỉ
+Giáo viên; phạm vi lọc theo `classes.homeroom_teacher_id` như FR-ATT-01, `GET` xét theo lớp hiện
+tại của trẻ; `occurredAtUtc` đọc thành `DateTime`, chuỗi không múi giờ có `Kind` `Unspecified` nên
+validator từ chối (D39 mục 17); lưu xong mới gọi `NotifyParentsOfChildAsync` rồi
+`NotifyActiveMedicalUsersAsync`, giờ trong thông báo đổi bằng `VietnamTime.ToVietnamTime`),
 xem thông báo của chính mình (FR-NOTI-01, FR-NOTI-02: `GET /api/notifications?page=&pageSize=`
 trong `NotificationsController`, Phụ huynh và Y tế; trả `{ items, page, pageSize, totalCount }`,
 mới nhất trước; khuôn phân trang chung ở `api-conventions.md` §2.1),
