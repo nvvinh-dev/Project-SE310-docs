@@ -252,7 +252,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-INCIDENT-02 — Bản ghi sự cố gắn với một trẻ cụ thể
-- **Quy tắc:** Bản ghi sự cố phải gắn với trẻ liên quan.
+- **Quy tắc:** Bản ghi sự cố phải gắn với trẻ liên quan, có thời điểm xảy ra và mô tả. Thời điểm xảy ra do giáo viên nhập, ghi rõ múi giờ, không sau thời điểm hiện tại; mô tả tối đa 1000 ký tự (D39 mục 17).
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-INCIDENT-03 — Đính kèm ảnh sự cố là tùy chọn

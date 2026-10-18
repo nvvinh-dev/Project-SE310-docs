@@ -118,8 +118,9 @@ khi** file tới `IFileStorageService`.
    Phụ huynh đang hoạt động.
 4. Có ảnh hoạt động mới của lớp con → gửi phụ huynh trong lớp.
 
-Chỉ Phụ huynh và Y tế nhận thông báo. Thông báo gửi Y tế ghi họ tên trẻ và thời
-điểm xảy ra sự cố, không ghi lớp (D40 mục 3).
+Chỉ Phụ huynh và Y tế nhận thông báo. Thông báo sự cố gửi phụ huynh và Y tế cùng
+một nội dung: họ tên trẻ, thời điểm xảy ra theo giờ Việt Nam và mô tả, không ghi lớp
+(D40 mục 3).
 
 Mọi thông báo được ghi qua một service dùng chung, `INotificationService`. Chức năng
 phát sinh sự kiện tự soạn nội dung, lưu xong bản ghi của mình rồi gọi service với một
@@ -299,6 +300,26 @@ phân quyền (ASSET-02): gán nhầm là lộ toàn bộ dữ liệu của tr�
 giao diện phải hiện họ tên và email của tài khoản để Kế toán đối chiếu trước khi
 lưu, và mỗi lần tạo hay gỡ liên kết đều được ghi vào `security_events` loại
 `guardian_link_changed` (D50).
+
+
+### 17. Dữ liệu sự cố (FR-INCIDENT-01)
+
+Bảng `incidents` ghi 2 trường do giáo viên nhập; trẻ là khóa tra cứu, người ghi nhận
+lấy từ phiên (D44 mục 2):
+
+| Trường | Bắt buộc | Mô tả |
+| :---- | :---- | :---- |
+| `occurred_at` | Có | Thời điểm xảy ra. Phải ghi rõ múi giờ (`...Z` hoặc `...+07:00`), không được sau thời điểm hiện tại (cho phép đồng hồ máy lệch 5 phút), không giới hạn phía quá khứ |
+| `description` | Có | Văn bản tự do, tối đa 1000 ký tự; bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu |
+
+Sự cố đã tạo không sửa mô tả, không xóa.
+
+**Reason:** Sự cố được ghi sau khi đã xử lý (mục 15), nên thời điểm xảy ra khác giờ
+ghi và phải do giáo viên nhập, không lấy giờ server như `quick_health_statuses.recorded_at`.
+Chuỗi thời gian không có múi giờ không biết là giờ Việt Nam hay UTC, nên bị từ chối
+thay vì đoán. Không chặn phía quá khứ để giáo viên ghi bù được sự cố của những ngày
+trước. Giới hạn mô tả bằng ghi chú sức khỏe nhanh (mục 1) để chặn chuỗi quá dài từ
+client (D44 mục 1).
 
 ---
 

@@ -88,7 +88,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-PICKUP-02 | Hỗ trợ người đón đã đăng ký trước | Xem | Trẻ lớp mình. Xem họ tên, mối liên hệ, số điện thoại, số CCCD và ảnh khuôn mặt (URL ký 60 phút) của người đón chính và dự phòng để xác minh (D24); xem bản ghi đón về của lớp mình trong một ngày để biết trẻ nào đã được đón. Không tạo, sửa, xóa người đón. |
 | FR-HEALTH-01 | Giáo viên ghi nhận sức khỏe nhanh | Tạo | Trẻ lớp mình. 3 trường: `mood` (4 giá trị), `temperature_celsius` (tùy chọn), `notes` ≤ 1000 ký tự (D39 mục 1). |
 | FR-HEALTH-07 | Giáo viên xem lưu ý sức khỏe của trẻ lớp mình | Xem | Trẻ lớp mình; hiện trong danh sách trẻ của lớp. Chỉ id, họ tên và lưu ý, không kèm lịch sử sức khỏe (D39 mục 14, D45). |
-| FR-INCIDENT-01 | Ghi nhận sự cố / tai nạn | Tạo | Trẻ lớp mình. Ghi sau khi nhà trường đã xử lý theo quy trình khẩn cấp; sự việc ảnh hưởng nhiều trẻ ghi một sự cố cho mỗi trẻ (D39 mục 15). |
+| FR-INCIDENT-01 | Ghi nhận sự cố / tai nạn | Tạo | Trẻ lớp mình. 2 trường: thời điểm xảy ra (ghi rõ múi giờ, không sau hiện tại), mô tả ≤ 1000 ký tự (D39 mục 17). Ghi sau khi nhà trường đã xử lý theo quy trình khẩn cấp; sự việc ảnh hưởng nhiều trẻ ghi một sự cố cho mỗi trẻ (D39 mục 15). |
 | FR-INCIDENT-02 | Đính kèm ảnh sự cố | Tạo / Sửa | "Sửa" ở đây là **đính thêm ảnh** vào sự cố đã có, không phải sửa mô tả sự cố. Sự cố của trẻ lớp mình; ≤ 5 ảnh/lần, ≤ 5 MB/ảnh, JPEG/PNG (D39 mục 5). |
 | FR-MEDIA-01 | Chia sẻ ảnh hoạt động theo nhóm / lớp | Tạo | Chỉ cho lớp mình chủ nhiệm; giới hạn upload như trên. |
 
