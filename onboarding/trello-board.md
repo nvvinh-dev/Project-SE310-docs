@@ -164,7 +164,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | :---- | :---- |
 | [FE][FR-STU-01/02] Giao diện hồ sơ trẻ + liên kết phụ huynh | SCR-ACC-04. API đã có |
 | [FE][FR-TEACHER-01] Giao diện hồ sơ giáo viên | SCR-ACC-05. API đã có |
-| [FE][FR-TUITION-01/02/06] Giao diện học phí + hóa đơn + ghi nhận thanh toán | SCR-ACC-02. API biểu phí và hóa đơn đã có; ghi nhận thanh toán chờ Giang (FR-TUITION-06) |
+| [FE][FR-TUITION-01/02/06] Giao diện học phí + hóa đơn + ghi nhận thanh toán | SCR-ACC-02. API đã có |
 | [FE][FR-NOTI-03] Kế toán phát thông báo nghỉ học | SCR-ACC-07. Chờ Giang (FR-NOTI-03) |
 | [FE][FR-MENU-01] Giao diện thực đơn tuần cho Kế toán (tạo/sửa) | SCR-ACC-06. Chờ Giang (FR-MENU-01) |
 | [FE][FR-TUITION-03/04] Kế toán xem + xuất báo cáo doanh thu | SCR-ACC-03. API đã có. Thư viện xuất Excel/PDF là package mới, hỏi Lead trước (D35) |
@@ -255,7 +255,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | **[FE] Đọc `fullName` từ `GET /api/auth/me` khi khôi phục phiên** | Đã xong |
 | [FE][FR-ATT-01] Giao diện điểm danh vào lớp | SCR-TCH-01. API đã có |
 | [FE][FR-PICKUP-01/02] Giao diện đón về + xác minh người đón | SCR-TCH-04. API đã có |
-| [FE][FR-HEALTH-01, FR-INCIDENT-01/02] Giao diện sức khỏe nhanh + ghi sự cố kèm ảnh | SCR-TCH-03. API sức khỏe nhanh và ghi sự cố đã có; ảnh sự cố chờ Đức (FR-INCIDENT-02) |
+| [FE][FR-HEALTH-01, FR-INCIDENT-01/02] Giao diện sức khỏe nhanh + ghi sự cố kèm ảnh | SCR-TCH-03. API đã có |
 | [FE][FR-HEALTH-04] Giao diện xem lịch sử sức khỏe/sự cố | SCR-MED-02. Danh sách trẻ để chọn đã có; lịch sử chờ Đức (FR-HEALTH-04) |
 | [FE][FR-ATT-03] Giao diện giáo viên xem lịch sử điểm danh lớp mình | SCR-TCH-02. API đã có |
 | [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | SCR-MED-01. API đã có |
