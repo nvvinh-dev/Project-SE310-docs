@@ -230,10 +230,16 @@ hóa đơn của con (FR-TUITION-05: `GET /api/children/{childId}/invoices` và 
 `child_guardians` theo `sub` ngay trong truy vấn, Service kiểm liên kết trước bằng
 `IChildGuardianRepository.LinkExistsAsync` để tách trẻ ngoài phạm vi (404) với con mình chưa có
 hóa đơn (danh sách rỗng); hóa đơn không thuộc trẻ trên URL → 404; trả `id`, `amount`,
-`description`, `status`, `issuedAtUtc`, mới lập trước, không phân trang), điểm danh vào lớp (FR-ATT-01:
+`description`, `status`, `issuedAtUtc`, mới lập trước, không phân trang), Kế toán ghi nhận thanh
+toán (FR-TUITION-06: `POST /api/invoices/{id}/record-payment` trong `TuitionController`, chỉ Kế
+toán, gửi `{ paymentMethod, externalReference }` → 200; hóa đơn không tồn tại → 404, đã `paid` →
+409; `TuitionRepository.RecordPaymentAsync` chạy `UPDATE invoices ... WHERE status = 'unpaid'
+RETURNING amount` rồi tạo `payments` trong cùng transaction, nên hai yêu cầu cùng lúc chỉ một yêu
+cầu thành công; số tiền lấy từ `RETURNING`, không từ lần đọc trước; commit xong mới ghi
+`invoice_marked_paid`), điểm danh vào lớp (FR-ATT-01:
 phạm vi giáo viên lọc ngay trong truy vấn theo `classes.homeroom_teacher_id` của `sub`; ngày
 "hôm nay" theo `Asia/Ho_Chi_Minh` lấy từ `VietnamTime.DateOf` (`NhaTre.Application/common/`), riêng
-`ClassService` và `TuitionService` còn tự tính; trùng UNIQUE
+`ClassService` còn tự tính; trùng UNIQUE
 `23505` dịch thành 409 ở `AttendanceRepository`), giáo viên xem lịch sử điểm danh lớp mình
 (FR-ATT-03: `GET /api/attendances` phải có `childId` hoặc `date`, thiếu cả hai → 400; `classId` chỉ
 thu hẹp; cùng phạm vi lớp chủ nhiệm như FR-ATT-01), phụ huynh xem lịch sử điểm danh của con
@@ -300,11 +306,11 @@ module khác chỉ gọi qua interface này, không tự ghi `notifications`), `
 dùng chung (D50: module gọi sau khi đã commit, không gọi trong transaction; eventType/detail lấy
 từ `SecurityEventTypes`/`SecurityEventDetails`; hiện ghi `login_succeeded`, `login_failed`,
 `logout`, `account_activation_changed`, `password_reset_by_admin`, `guardian_link_changed`,
-`role_changed` — `detail` của sự kiện cuối là tên vai trò mới lấy từ `Roles`, `target_reference`
-của `guardian_link_changed` là id trẻ) và `IFileStorageService` dùng
+`invoice_marked_paid`, `role_changed` — `detail` của sự kiện cuối là tên vai trò mới lấy từ
+`Roles`, `target_reference` của `guardian_link_changed` là id trẻ, của `invoice_marked_paid` là id
+hóa đơn) và `IFileStorageService` dùng
 chung (mục **Ảnh** ở trên). Một số thứ tài liệu nhắc tới chưa có trong code (ví dụ CHECK của D51
-trên các cột chưa thêm, sự kiện `invoice_marked_paid` của `security_events` đi cùng thẻ
-FR-TUITION-06). Thanh toán không có cổng hay luồng
+trên các cột chưa thêm). Thanh toán không có cổng hay luồng
 thanh toán của phụ huynh: chỉ Kế toán ghi nhận tiền mặt/chuyển khoản (D21).
 Kiểm tra code trước khi coi là đã có.
 
