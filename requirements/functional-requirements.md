@@ -259,7 +259,8 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Phụ huynh chọn con mình và xem lưu ý sức khỏe mà Y tế đã ghi, cùng các bản ghi sức khỏe nhanh và lịch sử số đo tăng trưởng theo thứ tự thời gian.
 - **Kết quả mong đợi:** Phụ huynh nắm được tình trạng sức khỏe và chỉ số tăng trưởng của con, và kiểm tra được nhà trường đã ghi đúng dị ứng, bệnh nền của con hay chưa.
 - **Ưu tiên:** Trung bình
-- **Phân quyền & phạm vi:** Phụ huynh chỉ **xem**, không tạo, không sửa. Lưu ý sức khỏe sai hoặc thiếu thì phụ huynh báo Y tế để Y tế sửa (FR-HEALTH-06). Phạm vi tính từ `child_guardians`; trẻ khác → 404 kể cả khi đổi id trên URL (D39 mục 10). Chỉ trả các trường cần để hiển thị (D45).
+- **Phân quyền & phạm vi:** Phụ huynh chỉ **xem**, không tạo, không sửa. Lưu ý sức khỏe sai hoặc thiếu thì phụ huynh báo Y tế để Y tế sửa (FR-HEALTH-06). Phạm vi tính từ `child_guardians` theo người đang đăng nhập, không phụ thuộc lớp; trẻ khác và trẻ không tồn tại cùng trả 404 kể cả khi đổi id trên URL (D39 mục 10). Chỉ trả các trường cần để hiển thị (D45).
+- **API đã triển khai:** `GET /api/children/{childId}/health` trả `healthNotes`, `quickHealthStatuses`, `growthMeasurements`; mỗi danh sách mới nhất trước, trùng thời điểm theo id tăng dần, không phân trang. Lưu ý rỗng/whitespace → `null`; chưa có bản ghi thì danh sách tương ứng rỗng. Route số đo của Y tế giữ nguyên chỉ Y tế; sự cố thuộc FR-INCIDENT-03. Xem [hợp đồng response](../api/parent-health.md).
 
 ### FR-HEALTH-06 — Y tế ghi lưu ý sức khỏe của trẻ
 - **Tác nhân:** Y tế

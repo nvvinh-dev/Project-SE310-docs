@@ -182,11 +182,23 @@ Lịch sử gộp cả 3 nguồn theo thứ tự thời gian giảm dần: `inci
 mệt hôm trước, hôm sau có sự cố). Loại nó khỏi lịch sử làm Y tế mất đúng phần dữ
 liệu hữu ích nhất.
 
-### 10. Phạm vi phụ huynh xem dữ liệu (FR-ATT-02, FR-MEDIA-02, FR-TUITION-05)
+### 10. Phạm vi phụ huynh xem dữ liệu (FR-ATT-02, FR-MEDIA-02, FR-TUITION-05, FR-HEALTH-05)
 
-Giới hạn **chỉ con mình** cho cả ba luồng — điểm danh, ảnh hoạt động, hóa đơn —
+Giới hạn **chỉ con mình** cho các luồng điểm danh, ảnh hoạt động, hóa đơn và sức khỏe,
 lọc qua bảng `child_guardians`. Truy cập dữ liệu trẻ khác trả về **404**, không
 phải 403: trả 403 là gián tiếp xác nhận bản ghi có tồn tại.
+
+FR-HEALTH-05 dùng route riêng `GET /api/children/{childId}/health`, chỉ Phụ huynh:
+lấy `health_notes` và hai danh sách `quickHealthStatuses`, `growthMeasurements` trong một
+lần gọi; không gộp sự cố (FR-INCIDENT-03). Cả ba truy vấn lọc liên kết theo claim `sub`,
+không phụ thuộc lớp. Trẻ không tồn tại và trẻ không liên kết cùng trả 404 với message
+"Không tìm thấy trẻ."; con mình chưa có bản ghi thì trả hai danh sách rỗng.
+
+**Reason:** Phụ huynh cần đủ ba loại dữ liệu trên cùng màn hình, trong khi route số đo của
+Y tế có phạm vi toàn trường. Route riêng giữ nguyên quyền Y tế và tránh rẽ nhánh phạm vi
+theo vai trò trong cùng endpoint. Hai danh sách tách biệt để frontend dùng số đo cho bảng/
+biểu đồ và sức khỏe nhanh cho danh sách; mỗi danh sách mới nhất trước, trùng thời điểm thì
+theo id tăng dần, không phân trang. Hợp đồng JSON ở [API sức khỏe phụ huynh](api/parent-health.md).
 
 ### 11. Người đến đón không khớp người đã đăng ký (FR-PICKUP-02)
 
@@ -1061,6 +1073,7 @@ chữ ký nội dung file.
    | Kế toán xem hồ sơ giáo viên (FR-TEACHER-01) | Id hồ sơ, id tài khoản, họ tên, email và thời điểm lập hồ sơ, kể cả hồ sơ của tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò; không kèm vai trò hay trạng thái tài khoản |
    | Phụ huynh chọn con (danh sách con của mình) | Id và họ tên của các trẻ có liên kết với chính mình; không kèm ngày sinh, lớp, `health_notes`. Đây là danh sách mà các màn hình phụ huynh dùng để chọn trẻ, nên phải có id để gửi `childId` |
    | Phụ huynh xem hóa đơn (FR-TUITION-05) | `id`, `amount`, `description` (ghi kỳ thu — D39 mục 4), `status`, `issued_at` của hóa đơn thuộc con mình; không kèm id, họ tên trẻ hay biểu phí, vì phụ huynh đã chọn trẻ trước khi xem. Id là mã giao diện gửi lại khi xem một hóa đơn |
+   | Phụ huynh xem sức khỏe của con (FR-HEALTH-05) | JSON gồm `healthNotes`; `quickHealthStatuses` với `id`, `recordedAtUtc`, `mood`, `temperatureCelsius`, `notes`; `growthMeasurements` với `id`, `measuredAtUtc`, `heightCm`, `weightKg`. Không kèm id/họ tên trẻ, lớp, người ghi nhận, `type` hay sự cố. `healthNotes` rỗng/whitespace → `null`; nhiệt độ hoặc từng số đo có thể `null`. Chi tiết và ví dụ: [API sức khỏe phụ huynh](api/parent-health.md) |
    | Danh sách người dùng (FR-USER-01) | Họ tên, email, vai trò, `is_active` |
 
 4. Ngoài phạm vi → **404**, không lộ việc bản ghi tồn tại.

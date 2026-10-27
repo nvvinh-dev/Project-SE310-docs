@@ -153,6 +153,7 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
 
 - `docs/api/api-conventions.md` — Controller mẫu, route, status code, checklist PR. Đọc trước khi
   viết Controller.
+- `docs/api/parent-health.md` — hợp đồng FR-HEALTH-05 đã merge: route phụ huynh, JSON và mã lỗi.
 - `docs/business/user-roles.md` §7 — ma trận vai trò–quyền, dùng để quyết định `[Authorize]`.
 - `docs/business/business-rules.md` (mã BR-*), `docs/requirements/functional-requirements.md`
   (mã FR-*), `docs/database/database-design.md` (thiết kế bảng).
@@ -227,6 +228,13 @@ danh sách trẻ cho Y tế chọn (`GET /api/school-children` trong `HealthCont
 trường kể cả trẻ chưa xếp lớp, xếp theo họ tên rồi id, không phân trang; trả `id`, `fullName`,
 `dateOfBirth`, `healthNotes`, không kèm lớp; lưu ý rỗng → `null` qua hàm dùng chung
 `HealthNotesOrNull` trong `HealthService`, FR-HEALTH-04 và FR-HEALTH-06 dùng lại),
+phụ huynh xem sức khỏe của con (FR-HEALTH-05, PR #58: `GET /api/children/{childId}/health`
+trong `HealthController`, chỉ Phụ huynh; cả ba truy vấn lọc `child_guardians` theo `sub`,
+không phụ thuộc lớp; trẻ ngoài phạm vi/không tồn tại cùng 404; trả `healthNotes`,
+`quickHealthStatuses`, `growthMeasurements`, mỗi danh sách mới nhất trước rồi id tăng dần,
+không phân trang; con chưa có bản ghi thì hai danh sách rỗng; lưu ý rỗng → `null` qua
+`HealthNotesOrNull`; route số đo của Y tế giữ nguyên chỉ Y tế; sự cố thuộc FR-INCIDENT-03,
+không gộp vào response này; hợp đồng chi tiết ở `docs/api/parent-health.md`),
 ghi nhận sự cố (FR-INCIDENT-01: module riêng `IncidentsController` → `IncidentService` →
 `IncidentRepository`, FR-INCIDENT-02/03 thêm action vào đây; `POST /api/incidents` gửi
 `{ childId, occurredAtUtc, description }` → 201, `GET /api/incidents/{id}` cho `Location`, chỉ

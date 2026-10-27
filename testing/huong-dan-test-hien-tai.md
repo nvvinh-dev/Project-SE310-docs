@@ -1,7 +1,8 @@
 # Hướng dẫn Test — các chức năng hiện có
 
-Mọi lệnh và kết quả mong đợi trong tài liệu này đã được chạy thật,
-không phải mô tả lý thuyết. Chỗ nào ghi "mong đợi" là output thật đã quan sát được.
+Các kết quả đã chạy được ghi theo môi trường kiểm thử. Phần nào còn thiếu tài khoản hoặc
+dữ liệu để kiểm qua HTTP sẽ được nêu rõ, không coi kiểm tra service/repository thay thế
+hoàn toàn cho kiểm thử end-to-end.
 
 ---
 
@@ -29,6 +30,7 @@ không phải mô tả lý thuyết. Chỗ nào ghi "mong đợi" là output th�
 | Số đo chiều cao, cân nặng (`/api/children/{childId}/growth-measurements`, `/api/growth-measurements/{id}` — chỉ Y tế) | ✅ có API, chưa có bài test trong tài liệu này |
 | Điểm danh đón về, giáo viên xem người đón đã đăng ký (`/api/pickups`, `/api/homeroom-children/{childId}/pickup-persons` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
 | Giáo viên xem lưu ý sức khỏe trẻ lớp mình (`/api/homeroom-children` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
+| Phụ huynh xem sức khỏe của con (`GET /api/children/{childId}/health` — chỉ Phụ huynh, FR-HEALTH-05) | ✅ đã merge PR #58; kết quả và giới hạn kiểm thử ở §6.1, [hợp đồng API](../api/parent-health.md) |
 | Y tế chọn trẻ toàn trường (`/api/school-children` — chỉ Y tế) | ✅ có API, chưa có bài test trong tài liệu này |
 | Xem thông báo của chính mình (`/api/notifications` — Phụ huynh, Y tế) | ✅ có API, chưa có bài test trong tài liệu này |
 | Ghi nhận sự cố (`/api/incidents` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
@@ -111,6 +113,11 @@ nhận ra.
 | Phụ huynh | `phuhuynh.test@nhatre.local` | `PhuHuynh@123456` | Đã liên kết với trẻ test `PR27 Test Bé A` (`child_guardians`), trẻ thuộc lớp của `giaovien.test`: API xem dữ liệu của con dùng trẻ này. Đừng gỡ liên kết này |
 
 ---
+
+**Ghi nhận khi review PR #58 ngày 27/10/2026:** tài khoản `giaovien.test@nhatre.local` với
+mật khẩu trong bảng trên trả 401; chưa xác định nguyên nhân. Không thể dùng kết quả này để
+kết luận ca "Giáo viên gọi API phụ huynh → 403" đã đạt. Cần xác minh tài khoản trước khi
+chạy lại; không tự đổi mật khẩu, vai trò hay trạng thái của tài khoản dùng chung.
 
 ## 2. ⚠️ Bẫy lớn nhất khi test: rate limit
 
@@ -475,6 +482,36 @@ Thấy `(Pending)` nghĩa là máy bạn có file migration mà database chưa �
 | F5 | Token hỏng | tự xóa về `null` | ☐ |
 | F6 | CORS trình duyệt | OPTIONS 204 + POST 200 | ☐ |
 | DB | 9 migration | không cái nào Pending | ☐ |
+
+---
+
+### 6.1 FR-HEALTH-05 — kết quả review PR #58 ngày 27/10/2026
+
+Hợp đồng cần kiểm: [GET sức khỏe của con](../api/parent-health.md). Lấy `childId` từ
+`GET /api/children/mine`, gọi bằng token Phụ huynh; toàn bộ phản hồi theo `ApiResponse<T>`.
+
+| Ca kiểm tra | Kết quả đã xác minh |
+| :---- | :---- |
+| Con mình chưa có bản ghi | HTTP 200; `healthNotes: null`, hai danh sách rỗng; gọi lại và thêm `?page=2&pageSize=1` vẫn trả cùng nội dung |
+| Không token / token sai | HTTP 401 |
+| Admin, Kế toán, Y tế gọi route phụ huynh | HTTP 403 |
+| Trẻ không tồn tại / Guid rỗng / id sai dạng | HTTP 404; hai ca Guid hợp lệ có cùng nội dung lỗi |
+| Phụ huynh tạo sức khỏe nhanh hoặc số đo; gọi route đọc của Giáo viên/Y tế | HTTP 403 |
+| `POST`/`PUT`/`DELETE` vào route `/api/children/{childId}/health` | HTTP 405 |
+| Ánh xạ bản ghi đầy đủ, nullable và UTC | Đạt ở service với repository giả; chưa có dữ liệu đầy đủ để xác minh qua HTTP |
+| Liên kết phụ huynh và thứ tự lịch sử | Repository thật sinh SQL lọc `child_guardians` trong cả ba truy vấn, không lọc lớp; hai danh sách sắp thời điểm giảm dần rồi id tăng dần, không phân trang |
+| Trẻ có thật nhưng guardian ID không liên kết | Repository/service thật từ chối; kết nối DB bắt buộc read-only. Chưa kiểm toàn luồng HTTP bằng hai phụ huynh vì DB chung chưa có trẻ ngoài liên kết của tài khoản test |
+| Giáo viên gọi route phụ huynh | Chưa kiểm HTTP 403 vì đăng nhập giáo viên trả 401 (ghi chú §1.3) |
+
+Tổng kết lần review: 50/50 kiểm tra smoke API và 33/33 kiểm tra service/repository đạt;
+backend build 0 warning, frontend build thành công. Đây là số phép kiểm, không phải số AC
+đã nghiệm thu toàn bộ. Không tạo dữ liệu nghiệp vụ; đăng nhập ghi 4 sự kiện thành công và
+1 sự kiện thất bại theo cơ chế thông thường.
+
+Để nghiệm thu đầy đủ AC-HEALTH-10/11, cần bộ dữ liệu riêng gồm phụ huynh P liên kết trẻ A,
+trẻ B có thật không liên kết P, và bản ghi sức khỏe/số đo cho A; thêm ca chỉ một loại danh
+sách có dữ liệu. Thống nhất với Lead trước khi tạo dữ liệu trên DB chung. AC-HEALTH-12 còn
+ca sửa lưu ý sức khỏe cần kiểm khi FR-HEALTH-06 có API; số đo đã tạo không có route sửa.
 
 ---
 

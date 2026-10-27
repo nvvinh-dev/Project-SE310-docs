@@ -422,20 +422,22 @@ Quy ước:
 
 ### AC-HEALTH-10 — Phụ huynh xem sức khỏe của con
 - **Cho trước:** Phụ huynh P liên kết với trẻ A; trẻ A đã có lưu ý sức khỏe, bản ghi sức khỏe nhanh và số đo tăng trưởng.
-- **Khi:** P yêu cầu xem sức khỏe của trẻ A.
-- **Thì:** Hệ thống trả về lưu ý sức khỏe, bản ghi sức khỏe nhanh và lịch sử số đo của trẻ A.
+- **Khi:** P gọi `GET /api/children/{childId}/health` với id trẻ A.
+- **Thì:** Hệ thống trả 200, `data` gồm `healthNotes`, `quickHealthStatuses`, `growthMeasurements` của trẻ A theo [hợp đồng API](../api/parent-health.md). Mỗi danh sách mới nhất trước, trùng thời điểm theo id tăng dần, không phân trang; trường không có giá trị giữ `null`.
+- **Biến thể:** Con mình chưa có bản ghi thì hai danh sách rỗng; lưu ý rỗng/whitespace → `null`, vẫn trả 200 (UC-HEALTH-04 E1).
 - **Truy vết:** FR-HEALTH-05 | BR-HEALTH-06, BR-SCOPE-01 | UC-HEALTH-04 | NFR-SEC-11
 
 ### AC-HEALTH-11 — Phụ huynh không xem được sức khỏe của trẻ khác
 - **Cho trước:** Phụ huynh P chỉ liên kết với trẻ A; trẻ B tồn tại và không liên kết với P.
-- **Khi:** P gọi thẳng API xem sức khỏe với id của trẻ B.
-- **Thì:** Hệ thống trả **404**, không trả dữ liệu nào của trẻ B.
+- **Khi:** P gọi `GET /api/children/{childId}/health` với id trẻ B.
+- **Thì:** Hệ thống trả **404**, `data: null`, message "Không tìm thấy trẻ." giống hệt khi id trẻ không tồn tại; không trả dữ liệu nào của trẻ B.
 - **Truy vết:** FR-HEALTH-05 | BR-SCOPE-01, BR-SCOPE-04 | UC-HEALTH-04 (A1) | NFR-SEC-11
 
 ### AC-HEALTH-12 — Phụ huynh không tạo hay sửa được bản ghi sức khỏe
 - **Cho trước:** Phụ huynh P liên kết với trẻ A.
-- **Khi:** P gửi yêu cầu tạo bản ghi sức khỏe nhanh, sửa một số đo tăng trưởng, hoặc sửa lưu ý sức khỏe của trẻ A.
+- **Khi:** P gửi yêu cầu tạo bản ghi sức khỏe nhanh, tạo số đo tăng trưởng, hoặc sửa lưu ý sức khỏe của trẻ A qua route ghi tương ứng.
 - **Thì:** Hệ thống trả **403**; không dữ liệu nào thay đổi.
+- **Phạm vi kiểm thử:** Tạo bản ghi nhanh dùng `POST /api/quick-health-statuses`; tạo số đo dùng `POST /api/children/{childId}/growth-measurements`. Ca sửa lưu ý kiểm khi FR-HEALTH-06 được triển khai. Số đo đã tạo không có chức năng sửa (FR-HEALTH-02/03); `POST`/`PUT`/`DELETE` vào route chỉ đọc `/api/children/{childId}/health` trả 405, không phải ca phân quyền của route ghi.
 - **Truy vết:** FR-HEALTH-05 | BR-HEALTH-06 | UC-HEALTH-04 (A2) | NFR-SEC-10
 
 ### AC-HEALTH-13 — Y tế ghi lưu ý sức khỏe của trẻ
