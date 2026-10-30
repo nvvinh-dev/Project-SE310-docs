@@ -382,10 +382,10 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Luồng chính:**
   1. Phụ huynh chọn con mình.
   2. Hệ thống kiểm tra liên kết giữa phụ huynh và trẻ.
-  3. Hệ thống trả về lưu ý sức khỏe của trẻ (UC-HEALTH-05), cùng bản ghi sức khỏe nhanh và lịch sử số đo chiều cao/cân nặng theo thứ tự thời gian.
-- **Dữ liệu trả về:** Lưu ý sức khỏe, nội dung bản ghi sức khỏe nhanh và số đo tăng trưởng của con mình; không kèm dữ liệu trẻ khác (D45).
+  3. Hệ thống trả về lưu ý sức khỏe của trẻ (UC-HEALTH-05), cùng hai danh sách sức khỏe nhanh và số đo chiều cao/cân nặng; mỗi danh sách mới nhất trước, trùng thời điểm theo id tăng dần, không phân trang.
+- **Dữ liệu trả về:** `healthNotes`, `quickHealthStatuses`, `growthMeasurements` qua `GET /api/children/{childId}/health`; không kèm trẻ/lớp/người ghi nhận hay sự cố (D45). Chi tiết ở [hợp đồng API](../api/parent-health.md); sự cố có use case riêng UC-INCIDENT-02.
 - **Luồng thay thế / ngoại lệ:**
-  - **E1 — Chưa có bản ghi nào:** Danh sách rỗng.
+  - **E1 — Chưa có bản ghi nào:** Hai danh sách rỗng; nếu chỉ một loại chưa có bản ghi thì chỉ danh sách đó rỗng. Lưu ý rỗng/whitespace trả `null`.
   - **E2 — Lưu ý sức khỏe sai hoặc thiếu:** Phụ huynh báo Y tế ngoài hệ thống để Y tế sửa (UC-HEALTH-05).
 - **Luồng lạm dụng:**
   - **A1 — Đổi id trẻ trên URL sang trẻ khác:** X-404, không lộ việc trẻ đó tồn tại (D39 mục 10).
@@ -399,12 +399,13 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Ghi lại dị ứng, bệnh nền và những điều cần chú ý khi chăm sóc trẻ, để giáo viên biết trước.
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Y tế; trẻ đã có hồ sơ nhập học (UC-STU-01).
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Y tế (X-403 với vai trò khác). Phạm vi: trẻ toàn trường (D43 mục 2).
-- **Kiểm tra dữ liệu:** `health_notes` là văn bản tự do, cho phép rỗng, tối đa 1000 ký tự (D39 mục 14).
+- **Kiểm tra dữ liệu:** `health_notes` là văn bản tự do, cho phép rỗng, tối đa 1000 ký tự sau khi bỏ khoảng trắng hai đầu (D39 mục 14). Body phải có trường `healthNotes`; thiếu trường → X-400, không bị hiểu thành xóa trắng.
 - **Luồng chính:**
   1. Phụ huynh báo cho nhà trường tình trạng dị ứng hoặc bệnh nền của trẻ, khi nhập học hoặc khi có thay đổi.
   2. Y tế chọn trẻ và xem lưu ý hiện có.
   3. Y tế nhập hoặc sửa lưu ý rồi lưu.
   4. Hệ thống lưu lưu ý vào hồ sơ của trẻ; từ request kế tiếp, giáo viên chủ nhiệm (UC-HEALTH-06) và phụ huynh (UC-HEALTH-04) thấy nội dung mới.
+- **Dữ liệu trả về:** Trẻ đã sửa gồm `id`, `fullName`, `dateOfBirth`, `healthNotes` qua `PUT /api/children/{childId}/health-notes`, cùng dạng danh sách Y tế chọn trẻ; không kèm lớp (D45).
 - **Luồng thay thế / ngoại lệ:**
   - **E1 — Nội dung quá 1000 ký tự:** X-400; lưu ý cũ giữ nguyên.
   - **E2 — Trẻ không còn lưu ý:** Y tế xóa trắng nội dung; lưu hợp lệ.

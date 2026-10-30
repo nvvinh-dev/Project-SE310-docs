@@ -251,6 +251,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Ưu tiên:** Trung bình
 - **Quy định (D39 mục 9):** lịch sử gộp `incidents`, `growth_measurements`, `quick_health_statuses`.
 - **Phân quyền & phạm vi:** Chỉ Y tế xem **lịch sử gộp toàn trường** này; Admin, Kế toán, Giáo viên → 403 (D40 mục 3). Phụ huynh có đường xem riêng, giới hạn ở con mình (FR-HEALTH-05, FR-INCIDENT-03). Khi chọn trẻ, Y tế nhận thông tin nhận diện trẻ (id, họ tên, ngày sinh) và lưu ý sức khỏe (FR-HEALTH-06), nhưng không nhận thông tin phân lớp hay điểm danh (D40 mục 3, D45).
+- **API đã triển khai:** `GET /api/school-children/{childId}/health-history`, chỉ Y tế (Phụ huynh gọi route này cũng 403); trẻ toàn trường nên chỉ trẻ không tồn tại mới 404. 200 trả `{ child, items }`: `child` cùng dạng danh sách Y tế chọn trẻ (`id`, `fullName`, `dateOfBirth`, `healthNotes`). Mỗi phần tử `items` mở đầu bằng `type` (`Incident`, `QuickHealthStatus`, `GrowthMeasurement`), `id`, `occurredAtUtc` (thời điểm xảy ra sự cố, ghi sức khỏe nhanh hoặc đo), rồi đúng các trường của loại đó: `description`; `mood`, `temperatureCelsius`, `notes`; `heightCm`, `weightKg`. Mới nhất trước, trùng thời điểm theo id tăng dần, không phân trang; trẻ chưa có bản ghi thì `items` rỗng. Không kèm lớp, điểm danh hay người ghi nhận.
 
 ### FR-HEALTH-05 — Phụ huynh xem sức khỏe của con
 - **Tác nhân:** Phụ huynh
@@ -259,7 +260,8 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Phụ huynh chọn con mình và xem lưu ý sức khỏe mà Y tế đã ghi, cùng các bản ghi sức khỏe nhanh và lịch sử số đo tăng trưởng theo thứ tự thời gian.
 - **Kết quả mong đợi:** Phụ huynh nắm được tình trạng sức khỏe và chỉ số tăng trưởng của con, và kiểm tra được nhà trường đã ghi đúng dị ứng, bệnh nền của con hay chưa.
 - **Ưu tiên:** Trung bình
-- **Phân quyền & phạm vi:** Phụ huynh chỉ **xem**, không tạo, không sửa. Lưu ý sức khỏe sai hoặc thiếu thì phụ huynh báo Y tế để Y tế sửa (FR-HEALTH-06). Phạm vi tính từ `child_guardians`; trẻ khác → 404 kể cả khi đổi id trên URL (D39 mục 10). Chỉ trả các trường cần để hiển thị (D45).
+- **Phân quyền & phạm vi:** Phụ huynh chỉ **xem**, không tạo, không sửa. Lưu ý sức khỏe sai hoặc thiếu thì phụ huynh báo Y tế để Y tế sửa (FR-HEALTH-06). Phạm vi tính từ `child_guardians` theo người đang đăng nhập, không phụ thuộc lớp; trẻ khác và trẻ không tồn tại cùng trả 404 kể cả khi đổi id trên URL (D39 mục 10). Chỉ trả các trường cần để hiển thị (D45).
+- **API đã triển khai:** `GET /api/children/{childId}/health` trả `healthNotes`, `quickHealthStatuses`, `growthMeasurements`; mỗi danh sách mới nhất trước, trùng thời điểm theo id tăng dần, không phân trang. Lưu ý rỗng/whitespace → `null`; chưa có bản ghi thì danh sách tương ứng rỗng. Route số đo của Y tế giữ nguyên chỉ Y tế; sự cố thuộc FR-INCIDENT-03. Xem [hợp đồng response](../api/parent-health.md).
 
 ### FR-HEALTH-06 — Y tế ghi lưu ý sức khỏe của trẻ
 - **Tác nhân:** Y tế
@@ -270,6 +272,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Ưu tiên:** Cao
 - **Quy định (D39 mục 14):** Một trường văn bản tự do `children.health_notes`, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục dị nguyên; hệ thống không tự đối chiếu lưu ý với thực đơn tuần. Trẻ không còn lưu ý thì Y tế xóa trắng nội dung. Backend bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu; còn rỗng thì lưu `null`.
 - **Phân quyền & phạm vi:** Chỉ Y tế ghi và sửa; vai trò khác → 403. Y tế không bị giới hạn theo lớp (D43 mục 2). Trẻ không tồn tại → 404. Nội dung quá 1000 ký tự → 400. Endpoint chỉ nhận `health_notes`, không sửa được họ tên, ngày sinh hay lớp của trẻ.
+- **API đã triển khai:** `PUT /api/children/{childId}/health-notes`, chỉ Y tế, body `{ "healthNotes": ... }`, ghi đè toàn bộ lưu ý. Trường `healthNotes` phải có mặt: thiếu hoặc gõ sai tên trường → 400, không bị hiểu thành xóa trắng; `null`, chuỗi rỗng hay chỉ khoảng trắng là xóa trắng. 200 trả trẻ đã sửa gồm `id`, `fullName`, `dateOfBirth`, `healthNotes`, cùng dạng danh sách Y tế chọn trẻ (`GET /api/school-children`). Không sinh thông báo, không lưu lịch sử các lần sửa.
 
 ### FR-HEALTH-07 — Giáo viên xem lưu ý sức khỏe của trẻ lớp mình
 - **Tác nhân:** Giáo viên

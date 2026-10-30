@@ -171,6 +171,7 @@ nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 m�
 - `docs/api/openapi.json` — hợp đồng API xuất từ Swagger của backend trên `develop` (sinh ra, không
   sửa tay). `docs/api/api-notes.md` bổ sung vai trò và status thành công của từng endpoint, mã lỗi
   chung, những gì `openapi.json` ghi chưa đúng, và cách tạo lại file.
+- `docs/api/parent-health.md` — hợp đồng FR-HEALTH-05 đã merge: route phụ huynh, JSON và mã lỗi.
 - `docs/business/user-roles.md` §7 — ma trận vai trò–quyền, dùng để quyết định `[Authorize]`.
 - `docs/business/business-rules.md` (mã BR-*), `docs/requirements/functional-requirements.md`
   (mã FR-*), `docs/database/database-design.md` (thiết kế bảng).
@@ -288,6 +289,27 @@ danh sách trẻ cho Y tế chọn (`GET /api/school-children` trong `HealthCont
 trường kể cả trẻ chưa xếp lớp, xếp theo họ tên rồi id, không phân trang; trả `id`, `fullName`,
 `dateOfBirth`, `healthNotes`, không kèm lớp; lưu ý rỗng → `null` qua hàm dùng chung
 `HealthNotesOrNull` trong `HealthService`, FR-HEALTH-04 và FR-HEALTH-06 dùng lại),
+Y tế xem lịch sử gộp của trẻ (FR-HEALTH-04: `GET /api/school-children/{childId}/health-history`
+trong `HealthController`, chỉ Y tế; trẻ toàn trường nên chỉ trẻ không tồn tại mới 404; trả
+`{ child, items }`, `child` cùng dạng `school-children`; `items` gộp `incidents`,
+`quick_health_statuses`, `growth_measurements`, mới nhất trước rồi id tăng dần, không phân trang;
+mỗi phần tử có `type` (`Incident`, `QuickHealthStatus`, `GrowthMeasurement`), `id`, `occurredAtUtc`
+rồi đúng các trường của loại đó, nhờ `[JsonPolymorphic]` trên `HealthHistoryItemResponse`; không
+kèm lớp hay người ghi nhận),
+phụ huynh xem sức khỏe của con (FR-HEALTH-05: `GET /api/children/{childId}/health`
+trong `HealthController`, chỉ Phụ huynh; cả ba truy vấn lọc `child_guardians` theo `sub`,
+không phụ thuộc lớp; trẻ ngoài phạm vi/không tồn tại cùng 404; trả `healthNotes`,
+`quickHealthStatuses`, `growthMeasurements`, mỗi danh sách mới nhất trước rồi id tăng dần,
+không phân trang; con chưa có bản ghi thì hai danh sách rỗng; lưu ý rỗng → `null` qua
+`HealthNotesOrNull`; route số đo của Y tế giữ nguyên chỉ Y tế; sự cố thuộc FR-INCIDENT-03,
+không gộp vào response này; hợp đồng chi tiết ở `docs/api/parent-health.md`),
+Y tế ghi lưu ý sức khỏe (FR-HEALTH-06: `PUT /api/children/{childId}/health-notes` trong
+`HealthController`, chỉ Y tế; trẻ toàn trường nên chỉ trẻ không tồn tại mới 404; ghi đè toàn
+bộ lưu ý; DTO đánh `[JsonRequired]` nên thiếu trường `healthNotes` là 400, không bị hiểu thành
+xóa trắng; `UpdateHealthNotesAsync` là chỗ chuẩn hóa duy nhất: trim rồi đo ≤ 1000 ký tự,
+rỗng/whitespace/`null` → lưu `null`; repository đọc trẻ có theo dõi nên EF chỉ `UPDATE` cột
+`health_notes`; 200 trả trẻ đã sửa cùng dạng `school-children`; không sinh thông báo, không ghi
+`security_events`, không lưu lịch sử),
 ghi nhận sự cố (FR-INCIDENT-01: module riêng `IncidentsController` → `IncidentService` →
 `IncidentRepository`, FR-INCIDENT-02/03 thêm action vào đây; `POST /api/incidents` gửi
 `{ childId, occurredAtUtc, description }` → 201, `GET /api/incidents/{id}` cho `Location`, chỉ
