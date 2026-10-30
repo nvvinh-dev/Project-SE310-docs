@@ -251,6 +251,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Ưu tiên:** Trung bình
 - **Quy định (D39 mục 9):** lịch sử gộp `incidents`, `growth_measurements`, `quick_health_statuses`.
 - **Phân quyền & phạm vi:** Chỉ Y tế xem **lịch sử gộp toàn trường** này; Admin, Kế toán, Giáo viên → 403 (D40 mục 3). Phụ huynh có đường xem riêng, giới hạn ở con mình (FR-HEALTH-05, FR-INCIDENT-03). Khi chọn trẻ, Y tế nhận thông tin nhận diện trẻ (id, họ tên, ngày sinh) và lưu ý sức khỏe (FR-HEALTH-06), nhưng không nhận thông tin phân lớp hay điểm danh (D40 mục 3, D45).
+- **API đã triển khai:** `GET /api/school-children/{childId}/health-history`, chỉ Y tế (Phụ huynh gọi route này cũng 403); trẻ toàn trường nên chỉ trẻ không tồn tại mới 404. 200 trả `{ child, items }`: `child` cùng dạng danh sách Y tế chọn trẻ (`id`, `fullName`, `dateOfBirth`, `healthNotes`). Mỗi phần tử `items` mở đầu bằng `type` (`Incident`, `QuickHealthStatus`, `GrowthMeasurement`), `id`, `occurredAtUtc` (thời điểm xảy ra sự cố, ghi sức khỏe nhanh hoặc đo), rồi đúng các trường của loại đó: `description`; `mood`, `temperatureCelsius`, `notes`; `heightCm`, `weightKg`. Mới nhất trước, trùng thời điểm theo id tăng dần, không phân trang; trẻ chưa có bản ghi thì `items` rỗng. Không kèm lớp, điểm danh hay người ghi nhận.
 
 ### FR-HEALTH-05 — Phụ huynh xem sức khỏe của con
 - **Tác nhân:** Phụ huynh

@@ -228,6 +228,13 @@ danh sách trẻ cho Y tế chọn (`GET /api/school-children` trong `HealthCont
 trường kể cả trẻ chưa xếp lớp, xếp theo họ tên rồi id, không phân trang; trả `id`, `fullName`,
 `dateOfBirth`, `healthNotes`, không kèm lớp; lưu ý rỗng → `null` qua hàm dùng chung
 `HealthNotesOrNull` trong `HealthService`, FR-HEALTH-04 và FR-HEALTH-06 dùng lại),
+Y tế xem lịch sử gộp của trẻ (FR-HEALTH-04, PR #56: `GET /api/school-children/{childId}/health-history`
+trong `HealthController`, chỉ Y tế; trẻ toàn trường nên chỉ trẻ không tồn tại mới 404; trả
+`{ child, items }`, `child` cùng dạng `school-children`; `items` gộp `incidents`,
+`quick_health_statuses`, `growth_measurements`, mới nhất trước rồi id tăng dần, không phân trang;
+mỗi phần tử có `type` (`Incident`, `QuickHealthStatus`, `GrowthMeasurement`), `id`, `occurredAtUtc`
+rồi đúng các trường của loại đó, nhờ `[JsonPolymorphic]` trên `HealthHistoryItemResponse`; không
+kèm lớp hay người ghi nhận),
 phụ huynh xem sức khỏe của con (FR-HEALTH-05, PR #58: `GET /api/children/{childId}/health`
 trong `HealthController`, chỉ Phụ huynh; cả ba truy vấn lọc `child_guardians` theo `sub`,
 không phụ thuộc lớp; trẻ ngoài phạm vi/không tồn tại cùng 404; trả `healthNotes`,
