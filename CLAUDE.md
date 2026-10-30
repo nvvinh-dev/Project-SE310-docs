@@ -320,6 +320,14 @@ validator từ chối (D39 mục 17); lưu xong mới gọi `NotifyParentsOfChil
 xem thông báo của chính mình (FR-NOTI-01, FR-NOTI-02: `GET /api/notifications?page=&pageSize=`
 trong `NotificationsController`, Phụ huynh và Y tế; trả `{ items, page, pageSize, totalCount }`,
 mới nhất trước; khuôn phân trang chung ở `api-conventions.md` §2.1),
+dashboard Admin thống kê số trẻ (FR-DASH-01, FR-DASH-02: `GET /api/dashboard/child-statistics` trong
+`DashboardController` → `DashboardService` → `DashboardRepository`, chỉ Admin; vào `develop` qua PR
+từ `feature/dashboard`, không qua `chore: cập nhật backend`; trả
+`{ totalChildren, classes: [{ className, childCount }] }`, đủ 3 lớp xếp theo `MinAgeMonths`, lớp
+chưa có trẻ là 0; tổng bằng cộng 3 lớp, trẻ `class_id = null` không tính (D39 mục 12); không nhận
+tham số nên không có validator;
+FR-DASH-03/04 thêm action vào controller này, cùng tiền tố `/api/dashboard/`, ngoại lệ của quy tắc
+số nhiều ghi ở `api-notes.md` §3),
 migration bảo mật gộp (cột
 `users.token_version`, bảng `security_events`, CHECK của D51 trên các cột đang có, FK
 `Restrict`), migration người đón, middleware header bảo mật (D55), `INotificationService` dùng

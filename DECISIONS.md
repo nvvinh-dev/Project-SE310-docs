@@ -228,11 +228,12 @@ họ có trọng lượng hơn lời tự giới thiệu của người đến �
 
 ### 12. Thống kê dashboard (FR-DASH-02/03/04)
 
-Khoảng thời gian là **tháng hiện tại**, không có bộ lọc khoảng ngày tùy chọn.
+Khoảng thời gian là **tháng hiện tại**, không có bộ lọc khoảng ngày tùy chọn. Riêng số lượng trẻ
+là số tại lúc xem: không có lịch sử phân lớp để tính theo tháng.
 
 | Thống kê | Nội dung |
 | :---- | :---- |
-| Số lượng trẻ | Tổng toàn trường + tách theo 3 lớp |
+| Số lượng trẻ | Tổng toàn trường + tách theo 3 lớp. Tổng bằng cộng số trẻ của 3 lớp, nên luôn khớp các số tách theo lớp. Trẻ có `class_id = null` không được tính: không có cột trạng thái học sinh (mục 2), nên không tách được trẻ mới nhập học chưa xếp lớp với trẻ đã nghỉ; đếm cả bảng `children` thì tổng tăng mãi theo số trẻ đã nghỉ |
 | Điểm danh | Tỷ lệ có mặt trong tháng, tách theo lớp |
 | Doanh thu | Tổng thu trong tháng + số hóa đơn còn `unpaid` (mọi hóa đơn, không lọc theo tháng) |
 

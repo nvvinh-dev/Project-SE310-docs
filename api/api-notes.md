@@ -3,8 +3,8 @@
 ## 0. Về tài liệu này
 
 `api/openapi.json` là hợp đồng API giữa frontend và backend, xuất từ Swagger của backend
-(`/swagger/v1/swagger.json`) theo code trên nhánh `develop` ở commit `e6b67da`, ngày 18/10/2026:
-OpenAPI 3.0.4, 63 endpoint, 82 schema. File được sinh ra, không sửa tay; cách tạo lại ở §4.
+(`/swagger/v1/swagger.json`) theo code trên nhánh `develop` ở commit `c211283`, ngày 30/10/2026:
+OpenAPI 3.0.4, 69 endpoint, 98 schema. File được sinh ra, không sửa tay; cách tạo lại ở §4.
 
 File này bổ sung những gì `openapi.json` không có hoặc ghi chưa đúng: vai trò được gọi từng endpoint,
 status thành công thật, mã lỗi và quy ước chung.
@@ -38,6 +38,8 @@ nên có thêm schema ghép như `AttendanceResponseApiResponse`,
 | Tham số query đều ghi không bắt buộc | `GET /api/attendances` phải có `childId` hoặc `date`, `GET /api/pickups` phải có `date`; thiếu thì 400 | Mục SCR gọi endpoint đó trong `ui-screens.md` |
 | Trường thời điểm trong body chỉ ghi `format: date-time` | `occurredAtUtc` của `POST /api/incidents` phải kèm múi giờ (`...Z` hoặc `...+07:00`) và không được sau hiện tại quá 5 phút; thiếu múi giờ thì 400 | D39 mục 17; SCR-TCH-03 |
 | Body multipart của `POST` và `PUT /api/children/{childId}/pickup-persons...` ghi tên trường PascalCase (`FullName`...), `facePhoto` là mảng | Tên trường form không phân biệt hoa thường nên gửi camelCase như JSON. `facePhoto` đúng 1 ảnh khi thêm, tối đa 1 khi sửa; JPEG hoặc PNG, tối đa 5 MB; cả request tối đa 10 MB, quá thì 413 | D24, D39 mục 5; SCR-PAR-04 |
+| Body multipart của `POST /api/incidents/{id}/photos` không ghi giới hạn | `photos` từ 1 tới 5 ảnh, JPEG hoặc PNG theo cả `Content-Type` lẫn đuôi tên file, mỗi ảnh tối đa 5 MB; một ảnh sai thì cả lần gửi bị từ chối (400). Cả request tối đa 40 MB, quá thì 413 | D39 mục 5; SCR-TCH-03 |
+| `HealthHistoryItemResponse` (phần tử `items` của `GET /api/school-children/{childId}/health-history`) chỉ ghi `id`, `occurredAtUtc` | Swagger không đọc `[JsonPolymorphic]`. Mỗi phần tử có `type` đứng đầu, rồi `id`, `occurredAtUtc` và đúng các trường của loại đó: `Incident` thêm `description`; `QuickHealthStatus` thêm `mood`, `temperatureCelsius`, `notes`; `GrowthMeasurement` thêm `heightCm`, `weightKg` | `backend/NhaTre.Application/DTOs/Health/HealthHistoryItemResponse.cs`; SCR-MED-02 |
 | Không có mô tả nghiệp vụ | | FR, BR, UC, AC của chức năng |
 
 ---
@@ -55,7 +57,7 @@ Quy ước chung (`api/api-conventions.md` §4):
 | 404 | Bản ghi không tồn tại, hoặc ngoài phạm vi của người gọi (không phải con mình, không thuộc lớp mình) |
 | 405, 415 | Sai method, sai `Content-Type` (framework sinh) |
 | 409 | Dữ liệu hợp lệ nhưng xung đột trạng thái nghiệp vụ (gần như mọi vi phạm BR) |
-| 413 | Body vượt giới hạn dung lượng: hiện chỉ request multipart người đón, quá 10 MB (framework sinh, message chung) |
+| 413 | Body vượt giới hạn dung lượng: request multipart người đón quá 10 MB, ảnh sự cố quá 40 MB (framework sinh, message chung) |
 | 429 | Chỉ `POST /api/auth/login`: quá 5 lần một phút theo IP |
 | 500 | Lỗi ngoài dự đoán; message chung, không lộ chi tiết |
 
@@ -68,7 +70,7 @@ Một endpoint cụ thể trả những mã nào thì xem `switch` theo `Outcome
 
 Vai trò ghi theo claim `role` (`Admin`, `Teacher`, `Accountant`, `Medical`, `Parent`). "Thành công"
 là status khi thao tác thành công. Nhóm là tag trong `openapi.json`, trùng tên controller. Bảng lấy
-từ code controller và khớp đủ 63 endpoint của `openapi.json`.
+từ code controller và khớp đủ 69 endpoint của `openapi.json`.
 
 | Nhóm | Method | Đường dẫn | Vai trò | Thành công |
 | :---- | :---- | :---- | :---- | :---- |
@@ -92,16 +94,21 @@ từ code controller và khớp đủ 63 endpoint của `openapi.json`.
 | Classes | PUT | `/api/class-placements/{childId}` | Admin | 200 |
 | Classes | GET | `/api/classes` | Admin | 200 |
 | Classes | PUT | `/api/classes/{id}/homeroom-teacher` | Admin | 200 |
+| Dashboard | GET | `/api/dashboard/child-statistics` | Admin | 200 |
 | Health | GET | `/api/children/{childId}/growth-measurements` | Medical | 200 |
 | Health | POST | `/api/children/{childId}/growth-measurements` | Medical | 201 |
+| Health | GET | `/api/children/{childId}/health` | Parent | 200 |
+| Health | PUT | `/api/children/{childId}/health-notes` | Medical | 200 |
 | Health | GET | `/api/growth-measurements/{id}` | Medical | 200 |
 | Health | GET | `/api/homeroom-children` | Teacher | 200 |
 | Health | GET | `/api/homeroom-children/{childId}` | Teacher | 200 |
 | Health | POST | `/api/quick-health-statuses` | Teacher | 201 |
 | Health | GET | `/api/quick-health-statuses/{id}` | Teacher | 200 |
 | Health | GET | `/api/school-children` | Medical | 200 |
+| Health | GET | `/api/school-children/{childId}/health-history` | Medical | 200 |
 | Incidents | POST | `/api/incidents` | Teacher | 201 |
 | Incidents | GET | `/api/incidents/{id}` | Teacher | 200 |
+| Incidents | POST | `/api/incidents/{id}/photos` | Teacher | 201 |
 | Notifications | GET | `/api/notifications` | Parent, Medical | 200 |
 | Pickup | GET | `/api/children/{childId}/pickup-persons` | Parent | 200 |
 | Pickup | POST | `/api/children/{childId}/pickup-persons` | Parent | 201 |
@@ -122,6 +129,7 @@ từ code controller và khớp đủ 63 endpoint của `openapi.json`.
 | Tuition | POST | `/api/invoices` | Accountant | 201 |
 | Tuition | GET | `/api/invoices/{id}` | Accountant | 200 |
 | Tuition | PUT | `/api/invoices/{id}` | Accountant | 200 |
+| Tuition | POST | `/api/invoices/{id}/record-payment` | Accountant | 200 |
 | Tuition | GET | `/api/revenue-reports/current` | Accountant | 200 |
 | Tuition | GET | `/api/tuition-fees` | Accountant | 200 |
 | Tuition | POST | `/api/tuition-fees` | Accountant | 201 |
@@ -135,6 +143,10 @@ từ code controller và khớp đủ 63 endpoint của `openapi.json`.
 | Users | POST | `/api/users/{id}/change-role` | Admin | 200 |
 | Users | POST | `/api/users/{id}/deactivate` | Admin | 200 |
 | Users | POST | `/api/users/{id}/reset-password` | Admin | 200 |
+
+Các thống kê của dashboard Admin (FR-DASH) chung tiền tố `/api/dashboard/`, mỗi thống kê một đường
+dẫn con. Đây là ngoại lệ của quy tắc danh từ số nhiều (`api/api-conventions.md` §2.1): dashboard
+không phải một tập bản ghi; FR-DASH-03, FR-DASH-04 dùng tiếp tiền tố này.
 
 Endpoint mà màn hình cần nhưng chưa có trong bảng là endpoint còn chờ; `ui-screens.md` ghi "Chờ" kèm
 thẻ backend.

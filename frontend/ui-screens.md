@@ -168,7 +168,7 @@ Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò k
 | Mã | Màn hình | Route | FR | Code | API |
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | SCR-AUTH-01 | Đăng nhập | `/login` | FR-AUTH-01, FR-AUTH-02 | Đã làm | Có |
-| SCR-ADM-01 | Tổng quan | `/admin/dashboard` | FR-DASH-01..04 | Khung | Chờ |
+| SCR-ADM-01 | Tổng quan | `/admin/dashboard` | FR-DASH-01..04 | Một phần | Một phần |
 | SCR-ADM-02 | Tài khoản và vai trò | `/admin/users` | FR-USER-01, FR-USER-02 | Đã làm | Có |
 | SCR-ADM-03 | Lớp và giáo viên chủ nhiệm | `/admin/classes` | FR-CLASS-01 | Khung | Có |
 | SCR-TCH-01 | Điểm danh vào lớp | `/teacher/attendance` | FR-ATT-01, FR-HEALTH-07 | Khung | Có |
@@ -392,8 +392,9 @@ URL (NFR-SEC-04).
 - **Mục đích:** Admin xem nhanh số trẻ theo lớp, tỷ lệ có mặt và doanh thu của tháng hiện tại, không đi vào từng trẻ.
 - **Route:** `/admin/dashboard` (`/admin` chuyển tiếp tới đây) · **Vai trò:** Admin
 - **Yêu cầu:** FR-DASH-01..04 · UC-DASH-01 · AC-DASH-01..06
-- **Hiện trạng:** khung · API chờ: các thẻ FR-DASH, làm cả backend lẫn giao diện trên nhánh
-  `feature/dashboard`
+- **Hiện trạng:** vùng 1 đã làm (FR-DASH-01, FR-DASH-02), vùng 2 và 3 chờ thẻ FR-DASH-03,
+  FR-DASH-04 · API có: `GET /api/dashboard/child-statistics`. Các thẻ FR-DASH làm cả backend lẫn
+  giao diện trên nhánh `feature/dashboard`
 
 **Bố cục**
 
@@ -409,7 +410,7 @@ URL (NFR-SEC-04).
 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
-| 1 | Số trẻ (FR-DASH-02) | Tổng số trẻ, tách theo 3 lớp | Chờ |
+| 1 | Số trẻ (FR-DASH-02) | Tổng số trẻ, tách theo 3 lớp; tổng bằng cộng 3 lớp, không tính trẻ chưa xếp lớp (D39 mục 12) | `GET /api/dashboard/child-statistics` → `{ totalChildren, classes: [{ className, childCount }] }`, đủ 3 lớp xếp Mầm, Chồi, Lá |
 | 2 | Điểm danh (FR-DASH-03) | Tỷ lệ có mặt trong tháng hiện tại, toàn trường và theo lớp; chỉ đếm `Present` (D23) | Chờ |
 | 3 | Doanh thu (FR-DASH-04) | Cùng số liệu với SCR-ACC-03, lấy qua `ITuitionService.GetRevenueReportAsync()` | Chờ |
 
