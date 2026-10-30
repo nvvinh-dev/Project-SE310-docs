@@ -32,9 +32,11 @@ hoàn toàn cho kiểm thử end-to-end.
 | Giáo viên xem lưu ý sức khỏe trẻ lớp mình (`/api/homeroom-children` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
 | Phụ huynh xem sức khỏe của con (`GET /api/children/{childId}/health` — chỉ Phụ huynh, FR-HEALTH-05) | ✅ đã merge PR #58; kết quả và giới hạn kiểm thử ở §6.1, [hợp đồng API](../api/parent-health.md) |
 | Y tế chọn trẻ toàn trường (`/api/school-children` — chỉ Y tế) | ✅ có API, chưa có bài test trong tài liệu này |
+| Y tế xem lịch sử gộp sức khỏe, sự cố của trẻ (`GET /api/school-children/{childId}/health-history` — chỉ Y tế, FR-HEALTH-04) | ✅ có API, chưa có bài test trong tài liệu này |
+| Y tế ghi lưu ý sức khỏe của trẻ (`PUT /api/children/{childId}/health-notes` — chỉ Y tế, FR-HEALTH-06) | ✅ đã merge PR #59; kết quả và giới hạn kiểm thử ở §6.2 |
 | Xem thông báo của chính mình (`/api/notifications` — Phụ huynh, Y tế) | ✅ có API, chưa có bài test trong tài liệu này |
 | Ghi nhận sự cố (`/api/incidents` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
-| Phụ huynh quản lý người đón, lịch sử sức khỏe và lưu ý sức khỏe phía Y tế, ảnh sự cố, phụ huynh xem sự cố, ảnh hoạt động, phát thông báo nghỉ học, thực đơn… | ⛔ **chưa có API** — không có gì để test |
+| Phụ huynh quản lý người đón, ảnh sự cố, phụ huynh xem sự cố, ảnh hoạt động, phát thông báo nghỉ học, thực đơn… | ⛔ **chưa có API** — không có gì để test |
 
 **403 (sai vai trò):** đăng nhập bằng một tài khoản không phải Kế toán ở §1.3 (ví dụ Y tế), rồi
 gọi `GET /api/children` kèm token đó → mong đợi `403` +
@@ -114,10 +116,12 @@ nhận ra.
 
 ---
 
-**Ghi nhận khi review PR #58 ngày 27/10/2026:** tài khoản `giaovien.test@nhatre.local` với
-mật khẩu trong bảng trên trả 401; chưa xác định nguyên nhân. Không thể dùng kết quả này để
-kết luận ca "Giáo viên gọi API phụ huynh → 403" đã đạt. Cần xác minh tài khoản trước khi
-chạy lại; không tự đổi mật khẩu, vai trò hay trạng thái của tài khoản dùng chung.
+**Ghi nhận khi review PR #58 ngày 27/10/2026 và PR #59 ngày 30/10/2026:** tài khoản
+`giaovien.test@nhatre.local` với mật khẩu trong bảng trên trả 401 "Email hoặc mật khẩu không
+đúng.". `GET /api/users` (Admin) cho thấy tài khoản vẫn hoạt động, đúng vai trò `Teacher`,
+nên mật khẩu hiện tại đã khác bảng trên. Không thể dùng kết quả này để kết luận các ca
+"Giáo viên gọi API → 403" đã đạt. Không tự đổi mật khẩu, vai trò hay trạng thái của tài
+khoản dùng chung; Lead xác minh tài khoản rồi cập nhật bảng trên.
 
 ## 2. ⚠️ Bẫy lớn nhất khi test: rate limit
 
@@ -510,8 +514,33 @@ backend build 0 warning, frontend build thành công. Đây là số phép kiể
 
 Để nghiệm thu đầy đủ AC-HEALTH-10/11, cần bộ dữ liệu riêng gồm phụ huynh P liên kết trẻ A,
 trẻ B có thật không liên kết P, và bản ghi sức khỏe/số đo cho A; thêm ca chỉ một loại danh
-sách có dữ liệu. Thống nhất với Lead trước khi tạo dữ liệu trên DB chung. AC-HEALTH-12 còn
-ca sửa lưu ý sức khỏe cần kiểm khi FR-HEALTH-06 có API; số đo đã tạo không có route sửa.
+sách có dữ liệu. Thống nhất với Lead trước khi tạo dữ liệu trên DB chung. Ca phụ huynh sửa
+lưu ý sức khỏe của AC-HEALTH-12 đã kiểm ở §6.2; số đo đã tạo không có route sửa.
+
+### 6.2 FR-HEALTH-06 — kết quả review PR #59 ngày 30/10/2026
+
+Gọi `PUT /api/children/{childId}/health-notes` bằng token Y tế, body `{ "healthNotes": ... }`;
+lấy `childId` từ `GET /api/school-children`. Trẻ test duy nhất trên DB chung là
+`PR27 Test Bé A`, lưu ý ban đầu `null`. Ca ghi phải trả lưu ý về `null` khi xong và so lại
+danh sách `school-children` với ảnh chụp trước khi chạy.
+
+| Ca kiểm tra | Kết quả đã xác minh |
+| :---- | :---- |
+| Ghi lưu ý kèm họ tên, ngày sinh, lớp trong body | HTTP 200, `data` gồm `id`, `fullName`, `dateOfBirth`, `healthNotes`; chỉ lưu ý đổi; bỏ khoảng trắng hai đầu, giữ xuống dòng ở giữa |
+| Lưu ý mới hiện ở các màn hình đọc | Y tế chọn trẻ, lịch sử gộp của Y tế (FR-HEALTH-04) và phụ huynh (FR-HEALTH-05) thấy ngay ở request kế tiếp; hồ sơ trẻ phía Kế toán vẫn không có `healthNotes` |
+| Đúng 1000 ký tự tiếng Việt có dấu | HTTP 200 |
+| 1001 ký tự, kể cả khi thêm khoảng trắng hai đầu | HTTP 400 "Lưu ý sức khỏe không được dài quá 1000 ký tự."; lưu ý cũ giữ nguyên |
+| Xóa trắng bằng `""`, chỉ khoảng trắng hoặc `null` | HTTP 200, `healthNotes: null` ở Y tế và phụ huynh |
+| Thiếu trường (`{}`), sai tên trường, sai kiểu, JSON hỏng, body rỗng | HTTP 400 |
+| Không token / token sai | HTTP 401 |
+| Admin, Kế toán, phụ huynh của trẻ | HTTP 403; lưu ý không đổi |
+| Trẻ không tồn tại / id sai dạng | HTTP 404 |
+| `Content-Type: text/plain` | HTTP 415 |
+| `GET`/`DELETE` vào route ghi; `PUT` vào route đọc `/api/children/{childId}/health` | HTTP 405 |
+| Giáo viên chủ nhiệm ghi lưu ý (AC-HEALTH-15); giáo viên thấy lưu ý mới (FR-HEALTH-07) | Chưa kiểm qua HTTP vì đăng nhập giáo viên trả 401 (ghi chú §1.3) |
+
+Khi gõ lệnh `curl` trong Git Bash, chữ tiếng Việt trong tham số `-d` có thể bị đổi mã và
+trả 400 dù request đúng. Đặt body có dấu vào file UTF-8 rồi gửi bằng `--data-binary @file.json`.
 
 ---
 

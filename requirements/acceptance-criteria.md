@@ -437,24 +437,25 @@ Quy ước:
 - **Cho trước:** Phụ huynh P liên kết với trẻ A.
 - **Khi:** P gửi yêu cầu tạo bản ghi sức khỏe nhanh, tạo số đo tăng trưởng, hoặc sửa lưu ý sức khỏe của trẻ A qua route ghi tương ứng.
 - **Thì:** Hệ thống trả **403**; không dữ liệu nào thay đổi.
-- **Phạm vi kiểm thử:** Tạo bản ghi nhanh dùng `POST /api/quick-health-statuses`; tạo số đo dùng `POST /api/children/{childId}/growth-measurements`. Ca sửa lưu ý kiểm khi FR-HEALTH-06 được triển khai. Số đo đã tạo không có chức năng sửa (FR-HEALTH-02/03); `POST`/`PUT`/`DELETE` vào route chỉ đọc `/api/children/{childId}/health` trả 405, không phải ca phân quyền của route ghi.
+- **Phạm vi kiểm thử:** Tạo bản ghi nhanh dùng `POST /api/quick-health-statuses`; tạo số đo dùng `POST /api/children/{childId}/growth-measurements`; sửa lưu ý dùng `PUT /api/children/{childId}/health-notes`. Số đo đã tạo không có chức năng sửa (FR-HEALTH-02/03); `POST`/`PUT`/`DELETE` vào route chỉ đọc `/api/children/{childId}/health` trả 405, không phải ca phân quyền của route ghi.
 - **Truy vết:** FR-HEALTH-05 | BR-HEALTH-06 | UC-HEALTH-04 (A2) | NFR-SEC-10
 
 ### AC-HEALTH-13 — Y tế ghi lưu ý sức khỏe của trẻ
 - **Cho trước:** Một người dùng Y tế đã xác thực; trẻ A chưa có lưu ý sức khỏe.
-- **Khi:** Y tế ghi lưu ý "Dị ứng tôm, cua" cho trẻ A, sau đó sửa thành "Dị ứng tôm, cua. Hen suyễn nhẹ".
-- **Thì:** Hồ sơ trẻ A mang nội dung sau cùng; họ tên, ngày sinh và lớp của trẻ A không đổi. Khi Y tế chọn trẻ A (FR-HEALTH-04), phản hồi có lưu ý này nhưng không có lớp.
+- **Khi:** Y tế gọi `PUT /api/children/{childId}/health-notes` ghi lưu ý "Dị ứng tôm, cua" cho trẻ A, sau đó sửa thành "Dị ứng tôm, cua. Hen suyễn nhẹ".
+- **Thì:** Mỗi lần trả 200 kèm trẻ A đã sửa (`id`, `fullName`, `dateOfBirth`, `healthNotes`). Hồ sơ trẻ A mang nội dung sau cùng; họ tên, ngày sinh và lớp của trẻ A không đổi. Khi Y tế chọn trẻ A (FR-HEALTH-04), phản hồi có lưu ý này nhưng không có lớp.
 - **Truy vết:** FR-HEALTH-06 | BR-HEALTH-07 | UC-HEALTH-05
 
 ### AC-HEALTH-14 — Lưu ý sức khỏe quá dài bị từ chối, xóa trắng được chấp nhận
 - **Cho trước:** Một người dùng Y tế đã xác thực; trẻ A đang có lưu ý sức khỏe.
-- **Khi:** Y tế gửi (a) lưu ý dài 1001 ký tự; (b) lưu ý rỗng.
-- **Thì:** (a) Hệ thống trả 400, lưu ý cũ giữ nguyên. (b) Hệ thống chấp nhận; trẻ A không còn lưu ý.
+- **Khi:** Y tế gửi (a) lưu ý dài 1001 ký tự sau khi bỏ khoảng trắng hai đầu; (b) lưu ý rỗng (`""`, chỉ khoảng trắng hoặc `null`).
+- **Thì:** (a) Hệ thống trả 400, lưu ý cũ giữ nguyên. (b) Hệ thống trả 200 với `healthNotes: null`; trẻ A không còn lưu ý.
+- **Biến thể:** Body thiếu trường `healthNotes` (ví dụ `{}`) hoặc gõ sai tên trường → 400, lưu ý cũ giữ nguyên.
 - **Truy vết:** FR-HEALTH-06 | BR-HEALTH-07 | UC-HEALTH-05 (E1, E2) | NFR-SEC-14
 
 ### AC-HEALTH-15 — Chỉ Y tế ghi được lưu ý sức khỏe
 - **Cho trước:** Người dùng đã xác thực với vai trò Admin (lặp lại với Kế toán, Giáo viên chủ nhiệm lớp của trẻ, Phụ huynh của trẻ).
-- **Khi:** Gọi thẳng API ghi lưu ý sức khỏe của trẻ A.
+- **Khi:** Gọi thẳng `PUT /api/children/{childId}/health-notes` với id trẻ A.
 - **Thì:** Hệ thống trả **403**; lưu ý của trẻ A không đổi.
 - **Truy vết:** FR-HEALTH-06 | BR-HEALTH-07 | UC-HEALTH-05, UC-HEALTH-06 (A2) | NFR-SEC-10
 

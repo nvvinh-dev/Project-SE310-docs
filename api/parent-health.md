@@ -88,7 +88,8 @@ Phụ huynh gọi `POST /api/quick-health-statuses` hoặc
 `POST /api/children/{childId}/growth-measurements` nhận **403**. Các route đọc số đo của
 Y tế (`GET /api/children/{childId}/growth-measurements`, `GET /api/growth-measurements/{id}`)
 giữ nguyên chỉ Y tế, phụ huynh gọi cũng 403. Số đo đã tạo không có chức năng sửa hoặc xóa.
-Ca phụ huynh sửa lưu ý sức khỏe thuộc route ghi của FR-HEALTH-06 và cần kiểm khi có API đó.
+Phụ huynh gọi route ghi lưu ý sức khỏe của FR-HEALTH-06
+(`PUT /api/children/{childId}/health-notes`) cũng nhận **403**.
 
 ## 4. Tích hợp và kiểm thử
 

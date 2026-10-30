@@ -235,6 +235,13 @@ không phụ thuộc lớp; trẻ ngoài phạm vi/không tồn tại cùng 404;
 không phân trang; con chưa có bản ghi thì hai danh sách rỗng; lưu ý rỗng → `null` qua
 `HealthNotesOrNull`; route số đo của Y tế giữ nguyên chỉ Y tế; sự cố thuộc FR-INCIDENT-03,
 không gộp vào response này; hợp đồng chi tiết ở `docs/api/parent-health.md`),
+Y tế ghi lưu ý sức khỏe (FR-HEALTH-06, PR #59: `PUT /api/children/{childId}/health-notes` trong
+`HealthController`, chỉ Y tế; trẻ toàn trường nên chỉ trẻ không tồn tại mới 404; ghi đè toàn
+bộ lưu ý; DTO đánh `[JsonRequired]` nên thiếu trường `healthNotes` là 400, không bị hiểu thành
+xóa trắng; `UpdateHealthNotesAsync` là chỗ chuẩn hóa duy nhất: trim rồi đo ≤ 1000 ký tự,
+rỗng/whitespace/`null` → lưu `null`; repository đọc trẻ có theo dõi nên EF chỉ `UPDATE` cột
+`health_notes`; 200 trả trẻ đã sửa cùng dạng `school-children`; không sinh thông báo, không ghi
+`security_events`, không lưu lịch sử),
 ghi nhận sự cố (FR-INCIDENT-01: module riêng `IncidentsController` → `IncidentService` →
 `IncidentRepository`, FR-INCIDENT-02/03 thêm action vào đây; `POST /api/incidents` gửi
 `{ childId, occurredAtUtc, description }` → 201, `GET /api/incidents/{id}` cho `Location`, chỉ

@@ -271,6 +271,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Ưu tiên:** Cao
 - **Quy định (D39 mục 14):** Một trường văn bản tự do `children.health_notes`, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục dị nguyên; hệ thống không tự đối chiếu lưu ý với thực đơn tuần. Trẻ không còn lưu ý thì Y tế xóa trắng nội dung. Backend bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu; còn rỗng thì lưu `null`.
 - **Phân quyền & phạm vi:** Chỉ Y tế ghi và sửa; vai trò khác → 403. Y tế không bị giới hạn theo lớp (D43 mục 2). Trẻ không tồn tại → 404. Nội dung quá 1000 ký tự → 400. Endpoint chỉ nhận `health_notes`, không sửa được họ tên, ngày sinh hay lớp của trẻ.
+- **API đã triển khai:** `PUT /api/children/{childId}/health-notes`, chỉ Y tế, body `{ "healthNotes": ... }`, ghi đè toàn bộ lưu ý. Trường `healthNotes` phải có mặt: thiếu hoặc gõ sai tên trường → 400, không bị hiểu thành xóa trắng; `null`, chuỗi rỗng hay chỉ khoảng trắng là xóa trắng. 200 trả trẻ đã sửa gồm `id`, `fullName`, `dateOfBirth`, `healthNotes`, cùng dạng danh sách Y tế chọn trẻ (`GET /api/school-children`). Không sinh thông báo, không lưu lịch sử các lần sửa.
 
 ### FR-HEALTH-07 — Giáo viên xem lưu ý sức khỏe của trẻ lớp mình
 - **Tác nhân:** Giáo viên

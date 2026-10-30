@@ -254,9 +254,14 @@ chú ý khi chăm sóc trẻ.
 - Văn bản tự do, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục dị nguyên;
   hệ thống không tự đối chiếu lưu ý với thực đơn tuần.
 - Backend bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu; còn rỗng thì lưu `null`.
-  API đọc lưu ý trả `null` khi trẻ không có lưu ý.
+  API đọc lưu ý trả `null` khi trẻ không có lưu ý. Độ dài đếm theo đơn vị UTF-16, như
+  `string.Length` của .NET và `.length` của JavaScript (ký tự ngoài BMP như emoji tính 2).
 - **Chỉ Y tế ghi và sửa**, theo thông tin phụ huynh cung cấp khi nhập học hoặc khi
   tình trạng của trẻ thay đổi. Trẻ không còn lưu ý thì Y tế xóa trắng nội dung.
+- API ghi là `PUT /api/children/{childId}/health-notes`, ghi đè toàn bộ lưu ý. Body chỉ
+  có `healthNotes` và trường này phải có mặt: thiếu hoặc gõ sai tên trường → 400, để
+  client gửi thiếu không xóa mất lưu ý đang có. `null`, chuỗi rỗng hay chỉ khoảng trắng
+  là xóa trắng. Phản hồi là trẻ đã sửa, cùng dạng danh sách Y tế chọn trẻ (D45).
 - Người xem:
 
   | Vai trò | Phạm vi |
