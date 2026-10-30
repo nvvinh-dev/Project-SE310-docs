@@ -173,16 +173,16 @@ Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò k
 | SCR-ADM-03 | Lớp và giáo viên chủ nhiệm | `/admin/classes` | FR-CLASS-01 | Khung | Có |
 | SCR-TCH-01 | Điểm danh vào lớp | `/teacher/attendance` | FR-ATT-01, FR-HEALTH-07 | Khung | Có |
 | SCR-TCH-02 | Lịch sử điểm danh lớp | `/teacher/attendance-history` | FR-ATT-03 | Khung | Có |
-| SCR-TCH-03 | Sức khỏe nhanh và sự cố | `/teacher/quick-health` | FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 | Khung | Một phần |
+| SCR-TCH-03 | Sức khỏe nhanh và sự cố | `/teacher/quick-health` | FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 | Khung | Có |
 | SCR-TCH-04 | Đón về | `/teacher/pickup` | FR-PICKUP-01, FR-PICKUP-02 | Khung | Có |
 | SCR-TCH-05 | Lưu ý sức khỏe của lớp | `/teacher/class-health-notes` | FR-HEALTH-07 | Khung | Có |
 | SCR-TCH-06 | Ảnh hoạt động | `/teacher/class-activities` | FR-MEDIA-01 | Khung | Chờ |
 | SCR-MED-01 | Chiều cao, cân nặng | `/medical/health` | FR-HEALTH-02, FR-HEALTH-03 | Khung | Có |
-| SCR-MED-02 | Lịch sử sức khỏe và sự cố | `/medical/history` | FR-HEALTH-04 | Khung | Một phần |
-| SCR-MED-03 | Lưu ý sức khỏe | `/medical/health-notes` | FR-HEALTH-06 | Khung | Một phần |
+| SCR-MED-02 | Lịch sử sức khỏe và sự cố | `/medical/history` | FR-HEALTH-04 | Khung | Có |
+| SCR-MED-03 | Lưu ý sức khỏe | `/medical/health-notes` | FR-HEALTH-06 | Khung | Có |
 | SCR-MED-04 | Thông báo sự cố | `/medical/incidents` | FR-NOTI-02 | Khung | Có |
 | SCR-ACC-01 | Tổng quan | `/accountant` | — | Khung | — |
-| SCR-ACC-02 | Quản lý học phí và hóa đơn | `/accountant/tuition` | FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 | Khung | Một phần |
+| SCR-ACC-02 | Quản lý học phí và hóa đơn | `/accountant/tuition` | FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 | Khung | Có |
 | SCR-ACC-03 | Báo cáo doanh thu | `/accountant/revenue` | FR-TUITION-03, FR-TUITION-04 | Khung | Có |
 | SCR-ACC-04 | Hồ sơ trẻ và phụ huynh | `/accountant/students` | FR-STU-01, FR-STU-02 | Khung | Có |
 | SCR-ACC-05 | Hồ sơ giáo viên | `/accountant/teachers` | FR-TEACHER-01 | Khung | Có |
@@ -190,7 +190,7 @@ Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò k
 | SCR-ACC-07 | Thông báo nghỉ học | `/accountant/notifications` | FR-NOTI-03 | Khung | Chờ |
 | SCR-PAR-01 | Tổng quan | `/parent` | — | Khung | — |
 | SCR-PAR-02 | Điểm danh của con | `/parent/attendance` | FR-ATT-02 | Khung | Có |
-| SCR-PAR-03 | Sức khỏe và sự cố của con | `/parent/health` | FR-HEALTH-05, FR-INCIDENT-03 | Khung | Chờ |
+| SCR-PAR-03 | Sức khỏe và sự cố của con | `/parent/health` | FR-HEALTH-05, FR-INCIDENT-03 | Khung | Một phần |
 | SCR-PAR-04 | Đăng ký người đón | `/parent/pickup` | FR-PICKUP-03 | Khung | Có |
 | SCR-PAR-05 | Ảnh hoạt động | `/parent/activities` | FR-MEDIA-02 | Khung | Chờ |
 | SCR-PAR-06 | Học phí và hóa đơn | `/parent/tuition` | FR-TUITION-05 | Khung | Có |
@@ -651,7 +651,7 @@ lọc".
   AC-HEALTH-01, AC-HEALTH-05, AC-HEALTH-06, AC-INCIDENT-01, AC-INCIDENT-02, AC-INCIDENT-03,
   AC-INCIDENT-05, AC-INCIDENT-06, AC-NOTI-04
 - **Hiện trạng:** khung · API có: `GET /api/homeroom-children`, `POST /api/quick-health-statuses`,
-  `POST /api/incidents`; ảnh sự cố chờ (thẻ FR-INCIDENT-02)
+  `POST /api/incidents`, `POST /api/incidents/{id}/photos`
 
 **Bố cục**
 
@@ -677,7 +677,7 @@ lọc".
 | 1 | Hai thẻ | Sức khỏe nhanh, Ghi sự cố | — |
 | 2 | Chọn trẻ | Trẻ của lớp; nhắc lưu ý sức khỏe như SCR-TCH-01 | `GET /api/homeroom-children` |
 | 3 | Form sức khỏe nhanh | Tâm trạng: 4 giá trị (nhãn ở §4.4), không chọn sẵn. Nhiệt độ: không bắt buộc, 30–45 °C, tối đa 1 chữ số thập phân. Ghi chú: bắt buộc, ≤ 1000 ký tự, có đếm ký tự | `POST /api/quick-health-statuses` |
-| 4 | Form sự cố | Thời điểm xảy ra: bắt buộc, ngày và giờ theo giờ Việt Nam, không được sau thời điểm hiện tại, không giới hạn phía quá khứ. Mô tả: bắt buộc, ≤ 1000 ký tự sau khi bỏ khoảng trắng hai đầu, có đếm ký tự. Ảnh: theo §4.4 | `POST /api/incidents`; ảnh chờ (FR-INCIDENT-02) |
+| 4 | Form sự cố | Thời điểm xảy ra: bắt buộc, ngày và giờ theo giờ Việt Nam, không được sau thời điểm hiện tại, không giới hạn phía quá khứ. Mô tả: bắt buộc, ≤ 1000 ký tự sau khi bỏ khoảng trắng hai đầu, có đếm ký tự. Ảnh: theo §4.4 | `POST /api/incidents`, rồi `POST /api/incidents/{id}/photos` |
 
 **Hành vi**
 
@@ -687,14 +687,18 @@ lọc".
 2. **Lưu sự cố** → gửi `{ childId, occurredAtUtc, description }`. `occurredAtUtc` là thời điểm giáo
    viên chọn theo giờ Việt Nam, gửi dạng chuỗi có múi giờ (`2026-10-16T10:15:00+07:00`, hoặc bản UTC
    có `Z`); chuỗi không có múi giờ hay thời điểm sau hiện tại quá 5 phút thì backend trả 400 (D39
-   mục 17). Chặn thời điểm trong tương lai ngay ở client. Thành công (201) → xóa form, giữ trẻ đang
-   chọn, báo đã lưu. Trẻ không còn thuộc lớp mình → 404, hiện message.
+   mục 17). Chặn thời điểm trong tương lai ngay ở client. Thành công (201) → gửi ảnh nếu có (bước
+   3), rồi xóa form, giữ trẻ đang chọn, báo đã lưu. Trẻ không còn thuộc lớp mình → 404, hiện message.
    Phụ huynh của trẻ và mọi tài khoản Y tế đang hoạt động nhận cùng một thông báo: họ tên trẻ, thời
    điểm xảy ra theo giờ Việt Nam và mô tả, không ghi lớp (D39 mục 6). Một sự việc ảnh hưởng nhiều trẻ
    thì ghi mỗi trẻ một sự cố (D39 mục 15).
-3. **Ảnh sự cố** không bắt buộc (AC-INCIDENT-03); API ảnh còn chờ (FR-INCIDENT-02), đính vào sự cố
-   thế nào còn mở (§11 mục 3). Kiểm tra phía client theo §4.4; vi phạm thì không gửi và báo lỗi
-   ngay ở ô ảnh. Backend từ chối thì không lưu file nào (AC-INCIDENT-06).
+3. **Ảnh sự cố** không bắt buộc (AC-INCIDENT-03). Lưu sự cố xong mới gửi ảnh:
+   `POST /api/incidents/{id}/photos` với `id` vừa nhận, dạng `multipart/form-data`, 1–5 ảnh ở
+   trường `photos`; đặt `Content-Type` như SCR-PAR-04 hành vi 3. Thành công (201) trả sự cố kèm mọi
+   ảnh đã đính. Gửi ảnh lỗi thì sự cố vẫn đã lưu: cho gửi lại ảnh vào đúng sự cố đó, không tạo sự
+   cố mới. Đính thêm vào sự cố đã lưu từ trước còn mở (§11 mục 3). Kiểm tra phía client theo §4.4;
+   vi phạm thì không gửi và báo lỗi ngay ở ô ảnh. Backend từ chối thì không lưu file nào
+   (AC-INCIDENT-06).
 4. Không sửa, không xóa sau khi lưu. Màn hình không có danh sách bản ghi cũ: giáo viên không xem
    lịch sử sức khỏe gộp (FR-HEALTH-04 chỉ dành cho Y tế).
 
@@ -888,8 +892,8 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 - **Mục đích:** Y tế xem sự cố, sức khỏe nhanh và số đo của một trẻ trên cùng một dòng thời gian.
 - **Route:** `/medical/history` · **Vai trò:** Y tế
 - **Yêu cầu:** FR-HEALTH-04 · UC-HEALTH-03 · AC-HEALTH-04, AC-HEALTH-08, AC-INCIDENT-04
-- **Hiện trạng:** khung · API có: `GET /api/school-children` (chọn trẻ, lưu ý); dòng thời gian chờ
-  (thẻ FR-HEALTH-04)
+- **Hiện trạng:** khung · API có: `GET /api/school-children` (chọn trẻ, lưu ý),
+  `GET /api/school-children/{childId}/health-history` (dòng thời gian)
 
 **Bố cục**
 
@@ -897,7 +901,7 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 [1] Trẻ [ Tìm theo họ tên ▾ ]
 [2] Lưu ý sức khỏe: Dị ứng hải sản và sữa bò.                ( Sửa lưu ý › )
 [3] Dòng thời gian (mới nhất trước)
-    [Sự cố]          16/10/2026 10:15  Ngã ở sân chơi, trầy đầu gối...   [ảnh][ảnh]
+    [Sự cố]          16/10/2026 10:15  Ngã ở sân chơi, trầy đầu gối...
     [Sức khỏe nhanh] 16/10/2026 08:00  Mệt · 37,8 °C · Ho nhẹ buổi sáng
     [Số đo]          01/10/2026 09:00  102,5 cm · 16,2 kg
 ```
@@ -908,23 +912,25 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 | :---- | :---- | :---- | :---- |
 | 1 | Chọn trẻ | Toàn trường (mở đầu §8) | `GET /api/school-children` |
 | 2 | Lưu ý sức khỏe | `healthNotes` của trẻ đang chọn, hoặc "Không có lưu ý" khi `null`; nút sang SCR-MED-03 | `GET /api/school-children` |
-| 3 | Dòng thời gian | Gộp sự cố, sức khỏe nhanh và số đo, thời gian giảm dần, mỗi mục có nhãn loại. Ảnh sự cố qua URL ký | Chờ (FR-HEALTH-04) |
+| 3 | Dòng thời gian | `items` gộp sự cố, sức khỏe nhanh và số đo, mới nhất trước, mỗi mục có nhãn loại theo `type`: `Incident` → `description`; `QuickHealthStatus` → `mood` (nhãn ở §4.4), `temperatureCelsius`, `notes`; `GrowthMeasurement` → `heightCm`, `weightKg`. Thời điểm là `occurredAtUtc` | `GET /api/school-children/{childId}/health-history` |
 
 **Hành vi**
 
 - Chỉ xem.
 - Không có thông tin lớp hay điểm danh của trẻ (D40 mục 3).
-- Ảnh tải lỗi thì xin URL mới (D53).
+- Không có ảnh sự cố: lịch sử gộp chỉ gồm ba bảng của D39 mục 9, và ma trận ở `user-roles.md` §7
+  không cho Y tế quyền nào với ảnh sự cố.
+- Nhiệt độ, chiều cao, cân nặng có thể `null`: để trống, không hiện 0.
 
-**Quy tắc liên quan** — D39 mục 9, D40 mục 3, D45, D53.
+**Quy tắc liên quan** — D39 mục 9, D40 mục 3, D45.
 
 ### SCR-MED-03 — Lưu ý sức khỏe
 
 - **Mục đích:** Y tế ghi và cập nhật lưu ý sức khỏe của trẻ theo thông tin phụ huynh cung cấp.
 - **Route:** `/medical/health-notes` · **Vai trò:** Y tế
 - **Yêu cầu:** FR-HEALTH-06 · UC-HEALTH-05 · AC-HEALTH-13, AC-HEALTH-14, AC-HEALTH-15
-- **Hiện trạng:** khung · API có: `GET /api/school-children` (chọn trẻ, lưu ý hiện tại); ghi lưu ý
-  chờ (thẻ FR-HEALTH-06, ví dụ `PUT /api/children/{id}/health-notes`)
+- **Hiện trạng:** khung · API có: `GET /api/school-children` (chọn trẻ, lưu ý hiện tại),
+  `PUT /api/children/{childId}/health-notes` (ghi lưu ý)
 
 **Bố cục**
 
@@ -941,14 +947,16 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
 | 1 | Chọn trẻ | Toàn trường (mở đầu §8) | `GET /api/school-children` |
-| 2 | Ô lưu ý | Văn bản tự do, ≤ 1000 ký tự sau khi bỏ khoảng trắng hai đầu, có đếm ký tự; được để trống. Nội dung ban đầu là `healthNotes` của trẻ đang chọn | Đọc: `GET /api/school-children`; lưu: chờ (FR-HEALTH-06) |
+| 2 | Ô lưu ý | Văn bản tự do, ≤ 1000 ký tự sau khi bỏ khoảng trắng hai đầu, có đếm ký tự; được để trống. Nội dung ban đầu là `healthNotes` của trẻ đang chọn | Đọc: `GET /api/school-children`; lưu: `PUT /api/children/{childId}/health-notes` |
 
 **Hành vi**
 
-1. Lưu → gửi nội dung lưu ý. Để trống nghĩa là trẻ không còn lưu ý; backend lưu `null`, và các màn
-   hình khác hiện "Không có lưu ý".
-2. Lưu thành công → làm mới danh sách trẻ (`GET /api/school-children`) để ô chọn và SCR-MED-02 thấy
-   lưu ý mới. Lưu ý hiện ngay cho giáo viên chủ nhiệm (SCR-TCH-01, SCR-TCH-05) và phụ huynh
+1. Lưu → gửi `{ healthNotes }`, luôn có trường này (thiếu → 400); để trống thì gửi `""`. Để trống
+   nghĩa là trẻ không còn lưu ý; backend lưu `null`, và các màn hình khác hiện "Không có lưu ý".
+   Trẻ không tồn tại → 404.
+2. Lưu thành công (200) → response là trẻ đã sửa, cùng dạng một phần tử của
+   `GET /api/school-children`: thay vào danh sách đang có để ô chọn và SCR-MED-02 thấy lưu ý mới,
+   không tải lại. Lưu ý hiện ngay cho giáo viên chủ nhiệm (SCR-TCH-01, SCR-TCH-05) và phụ huynh
    (SCR-PAR-03).
 3. Không có danh mục dị nguyên; hệ thống không đối chiếu lưu ý với thực đơn (D39 mục 14).
 
@@ -1016,8 +1024,8 @@ sức khỏe vào (AUTH-RULE-07).
   UC-TUITION-05 · AC-TUITION-01, AC-TUITION-02, AC-TUITION-06, AC-TUITION-08..16
 - **Hiện trạng:** khung · API có: `GET`, `POST`, `PUT /api/tuition-fees`;
   `GET /api/invoices?childId=&status=`, `GET /api/invoices/{id}`, `POST /api/invoices`,
-  `PUT /api/invoices/{id}`; chọn trẻ qua `GET /api/children`. Ghi nhận thanh toán chờ (thẻ
-  FR-TUITION-06)
+  `PUT /api/invoices/{id}`, `POST /api/invoices/{id}/record-payment`; chọn trẻ qua
+  `GET /api/children`
 
 **Bố cục**
 
@@ -1041,7 +1049,7 @@ sức khỏe vào (AUTH-RULE-07).
 | 1 | Biểu phí | Một mức chung toàn trường: `description`, `amount`. Chưa có → nút "Tạo biểu phí"; đã có → chỉ có "Sửa" | `GET`, `POST`, `PUT /api/tuition-fees` |
 | 2 | Bộ lọc | Trẻ, trạng thái; gửi lên server dưới dạng `childId`, `status` | — |
 | 3 | Danh sách hóa đơn | `issuedAtUtc`, `childFullName`, `description`, `amount`, `status` | `GET /api/invoices` |
-| 4, 5 | Ghi nhận đã thu | Hình thức, mã giao dịch; bước xác nhận lại | Chờ |
+| 4, 5 | Ghi nhận đã thu | Hình thức, mã giao dịch; bước xác nhận lại | `POST /api/invoices/{id}/record-payment` |
 
 **Hành vi**
 
@@ -1063,8 +1071,10 @@ sức khỏe vào (AUTH-RULE-07).
    2. Hộp thoại xác nhận lại trẻ, mô tả, số tiền hóa đơn, hình thức và mã giao dịch, kèm câu "Ghi
       nhận không sửa và không hủy được."
 
-   Gửi lên API (chờ). Không gửi số tiền: server lấy số tiền của hóa đơn, thu đủ, không thu một
-   phần. Bấm hai lần hoặc ghi nhận ở hai máy → lần sau trả 409 (AC-TUITION-11), tải lại. Thành công
+   Gửi `{ paymentMethod, externalReference }`: `paymentMethod` là `Cash` hoặc `BankTransfer` (nhãn
+   ở §4.4); tiền mặt gửi `externalReference: null`, gửi kèm mã thì backend trả 400. Không gửi số
+   tiền: server lấy số tiền của hóa đơn, thu đủ, không thu một phần. Hóa đơn không tồn tại → 404.
+   Bấm hai lần hoặc ghi nhận ở hai máy → lần sau trả 409 (AC-TUITION-11), tải lại. Thành công (200)
    → hóa đơn chuyển "Đã thanh toán" và mất hai nút.
 5. Không xóa biểu phí, không xóa hóa đơn (D40 mục 1).
 
@@ -1317,8 +1327,8 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 - **Route:** `/parent/health` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-HEALTH-05, FR-INCIDENT-03 · UC-HEALTH-04, UC-INCIDENT-02 · AC-HEALTH-10,
   AC-HEALTH-11, AC-HEALTH-12, AC-INCIDENT-07, AC-INCIDENT-08
-- **Hiện trạng:** khung · API có: `GET /api/children/mine`; sức khỏe và sự cố chờ (thẻ
-  FR-HEALTH-05, FR-INCIDENT-03)
+- **Hiện trạng:** khung · API có: `GET /api/children/mine`, `GET /api/children/{childId}/health`
+  (lưu ý, sức khỏe nhanh, số đo; hợp đồng ở `api/parent-health.md`); sự cố chờ (thẻ FR-INCIDENT-03)
 
 **Bố cục**
 
@@ -1338,12 +1348,15 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
 | 1 | Chọn con | Danh sách con | `GET /api/children/mine` |
-| 2 | Lưu ý sức khỏe | Ở đầu trang; `null` → "Chưa có lưu ý sức khỏe"; kèm dòng nhắc báo Y tế | Chờ |
-| 3 | Bản ghi | Sức khỏe nhanh, số đo, sự cố; mỗi loại mới nhất trước. Ảnh sự cố qua URL ký 60 phút | Chờ |
+| 2 | Lưu ý sức khỏe | `healthNotes`, ở đầu trang; `null` → "Chưa có lưu ý sức khỏe"; kèm dòng nhắc báo Y tế | `GET /api/children/{childId}/health` |
+| 3 | Bản ghi | Sức khỏe hằng ngày: `quickHealthStatuses` (`recordedAtUtc`, `mood`, `temperatureCelsius`, `notes`); chiều cao, cân nặng: `growthMeasurements` (`measuredAtUtc`, `heightCm`, `weightKg`); sự cố. Mỗi loại mới nhất trước. Ảnh sự cố qua URL ký 60 phút | Sức khỏe, số đo: `GET /api/children/{childId}/health`; sự cố: chờ (FR-INCIDENT-03) |
 
 **Hành vi**
 
 - Chỉ xem: không tạo, không sửa (AC-HEALTH-12).
+- Con chưa có bản ghi nào → hai danh sách rỗng. Nhiệt độ, chiều cao, cân nặng có thể `null`: để
+  trống, không hiện 0.
+- Sự cố không có trong response sức khỏe; thẻ Sự cố gọi API riêng của FR-INCIDENT-03.
 - Ảnh tải lỗi thì xin URL mới (D53).
 
 **Quy tắc liên quan** — BR-SCOPE-01; D39 mục 10, D45, D53.
