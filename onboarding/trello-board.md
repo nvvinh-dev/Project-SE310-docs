@@ -256,18 +256,18 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-ATT-01] Giao diện điểm danh vào lớp | SCR-TCH-01. API đã có |
 | [FE][FR-PICKUP-01/02] Giao diện đón về + xác minh người đón | SCR-TCH-04. API đã có |
 | [FE][FR-HEALTH-01, FR-INCIDENT-01/02] Giao diện sức khỏe nhanh + ghi sự cố kèm ảnh | SCR-TCH-03. API đã có |
-| [FE][FR-HEALTH-04] Giao diện xem lịch sử sức khỏe/sự cố | SCR-MED-02. Danh sách trẻ để chọn đã có; lịch sử chờ Đức (FR-HEALTH-04) |
+| [FE][FR-HEALTH-04] Giao diện xem lịch sử sức khỏe/sự cố | SCR-MED-02. API đã có |
 | [FE][FR-ATT-03] Giao diện giáo viên xem lịch sử điểm danh lớp mình | SCR-TCH-02. API đã có |
 | [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | SCR-MED-01. API đã có |
 | [FE][FR-HEALTH-07] Đánh dấu lưu ý sức khỏe trong danh sách lớp của giáo viên | SCR-TCH-01 (đánh dấu trên danh sách điểm danh), SCR-TCH-05. API đã có |
 | [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | SCR-TCH-06. Chờ Đức (FR-MEDIA-01) |
-| [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | SCR-MED-03, SCR-MED-04. API thông báo và danh sách trẻ để chọn đã có; lưu ý sức khỏe chờ Đức (FR-HEALTH-06) |
+| [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | SCR-MED-03, SCR-MED-04. API đã có |
 | **[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh** | Đã xong. Khung trang và điều hướng: `ui-screens.md` §2.1, §4.1 |
 | **[FE] Bộ component dùng chung: bảng, form, phân trang, hộp thoại xác nhận** | Đã xong. Props và cách dùng: `design-system.md` §5; trong màn hình: `ui-screens.md` §4.2, §4.3 |
 | [FE][FR-MENU-02] Giao diện thực đơn tuần cho phụ huynh (chỉ đọc) | SCR-PAR-07. Chờ Giang (FR-MENU-02) |
 | [FE][FR-ATT-02] Phụ huynh xem lịch sử điểm danh | SCR-PAR-02. API đã có |
 | [FE][FR-MEDIA-02] Phụ huynh xem ảnh hoạt động | SCR-PAR-05. Chờ Đức (FR-MEDIA-02) |
-| [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | SCR-PAR-03. Chờ Đức (FR-HEALTH-05, FR-INCIDENT-03); danh sách con đã có |
+| [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | SCR-PAR-03. API sức khỏe và danh sách con đã có; sự cố chờ Đức (FR-INCIDENT-03) |
 | [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | SCR-PAR-06. API đã có |
 | [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | SCR-PAR-04, SCR-PAR-08. API đã có |
 
