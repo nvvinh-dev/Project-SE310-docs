@@ -184,25 +184,29 @@ Nhìn phần *Curl* mà Swagger hiện ra, phải thấy dòng
 
 ### Cách 2 — Postman (công cụ chính thức của nhóm, D30)
 
-Repo tài liệu (thư mục `docs/`) có sẵn file collection, import là chạy được ngay:
+Repo tài liệu không chứa file collection; collection dùng chung của nhóm nằm ngoài repo (thẻ
+`[Test] Dựng Postman Collection dùng chung`). Muốn tự dựng bộ test cho các ca ở mục 3, tạo một
+collection mới, mỗi nhóm A/B/C/D/E một thư mục:
 
-**File:** `docs/testing/NhaTre.postman_collection.json` — **13 request, 40 kiểm tra tự động**.
+1. Thêm biến collection `baseUrl` = `http://localhost:5015` và `token` để trống. Sau này deploy
+   thì chỉ cần đổi `baseUrl` một chỗ trong tab *Variables*.
+2. Request **A1 — đăng nhập đúng** lưu token vào biến, đặt ở tab *Scripts → Post-response*
+   (bản Postman cũ là tab *Tests*):
 
-**Cách import:** mở Postman → **Import** → chọn file trên → collection *"Nhà Trẻ API — Bộ test
-hiện tại"* hiện ra với 5 thư mục A/B/C/D/E.
+   ```js
+   pm.collectionVariables.set("token", pm.response.json().data.token);
+   ```
 
-**Cách chạy:**
-1. Chạy `A1 - Đăng nhập đúng` **trước tiên**. Nó **tự lưu token** vào biến `{{token}}`, nên
-   các request nhóm B không phải copy dán token thủ công.
-2. Chạy lần lượt A → B → C → D. Mỗi request có tab **Test Results** hiện rõ mục nào Pass,
-   mục nào Fail — không phải tự đọc JSON đối chiếu bằng mắt.
-3. Nhóm **E (rate limit) chạy cuối cùng**, bằng **Collection Runner**, vì nó dùng hết 5 lượt.
+   Các request cần đăng nhập đặt *Authorization → Bearer Token* là `{{token}}`, nên không phải
+   copy dán token thủ công.
+3. Mỗi request thêm `pm.test(...)` kiểm mã trạng thái và `message` ở cùng tab đó. Tab
+   **Test Results** sẽ hiện rõ mục nào Pass, mục nào Fail — không phải tự đọc JSON đối chiếu
+   bằng mắt.
+4. Chạy A1 **trước tiên**, rồi lần lượt A → B → C → D. Nhóm **E (rate limit) chạy cuối cùng**,
+   bằng **Collection Runner**, vì nó dùng hết 5 lượt.
 
 **Chạy cả bộ một lượt:** bấm dấu **···** cạnh tên collection → **Run collection** → **Run**.
 Postman chạy tuần tự và tổng kết bao nhiêu Pass / Fail.
-
-> Biến `{{baseUrl}}` mặc định là `http://localhost:5015`. Sau này deploy thì chỉ cần đổi một
-> chỗ trong tab *Variables* của collection.
 
 ### Cách 3 — File `.http` ngay trong IDE
 
@@ -217,12 +221,12 @@ Cách này tiện nhất khi đang code: không phải rời IDE.
 | | Swagger UI | Postman | File `.http` |
 | :---- | :---- | :---- | :---- |
 | Cần cài thêm | Không | Có (Postman) | Không (nếu đã có IDE) |
-| Kiểm tra tự động Pass/Fail | ❌ tự đọc bằng mắt | ✅ 40 assertion | ❌ tự đọc |
+| Kiểm tra tự động Pass/Fail | ❌ tự đọc bằng mắt | ✅ qua script `pm.test` | ❌ tự đọc |
 | Lưu lại thành bộ test dùng chung | ❌ | ✅ | ⚠️ được, nhưng thô sơ |
 | Test được CORS / preflight | ❌ | ✅ | ❌ |
 | Phù hợp nhất cho | thử nhanh 1 endpoint | **kiểm thử chính thức** | lúc đang code |
 
-**Khuyến nghị:** Tiên dùng **Postman** (đúng D30, và có sẵn kiểm tra tự động). Đức và Giang
+**Khuyến nghị:** Tiên dùng **Postman** (đúng D30, và có kiểm tra tự động). Đức và Giang
 dùng **Swagger UI** hoặc **file `.http`** để thử nhanh trong lúc code.
 
 ---
