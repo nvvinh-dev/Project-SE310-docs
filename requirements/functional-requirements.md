@@ -33,7 +33,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **CC-02 — Không tự mở rộng phạm vi:** Chức năng không được liệt kê ở tài liệu này thì không được thêm vào.
 - **CC-03 — Quyết định kỹ thuật nằm ở `DECISIONS.md`:** cơ chế xác thực (D20), luồng thanh toán (D21), nơi lưu ảnh (D22, D53) và cơ chế thông báo (D25) được tham chiếu ở đây, không được quyết lại trong tài liệu này.
 - **CC-04 — Backend là nơi enforce (Complete Mediation):** Xác thực, vai trò và phạm vi dữ liệu của mọi yêu cầu dưới đây được backend kiểm tra lại ở **mỗi** request, bất kể request đến từ giao diện hay công cụ khác. Giao diện ẩn một chức năng không được coi là đã chặn nó. Khi không xác định được quyền thì từ chối (D43, D46).
-- **CC-05 — Phạm vi dữ liệu:** Phụ huynh chỉ thao tác trên trẻ có liên kết với mình (`child_guardians`); giáo viên chỉ thao tác trên trẻ thuộc lớp mình phụ trách (chủ nhiệm hoặc giáo viên phụ — D40 mục 2); Admin chỉ xem số liệu tổng hợp, trừ họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01); Kế toán/Y tế không xem chéo dữ liệu của nhau. Đúng vai trò nhưng tài nguyên ngoài phạm vi → **404** (`business-rules.md` BR-SCOPE).
+- **CC-05 — Phạm vi dữ liệu:** Phụ huynh chỉ thao tác trên trẻ có liên kết với mình (`child_guardians`); giáo viên chỉ thao tác trên trẻ thuộc lớp mình phụ trách (chủ nhiệm hoặc giáo viên phụ — D40 mục 2); Admin chỉ xem số liệu tổng hợp, trừ họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01) và phản ánh của phụ huynh (FR-COMPLAINT-02); Kế toán/Y tế không xem chéo dữ liệu của nhau. Đúng vai trò nhưng tài nguyên ngoài phạm vi → **404** (`business-rules.md` BR-SCOPE).
 - **CC-06 — Dữ liệu client không đáng tin:** Mọi input được validate ở backend. Các giá trị hệ thống phải tự xác định — người thực hiện/người ghi nhận, ngày và giờ điểm danh, trạng thái hóa đơn, số tiền và thời điểm thanh toán, người nhận thông báo — không được nhận từ client (D44).
 
 ---
@@ -427,7 +427,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Phụ huynh nhận thông báo từ hệ thống.
 - **Kết quả mong đợi:** Phụ huynh được thông tin về các sự kiện liên quan qua thông báo.
 - **Ưu tiên:** Trung bình
-- **Quy định:** Kênh gửi **chỉ in-app**, không đánh dấu đã đọc (D25). Đúng **4 sự kiện** kích hoạt: hóa đơn mới hoặc hóa đơn chưa thanh toán được sửa, sự cố/sức khỏe nhanh mới (số đo chiều cao, cân nặng không sinh thông báo), thông báo nghỉ học do Kế toán phát (FR-NOTI-03), ảnh hoạt động mới (D39 mục 6). Ngoài Phụ huynh, chỉ Y tế nhận thông báo, và chỉ khi có sự cố (FR-NOTI-02); Admin, Giáo viên, Kế toán không nhận thông báo.
+- **Quy định:** Kênh gửi **chỉ in-app**, không đánh dấu đã đọc (D25). Đúng **5 sự kiện** kích hoạt thông báo cho phụ huynh: hóa đơn mới hoặc hóa đơn chưa thanh toán được sửa, sự cố/sức khỏe nhanh mới (số đo chiều cao, cân nặng không sinh thông báo), thông báo nghỉ học do Kế toán phát (FR-NOTI-03), ảnh hoạt động mới, và phản ánh của mình đã được xử lý xong (FR-COMPLAINT-02) (D39 mục 6). Ngoài Phụ huynh, chỉ Y tế nhận thông báo khi có sự cố (FR-NOTI-02) và Admin nhận thông báo khi có phản ánh mới (FR-NOTI-04); Giáo viên, Kế toán không nhận thông báo.
 - **Phân quyền & phạm vi:** Phụ huynh chỉ **xem** thông báo có người nhận là chính mình. Thông báo do backend sinh khi xảy ra sự kiện; người nhận và nội dung không do client quyết định (D25, D44).
 
 ### FR-NOTI-02 — Y tế nhận thông báo sự cố
@@ -448,6 +448,16 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Ưu tiên:** Trung bình
 - **Quy định (D39 mục 6, D25):** Nội dung bắt buộc, tối đa 500 ký tự. Backend ghép tiền tố cố định "Nhà trường thông báo nghỉ học: " với nội dung; frontend hiển thị dạng văn bản thuần. Thông báo đã gửi không sửa, không thu hồi được. Kế toán không nhận thông báo và không có danh sách thông báo đã gửi.
 - **Phân quyền & phạm vi:** Chỉ Kế toán phát; vai trò khác → 403. Nội dung rỗng hoặc quá 500 ký tự → 400. Người nhận do backend xác định từ các tài khoản vai trò Phụ huynh có `is_active = true` lúc gửi, không do client gửi (D44).
+
+### FR-NOTI-04 — Ban giám hiệu nhận thông báo phản ánh mới
+- **Tác nhân:** Admin / Ban giám hiệu
+- **Mô tả:** Admin nhận thông báo khi phụ huynh gửi một phản ánh mới.
+- **Điều kiện tiên quyết:** Phụ huynh vừa gửi một phản ánh (FR-COMPLAINT-01).
+- **Luồng chính:** Hệ thống sinh một thông báo cho mỗi tài khoản Admin đang hoạt động; Admin mở danh sách thông báo của mình, rồi xử lý phản ánh (FR-COMPLAINT-02).
+- **Kết quả mong đợi:** Ban giám hiệu biết có phản ánh ngay, không phải tự mở danh sách phản ánh để kiểm tra.
+- **Ưu tiên:** Trung bình
+- **Quy định (D39 mục 6, D25):** Chỉ phản ánh mới; Admin không nhận thông báo của sự kiện nào khác. Nội dung ghi họ tên phụ huynh và họ tên trẻ, không chép nội dung phản ánh. Cùng kênh in-app, không đánh dấu đã đọc.
+- **Phân quyền & phạm vi:** Admin chỉ **xem** thông báo có người nhận là chính mình, qua cùng API xem thông báo của Phụ huynh và Y tế. Người nhận do backend xác định từ các tài khoản Admin có `is_active = true` lúc phản ánh được gửi, không do client gửi (D44).
 
 ---
 
@@ -477,3 +487,26 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Admin xem thống kê doanh thu, lấy nguồn từ FR-TUITION-03.
 - **Ưu tiên:** Trung bình
 - **Quy định (D39 mục 12):** tháng hiện tại; tổng thu trong tháng + số hóa đơn chưa thanh toán, cùng số liệu với báo cáo FR-TUITION-03. Không có bộ lọc khoảng ngày tùy chọn.
+
+---
+
+## 17. Module: Phản ánh của phụ huynh (FR-COMPLAINT)
+
+### FR-COMPLAINT-01 — Phụ huynh gửi và theo dõi phản ánh
+- **Tác nhân:** Phụ huynh
+- **Mô tả:** Phụ huynh gửi phản ánh về con mình tới Ban giám hiệu và theo dõi kết quả xử lý.
+- **Điều kiện tiên quyết:** Phụ huynh có liên kết với hồ sơ của trẻ.
+- **Luồng chính:** Phụ huynh chọn con, nhập nội dung phản ánh và gửi; sau đó xem lại các phản ánh của con cùng trạng thái và kết quả xử lý.
+- **Kết quả mong đợi:** Phản ánh tới Ban giám hiệu mà không đi qua giáo viên; phụ huynh biết phản ánh đã được xử lý chưa và kết quả ra sao.
+- **Ưu tiên:** Trung bình
+- **Quy định (D39 mục 18):** Nội dung bắt buộc, tối đa 2000 ký tự sau khi bỏ khoảng trắng hai đầu, chỉ là chữ. Phản ánh mới luôn ở trạng thái `New` do server đặt; người gửi lấy từ phiên đăng nhập (D44). Gửi xong không sửa, không xóa. Gửi phản ánh sinh thông báo cho mọi tài khoản Admin đang hoạt động (FR-NOTI-04).
+- **Phân quyền & phạm vi:** Chỉ Phụ huynh; vai trò khác → 403. Phạm vi tính từ `child_guardians`; trẻ không liên kết hoặc không tồn tại → 404 (D39 mục 10). Nội dung rỗng hoặc quá 2000 ký tự → 400. Phụ huynh xem mọi phản ánh của con, kể cả do phụ huynh khác của trẻ gửi, mới nhất trước, không phân trang; mỗi phản ánh có nội dung, trạng thái, kết quả, thời điểm gửi và thời điểm xử lý xong, không kèm người xử lý (D45). Con chưa có phản ánh → danh sách rỗng.
+
+### FR-COMPLAINT-02 — Ban giám hiệu xử lý phản ánh
+- **Tác nhân:** Admin / Ban giám hiệu
+- **Mô tả:** Admin xem các phản ánh của phụ huynh, cập nhật trạng thái xử lý và ghi kết quả.
+- **Luồng chính:** Admin mở danh sách phản ánh, lọc theo trạng thái, chuyển một phản ánh sang đang xử lý, rồi sang đã xử lý kèm kết quả.
+- **Kết quả mong đợi:** Mỗi phản ánh có người chịu trách nhiệm xử lý là Ban giám hiệu, và có kết quả ghi lại trên hệ thống.
+- **Ưu tiên:** Trung bình
+- **Quy định (D39 mục 18):** Trạng thái `New` → `InProgress` → `Resolved`, hoặc thẳng `New` → `Resolved`. Sang `Resolved` phải kèm kết quả, tối đa 2000 ký tự. Đã `Resolved` thì không đổi được. Người xử lý và thời điểm xử lý xong do server đặt. Xử lý xong sinh thông báo cho phụ huynh đã gửi phản ánh (D39 mục 6). Việc xử lý thật làm ngoài hệ thống theo quy trình của nhà trường.
+- **Phân quyền & phạm vi:** Chỉ Admin; vai trò khác → 403, kể cả giáo viên bị phản ánh. Admin xem mọi phản ánh, mới nhất trước, có phân trang (`api-conventions.md` §2.1) và lọc theo trạng thái; mỗi phản ánh kèm họ tên trẻ, lớp hiện tại, họ tên phụ huynh gửi, không kèm điểm danh, sức khỏe, sự cố hay học phí của trẻ (D40 mục 3, D45). Trạng thái không hợp lệ, thiếu kết quả khi `Resolved` hoặc kết quả quá dài → 400; phản ánh không tồn tại → 404; phản ánh đã `Resolved` → 409. Không ghi `security_events` (D50).

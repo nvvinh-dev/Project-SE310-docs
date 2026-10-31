@@ -727,10 +727,10 @@ Quy ước:
 - **Truy vết:** FR-NOTI-02 | BR-NOTIFICATION-01 | UC-NOTI-01
 
 ### AC-NOTI-05 — Vai trò không nhận thông báo bị từ chối
-- **Cho trước:** Người dùng đã xác thực với vai trò Admin (lặp lại với Kế toán, Giáo viên).
+- **Cho trước:** Người dùng đã xác thực với vai trò Kế toán (lặp lại với Giáo viên).
 - **Khi:** Gọi thẳng API xem danh sách thông báo.
 - **Thì:** Hệ thống trả **403**.
-- **Truy vết:** FR-NOTI-01, FR-NOTI-02 | BR-NOTIFICATION-01 | UC-NOTI-01 | NFR-SEC-10
+- **Truy vết:** FR-NOTI-01, FR-NOTI-02, FR-NOTI-04 | BR-NOTIFICATION-01 | UC-NOTI-01 | NFR-SEC-10
 
 ### AC-NOTI-06 — Kế toán phát thông báo nghỉ học
 - **Cho trước:** Ba tài khoản Phụ huynh P1, P2 đang hoạt động và P3 đã bị vô hiệu hóa; một tài khoản Y tế M.
@@ -783,6 +783,34 @@ Quy ước:
 - **Khi:** Admin gọi API dashboard và kiểm tra toàn bộ phản hồi.
 - **Thì:** Phản hồi chỉ chứa số liệu tổng hợp; không có tên trẻ, id trẻ, hay bản ghi điểm danh/hóa đơn riêng lẻ.
 - **Truy vết:** FR-DASH-01 tới FR-DASH-04 | BR-DASHBOARD-03 | UC-DASH-01 | NFR-SEC-13, NFR-SEC-18
+
+---
+
+## 14b. Phản ánh
+
+### AC-COMPLAINT-01 — Phụ huynh gửi phản ánh về con
+- **Cho trước:** Phụ huynh P liên kết với trẻ A; có hai tài khoản Admin đang hoạt động và một tài khoản Admin đã bị vô hiệu hóa.
+- **Khi:** P gửi phản ánh về trẻ A với nội dung hợp lệ, gửi kèm `status = Resolved`.
+- **Thì:** **201**; phản ánh ở trạng thái `New`, người gửi là P, trạng thái gửi kèm bị bỏ qua. Mỗi tài khoản Admin đang hoạt động nhận đúng một thông báo ghi họ tên P và trẻ A, không chép nội dung phản ánh; tài khoản Admin đã vô hiệu hóa không nhận. P xem danh sách phản ánh của trẻ A thấy phản ánh vừa gửi, không kèm người xử lý.
+- **Truy vết:** FR-COMPLAINT-01, FR-NOTI-04 | BR-COMPLAINT-01, BR-NOTIFICATION-01 | UC-COMPLAINT-01 (A3), UC-NOTI-01 | NFR-SEC-11
+
+### AC-COMPLAINT-02 — Phản ánh sai dữ liệu hoặc ngoài phạm vi bị từ chối
+- **Cho trước:** Phụ huynh P liên kết với trẻ A, không liên kết với trẻ C.
+- **Khi:** P gửi phản ánh (a) nội dung rỗng; (b) nội dung 2001 ký tự; (c) về trẻ C; P (d) xem danh sách phản ánh của trẻ C.
+- **Thì:** (a), (b) **400**; (c), (d) **404**. Không phản ánh và không thông báo nào được tạo.
+- **Truy vết:** FR-COMPLAINT-01 | BR-COMPLAINT-01, BR-SCOPE-01 | UC-COMPLAINT-01 (E1, E2) | NFR-SEC-11, NFR-SEC-14
+
+### AC-COMPLAINT-03 — Ban giám hiệu xử lý phản ánh
+- **Cho trước:** Admin đã xác thực; phản ánh R của phụ huynh P đang ở trạng thái `New`.
+- **Khi:** Admin (a) chuyển R sang `InProgress`; (b) chuyển R sang `Resolved` không kèm kết quả; (c) chuyển R sang `Resolved` kèm kết quả; (d) chuyển R về `InProgress`; (e) xử lý một phản ánh không tồn tại.
+- **Thì:** (a) **200**; (b) **400**, R giữ `InProgress`; (c) **200**, R có kết quả, người xử lý là Admin đó và có thời điểm xử lý xong; P nhận đúng một thông báo và xem danh sách thấy trạng thái đã xử lý cùng kết quả; (d) **409**, R giữ nguyên; (e) **404**.
+- **Truy vết:** FR-COMPLAINT-02 | BR-COMPLAINT-02 | UC-COMPLAINT-02 (E1, E2, E3) | NFR-SEC-14
+
+### AC-COMPLAINT-04 — Vai trò khác không xem hay xử lý phản ánh
+- **Cho trước:** Giáo viên T chủ nhiệm lớp của trẻ A; trẻ A có phản ánh R nói về T; người dùng Kế toán và Y tế đã xác thực; P là phụ huynh của trẻ A.
+- **Khi:** T (lặp lại với Kế toán, Y tế) gọi thẳng API xem danh sách phản ánh của Admin, xử lý R, và xem phản ánh của trẻ A; P gọi thẳng API xem danh sách phản ánh của Admin.
+- **Thì:** Mọi yêu cầu trả **403**; không trả nội dung phản ánh nào.
+- **Truy vết:** FR-COMPLAINT-01, FR-COMPLAINT-02 | BR-COMPLAINT-03 | UC-COMPLAINT-01, UC-COMPLAINT-02 | NFR-SEC-10, NFR-SEC-13
 
 ---
 

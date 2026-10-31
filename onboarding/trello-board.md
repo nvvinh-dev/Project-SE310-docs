@@ -112,7 +112,7 @@ endpoint khác không cần (D54).
 
 ## 4. Thẻ theo người
 
-### ⚫ Lead — Xác thực, bảo mật nền, migration, kiểm thử phần Admin (**12 thẻ**)
+### ⚫ Lead — Xác thực, bảo mật nền, migration, kiểm thử phần Admin (**13 thẻ**)
 
 | Thẻ | AC liên quan | Ghi chú |
 | :---- | :---- | :---- |
@@ -127,6 +127,7 @@ endpoint khác không cần (D54).
 | **[KT] API Y tế xem ảnh sự cố** | AC-HEALTH-18 | Bổ sung cho FR-HEALTH-04 (D39 mục 9). (1) Mở `GET /api/incidents/{id}` cho Y tế, cùng route với Giáo viên (`Roles.Teacher + "," + Roles.Medical` như `NotificationsController`): Y tế mở được sự cố của mọi trẻ trong trường, chỉ sự cố không tồn tại mới **404**; Giáo viên giữ phạm vi lớp chủ nhiệm; Admin, Kế toán, Phụ huynh → **403**. Response giữ nguyên `IncidentResponse`, ảnh ký URL hạn 60 phút như phía Giáo viên (D53). (2) Mỗi phần tử `Incident` của `GET /api/school-children/{childId}/health-history` thêm `photoCount`, đếm `incident_photos`; lịch sử **không** ký URL. Không migration, không sinh thông báo, không thêm lớp hay người ghi nhận vào response (D45). **Chặn phần ảnh của `[FE][FR-HEALTH-04]` (Tiền)** |
 | **[FR-CLASS-02] API phân công giáo viên phụ + migration `class_teachers`** | AC-CLASS-05 | **Chặn `[KT] Mở phạm vi giáo viên cho giáo viên phụ` và `[FE][FR-CLASS-02]` của Tiên.** Migration: bảng `class_teachers` (`class_id`, `teacher_id`), khóa chính gồm hai cột, FK `Restrict`, index `teacher_id`; bật RLS ngay sau khi chạy. `PUT /api/classes/{id}/assistant-teachers`, chỉ Admin, gửi `{ teacherUserIds: [...] }` là **toàn bộ** danh sách (rỗng = gỡ hết, không có `DELETE`); id trùng → **400**, lớp không tồn tại → **404**, tài khoản không phải giáo viên đang hoạt động có hồ sơ hoặc đang là GVCN của lớp → **409**. `PUT .../homeroom-teacher` gán GVCN cho người đang là giáo viên phụ của lớp → **409**. `GET /api/classes` thêm `assistantTeachers: [{ userId, fullName }]` (D39 mục 3, D45). Không ghi `security_events` |
 | [KT] Mở phạm vi giáo viên cho giáo viên phụ | AC-CLASS-06 | Chờ `[FR-CLASS-02]`. "Lớp mình" thành lớp mình là GVCN **hoặc** giáo viên phụ (D40 mục 2), ở mọi truy vấn phạm vi của `AttendanceRepository`, `PickupRepository`, `HealthRepository`, `IncidentRepository`. Gom điều kiện vào một biểu thức dùng chung ở Infrastructure thay vì sửa từng chỗ; FR-MEDIA-01 làm sau dùng lại biểu thức này. Route giữ nguyên tên (`homeroom-children`, ...), không thêm message lỗi, ngoài phạm vi vẫn **404**. Bản ghi vẫn lưu người ghi nhận là giáo viên đã tạo |
+| **[FR-COMPLAINT-01, FR-COMPLAINT-02] API phản ánh + migration `complaints`** | AC-COMPLAINT-01, AC-COMPLAINT-02, AC-COMPLAINT-03, AC-COMPLAINT-04 | **Chặn `[FE][FR-COMPLAINT-01]` của Trang và `[FE][FR-COMPLAINT-02]` của Tiên.** Migration: bảng `complaints` (`child_id`, `submitted_by_user_id`, `handled_by_user_id`, `content`, `status`, `resolution`, `created_at`, `resolved_at`), CHECK `status` và kết quả khi `Resolved` (D51), FK `Restrict`, index `child_id`, `status`; bật RLS ngay sau khi chạy; hằng số `ComplaintStatuses`. Phụ huynh: `POST`/`GET /api/children/{childId}/complaints`, lọc `child_guardians` theo `sub`, ngoài phạm vi → **404**. Admin: `GET /api/complaints?status=&page=&pageSize=` (khuôn phân trang §2.1), `PUT /api/complaints/{id}/handling` gửi `{ status, resolution }`; `Resolved` thiếu kết quả → **400**, đã `Resolved` → **409**. Thông báo qua `INotificationService`: phản ánh mới → mọi Admin đang hoạt động, xử lý xong → phụ huynh đã gửi; `GET /api/notifications` mở thêm cho Admin (FR-NOTI-04, AC-NOTI-05). Giáo viên, Kế toán, Y tế gọi → **403** (D39 mục 18) |
 | [Test] Kịch bản người dùng — Admin | AC-USER-01 … AC-USER-08, AC-CLASS-01 … AC-CLASS-04, AC-DASH-01 … AC-DASH-06 | Chờ Tiên (giao diện Admin, dashboard) và Giang (FR-USER, FR-CLASS). Lead chạy thay Tiên vì Tiên làm giao diện Admin, tự kiểm thử thì không khách quan. Gồm: tạo, vô hiệu hóa, đặt lại mật khẩu tài khoản; đổi vai trò; Admin tự vô hiệu hóa hay tự đổi vai trò → **409**; xếp trẻ sai nhóm tuổi bị từ chối; dashboard chỉ có số liệu tổng hợp |
 
 ### 🔵 Đức — Backend Giáo viên + Y tế (**22 thẻ**)
@@ -196,7 +197,7 @@ endpoint khác không cần (D54).
 | [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | Chờ **Đức** (FR-MEDIA-01). Chỉ ảnh, không video (D22). Chọn một hoặc nhiều ảnh, chặn ngay ở FE quá 5 ảnh một lần, ảnh > 5 MB hoặc không phải JPEG/PNG (D39 mục 5). Chỉ đăng cho lớp mình chủ nhiệm |
 | [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | **API lưu ý đã có (PR #59):** `PUT /api/children/{childId}/health-notes` gửi `{ healthNotes }`; luôn gửi trường này (thiếu → 400), xóa trắng thì gửi `""`. Response là trẻ đã sửa, cùng dạng một phần tử của `school-children`: thay thẳng vào danh sách, không tải lại. Danh sách trẻ để chọn: `GET /api/school-children` (đã có, chỉ Y tế): mỗi trẻ `id`, `fullName`, `dateOfBirth`, `healthNotes` (`null` khi không có lưu ý), không có lớp; xếp theo họ tên, không phân trang. API thông báo đã có: `GET /api/notifications?page=&pageSize=` trả `{ items: [{ id, message, createdAtUtc }], page, pageSize, totalCount }`, mới nhất trước, `pageSize` 1–100 (mặc định 20). Ô văn bản tối đa 1000 ký tự, đếm bằng `.length` sau khi bỏ khoảng trắng hai đầu, cho phép xóa trắng. Thông báo sự cố mở sang lịch sử của trẻ (FR-HEALTH-04) |
 
-### 🔴 Trang — Frontend Kế toán/Văn phòng + Phụ huynh (**14 thẻ**)
+### 🔴 Trang — Frontend Kế toán/Văn phòng + Phụ huynh (**15 thẻ**)
 
 | Thẻ | Phụ thuộc |
 | :---- | :---- |
@@ -214,8 +215,9 @@ endpoint khác không cần (D54).
 | [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | **Phần sức khỏe đã có API:** chọn trẻ bằng `GET /api/children/mine`, rồi gọi `GET /api/children/{childId}/health` (PR #58). Hiển thị `healthNotes` ở đầu trang, kèm nhắc "sai hoặc thiếu thì báo Y tế"; `quickHealthStatuses` thành danh sách, `growthMeasurements` thành bảng/biểu đồ. `mood` hiển thị tiếng Việt, thời điểm UTC đổi sang giờ địa phương; giữ phân biệt `null` và số 0. Chi tiết ở [hợp đồng API](../api/parent-health.md). Phần sự cố vẫn chờ **Đức** (FR-INCIDENT-03), không có trong response sức khỏe; ảnh sự cố dùng URL ký hạn 60 phút |
 | [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | Chờ Giang. Hiện trạng thái chưa thanh toán / đã thanh toán bằng tiếng Việt. **Không** có nút thanh toán — phụ huynh nộp tiền trực tiếp cho nhà trường, Kế toán ghi nhận (D21) |
 | [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | Chờ Đức (người đón). API đã có: danh sách con để chọn trẻ `GET /api/children/mine`; thông báo `GET /api/notifications?page=&pageSize=` trả `{ items: [{ id, message, createdAtUtc }], page, pageSize, totalCount }`, mới nhất trước, `pageSize` 1–100 (mặc định 20). Hai khung: người đón chính (bắt buộc) và người dự phòng (tùy chọn, chỉ mở khi đã có người chính). Mỗi khung đủ họ tên, mối liên hệ, SĐT, CCCD, 1 ảnh khuôn mặt, và **ô xác nhận đồng ý** chưa đánh dấu sẵn, dùng đúng câu chữ ở D24; nút Lưu chỉ bật khi đã đánh dấu. Kiểm tra định dạng và ảnh ≤ 5 MB ngay ở FE. Người chính không có nút xóa |
+| [FE][FR-COMPLAINT-01] Phụ huynh gửi và theo dõi phản ánh | Chờ Lead (`[FR-COMPLAINT-01, FR-COMPLAINT-02]`). Chọn con bằng `GET /api/children/mine`; ô nội dung ≤ 2000 ký tự có đếm ký tự, hộp thoại xác nhận trước khi gửi vì gửi xong không sửa, không xóa được. Gửi `POST /api/children/{childId}/complaints` `{ content }`. Danh sách `GET /api/children/{childId}/complaints`, mới nhất trước: trạng thái hiển thị tiếng Việt (`New` → Mới, `InProgress` → Đang xử lý, `Resolved` → Đã xử lý), kèm kết quả khi đã xử lý. Nội dung hiển thị dạng văn bản thuần |
 
-### 🟣 Tiên — Tester + Dashboard + Giao diện Admin (**13 thẻ**)
+### 🟣 Tiên — Tester + Dashboard + Giao diện Admin (**14 thẻ**)
 
 | Thẻ | Ghi chú |
 | :---- | :---- |
@@ -231,6 +233,7 @@ endpoint khác không cần (D54).
 | [FE][FR-USER-01/02] Giao diện quản lý tài khoản + đổi vai trò | Chờ Giang (FR-USER-01, FR-USER-02). Tạo tài khoản bắt buộc chọn 1 trong 5 vai trò, không có giá trị chọn sẵn (D43 mục 5). Danh sách không bao giờ hiện mật khẩu. Ẩn nút vô hiệu hóa và đổi vai trò trên chính tài khoản đang đăng nhập — backend vẫn chặn (409, D39 mục 7). Vô hiệu hóa, đổi vai trò, đặt lại mật khẩu đều có hộp thoại xác nhận |
 | [FE][FR-CLASS-01] Giao diện xếp trẻ vào lớp + gán giáo viên chủ nhiệm | Chờ Giang (FR-CLASS-01). 3 lớp cố định, không có nút tạo lớp (D39 mục 3). Danh sách trẻ chỉ hiện họ tên, ngày sinh, lớp hiện tại (D45). Xếp sai nhóm tuổi thì hiện nguyên message từ backend |
 | [FE][FR-CLASS-02] Giao diện phân công giáo viên phụ | Chờ Lead (`[FR-CLASS-02]`). Trên màn hình xếp lớp và GVCN: mỗi lớp hiện GVCN và danh sách giáo viên phụ (`assistantTeachers` của `GET /api/classes`). Nút sửa mở hộp chọn nhiều giáo viên (tài khoản vai trò Giáo viên từ `GET /api/users`, bỏ GVCN của lớp), lưu bằng `PUT /api/classes/{id}/assistant-teachers` gửi **toàn bộ** danh sách; bỏ hết thì gửi `[]`. 409 (tài khoản chưa có hồ sơ giáo viên hoặc đang là GVCN) thì hiện nguyên message từ backend |
+| [FE][FR-COMPLAINT-02] Ban giám hiệu xử lý phản ánh + xem thông báo | Chờ Lead (`[FR-COMPLAINT-01, FR-COMPLAINT-02]`). Mục mới trên menu Admin: danh sách `GET /api/complaints?status=&page=&pageSize=`, lọc theo trạng thái (mặc định Mới), mỗi phản ánh hiện họ tên trẻ, lớp, phụ huynh gửi, nội dung, trạng thái tiếng Việt. Nút "Đang xử lý" và "Đã xử lý" (ô kết quả bắt buộc, ≤ 2000 ký tự, hộp thoại xác nhận vì không đổi lại được) gọi `PUT /api/complaints/{id}/handling`. Thêm trang thông báo cho Admin dùng `GET /api/notifications` (FR-NOTI-04). 409 thì tải lại danh sách |
 | [FR-DASH-04] Thống kê doanh thu | Tổng thu **tháng hiện tại** + số hóa đơn chưa thanh toán. Lấy số liệu bằng `ITuitionService.GetRevenueReportAsync()` (FR-TUITION-03, đã có, cùng nguồn với `GET /api/revenue-reports/current`), không tự tính lại. Hiển thị kỳ bằng `year`/`month`, không lấy `periodEndUtc` làm "đến ngày". Không có nút xuất file: xuất Excel/PDF chỉ dành cho Kế toán (FR-TUITION-04) |
 
 ---
@@ -239,13 +242,13 @@ endpoint khác không cần (D54).
 
 | Người | Số thẻ | Bắt đầu được ngay | Chờ người khác |
 | :---- | ----: | ----: | ----: |
-| Lead ⚫ | 12 | 8 | 4 |
+| Lead ⚫ | 13 | 9 | 4 |
 | Đức 🔵 | 22 | 17 | 5 |
 | Giang 🟢 | 18 | 18 | 0 |
 | Tiền 🟡 | 12 | 3 | 9 |
-| Trang 🔴 | 14 | 2 | 12 |
-| Tiên 🟣 | 13 | 4 | 9 |
-| **Tổng** | **91** | **52** | **39** |
+| Trang 🔴 | 15 | 2 | 13 |
+| Tiên 🟣 | 14 | 4 | 10 |
+| **Tổng** | **94** | **53** | **41** |
 
 Lead có 3 thẻ `[Done]`, 2 thẻ chờ `[KT] Migration bảo mật gộp`, 1 thẻ chờ `[FR-CLASS-02]`, 1 thẻ kiểm thử chờ giao diện Admin của Tiên. Đức có 5 thẻ chờ
 Giang: hai thẻ lưu ý sức khỏe chờ cột `children.health_notes`; FR-HEALTH-01, FR-INCIDENT-01 và
@@ -294,10 +297,10 @@ Cách một thẻ đi qua các cột trong một vòng làm việc, kèm lệnh 
   9. `[KT] Migration người đón` (Đức) — chặn 3 thẻ FR-PICKUP, kéo theo 2 thẻ giao diện của Tiền và Trang
   10. FR-TUITION-03 (Giang) — Tiên và Trang chờ
 - **Migration trên DB dùng chung phải được Lead duyệt trước khi chạy** (guide §6). Hiện có
-  **tám** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
+  **chín** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
   thêm cột `children.health_notes` (thẻ `[KT]` của Giang), migration người đón (thẻ `[KT]`
   của Đức), thêm cột `invoices.description` (thẻ FR-TUITION-02 của Giang), tạo sẵn 3 lớp cố
   định `SeedClasses` (thẻ FR-CLASS-01 của Giang, chỉ thêm dữ liệu), và migration `payments`
-  (thẻ FR-TUITION-06 của Giang), và bảng `class_teachers` (thẻ FR-CLASS-02 của Lead).
+  (thẻ FR-TUITION-06 của Giang), bảng `class_teachers` (thẻ FR-CLASS-02 của Lead), và bảng `complaints` (thẻ FR-COMPLAINT-01, FR-COMPLAINT-02 của Lead).
 - **Thẻ bị chặn quá 3 ngày** → chuyển sang "Chờ quyết định" và báo Lead trong group.
 - Mỗi thẻ khi làm xong ghi số PR vào phần bình luận để truy vết lúc báo cáo.

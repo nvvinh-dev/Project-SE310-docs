@@ -115,9 +115,9 @@ Tối đa 5 ảnh mỗi lần upload, mỗi ảnh ≤ 5 MB, chỉ chấp nhận 
 mỗi người đón, cùng giới hạn dung lượng và định dạng. Validate ở tầng Api **trước
 khi** file tới `IFileStorageService`.
 
-### 6. Sự kiện tạo thông báo (FR-NOTI-01, FR-NOTI-02)
+### 6. Sự kiện tạo thông báo (FR-NOTI-01, FR-NOTI-02, FR-NOTI-04)
 
-Đúng 4 sự kiện:
+Đúng 6 sự kiện:
 
 1. Có hóa đơn mới cho con, hoặc hóa đơn `unpaid` của con được sửa (FR-TUITION-02) →
    gửi phụ huynh. Sửa số tiền hoặc mô tả thì báo phụ huynh của trẻ nội dung mới. Sửa
@@ -131,15 +131,20 @@ khi** file tới `IFileStorageService`.
 3. Kế toán / Văn phòng phát thông báo nghỉ học (FR-NOTI-03) → gửi mọi tài khoản
    Phụ huynh đang hoạt động.
 4. Có ảnh hoạt động mới của lớp con → gửi phụ huynh trong lớp.
+5. Phụ huynh gửi phản ánh mới (FR-COMPLAINT-01) → gửi mọi tài khoản Admin đang hoạt động.
+   Nội dung ghi họ tên phụ huynh và họ tên trẻ, không chép nội dung phản ánh.
+6. Ban giám hiệu xử lý xong một phản ánh (FR-COMPLAINT-02) → gửi phụ huynh đã gửi phản
+   ánh đó.
 
-Chỉ Phụ huynh và Y tế nhận thông báo. Thông báo sự cố gửi phụ huynh và Y tế cùng
+Chỉ Phụ huynh, Y tế và Admin nhận thông báo; Admin chỉ nhận thông báo phản ánh mới. Thông báo sự cố gửi phụ huynh và Y tế cùng
 một nội dung: họ tên trẻ, thời điểm xảy ra theo giờ Việt Nam và mô tả, không ghi lớp
 (D40 mục 3).
 
 Mọi thông báo được ghi qua một service dùng chung, `INotificationService`. Chức năng
 phát sinh sự kiện tự soạn nội dung, lưu xong bản ghi của mình rồi gọi service với một
-trong bốn nhóm người nhận: phụ huynh của một trẻ, phụ huynh của một lớp, mọi tài khoản
-Y tế đang hoạt động, mọi tài khoản Phụ huynh đang hoạt động. Chỉ service này ghi bảng
+trong sáu nhóm người nhận: phụ huynh của một trẻ, phụ huynh của một lớp, mọi tài khoản
+Y tế đang hoạt động, mọi tài khoản Phụ huynh đang hoạt động, mọi tài khoản Admin đang hoạt
+động, và đúng một tài khoản (phụ huynh đã gửi phản ánh). Chỉ service này ghi bảng
 `notifications`; không có API cho client tạo thông báo (BR-NOTIFICATION-02).
 
 **Reason:** Y tế là người xử lý chuyên môn khi trẻ gặp sự cố nên cần biết ngay, không
@@ -147,8 +152,9 @@ Y tế đang hoạt động, mọi tài khoản Phụ huynh đang hoạt động
 gửi cả loại này cho Y tế sẽ làm thông báo sự cố bị lẫn giữa rất nhiều thông báo
 thường. Thông báo hóa đơn đã gửi thì không thu hồi được và phụ huynh nộp tiền theo
 nội dung đó, nên hóa đơn được sửa phải báo lại; nếu không, phụ huynh nộp theo số tiền
-cũ trong khi Kế toán chỉ ghi nhận thu đủ số tiền hóa đơn (BR-TUITION-13). Năm chức
-năng ở năm module cùng tạo thông báo; gom việc chọn người nhận vào
+cũ trong khi Kế toán chỉ ghi nhận thu đủ số tiền hóa đơn (BR-TUITION-13). Phản ánh có thể
+là việc nghiêm trọng như giáo viên làm hại trẻ, nên Ban giám hiệu cần biết ngay. Bảy chức
+năng ở sáu module cùng tạo thông báo; gom việc chọn người nhận vào
 một service để quy tắc người nhận (BR-NOTIFICATION-01) chỉ hiện thực ở một chỗ.
 
 ### 7. Vòng đời tài khoản (FR-USER-01, FR-USER-02)
@@ -359,6 +365,37 @@ Chuỗi thời gian không có múi giờ không biết là giờ Việt Nam hay
 thay vì đoán. Không chặn phía quá khứ để giáo viên ghi bù được sự cố của những ngày
 trước. Giới hạn mô tả bằng ghi chú sức khỏe nhanh (mục 1) để chặn chuỗi quá dài từ
 client (D44 mục 1).
+
+### 18. Phản ánh của phụ huynh (FR-COMPLAINT-01, FR-COMPLAINT-02)
+
+Phụ huynh gửi phản ánh về con mình tới Ban giám hiệu (vai trò Admin), cho những việc phụ huynh
+không muốn hoặc không thể báo qua giáo viên, kể cả việc do chính giáo viên gây ra. Hệ thống chỉ
+ghi nhận, chuyển tới Ban giám hiệu và báo kết quả; việc xử lý thật (gặp phụ huynh, làm rõ với
+giáo viên, kỷ luật) làm ngoài hệ thống theo quy trình của nhà trường.
+
+- **Gửi:** chỉ Phụ huynh, cho trẻ có liên kết với mình (mục 10). Nội dung bắt buộc, tối đa 2000
+  ký tự sau khi bỏ khoảng trắng hai đầu, chỉ là chữ. Gửi xong không sửa, không xóa. Không có
+  trường chọn giáo viên bị phản ánh: phụ huynh tự mô tả trong nội dung.
+- **Xem:** phụ huynh của trẻ xem mọi phản ánh của trẻ đó, kể cả do phụ huynh khác của trẻ gửi,
+  kèm trạng thái và kết quả, không kèm người xử lý. Admin xem mọi phản ánh, có phân trang và lọc
+  theo trạng thái. Giáo viên, Kế toán, Y tế không xem phản ánh nào, kể cả phản ánh nói về chính
+  mình (→ 403).
+- **Trạng thái** (`complaints.status`, hằng số `ComplaintStatuses`): `New` → `InProgress` →
+  `Resolved`, hoặc thẳng `New` → `Resolved`. Phản ánh mới luôn `New` do server đặt. Chuyển sang
+  `Resolved` phải kèm kết quả (`resolution`, tối đa 2000 ký tự). Đã `Resolved` thì không đổi được
+  nữa (→ 409). Người xử lý (`handled_by_user_id`) và thời điểm xử lý xong (`resolved_at`) do server
+  đặt.
+- **API:** phụ huynh gọi `POST`/`GET /api/children/{childId}/complaints`; Admin gọi
+  `GET /api/complaints?status=&page=&pageSize=` và `PUT /api/complaints/{id}/handling` gửi
+  `{ status, resolution }`. Không có endpoint `DELETE`.
+- **Thông báo:** phản ánh mới báo mọi tài khoản Admin đang hoạt động; xử lý xong báo phụ huynh đã
+  gửi (mục 6).
+
+**Reason:** Sự cố chỉ giáo viên của lớp ghi được (FR-INCIDENT-01), nên việc do chính giáo viên
+gây ra có thể không bao giờ được ghi. Phụ huynh cần một kênh không đi qua giáo viên, tới đúng
+người có thẩm quyền với giáo viên là Ban giám hiệu. Giáo viên không xem được phản ánh để phụ
+huynh không e ngại khi gửi. Trạng thái và kết quả trên hệ thống cho phụ huynh biết phản ánh đã
+được xử lý, và cho nhà trường bằng chứng đã xử lý.
 
 ---
 
@@ -742,13 +779,15 @@ Tài khoản dùng `is_active = false` thay vì xóa cứng (D39 mục 7); `Rest
 | `pickups` | `confirmed_by_name` khác rỗng khi và chỉ khi `pickup_method = 'PhoneConfirmed'` |
 | `registered_pickup_persons` | `priority IN (1, 2)` |
 | `payments` | `payment_method IN ('Cash','BankTransfer')` |
+| `complaints` | `status IN ('New','InProgress','Resolved')` |
+| `complaints` | `resolution` khác rỗng khi `status = 'Resolved'` |
 
 FluentValidation ở tầng Application vẫn là **nơi kiểm tra chính** — chỉ validator
 mới trả được thông báo lỗi tiếng Việt theo `ApiResponse<T>`. CHECK là lớp cuối, bắt
 những đường ghi dữ liệu không đi qua validator (seed, script sửa dữ liệu, migration).
 
 Danh sách giá trị hợp lệ định nghĩa một chỗ trong code (`HealthMoods`,
-`AttendanceStatuses`, `PickupMethods`, `PaymentMethods`). Thêm một giá trị mới phải kèm migration.
+`AttendanceStatuses`, `PickupMethods`, `PaymentMethods`, `ComplaintStatuses`). Thêm một giá trị mới phải kèm migration.
 
 Miền giá trị số đo là **giới hạn an toàn** chống dữ liệu nhập nhầm, không phải
 ngưỡng y tế — hệ thống không cảnh báo theo chuẩn tăng trưởng.
@@ -928,8 +967,9 @@ viên mất quyền với trẻ lớp đó ngay ở request kế tiếp.
 ### 3. Không xem chéo vai trò
 
 - **Admin** chỉ xem dashboard tổng hợp (FR-DASH), không truy cập từng bản ghi
-  trẻ/điểm danh/sức khỏe/học phí, không xem module Theo dõi Sức khỏe. Ngoại lệ duy
-  nhất: họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01).
+  trẻ/điểm danh/sức khỏe/học phí, không xem module Theo dõi Sức khỏe. Hai ngoại
+  lệ: họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01); phản ánh của phụ
+  huynh khi xử lý phản ánh (FR-COMPLAINT-02, D39 mục 18).
 - **Kế toán** không xem bản ghi điểm danh hay sức khỏe, kể cả lưu ý sức khỏe nằm
   trong hồ sơ trẻ.
 - **Y tế** xem sức khỏe, sự cố và ảnh sự cố của mọi trẻ trong trường (D39 mục 9),
@@ -937,7 +977,7 @@ viên mất quyền với trẻ lớp đó ngay ở request kế tiếp.
 - **Phụ huynh** xem được điểm danh, sức khỏe nhanh, số đo tăng trưởng, lưu ý sức
   khỏe, sự cố và ảnh sự cố — nhưng chỉ của trẻ có liên kết với mình.
 - **Giáo viên** chỉ xem được lưu ý sức khỏe của trẻ lớp mình; không xem lịch sử
-  sức khỏe gộp (FR-HEALTH-04).
+  sức khỏe gộp (FR-HEALTH-04) hay phản ánh của phụ huynh (D39 mục 18).
 
 **Reason:** Dữ liệu sức khỏe trẻ em giữ hẹp nhất có thể, trừ với người giám hộ của
 chính trẻ đó.
@@ -981,11 +1021,11 @@ client gửi `classId` của lớp khác thì vẫn bị so với lớp thật c
 
 | Vai trò | Phạm vi |
 | :---- | :---- |
-| Phụ huynh | Trẻ có dòng `child_guardians` với `guardian_user_id = sub`; ảnh hoạt động theo `class_id` của các trẻ đó; thông báo có `recipient_user_id = sub` |
+| Phụ huynh | Trẻ có dòng `child_guardians` với `guardian_user_id = sub`; ảnh hoạt động theo `class_id` của các trẻ đó; phản ánh của các trẻ đó; thông báo có `recipient_user_id = sub` |
 | Giáo viên | Trẻ có `children.class_id` thuộc lớp mà hồ sơ `teachers` của `sub` là giáo viên chủ nhiệm (`classes.homeroom_teacher_id`) hoặc giáo viên phụ (`class_teachers`) |
 | Y tế | Dữ liệu sức khỏe và sự cố toàn trường, gồm lưu ý sức khỏe của trẻ; thông báo có `recipient_user_id = sub`; không thấy điểm danh hay phân lớp |
 | Kế toán | Dữ liệu thuộc module của mình, gồm liên kết phụ huynh–trẻ và id, họ tên, email của tài khoản Phụ huynh (D39 mục 16); không thấy điểm danh hay sức khỏe, kể cả `children.health_notes` |
-| Admin | Người dùng, lớp, dashboard tổng hợp; khi xếp lớp chỉ nhận họ tên, ngày sinh, lớp hiện tại của trẻ; không truy cập bản ghi chi tiết khác |
+| Admin | Người dùng, lớp, dashboard tổng hợp, mọi phản ánh của phụ huynh (D39 mục 18); khi xếp lớp chỉ nhận họ tên, ngày sinh, lớp hiện tại của trẻ; thông báo có `recipient_user_id = sub`; không truy cập bản ghi chi tiết khác |
 
 ### 3. Complete Mediation
 
@@ -1042,7 +1082,8 @@ qua.
 | `payments.paid_at` | giờ server |
 | `payments.recorded_by_user_id` | `sub` |
 | `attendances.attendance_date`, `check_in_time` | ngày hiện tại theo giờ Việt Nam và giờ server (D23) |
-| `notifications.recipient_user_id`, `message` | backend sinh theo 4 sự kiện của D39 mục 6; riêng thông báo nghỉ học, backend ghép tiền tố cố định với nội dung Kế toán nhập |
+| `notifications.recipient_user_id`, `message` | backend sinh theo 6 sự kiện của D39 mục 6; riêng thông báo nghỉ học, backend ghép tiền tố cố định với nội dung Kế toán nhập |
+| `complaints.status`, `submitted_by_user_id`, `handled_by_user_id`, `created_at`, `resolved_at` | server đặt: phản ánh mới luôn `New`; người gửi và người xử lý lấy từ `sub`; thời điểm là giờ server (D39 mục 18) |
 | `file_reference`, `face_photo_reference` | backend tự sinh, không dùng tên file client gửi |
 | `pickups.picker_full_name` khi `Primary`/`Backup`, `pickups.confirmed_by_name` | chép từ người đón đã đăng ký của trẻ (D24) |
 | `registered_pickup_persons.consent_confirmed_at`, `consent_confirmed_by_user_id` | giờ server và `sub` (D24) |
@@ -1100,7 +1141,7 @@ chữ ký nội dung file.
    | Dashboard Admin (FR-DASH) | Số liệu tổng hợp; không danh sách hay tên trẻ |
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |
    | Admin phân công giáo viên cho lớp (FR-CLASS-01, FR-CLASS-02) | Mỗi lớp: id, tên, khoảng tuổi, giáo viên chủ nhiệm và danh sách giáo viên phụ (id tài khoản, họ tên); không kèm dữ liệu trẻ |
-   | Thông báo (FR-NOTI-01, FR-NOTI-02) | `id`, `message`, `created_at` của chính người gọi |
+   | Thông báo (FR-NOTI-01, FR-NOTI-02, FR-NOTI-04) | `id`, `message`, `created_at` của chính người gọi |
    | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Id, họ tên, ngày sinh và `health_notes` của trẻ toàn trường; không kèm phân lớp, điểm danh hay ngày nhập học. Đây là danh sách mà các màn hình Y tế dùng để chọn trẻ, nên phải có id để gửi `childId`; ngày sinh để phân biệt trẻ trùng tên |
    | Số đo tăng trưởng (FR-HEALTH-02, FR-HEALTH-03) | `id`, `child_id`, `measured_at`, `height_cm`, `weight_kg`; không kèm họ tên trẻ, lớp hay người ghi nhận, vì Y tế đã chọn trẻ trước khi ghi hay xem số đo |
    | Y tế mở một sự cố để xem ảnh (FR-HEALTH-04) | `id`, `child_id`, họ tên trẻ, `occurred_at`, `description` và từng ảnh (id, URL ký hạn 60 phút); không kèm lớp, người ghi nhận hay khóa file trên Storage. Trong lịch sử gộp, sự cố chỉ kèm số ảnh, không kèm URL |
@@ -1113,6 +1154,8 @@ chữ ký nội dung file.
    | Phụ huynh chọn con (danh sách con của mình) | Id và họ tên của các trẻ có liên kết với chính mình; không kèm ngày sinh, lớp, `health_notes`. Đây là danh sách mà các màn hình phụ huynh dùng để chọn trẻ, nên phải có id để gửi `childId` |
    | Phụ huynh xem hóa đơn (FR-TUITION-05) | `id`, `amount`, `description` (ghi kỳ thu — D39 mục 4), `status`, `issued_at` của hóa đơn thuộc con mình; không kèm id, họ tên trẻ hay biểu phí, vì phụ huynh đã chọn trẻ trước khi xem. Id là mã giao diện gửi lại khi xem một hóa đơn |
    | Phụ huynh xem sức khỏe của con (FR-HEALTH-05) | JSON gồm `healthNotes`; `quickHealthStatuses` với `id`, `recordedAtUtc`, `mood`, `temperatureCelsius`, `notes`; `growthMeasurements` với `id`, `measuredAtUtc`, `heightCm`, `weightKg`. Không kèm id/họ tên trẻ, lớp, người ghi nhận, `type` hay sự cố. `healthNotes` rỗng/whitespace → `null`; nhiệt độ hoặc từng số đo có thể `null`. Chi tiết và ví dụ: [API sức khỏe phụ huynh](api/parent-health.md) |
+   | Phụ huynh xem phản ánh của con (FR-COMPLAINT-01) | `id`, `content`, `status`, `resolution`, `createdAtUtc`, `resolvedAtUtc`; không kèm người gửi, người xử lý, họ tên trẻ hay lớp |
+   | Admin xử lý phản ánh (FR-COMPLAINT-02) | `id`, id và họ tên trẻ, lớp hiện tại của trẻ, họ tên phụ huynh gửi, `content`, `status`, `resolution`, `createdAtUtc`, `resolvedAtUtc`; không kèm điểm danh, sức khỏe, sự cố hay học phí của trẻ |
    | Danh sách người dùng (FR-USER-01) | Họ tên, email, vai trò, `is_active` |
 
 4. Ngoài phạm vi → **404**, không lộ việc bản ghi tồn tại.

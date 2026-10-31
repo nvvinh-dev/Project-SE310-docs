@@ -37,8 +37,9 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Phân loại/tổ chức trẻ vào lớp theo nhóm tuổi.
 - Phân công giáo viên chủ nhiệm và giáo viên phụ cho lớp.
 - Xem dashboard tổng quan và thống kê (số lượng trẻ, điểm danh, doanh thu).
+- Nhận và xử lý phản ánh của phụ huynh.
 
-**Nhóm chức năng được phép:** Quản lý Người dùng & Phân quyền, Quản lý Lớp, Dashboard & Thống kê cho Admin.
+**Nhóm chức năng được phép:** Quản lý Người dùng & Phân quyền, Quản lý Lớp, Dashboard & Thống kê cho Admin, Phản ánh, Thông báo (chỉ thông báo phản ánh mới).
 
 **Hành động được phép:**
 
@@ -51,13 +52,16 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-DASH-02 | Thống kê số lượng trẻ | Xem | Tổng + tách theo 3 lớp, tháng hiện tại (D39 mục 12). |
 | FR-DASH-03 | Thống kê điểm danh | Xem | Tỷ lệ có mặt, tách theo lớp. |
 | FR-DASH-04 | Thống kê doanh thu | Xem | Tổng thu + số hóa đơn chưa thanh toán. |
+| FR-COMPLAINT-02 | Ban giám hiệu xử lý phản ánh | Xem / Sửa | Mọi phản ánh. Chuyển trạng thái và ghi kết quả; đã xử lý xong thì không đổi được (D39 mục 18). Kèm họ tên trẻ, lớp, họ tên phụ huynh gửi; không kèm dữ liệu khác của trẻ. |
+| FR-NOTI-04 | Ban giám hiệu nhận thông báo phản ánh mới | Xem | Chỉ thông báo gửi cho chính mình; chỉ sinh khi có phản ánh mới (D39 mục 6). |
 
 **Vai trò này KHÔNG được phép:**
-- Truy cập trực tiếp từng bản ghi trẻ, điểm danh, sức khỏe, sự cố, ảnh, học phí hay thông tin người đón; không xem module Theo dõi Sức khỏe (D40 mục 3, BR-PICKUP-09). Ngoại lệ duy nhất là họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01).
+- Truy cập trực tiếp từng bản ghi trẻ, điểm danh, sức khỏe, sự cố, ảnh, học phí hay thông tin người đón; không xem module Theo dõi Sức khỏe (D40 mục 3, BR-PICKUP-09). Hai ngoại lệ: họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01); phản ánh của phụ huynh (FR-COMPLAINT-02).
 - Ghi nhận dữ liệu nghiệp vụ của vai trò khác (điểm danh, sức khỏe, hóa đơn, thanh toán…) (CC-01).
 - Xem mật khẩu hoặc `credential_reference` của bất kỳ ai (D45).
 - Xóa cứng tài khoản; vô hiệu hóa hay đổi vai trò của chính mình (D39 mục 7).
 - Liên kết phụ huynh với trẻ (thuộc Kế toán — FR-STU-02).
+- Gửi phản ánh (thuộc Phụ huynh — FR-COMPLAINT-01); đổi trạng thái hay kết quả của phản ánh đã xử lý xong.
 
 ---
 
@@ -101,6 +105,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Tạo, sửa, xóa người đón (thuộc Phụ huynh — FR-PICKUP-03).
 - Xem lịch sử sức khỏe/sự cố gộp toàn trường (thuộc Y tế — FR-HEALTH-04), ghi số đo chiều cao/cân nặng.
 - Xem hồ sơ nhập học, hóa đơn, học phí, thực đơn, dashboard; quản lý người dùng hay lớp.
+- Xem phản ánh của phụ huynh, kể cả phản ánh nói về chính mình (BR-COMPLAINT-03).
 
 ---
 
@@ -142,7 +147,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Đánh dấu hóa đơn `paid` mà không ghi nhận thanh toán; ghi nhận thu một phần; sửa hay xóa thanh toán đã ghi; sửa hóa đơn đã `paid` (D21, BR-TUITION-12).
 - Xóa hồ sơ trẻ, hồ sơ giáo viên, hóa đơn, biểu phí, thực đơn; sửa hồ sơ giáo viên (D40 mục 1).
 - Tạo hay sửa tài khoản người dùng (kể cả tài khoản Phụ huynh), đổi vai trò, phân lớp, xem dashboard của Admin.
-- Xem danh sách thông báo (Kế toán không nhận thông báo).
+- Xem danh sách thông báo (Kế toán không nhận thông báo); xem phản ánh của phụ huynh (BR-COMPLAINT-03).
 
 ---
 
@@ -175,7 +180,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Xem dữ liệu điểm danh, đón về, thông tin người đón hay phân lớp (D40 mục 3, BR-PICKUP-09).
 - Tạo hoặc sửa bản ghi sức khỏe nhanh hay sự cố, đính ảnh sự cố (thuộc Giáo viên); sửa số đo đã ghi (chỉ có Tạo/Xem).
 - Sửa họ tên, ngày sinh, ngày nhập học (thuộc Kế toán) hay lớp của trẻ (thuộc Admin).
-- Xem hóa đơn, ảnh hoạt động, thông báo gửi cho người khác, dashboard; quản lý người dùng.
+- Xem hóa đơn, ảnh hoạt động, thông báo gửi cho người khác, dashboard, phản ánh của phụ huynh (BR-COMPLAINT-03); quản lý người dùng.
 - Mọi chức năng ngoài theo dõi chiều cao/cân nặng, ghi lưu ý sức khỏe, nhận thông báo sự cố và xem lịch sử sức khỏe/sự cố.
 
 ---
@@ -193,6 +198,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Xem hóa đơn học phí và trạng thái thanh toán.
 - Đăng ký người đón chính và người dự phòng của con, kèm đủ thông tin để giáo viên xác minh.
 - Xem thực đơn tuần của nhà trường.
+- Gửi phản ánh về con tới Ban giám hiệu và theo dõi kết quả.
 
 **Nhóm chức năng được phép:** Lịch sử điểm danh (của con mình), Theo dõi Sức khỏe (chỉ xem, của con mình), Sự cố và ảnh sự cố (chỉ xem, của con mình), Người đón đã đăng ký, Ảnh hoạt động (chỉ xem), Thông báo, Học phí & Hóa đơn (chỉ xem), Thực đơn tuần (chỉ xem).
 
@@ -207,9 +213,10 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-HEALTH-05 | Phụ huynh xem sức khỏe của con | Xem | Lưu ý sức khỏe, bản ghi sức khỏe nhanh và số đo chiều cao/cân nặng của con mình; chỉ đọc (BR-HEALTH-06). Lưu ý sai thì báo Y tế sửa. |
 | FR-INCIDENT-03 | Phụ huynh xem sự cố của con | Xem | Bản ghi sự cố và ảnh sự cố của con mình; chỉ đọc. Ảnh mở qua URL ký hạn 60 phút do backend cấp (D53). |
 | FR-MEDIA-02 | Xem ảnh hoạt động | Xem | Ảnh của lớp mà con mình đang thuộc (D39 mục 10). Chỉ ảnh, không video (D22). |
-| FR-NOTI-01 | Phụ huynh nhận thông báo | Xem | Chỉ thông báo gửi cho chính mình; in-app, 4 sự kiện kích hoạt (D25 + D39 mục 6). |
+| FR-NOTI-01 | Phụ huynh nhận thông báo | Xem | Chỉ thông báo gửi cho chính mình; in-app, 5 sự kiện kích hoạt (D25 + D39 mục 6). |
 | FR-TUITION-05 | Phụ huynh xem hóa đơn | Xem | Hóa đơn của con mình (D39 mục 10), kèm trạng thái `unpaid`/`paid`. |
 | FR-MENU-02 | Phụ huynh xem thực đơn tuần | Xem | Thực đơn của toàn trường, chỉ đọc; không lọc theo trẻ hay theo lớp (BR-MENU-02). |
+| FR-COMPLAINT-01 | Phụ huynh gửi và theo dõi phản ánh | Tạo / Xem | Con mình (D39 mục 10, 18). Nội dung ≤ 2000 ký tự; gửi xong không sửa, không xóa; xem trạng thái và kết quả, không thấy người xử lý. |
 
 **Vai trò này KHÔNG được phép:**
 - Xem hay thao tác dữ liệu của trẻ không liên kết với mình, kể cả khi đổi id trên URL (D39 mục 10).
@@ -268,10 +275,13 @@ Chú thích: `–` = **bị cấm** (backend trả 403). *(lớp mình)* = chỉ
 | FR-NOTI-01 | Phụ huynh nhận thông báo | – | – | – | – | Xem (của chính mình) |
 | FR-NOTI-02 | Y tế nhận thông báo sự cố | – | – | – | Xem (của chính mình) | – |
 | FR-NOTI-03 | Kế toán phát thông báo nghỉ học | – | – | Tạo | – | – |
+| FR-NOTI-04 | Ban giám hiệu nhận thông báo phản ánh mới | Xem (của chính mình) | – | – | – | – |
 | FR-DASH-01 | Dashboard tổng quan | Xem (tổng hợp) | – | – | – | – |
 | FR-DASH-02 | Thống kê số lượng trẻ | Xem (tổng hợp) | – | – | – | – |
 | FR-DASH-03 | Thống kê điểm danh | Xem (tổng hợp) | – | – | – | – |
 | FR-DASH-04 | Thống kê doanh thu | Xem (tổng hợp) | – | – | – | – |
+| FR-COMPLAINT-01 | Phụ huynh gửi và theo dõi phản ánh | – | – | – | – | Tạo / Xem (con mình) |
+| FR-COMPLAINT-02 | Ban giám hiệu xử lý phản ánh | Xem / Sửa | – | – | – | – |
 
 **Không vai trò nào được:** đổi hóa đơn sang `paid` mà không tạo bản ghi thanh toán; sửa hay xóa bản ghi thanh toán đã có.
 
@@ -287,7 +297,7 @@ Các quy tắc phân quyền áp dụng cho mọi vai trò và mọi chức năn
 - **AUTH-RULE-04 — Phụ huynh chỉ thấy dữ liệu con mình:** Phụ huynh chỉ được xem điểm danh, sức khỏe (gồm lưu ý sức khỏe), sự cố, ảnh hoạt động, hóa đơn, và chỉ được quản lý người đón của trẻ có liên kết trong `child_guardians`; chỉ xem thông báo gửi cho chính mình. Thực đơn tuần là ngoại lệ duy nhất. Ngoài phạm vi → 404 (BR-SCOPE-01, D39 mục 10, D25).
 - **AUTH-RULE-05 — Một nguồn phân quyền nhất quán (ghi chú hướng triển khai):** Quyền phải được định nghĩa theo vai trò và không hard-code rải rác nhiều nơi. Mỗi kiểu lọc phạm vi viết một lần và dùng lại (D43 mục 7).
 - **AUTH-RULE-06 — Giáo viên chỉ thao tác trên lớp mình:** Mọi thao tác của giáo viên chỉ áp dụng cho trẻ thuộc lớp mà giáo viên là giáo viên chủ nhiệm (`classes.homeroom_teacher_id`) hoặc giáo viên phụ (`class_teachers`); ngoài phạm vi → 404 (D40 mục 2).
-- **AUTH-RULE-07 — Không xem chéo vai trò:** Admin chỉ xem số liệu tổng hợp, trừ họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01); Kế toán không xem điểm danh/sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ; Y tế không xem điểm danh/phân lớp (D40 mục 3).
+- **AUTH-RULE-07 — Không xem chéo vai trò:** Admin chỉ xem số liệu tổng hợp, trừ họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01) và phản ánh của phụ huynh (FR-COMPLAINT-02); Kế toán không xem điểm danh/sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ; Y tế không xem điểm danh/phân lớp (D40 mục 3).
 - **AUTH-RULE-08 — Backend kiểm tra ở mọi request (Complete Mediation):** Vai trò, trạng thái tài khoản, **phiên bản token** và phạm vi được backend kiểm tra lại ở mỗi request, bất kể request đến từ giao diện, Postman hay Swagger. Tài khoản bị vô hiệu hóa, bị đổi vai trò, bị Admin đặt lại mật khẩu, hoặc đã đăng xuất đều mất quyền ngay ở request kế tiếp (D20, D43 mục 1, 3; D48).
 - **AUTH-RULE-09 — Mặc định từ chối (Secure by Default / Fail Securely):** Không có vai trò mặc định; chức năng không được liệt kê cho vai trò nào thì không ai làm được; khi không xác định được quyền hoặc phạm vi (lỗi, thiếu dữ liệu liên kết) thì từ chối (D43 mục 4–5, D46 mục 3).
 - **AUTH-RULE-10 — Ai cũng kết thúc được phiên của chính mình:** Mọi vai trò đều có quyền đăng xuất, và đăng xuất làm mọi phiên của người đó trên mọi thiết bị ngừng dùng được. Không vai trò nào — kể cả Admin — có chức năng "ép đăng xuất người khác" riêng; Admin đạt kết quả tương đương bằng cách vô hiệu hóa tài khoản hoặc đổi vai trò (D48, FR-AUTH-03).

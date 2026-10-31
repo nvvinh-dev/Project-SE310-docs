@@ -21,10 +21,10 @@ Hệ thống là một **monolith phân lớp**, không phải hệ phân tán: 
 |---|---|
 | **Frontend (Next.js/React/TypeScript)** | Dựng giao diện cho 5 vai trò, nhận dữ liệu nhập, gọi REST API của backend, quản lý state phía client/server, không bao giờ truy cập database. |
 | **Backend API (ASP.NET Core Web API)** | Xác thực/phân quyền request, validate dữ liệu vào, thực thi quy tắc nghiệp vụ, là thành phần **duy nhất** nói chuyện với database, trả về JSON. |
-| **Database (PostgreSQL / Supabase)** | Lưu trữ 22 bảng định nghĩa trong `docs/database/database-design.md`; chỉ được truy cập qua EF Core từ backend. |
+| **Database (PostgreSQL / Supabase)** | Lưu trữ 23 bảng định nghĩa trong `docs/database/database-design.md`; chỉ được truy cập qua EF Core từ backend. |
 | **Tích hợp bên ngoài (lưu trữ)** | Cô lập sau một interface phía backend: lưu ảnh dùng Supabase Storage (`DECISIONS.md` D22), interface giữ nguyên để sau này thay nhà cung cấp mà không phải đụng vào logic nghiệp vụ. Hệ thống không tích hợp dịch vụ thanh toán bên ngoài nào (D21). |
 
-Không microservice, không message broker, không CQRS/event sourcing, không EAV. Một solution backend duy nhất với các tầng nội bộ rõ ràng (§2) là đủ cho phạm vi trong `docs/business/use-cases.md` (34 use case) và giữ hệ thống dễ giải thích, dễ demo.
+Không microservice, không message broker, không CQRS/event sourcing, không EAV. Một solution backend duy nhất với các tầng nội bộ rõ ràng (§2) là đủ cho phạm vi trong `docs/business/use-cases.md` (36 use case) và giữ hệ thống dễ giải thích, dễ demo.
 
 ---
 
@@ -142,7 +142,7 @@ Component React
 ## 6. Truy cập Database
 
 - **Backend là thành phần duy nhất kết nối tới PostgreSQL/Supabase.** Frontend không bao giờ nhận connection string hay service/anon key của Supabase cho phép truy cập bảng trực tiếp.
-- **`DbContext` của EF Core** (ở Infrastructure) là điểm truy cập database duy nhất của toàn bộ backend. Nó phơi bày `DbSet<T>` cho từng entity, khớp 22 bảng trong `docs/database/database-design.md`, và đóng gói mọi truy vấn/lệnh mà Service tầng Application dùng.
+- **`DbContext` của EF Core** (ở Infrastructure) là điểm truy cập database duy nhất của toàn bộ backend. Nó phơi bày `DbSet<T>` cho từng entity, khớp 23 bảng trong `docs/database/database-design.md`, và đóng gói mọi truy vấn/lệnh mà Service tầng Application dùng.
 - **Database là lớp phòng thủ cuối, không phải lớp duy nhất.** Ràng buộc CHECK cho các trường có miền giá trị cố định, UNIQUE cho các quy tắc "một bản ghi mỗi trẻ mỗi ngày", và `ON DELETE RESTRICT` khai báo tường minh cho mọi khóa ngoại bắt buộc (D51, D37) tồn tại song song với FluentValidation chứ không thay thế nó — validator vẫn là nơi sinh thông báo lỗi tiếng Việt theo `ApiResponse<T>`.
 - Thiết kế database hiện có được tôn trọng nguyên vẹn: tài liệu kiến trúc này không thêm bảng, cột hay ràng buộc nào. (Xem §15 cho một ghi chú thiết kế phát sinh trong giai đoạn này — không phải mâu thuẫn.)
 
@@ -242,7 +242,7 @@ Không load balancer, không đa vùng, không nền tảng điều phối conta
 
 **Vì sao hình dạng này phù hợp dự án:**
 
-- Monolith phân lớp dễ xây, dễ hiểu, dễ debug và dễ trình bày hơn hẳn mọi phương án phân tán đối với một nhóm sinh viên nhỏ — và không có gì trong yêu cầu (34 use case, quy mô một nhà trẻ, NFR-SCALE-01) đòi hỏi hơn thế.
+- Monolith phân lớp dễ xây, dễ hiểu, dễ debug và dễ trình bày hơn hẳn mọi phương án phân tán đối với một nhóm sinh viên nhỏ — và không có gì trong yêu cầu (36 use case, quy mô một nhà trẻ, NFR-SCALE-01) đòi hỏi hơn thế.
 - Bỏ qua tầng repository tổng quát chồng lên EF Core giúp giảm code lặp mà không mất khả năng test — Service vẫn test được với `DbContext` dạng in-memory/test.
 - Chỉ cô lập phần tích hợp thật sự dễ thay đổi (lưu trữ file) sau interface — thay vì bọc mọi thứ vào interface "cho linh hoạt" — giữ codebase đơn giản mà vẫn bảo vệ đúng vùng phụ thuộc vào nhà cung cấp bên ngoài.
 

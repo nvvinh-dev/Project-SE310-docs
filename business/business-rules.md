@@ -54,7 +54,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-SCOPE-03 — Không xem chéo dữ liệu giữa các vai trò
-- **Quy tắc:** Admin chỉ xem số liệu tổng hợp, không xem bản ghi chi tiết của trẻ, điểm danh, sức khỏe, học phí; ngoại lệ duy nhất là họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01). Kế toán không xem điểm danh, sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ. Y tế không xem điểm danh, phân lớp. Admin, Kế toán, Y tế không xem thông tin người đón (BR-PICKUP-09).
+- **Quy tắc:** Admin chỉ xem số liệu tổng hợp, không xem bản ghi chi tiết của trẻ, điểm danh, sức khỏe, học phí; ngoại lệ là họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01), và phản ánh của phụ huynh khi xử lý phản ánh (BR-COMPLAINT-02). Kế toán không xem điểm danh, sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ. Y tế không xem điểm danh, phân lớp. Admin, Kế toán, Y tế không xem thông tin người đón (BR-PICKUP-09).
 - **Áp dụng cho:** Admin, Kế toán, Y tế.
 
 ### BR-SCOPE-04 — Cách từ chối
@@ -370,12 +370,12 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ## 14. BR-NOTIFICATION — Thông báo
 
 ### BR-NOTIFICATION-01 — Người nhận thông báo
-- **Quy tắc:** Phụ huynh nhận thông báo theo 4 sự kiện đã chốt. Y tế nhận thông báo khi có sự cố mới; thông báo gửi tới mọi tài khoản Y tế đang hoạt động. Admin, Giáo viên, Kế toán không nhận thông báo.
-- **Áp dụng cho:** Phụ huynh, Y tế.
+- **Quy tắc:** Phụ huynh nhận thông báo theo 5 sự kiện đã chốt, gồm phản ánh của mình đã được xử lý xong. Y tế nhận thông báo khi có sự cố mới; thông báo gửi tới mọi tài khoản Y tế đang hoạt động. Admin nhận thông báo khi có phản ánh mới; thông báo gửi tới mọi tài khoản Admin đang hoạt động. Giáo viên, Kế toán không nhận thông báo.
+- **Áp dụng cho:** Phụ huynh, Y tế, Admin / Ban giám hiệu.
 
 ### BR-NOTIFICATION-02 — Thông báo do hệ thống sinh, chỉ người nhận xem được
-- **Quy tắc:** Thông báo do hệ thống sinh ra khi xảy ra một trong 4 sự kiện đã chốt, gửi tới đúng người nhận theo BR-NOTIFICATION-01; người dùng không tự chọn người nhận. Nội dung do hệ thống sinh, trừ phần nội dung của thông báo nghỉ học do Kế toán nhập (BR-NOTIFICATION-03). Mỗi người chỉ xem được thông báo gửi cho chính mình.
-- **Áp dụng cho:** Phụ huynh, Y tế.
+- **Quy tắc:** Thông báo do hệ thống sinh ra khi xảy ra một trong 6 sự kiện đã chốt, gửi tới đúng người nhận theo BR-NOTIFICATION-01; người dùng không tự chọn người nhận. Nội dung do hệ thống sinh, trừ phần nội dung của thông báo nghỉ học do Kế toán nhập (BR-NOTIFICATION-03). Mỗi người chỉ xem được thông báo gửi cho chính mình.
+- **Áp dụng cho:** Phụ huynh, Y tế, Admin / Ban giám hiệu.
 
 ### BR-NOTIFICATION-03 — Kế toán phát thông báo nghỉ học
 - **Quy tắc:** Chỉ Kế toán / Văn phòng phát thông báo nghỉ học. Nội dung bắt buộc, tối đa 500 ký tự; hệ thống gửi cho mọi tài khoản Phụ huynh đang hoạt động, kèm tiền tố cố định cho biết đây là thông báo nghỉ học của nhà trường. Thông báo đã gửi không sửa, không thu hồi được.
@@ -399,7 +399,27 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 
 ---
 
-## 16. Vòng đời trạng thái
+## 16. BR-COMPLAINT — Phản ánh của phụ huynh
+
+### BR-COMPLAINT-01 — Phụ huynh gửi phản ánh về con mình
+- **Quy tắc:** Chỉ phụ huynh gửi phản ánh, và chỉ cho trẻ có liên kết với mình (BR-SCOPE-01). Nội dung bắt buộc, tối đa 2000 ký tự. Phản ánh đã gửi không sửa, không xóa. Phụ huynh của trẻ xem được mọi phản ánh của trẻ đó cùng trạng thái và kết quả xử lý.
+- **Áp dụng cho:** Phụ huynh.
+
+### BR-COMPLAINT-02 — Ban giám hiệu xử lý phản ánh
+- **Quy tắc:** Ban giám hiệu (Admin) là người nhận và xử lý phản ánh: xem mọi phản ánh, chuyển trạng thái và ghi kết quả. Phản ánh đã xử lý xong phải có kết quả và không đổi được nữa; phụ huynh đã gửi được báo khi phản ánh xử lý xong.
+- **Áp dụng cho:** Admin / Ban giám hiệu.
+
+### BR-COMPLAINT-03 — Giáo viên và nhân viên khác không xem phản ánh
+- **Quy tắc:** Giáo viên, Kế toán, Y tế không xem phản ánh nào, kể cả phản ánh nói về chính mình.
+- **Áp dụng cho:** Giáo viên, Kế toán / Văn phòng, Y tế.
+
+### BR-COMPLAINT-04 — Phản ánh không thay thế quy trình xử lý của nhà trường
+- **Quy tắc:** Hệ thống chỉ ghi nhận phản ánh, chuyển tới Ban giám hiệu và báo kết quả cho phụ huynh. Việc xử lý thật — gặp phụ huynh, làm rõ với giáo viên, kỷ luật — làm ngoài hệ thống theo quy trình của nhà trường. Trẻ bị thương hay gặp nguy hiểm thì vẫn xử lý khẩn cấp như BR-INCIDENT-07.
+- **Áp dụng cho:** Admin / Ban giám hiệu, Phụ huynh.
+
+---
+
+## 17. Vòng đời trạng thái
 
 Các trạng thái nghiệp vụ của hệ thống và những chuyển đổi hợp lệ giữa chúng.
 
@@ -414,5 +434,6 @@ Các trạng thái nghiệp vụ của hệ thống và những chuyển đổi 
 | Người đón đã đăng ký | chưa có → có người chính → (có thêm người dự phòng) | Thêm người chính trước; thay thông tin bất kỳ lúc nào; thêm hoặc xóa người dự phòng | Xóa người chính; thêm người dự phòng khi chưa có người chính; thêm người thứ ba; người dự phòng trùng CCCD người chính | BR-PICKUP-03, 07, 08 |
 | Lưu ý sức khỏe (`children.health_notes`) | rỗng ↔ có nội dung | Y tế ghi, sửa hoặc xóa trắng | Vai trò khác ghi hoặc sửa; nội dung quá 1000 ký tự | BR-HEALTH-07 |
 | Sự cố | đã tạo → (có thể đính thêm ảnh) | Đính thêm ảnh trong giới hạn upload | Sửa mô tả; xóa sự cố | BR-INCIDENT-03, 05 |
+| Phản ánh (`complaints.status`) | `New` → `InProgress` → `Resolved` | Tạo luôn `New`; Admin chuyển `New` → `InProgress`, hoặc `New`/`InProgress` → `Resolved` kèm kết quả | Tạo thẳng `InProgress`/`Resolved`; `Resolved` không kèm kết quả; đổi trạng thái sau `Resolved`; phụ huynh sửa hoặc xóa phản ánh đã gửi | BR-COMPLAINT-01, BR-COMPLAINT-02 |
 | Hóa đơn (`invoices.status`) | `unpaid` → `paid` | Tạo luôn `unpaid`; sửa khi còn `unpaid`; sang `paid` chỉ khi Kế toán ghi nhận thanh toán | Tạo thẳng `paid`; `paid → unpaid`; ghi nhận thanh toán lần 2; đổi `paid` không qua ghi nhận thanh toán; sửa hóa đơn đã `paid` | BR-TUITION-09, 10, 12 |
 | Thanh toán (`payments`) | (chưa có) → đã ghi nhận | Một lần cho hóa đơn `unpaid`: Kế toán ghi nhận tiền mặt/chuyển khoản phụ huynh đã nộp; số tiền = số tiền hóa đơn | Ghi nhận cho hóa đơn đã `paid` hoặc không tồn tại; số tiền do client gửi; thu một phần; sửa hoặc xóa thanh toán đã ghi | BR-TUITION-05, 10, 11, 13 |

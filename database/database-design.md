@@ -60,7 +60,8 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 | FR-TUITION-06, BR-TUITION-05, 06, 10, 11, 13 | Bảng `payments`; khóa ngoại tới `invoices` và `users` (Kế toán ghi nhận); `payment_method` phân biệt tiền mặt với chuyển khoản (D21); `invoices.status` chuyển sang `paid` khi Kế toán ghi nhận thanh toán. |
 | BR-TUITION-12 | Không có cột riêng: backend từ chối sửa hóa đơn có `status = 'paid'` (D44 mục 4). |
 | FR-MENU-01, FR-MENU-02, BR-MENU-01, BR-MENU-02 | Bảng `weekly_menus` + `menu_entries`. |
-| FR-NOTI-01, FR-NOTI-02, FR-NOTI-03, BR-NOTIFICATION-01, BR-NOTIFICATION-02, BR-NOTIFICATION-03 | Bảng `notifications`; khóa ngoại tới `users` (người nhận là Phụ huynh, hoặc Y tế với thông báo sự cố; do tầng ứng dụng thực thi). |
+| FR-NOTI-01, FR-NOTI-02, FR-NOTI-03, FR-NOTI-04, BR-NOTIFICATION-01, BR-NOTIFICATION-02, BR-NOTIFICATION-03 | Bảng `notifications`; khóa ngoại tới `users` (người nhận là Phụ huynh, Y tế với thông báo sự cố, hoặc Admin với thông báo phản ánh mới; do tầng ứng dụng thực thi). |
+| FR-COMPLAINT-01, FR-COMPLAINT-02, BR-COMPLAINT-01, BR-COMPLAINT-02, BR-COMPLAINT-03 | Bảng `complaints`; khóa ngoại tới `children` và `users` (người gửi, người xử lý); CHECK `status`. |
 | FR-DASH-01–04, BR-DASHBOARD-01/02/03 | Tính toán theo yêu cầu từ `children`, `attendances`, `invoices`/`payments` (không lưu thực thể dashboard). |
 
 ---
@@ -85,7 +86,7 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 - **Mục đích:** Hồ sơ nhân sự của một Giáo viên, do Kế toán lập.
 - **Khóa:** id
 - **Thuộc tính:** liên kết với User (không thêm trường nhân sự — đã chốt ở FR-TEACHER-01/D40)
-- **Quan hệ:** một User → một Teacher; một Teacher → nhiều Class (với tư cách giáo viên chủ nhiệm); một Teacher → nhiều Attendance/Pickup/QuickHealthStatus/Incident/ActivityPhoto (với tư cách người ghi nhận/người tải lên)
+- **Quan hệ:** một User → một Teacher; một Teacher → nhiều Class (với tư cách giáo viên chủ nhiệm); nhiều Teacher ↔ nhiều Class (với tư cách giáo viên phụ, qua ClassTeacher); một Teacher → nhiều Attendance/Pickup/QuickHealthStatus/Incident/ActivityPhoto (với tư cách người ghi nhận/người tải lên)
 - **Quy tắc nghiệp vụ:** BR-TEACHER-01, BR-TEACHER-02, BR-SCOPE-02
 
 ### Child
@@ -107,8 +108,8 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 - **Mục đích:** Nhóm lớp học theo độ tuổi.
 - **Khóa:** id
 - **Thuộc tính:** tên, giới hạn khoảng tuổi
-- **Quan hệ:** một Class → nhiều Child; một Teacher → nhiều Class (chủ nhiệm); một Class → nhiều ActivityPhoto
-- **Quy tắc nghiệp vụ:** BR-CLASS-01, BR-CLASS-03, BR-MEDIA-01, BR-SCOPE-02
+- **Quan hệ:** một Class → nhiều Child; một Teacher → nhiều Class (chủ nhiệm); nhiều Teacher ↔ nhiều Class (giáo viên phụ, qua ClassTeacher); một Class → nhiều ActivityPhoto
+- **Quy tắc nghiệp vụ:** BR-CLASS-01, BR-CLASS-03, BR-CLASS-04, BR-MEDIA-01, BR-SCOPE-02
 - **Đã chốt:** 3 lớp cố định (D39 mục 3)
 
 ### Attendance
@@ -206,12 +207,20 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 - **Đã chốt:** chỉ Kế toán tạo và sửa; phụ huynh xem được ở dạng chỉ đọc (D39)
 
 ### Notification
-- **Mục đích:** Một thông báo gửi tới phụ huynh, hoặc tới Y tế khi có sự cố.
+- **Mục đích:** Một thông báo gửi tới phụ huynh, tới Y tế khi có sự cố, hoặc tới Admin khi có phản ánh mới.
 - **Khóa:** id
 - **Thuộc tính:** nội dung, thời điểm tạo
-- **Quan hệ:** nhiều Notification → một User (Phụ huynh hoặc Y tế)
+- **Quan hệ:** nhiều Notification → một User (Phụ huynh, Y tế hoặc Admin)
 - **Quy tắc nghiệp vụ:** BR-NOTIFICATION-01, BR-NOTIFICATION-02
 - **Đã chốt:** chỉ in-app, không có cột đánh dấu đã đọc (D25)
+
+### Complaint
+- **Mục đích:** Một phản ánh của phụ huynh về con mình, gửi tới Ban giám hiệu.
+- **Khóa:** id
+- **Thuộc tính:** nội dung, trạng thái, kết quả xử lý, thời điểm gửi, thời điểm xử lý xong
+- **Quan hệ:** nhiều Complaint → một Child; nhiều Complaint → một User (Phụ huynh gửi); nhiều Complaint → 0..1 User (Admin xử lý)
+- **Quy tắc nghiệp vụ:** BR-COMPLAINT-01, BR-COMPLAINT-02, BR-COMPLAINT-03
+- **Đã chốt:** không sửa nội dung, không xóa; trạng thái `New` → `InProgress` → `Resolved` (D39 mục 18)
 
 ---
 
@@ -361,10 +370,19 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 
 ### `notifications`
 - Khóa chính: `id`
-- Khóa ngoại: `recipient_user_id` → `users.id` **not null** (tài khoản Phụ huynh, hoặc Y tế với thông báo sự cố — D39 mục 6; do tầng ứng dụng thực thi)
+- Khóa ngoại: `recipient_user_id` → `users.id` **not null** (tài khoản Phụ huynh, Y tế với thông báo sự cố, hoặc Admin với thông báo phản ánh mới — D39 mục 6; do tầng ứng dụng thực thi)
 - Trường: `message` text **not null**; `created_at` timestamptz **not null default now()**
 - Index: `recipient_user_id` (phục vụ lọc "thông báo của chính mình" — BR-NOTIFICATION-02)
 - (**Không có cột `is_read`**, không có khóa ngoại tới nguồn kích hoạt — cố ý bỏ qua, xem D25.)
+
+### `complaints`
+- Khóa chính: `id`
+- Khóa ngoại: `child_id` → `children.id` **not null**; `submitted_by_user_id` → `users.id` **not null**; `handled_by_user_id` → `users.id` **cho phép rỗng** (cả ba `ON DELETE RESTRICT` — D37)
+- Trường: `content` text **not null**; `status` text **not null**; `resolution` text **cho phép rỗng**; `created_at` timestamptz **not null**; `resolved_at` timestamptz **cho phép rỗng**
+- Check: `status IN ('New','InProgress','Resolved')`; `resolution` khác rỗng khi `status = 'Resolved'` (D51)
+- Ý đồ ràng buộc (do ứng dụng thực thi, không phải CHECK ở DB): `submitted_by_user_id` là tài khoản Phụ huynh có liên kết với `child_id`; `handled_by_user_id` là tài khoản Admin.
+- Index: `child_id` (phụ huynh xem phản ánh của con); `status` (Admin lọc phản ánh mới)
+- **Ghi chú (D39 mục 18):** `content` và `resolution` tối đa 2000 ký tự, kiểm ở validator. Không sửa nội dung, không xóa dòng.
 
 ### `security_events`
 - Khóa chính: `id`
@@ -399,7 +417,9 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 | Thanh toán ↔ Người ghi nhận | `payments.recorded_by_user_id` → `users.id` (nhiều-một) | Kế toán ghi nhận thanh toán (D21). |
 | Thực đơn tuần | `weekly_menus` + `menu_entries` (một-nhiều) | Cấu trúc tối thiểu. |
 | Phụ huynh ↔ Trẻ | `child_guardians` (nhiều-nhiều) | Thuộc tính loại quan hệ cố ý không mô hình hóa (D24). Nguồn cho phạm vi phụ huynh (D39 mục 10). |
-| Thông báo ↔ Người nhận | `notifications.recipient_user_id` → `users.id` (nhiều-một) | Người nhận là Phụ huynh, hoặc Y tế với thông báo sự cố (D39 mục 6); do tầng ứng dụng thực thi. |
+| Thông báo ↔ Người nhận | `notifications.recipient_user_id` → `users.id` (nhiều-một) | Người nhận là Phụ huynh, Y tế với thông báo sự cố, hoặc Admin với thông báo phản ánh mới (D39 mục 6); do tầng ứng dụng thực thi. |
+| Phản ánh ↔ Trẻ | `complaints.child_id` → `children.id` (nhiều-một) | Phạm vi phụ huynh qua `child_guardians` (D39 mục 18). |
+| Phản ánh ↔ Người gửi, người xử lý | `complaints.submitted_by_user_id`, `complaints.handled_by_user_id` → `users.id` (nhiều-một) | Người gửi là Phụ huynh, người xử lý là Admin; do tầng ứng dụng thực thi. |
 | Sự kiện bảo mật ↔ User | `security_events.actor_user_id`, `security_events.target_user_id` → `users.id` (nhiều-một, cả hai cho phép rỗng) | D50. Cho phép rỗng vì đăng nhập thất bại chưa xác định được người thực hiện. |
 
 ---
@@ -420,7 +440,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 6. **Quan hệ truy cập của phụ huynh đủ và không bị siết sai tầng** — đã xác nhận: giới hạn chỉ-con-mình (D39 mục 10) được thực thi bằng bộ lọc qua `child_guardians` ở backend; không cần CHECK/ràng buộc DB riêng cho ảnh hay hóa đơn.
 7. **Phạm vi của giáo viên không bị mở rộng quá những gì đã xác nhận** — đã xác nhận: khóa ngoại người-ghi-nhận-là-giáo-viên chỉ tồn tại ở những module mà Quy tắc Nghiệp vụ nêu đích danh giáo viên là người ghi nhận duy nhất; phạm vi lớp lấy từ `classes.homeroom_teacher_id`.
 8. **Quyền truy cập của Admin không được giả định vượt tài liệu** — đã xác nhận: không bảng nào cho Admin quyền truy cập mức dòng vượt quá việc quản lý `users`/`classes`; dữ liệu dashboard được tính toán (D40 mục 3).
-9. **Schema giữ được mức đơn giản hợp lý** — 22 bảng, không dùng pattern nâng cao; bảng nào cũng phục vụ trực tiếp một nhóm yêu cầu, không có lớp trừu tượng khi chưa có nhu cầu thực tế (D35). Bảng thứ 21 (`security_events`) chỉ có 8 cột và một danh sách sự kiện đóng.
+9. **Schema giữ được mức đơn giản hợp lý** — 23 bảng, không dùng pattern nâng cao; bảng nào cũng phục vụ trực tiếp một nhóm yêu cầu, không có lớp trừu tượng khi chưa có nhu cầu thực tế (D35). Bảng thứ 21 (`security_events`) chỉ có 8 cột và một danh sách sự kiện đóng.
 10. **Tương thích PostgreSQL** — mọi kiểu (`uuid`, `timestamptz`, `numeric`, `smallint`, `text`, `date`, `varchar`) và cấu trúc (CHECK, khóa duy nhất/khóa chính tổ hợp) đều là gốc của PostgreSQL.
 11. **Toàn vẹn tham chiếu** — mọi khóa ngoại đều được nêu rõ có cho phép rỗng hay không. **Mọi** khóa ngoại bắt buộc khai báo `ON DELETE RESTRICT` tường minh (D37). Ngoại lệ duy nhất: `classes.homeroom_teacher_id` cho phép rỗng và dùng `SetNull`.
 12. **Quyết định cho phép rỗng / không cho phép rỗng đều có căn cứ từ yêu cầu** — ví dụ `children.class_id` cho phép rỗng vì việc nhập học có thể diễn ra trước khi phân lớp (BR-CLASS-02); `pickups.confirmed_by_name` chỉ có giá trị khi cách đón là `PhoneConfirmed` (D39 mục 11).
@@ -429,8 +449,8 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 
 ## 8. Tóm tắt thiết kế
 
-- **Số bảng:** 22 (`roles`, `users`, `teachers`, `children`, `child_guardians`, `classes`, `class_teachers`, `attendances`, `pickups`, `registered_pickup_persons`, `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`, `tuition_fees`, `invoices`, `payments`, `weekly_menus`, `menu_entries`, `notifications`, `security_events`).
-- **Thực thể chính:** User/Role, Teacher, Child, Class, Attendance/Pickup, Sức khỏe (QuickHealthStatus, GrowthMeasurement), Incident, ActivityPhoto, Học phí (TuitionFee, Invoice, Payment), WeeklyMenu, Notification.
+- **Số bảng:** 23 (`roles`, `users`, `teachers`, `children`, `child_guardians`, `classes`, `class_teachers`, `attendances`, `pickups`, `registered_pickup_persons`, `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`, `tuition_fees`, `invoices`, `payments`, `weekly_menus`, `menu_entries`, `notifications`, `complaints`, `security_events`).
+- **Thực thể chính:** User/Role, Teacher, Child, Class, Attendance/Pickup, Sức khỏe (QuickHealthStatus, GrowthMeasurement), Incident, ActivityPhoto, Học phí (TuitionFee, Invoice, Payment), WeeklyMenu, Notification, Complaint.
 - **Quan hệ chính:** User↔Role, User↔Teacher (1:1), Child↔Class, Teacher↔Class (chủ nhiệm), Child↔ChildGuardian↔User(Phụ huynh), Child↔Attendance↔Pickup, Child↔RegisteredPickupPerson, Child↔QuickHealthStatus/GrowthMeasurement/Incident, Incident↔IncidentPhoto, Class↔ActivityPhoto, Child↔Invoice↔Payment, TuitionFee↔Invoice, WeeklyMenu↔MenuEntry, User(Phụ huynh, Y tế)↔Notification.
 - **Ràng buộc được hỗ trợ rõ ràng:** mọi user bắt buộc có vai trò (không default); email duy nhất; quan hệ 1:1 User–Teacher; mỗi trẻ một bản điểm danh mỗi ngày; mỗi bản điểm danh một lần đón về; mỗi trẻ tối đa một người đón chính và một người dự phòng; liên kết phụ huynh–trẻ không trùng; ảnh sự cố là tùy chọn; trạng thái hóa đơn giới hạn ở paid/unpaid; kiểm tra số tiền dương cho phí/hóa đơn/thanh toán; ít nhất một trong hai giá trị chiều cao/cân nặng mỗi lần đo; CHECK cho trạng thái điểm danh, `mood`, cách đón, thứ tự ưu tiên người đón, hình thức thanh toán, miền nhiệt độ/chiều cao/cân nặng và `event_type` (D51, D50); **mọi** FK bắt buộc dùng RESTRICT tường minh (D37).
 - **Cơ chế xem file:** database chỉ lưu khóa đối tượng của ảnh; URL ký hạn 60 phút do backend cấp sau khi kiểm tra phạm vi (D53).
@@ -515,10 +535,11 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 | `registered_pickup_persons.phone_number`, `citizen_id_number` | Kiểu chuỗi nhận mọi ký tự | Validator: đúng 10 chữ số bắt đầu bằng `0`; đúng 12 chữ số; người dự phòng không trùng CCCD người chính | BR-PICKUP-08 |
 | `registered_pickup_persons.face_photo_reference` | Text tự do | Backend tự sinh khóa, kiểm tra ảnh trước khi đẩy lên Storage, xóa file cũ khi thay | D24, D53 |
 | `registered_pickup_persons.consent_confirmed_at`, `consent_confirmed_by_user_id` | FK chỉ kiểm tra user tồn tại; thời điểm nhận mọi giá trị | Chỉ lưu khi request có `consentConfirmed = true`; đặt từ giờ server và `sub`, không nhận từ client | BR-PICKUP-10, D44 |
-| `activity_photos.class_id` | FK chỉ kiểm tra lớp tồn tại | So với lớp giáo viên chủ nhiệm | BR-MEDIA-03 |
+| `activity_photos.class_id` | FK chỉ kiểm tra lớp tồn tại | So với lớp giáo viên phụ trách (chủ nhiệm hoặc giáo viên phụ) | BR-MEDIA-03 |
 | `invoices.status` | CHECK cho phép cả `paid` khi INSERT | DTO tạo hóa đơn không có `status`; server đặt `unpaid` | BR-TUITION-09 |
 | `payments.amount`, `paid_at` | CHECK chỉ yêu cầu dương | Lấy từ `invoices.amount` và giờ server | BR-TUITION-11 |
-| `notifications.recipient_user_id` | FK tới mọi user | Backend sinh theo sự kiện, không có API client tạo thông báo; người nhận chỉ là Phụ huynh liên quan hoặc Y tế đang hoạt động | BR-NOTIFICATION-01, BR-NOTIFICATION-02 |
+| `notifications.recipient_user_id` | FK tới mọi user | Backend sinh theo sự kiện, không có API client tạo thông báo; người nhận chỉ là Phụ huynh liên quan, Y tế hoặc Admin đang hoạt động | BR-NOTIFICATION-01, BR-NOTIFICATION-02 |
+| `complaints.status`, `submitted_by_user_id`, `handled_by_user_id` | CHECK cho phép mọi trạng thái khi INSERT; FK tới mọi user | DTO gửi phản ánh không có trạng thái hay người gửi; server đặt `New`, người gửi và người xử lý lấy từ `sub` | BR-COMPLAINT-01, BR-COMPLAINT-02 |
 | `child_guardians.guardian_user_id` | FK tới mọi user, không chỉ Phụ huynh | Kế toán ghi; backend kiểm tra tài khoản có vai trò Phụ huynh và `is_active = true` | BR-STUDENT-03 |
 | `payments.recorded_by_user_id`, `paid_at`, `amount` | FK tới mọi user; thời điểm và số tiền nhận mọi giá trị hợp kiểu | Lấy từ `sub`, giờ server và `invoices.amount`; không nhận từ client | D21, D44 |
 | `attendances.attendance_date`, `check_in_time` | Kiểu ngày/giờ nhận mọi giá trị | Server đặt ngày hôm nay theo giờ Việt Nam và giờ server; không nhận từ client | D23, BR-ATTENDANCE-06 |
@@ -535,7 +556,8 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 - `file_reference` lưu khóa, không URL (D22). Rủi ro còn lại: URL đã cấp còn dùng được trong 60 phút kể cả khi phạm vi vừa đổi.
 - `users.token_version`: không nhạy cảm như mật khẩu nhưng **không** đưa vào DTO trả ra — nó là trạng thái nội bộ của cơ chế xác thực (D45).
 - `security_events.target_reference` có thể chứa `login_identifier` mà người dùng đã nhập khi đăng nhập sai. Đây là email — dữ liệu đã có trong `users` — không phải mật khẩu. Bảng **không** lưu mật khẩu đã nhập, token hay secret (NFR-LOG-02).
-- `notifications.message` có thể nhắc tới sự cố/sức khỏe của trẻ; chỉ gửi cho phụ huynh liên quan hoặc Y tế (với sự cố), và chỉ người nhận xem được (BR-NOTIFICATION-02).
+- `notifications.message` có thể nhắc tới sự cố/sức khỏe của trẻ; chỉ gửi cho phụ huynh liên quan hoặc Y tế (với sự cố), và chỉ người nhận xem được (BR-NOTIFICATION-02). Thông báo phản ánh mới gửi Admin chỉ ghi họ tên phụ huynh và trẻ, không chép nội dung phản ánh.
+- `complaints.content` có thể nêu tên giáo viên và chi tiết nhạy cảm về trẻ; chỉ phụ huynh của trẻ và Admin xem được, giáo viên, Kế toán, Y tế → 403 (BR-COMPLAINT-03).
 
 ### 9.7 Secret
 
@@ -556,6 +578,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 | Thông tin người đón của trẻ lớp mình | `classes.homeroom_teacher_id hoặc class_teachers → children.class_id → registered_pickup_persons.child_id` | Đủ |
 | Ảnh sự cố thuộc trẻ nào | `incident_photos.incident_id → incidents.child_id → children.class_id` | Đủ |
 | Thông báo của chính mình | `notifications.recipient_user_id` | Đủ |
+| Phản ánh của con mình | `child_guardians (guardian_user_id → child_id) → complaints.child_id` | Đủ |
 | Lưu ý sức khỏe của trẻ lớp mình | `users.id → teachers.user_id → classes.homeroom_teacher_id hoặc class_teachers.teacher_id → children.class_id`, đọc `children.health_notes` | Đủ |
 | Người ghi nhận | Các cột `recorded_by_*`, `uploaded_by_*` | Đủ |
 
