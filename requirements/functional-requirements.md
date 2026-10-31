@@ -245,12 +245,12 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 ### FR-HEALTH-04 — Xem lịch sử sức khỏe / sự cố
 - **Tác nhân:** Y tế
 - **Mô tả:** Y tế xem lại lịch sử sự cố và vấn đề sức khỏe liên quan tới một trẻ, trong phạm vi đặc tả quy định.
-- **Luồng chính:** Y tế xem lịch sử sự cố đã ghi nhận (tạo theo FR-INCIDENT-01) và các bản ghi sức khỏe của trẻ.
-- **Kết quả mong đợi:** Y tế thấy được lịch sử sự cố/vấn đề sức khỏe của trẻ theo thứ tự thời gian.
+- **Luồng chính:** Y tế xem lịch sử sự cố đã ghi nhận (tạo theo FR-INCIDENT-01) và các bản ghi sức khỏe của trẻ. Sự cố có ảnh (FR-INCIDENT-02) thì Y tế mở sự cố đó để xem ảnh.
+- **Kết quả mong đợi:** Y tế thấy được lịch sử sự cố/vấn đề sức khỏe của trẻ theo thứ tự thời gian, và ảnh của từng sự cố.
 - **Quy tắc nghiệp vụ:** Chức năng liên quan sức khỏe không được mở rộng vượt quá đặc tả nếu chưa được duyệt.
 - **Ưu tiên:** Trung bình
-- **Quy định (D39 mục 9):** lịch sử gộp `incidents`, `growth_measurements`, `quick_health_statuses`.
-- **Phân quyền & phạm vi:** Chỉ Y tế xem **lịch sử gộp toàn trường** này; Admin, Kế toán, Giáo viên → 403 (D40 mục 3). Phụ huynh có đường xem riêng, giới hạn ở con mình (FR-HEALTH-05, FR-INCIDENT-03). Khi chọn trẻ, Y tế nhận thông tin nhận diện trẻ (id, họ tên, ngày sinh) và lưu ý sức khỏe (FR-HEALTH-06), nhưng không nhận thông tin phân lớp hay điểm danh (D40 mục 3, D45).
+- **Quy định (D39 mục 9):** lịch sử gộp `incidents`, `growth_measurements`, `quick_health_statuses`. Mỗi sự cố trong lịch sử kèm `photoCount`, không kèm URL ảnh. Y tế xem ảnh bằng cách mở sự cố qua `GET /api/incidents/{id}`: response kèm từng ảnh với URL ký hạn 60 phút (D53); URL hết hạn thì gọi lại route này.
+- **Phân quyền & phạm vi:** Chỉ Y tế xem **lịch sử gộp toàn trường** này; Admin, Kế toán, Giáo viên → 403 (D40 mục 3). Phụ huynh có đường xem riêng, giới hạn ở con mình (FR-HEALTH-05, FR-INCIDENT-03). Khi chọn trẻ, Y tế nhận thông tin nhận diện trẻ (id, họ tên, ngày sinh) và lưu ý sức khỏe (FR-HEALTH-06), nhưng không nhận thông tin phân lớp hay điểm danh (D40 mục 3, D45). Y tế mở được sự cố của mọi trẻ trong trường, chỉ sự cố không tồn tại mới 404; Y tế chỉ xem ảnh, không đính ảnh (FR-INCIDENT-02). Admin, Kế toán, Phụ huynh gọi `GET /api/incidents/{id}` → 403.
 - **API đã triển khai:** `GET /api/school-children/{childId}/health-history`, chỉ Y tế (Phụ huynh gọi route này cũng 403); trẻ toàn trường nên chỉ trẻ không tồn tại mới 404. 200 trả `{ child, items }`: `child` cùng dạng danh sách Y tế chọn trẻ (`id`, `fullName`, `dateOfBirth`, `healthNotes`). Mỗi phần tử `items` mở đầu bằng `type` (`Incident`, `QuickHealthStatus`, `GrowthMeasurement`), `id`, `occurredAtUtc` (thời điểm xảy ra sự cố, ghi sức khỏe nhanh hoặc đo), rồi đúng các trường của loại đó: `description`; `mood`, `temperatureCelsius`, `notes`; `heightCm`, `weightKg`. Mới nhất trước, trùng thời điểm theo id tăng dần, không phân trang; trẻ chưa có bản ghi thì `items` rỗng. Không kèm lớp, điểm danh hay người ghi nhận.
 
 ### FR-HEALTH-05 — Phụ huynh xem sức khỏe của con

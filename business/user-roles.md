@@ -154,7 +154,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Theo dõi cân nặng.
 - Ghi và cập nhật lưu ý sức khỏe (dị ứng, bệnh nền) của trẻ theo thông tin phụ huynh cung cấp.
 - Nhận thông báo khi có sự cố mới.
-- Theo dõi lịch sử sự cố/vấn đề sức khỏe liên quan tới trẻ, trong phạm vi đặc tả.
+- Theo dõi lịch sử sự cố/vấn đề sức khỏe liên quan tới trẻ, kể cả ảnh sự cố, trong phạm vi đặc tả.
 
 **Nhóm chức năng được phép:** Theo dõi Sức khỏe (theo dõi tăng trưởng, ghi lưu ý sức khỏe và xem lịch sử), Thông báo (chỉ thông báo sự cố).
 
@@ -166,13 +166,13 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 |---|---|---|---|
 | FR-HEALTH-02 | Theo dõi chiều cao | Tạo / Xem | Không có lịch đo cố định (D40 mục 4). Người ghi nhận lấy từ phiên đăng nhập, thời điểm đo là giờ server. |
 | FR-HEALTH-03 | Theo dõi cân nặng | Tạo / Xem | Như trên. Mỗi lần đo phải có ít nhất chiều cao hoặc cân nặng. |
-| FR-HEALTH-04 | Xem lịch sử sức khỏe / sự cố | Xem | Gộp `incidents`, `growth_measurements`, `quick_health_statuses` (D39 mục 9). Khi chọn trẻ, kèm lưu ý sức khỏe. |
+| FR-HEALTH-04 | Xem lịch sử sức khỏe / sự cố | Xem | Gộp `incidents`, `growth_measurements`, `quick_health_statuses` (D39 mục 9). Khi chọn trẻ, kèm lưu ý sức khỏe. Mở từng sự cố để xem ảnh qua URL ký hạn 60 phút (D53); sự cố của mọi trẻ trong trường. |
 | FR-HEALTH-06 | Y tế ghi lưu ý sức khỏe của trẻ | Tạo / Sửa / Xem | Mọi trẻ trong trường. Văn bản tự do ≤ 1000 ký tự, cho phép xóa trắng (D39 mục 14). Chỉ sửa `health_notes`, không sửa trường khác của hồ sơ trẻ. |
 | FR-NOTI-02 | Y tế nhận thông báo sự cố | Xem | Chỉ thông báo gửi cho chính mình; chỉ sinh khi có sự cố mới, không sinh khi có sức khỏe nhanh (D39 mục 6). |
 
 **Vai trò này KHÔNG được phép:**
 - Xem dữ liệu điểm danh, đón về, thông tin người đón hay phân lớp (D40 mục 3, BR-PICKUP-09).
-- Tạo hoặc sửa bản ghi sức khỏe nhanh hay sự cố (thuộc Giáo viên); sửa số đo đã ghi (chỉ có Tạo/Xem).
+- Tạo hoặc sửa bản ghi sức khỏe nhanh hay sự cố, đính ảnh sự cố (thuộc Giáo viên); sửa số đo đã ghi (chỉ có Tạo/Xem).
 - Sửa họ tên, ngày sinh, ngày nhập học (thuộc Kế toán) hay lớp của trẻ (thuộc Admin).
 - Xem hóa đơn, ảnh hoạt động, thông báo gửi cho người khác, dashboard; quản lý người dùng.
 - Mọi chức năng ngoài theo dõi chiều cao/cân nặng, ghi lưu ý sức khỏe, nhận thông báo sự cố và xem lịch sử sức khỏe/sự cố.

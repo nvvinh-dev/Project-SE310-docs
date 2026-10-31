@@ -178,9 +178,17 @@ không xuất danh sách trẻ.
 Lịch sử gộp cả 3 nguồn theo thứ tự thời gian giảm dần: `incidents`,
 `growth_measurements` và `quick_health_statuses`.
 
+Y tế xem được ảnh sự cố. Mỗi sự cố trong lịch sử kèm `photoCount` (số ảnh đã đính),
+không kèm URL ảnh. Muốn xem ảnh thì Y tế mở sự cố đó qua `GET /api/incidents/{id}`:
+Y tế mở được sự cố của mọi trẻ trong trường, response kèm từng ảnh với URL ký hạn 60
+phút (D53). Giáo viên gọi cùng route vẫn chỉ trong lớp mình chủ nhiệm (D40 mục 2).
+Y tế không đính ảnh (FR-INCIDENT-02 chỉ của Giáo viên).
+
 **Reason:** Bản ghi sức khỏe nhanh của giáo viên thường là dấu hiệu sớm nhất (trẻ
 mệt hôm trước, hôm sau có sự cố). Loại nó khỏi lịch sử làm Y tế mất đúng phần dữ
-liệu hữu ích nhất.
+liệu hữu ích nhất. Ảnh cho Y tế thấy vết thương, vết phát ban mà mô tả bằng chữ không
+tả hết. Lịch sử không phân trang, nên URL ký chỉ được cấp khi Y tế mở một sự cố, không
+cấp cho mọi ảnh của trẻ mỗi lần xem lịch sử.
 
 ### 10. Phạm vi phụ huynh xem dữ liệu (FR-ATT-02, FR-MEDIA-02, FR-TUITION-05, FR-HEALTH-05)
 
@@ -787,7 +795,10 @@ Frontend  ──GET signed URL──►  Supabase Storage (không qua API)
 
 - Ảnh hoạt động: phạm vi theo `activity_photos.class_id` — giáo viên chủ nhiệm lớp
   đó, hoặc phụ huynh có con trong lớp đó.
-- Ảnh sự cố: phạm vi theo `incidents.child_id`.
+- Ảnh sự cố: phạm vi theo `incidents.child_id` — giáo viên chủ nhiệm lớp của trẻ đó,
+  phụ huynh của trẻ đó (FR-INCIDENT-03), hoặc Y tế (mọi trẻ trong trường, D39 mục 9).
+  URL ký trả ngay trong response của một sự cố, không có endpoint xin URL riêng cho
+  từng ảnh; URL hết hạn thì gọi lại API của sự cố đó.
 - Ảnh khuôn mặt người đón: phạm vi theo `registered_pickup_persons.child_id` — phụ
   huynh của trẻ đó, hoặc giáo viên chủ nhiệm lớp của trẻ đó. Mỗi trẻ có tối đa 2 ảnh,
   nên URL ký trả ngay trong danh sách người đón của trẻ (FR-PICKUP-02), không có
@@ -901,7 +912,8 @@ Quan hệ giáo viên–lớp lấy từ `classes.homeroom_teacher_id`.
   nhất: họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01).
 - **Kế toán** không xem bản ghi điểm danh hay sức khỏe, kể cả lưu ý sức khỏe nằm
   trong hồ sơ trẻ.
-- **Y tế** không xem dữ liệu điểm danh hay phân lớp.
+- **Y tế** xem sức khỏe, sự cố và ảnh sự cố của mọi trẻ trong trường (D39 mục 9),
+  nhưng không xem dữ liệu điểm danh hay phân lớp.
 - **Phụ huynh** xem được điểm danh, sức khỏe nhanh, số đo tăng trưởng, lưu ý sức
   khỏe, sự cố và ảnh sự cố — nhưng chỉ của trẻ có liên kết với mình.
 - **Giáo viên** chỉ xem được lưu ý sức khỏe của trẻ lớp mình; không xem lịch sử
@@ -1070,6 +1082,7 @@ chữ ký nội dung file.
    | Thông báo (FR-NOTI-01, FR-NOTI-02) | `id`, `message`, `created_at` của chính người gọi |
    | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Id, họ tên, ngày sinh và `health_notes` của trẻ toàn trường; không kèm phân lớp, điểm danh hay ngày nhập học. Đây là danh sách mà các màn hình Y tế dùng để chọn trẻ, nên phải có id để gửi `childId`; ngày sinh để phân biệt trẻ trùng tên |
    | Số đo tăng trưởng (FR-HEALTH-02, FR-HEALTH-03) | `id`, `child_id`, `measured_at`, `height_cm`, `weight_kg`; không kèm họ tên trẻ, lớp hay người ghi nhận, vì Y tế đã chọn trẻ trước khi ghi hay xem số đo |
+   | Y tế mở một sự cố để xem ảnh (FR-HEALTH-04) | `id`, `child_id`, họ tên trẻ, `occurred_at`, `description` và từng ảnh (id, URL ký hạn 60 phút); không kèm lớp, người ghi nhận hay khóa file trên Storage. Trong lịch sử gộp, sự cố chỉ kèm số ảnh, không kèm URL |
    | Giáo viên xem lưu ý sức khỏe (FR-HEALTH-07) | Id, họ tên và `health_notes` của trẻ lớp mình. Đây cũng là danh sách trẻ của lớp mà màn hình giáo viên dùng để chọn trẻ (ví dụ điểm danh), nên phải có id để gửi `childId` |
    | Hồ sơ trẻ phía Kế toán (FR-STU-01) | Họ tên, ngày sinh, ngày nhập học; không kèm `health_notes` |
    | Kế toán chọn tài khoản phụ huynh để liên kết (FR-STU-02) | Id, họ tên, email của tài khoản vai trò Phụ huynh đang hoạt động; không kèm vai trò hay trạng thái tài khoản. Id là mã Kế toán gửi lại khi liên kết hoặc gỡ liên kết |

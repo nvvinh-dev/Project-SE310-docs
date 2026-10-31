@@ -222,7 +222,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Giáo viên, Y tế.
 
 ### BR-HEALTH-04 — Y tế xem lịch sử sức khỏe/sự cố toàn trường
-- **Quy tắc:** Y tế xem lại lịch sử sự cố và vấn đề sức khỏe của bất kỳ trẻ nào trong trường. Lịch sử gộp sự cố, số đo tăng trưởng và sức khỏe nhanh. Admin, Kế toán và Giáo viên không xem lịch sử này.
+- **Quy tắc:** Y tế xem lại lịch sử sự cố và vấn đề sức khỏe của bất kỳ trẻ nào trong trường. Lịch sử gộp sự cố, số đo tăng trưởng và sức khỏe nhanh. Y tế xem được cả ảnh sự cố, qua đường dẫn có chữ ký do backend cấp khi mở từng sự cố. Admin, Kế toán và Giáo viên không xem lịch sử này.
 - **Áp dụng cho:** Y tế.
 
 ### BR-HEALTH-05 — Giá trị hợp lệ của bản ghi sức khỏe
@@ -260,7 +260,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-INCIDENT-04 — Sự cố trở thành một phần lịch sử sức khỏe của trẻ
-- **Quy tắc:** Bản ghi sự cố trở thành một phần lịch sử sự cố của trẻ; Y tế xem được trên toàn trường và được thông báo khi có sự cố mới (BR-NOTIFICATION-01), phụ huynh của trẻ xem được bản ghi của con mình.
+- **Quy tắc:** Bản ghi sự cố trở thành một phần lịch sử sự cố của trẻ; Y tế xem được trên toàn trường, kể cả ảnh sự cố, và được thông báo khi có sự cố mới (BR-NOTIFICATION-01), phụ huynh của trẻ xem được bản ghi của con mình.
 - **Áp dụng cho:** Giáo viên (tạo), Y tế và Phụ huynh (xem).
 
 ### BR-INCIDENT-05 — Giới hạn ảnh upload

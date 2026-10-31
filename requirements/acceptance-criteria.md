@@ -471,6 +471,12 @@ Quy ước:
 - **Thì:** Hệ thống trả **404**, không trả nội dung lưu ý.
 - **Truy vết:** FR-HEALTH-07 | BR-SCOPE-02, BR-SCOPE-04 | UC-HEALTH-06 (A1) | NFR-SEC-12
 
+### AC-HEALTH-18 — Y tế xem ảnh sự cố
+- **Cho trước:** Y tế đã xác thực; trẻ C thuộc Lớp Chồi có một sự cố kèm 2 ảnh; giáo viên T chủ nhiệm Lớp Mầm.
+- **Khi:** (a) Y tế xem lịch sử gộp của trẻ C; (b) Y tế mở sự cố đó; (c) Y tế mở một sự cố không tồn tại; (d) T mở sự cố đó; (e) Admin, Kế toán hoặc Phụ huynh gọi thẳng API mở sự cố đó.
+- **Thì:** (a) Sự cố có số ảnh là 2, không kèm đường dẫn ảnh; (b) **200** kèm mô tả, thời điểm và 2 ảnh, mỗi ảnh một đường dẫn có chữ ký hạn 60 phút; không kèm lớp hay người ghi nhận; (c) **404**; (d) **404**, vì trẻ C không thuộc lớp của T; (e) **403**.
+- **Truy vết:** FR-HEALTH-04 | BR-HEALTH-04, BR-INCIDENT-04, BR-SCOPE-02 | UC-HEALTH-03 | NFR-SEC-13, NFR-SEC-19
+
 ---
 
 ## 9. Quản lý Sự cố

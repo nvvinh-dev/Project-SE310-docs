@@ -366,9 +366,10 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Xác thực / Phân quyền:** Bắt buộc / **chỉ Y tế**; Admin, Kế toán, Giáo viên → X-403 (D40 mục 3). Phụ huynh cũng nhận X-403 ở use case này vì nó xem được mọi trẻ trong trường; phụ huynh dùng UC-HEALTH-04 và UC-INCIDENT-02, giới hạn ở con mình.
 - **Luồng chính:**
   1. Y tế chọn một trẻ.
-  2. Hệ thống hiển thị lịch sử gộp sự cố, số đo tăng trưởng và sức khỏe nhanh của trẻ đó theo thứ tự thời gian giảm dần (D39 mục 9).
-- **Dữ liệu trả về:** Dữ liệu sức khỏe và sự cố của trẻ được chọn; không kèm phân lớp hay điểm danh (D40, D45).
-- **Luồng thay thế / ngoại lệ:** Trẻ không tồn tại → X-404.
+  2. Hệ thống hiển thị lịch sử gộp sự cố, số đo tăng trưởng và sức khỏe nhanh của trẻ đó theo thứ tự thời gian giảm dần (D39 mục 9); mỗi sự cố kèm số ảnh đã đính.
+  3. Với sự cố có ảnh, Y tế mở sự cố đó; hệ thống trả mô tả, thời điểm và từng ảnh dưới dạng đường dẫn có chữ ký hạn 60 phút (D53).
+- **Dữ liệu trả về:** Dữ liệu sức khỏe và sự cố của trẻ được chọn, kèm ảnh sự cố khi mở từng sự cố; không kèm phân lớp, điểm danh hay người ghi nhận (D40, D45).
+- **Luồng thay thế / ngoại lệ:** Trẻ không tồn tại → X-404. Sự cố không tồn tại → X-404. Đường dẫn ảnh hết hạn → Y tế mở lại sự cố để nhận đường dẫn mới.
 - **Hậu điều kiện:** Y tế đã xem lịch sử hiện có. Use case này không được mở rộng thêm chức năng sức khỏe ngoài phạm vi đã duyệt.
 - **Mã FR liên quan:** FR-HEALTH-04
 
