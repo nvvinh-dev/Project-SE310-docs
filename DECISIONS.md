@@ -1409,8 +1409,8 @@ Form đăng ký người đón có một ô xác nhận bắt buộc, chưa đá
 
 > Tôi xác nhận người được đăng ký (hoặc chính tôi, nếu tôi tự đăng ký) đồng ý cung
 > cấp họ tên, số điện thoại, số CCCD và ảnh khuôn mặt để nhà trường xác minh khi
-> đón trẻ. Thông tin chỉ phụ huynh của trẻ và giáo viên chủ nhiệm lớp xem được, và
-> bị xóa khi người này không còn được đăng ký.
+> đón trẻ. Thông tin chỉ phụ huynh của trẻ và giáo viên phụ trách lớp của trẻ xem
+> được, và bị xóa khi người này không còn được đăng ký.
 
 - Ô này phải được đánh dấu ở **mỗi lần lưu** — thêm mới hay sửa người đón chính,
   người dự phòng. Xóa người dự phòng thì không cần.
