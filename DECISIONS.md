@@ -271,8 +271,17 @@ Khi tính thống kê điểm danh phải lọc `status = 'Present'` trước �
 
 - **FR-USER-02:** "Quản lý quyền" là đổi vai trò của một user trong 5 vai trò cố
   định; không tạo hay sửa quyền chi tiết.
-- **FR-MENU:** Kế toán là vai trò duy nhất tạo và sửa thực đơn tuần. Phụ huynh xem
-  được thực đơn tuần của nhà trường ở dạng chỉ đọc.
+- **FR-MENU:** Kế toán là vai trò duy nhất tạo và sửa thực đơn tuần, và xem được thực
+  đơn của mọi tuần. Phụ huynh xem được thực đơn tuần của nhà trường ở dạng chỉ đọc.
+  - Mỗi tuần có tối đa một thực đơn, tìm theo `week_start_date` là **thứ Hai** của tuần.
+    Thực đơn có 1–7 ngày, chỉ gồm những ngày có thực đơn; `day_of_week` theo ISO 8601
+    (1 = thứ Hai … 7 = Chủ nhật). Mô tả mỗi ngày không trống, tối đa 1000 ký tự sau khi
+    cắt khoảng trắng hai đầu.
+  - Tạo cho tuần đã có thực đơn → 409. **Sửa** là gửi lại đủ các ngày của tuần: ngày đã có
+    thì sửa mô tả, ngày mới thì thêm, ngày không gửi bị gỡ khỏi thực đơn. Không đổi được tuần
+    của một thực đơn. Hai Kế toán sửa cùng lúc thì lần sau ghi đè lần trước.
+  - Tuần chưa có thực đơn → 404, không tạo bản ghi rỗng. Tạo và sửa thực đơn không sinh
+    thông báo và không ghi `security_events`.
 
 ### 14. Lưu ý sức khỏe của trẻ (FR-HEALTH-06, FR-HEALTH-07)
 
@@ -948,6 +957,11 @@ chứng nghiệp vụ; mọi bản ghi của trẻ vẫn nguyên sau khi gỡ.
 **Ngoại lệ thứ ba:** Admin gỡ được **giáo viên phụ** khỏi lớp (`class_teachers`, D39 mục 3),
 bằng cách gửi lại danh sách không còn giáo viên đó. Dòng phân công không phải bằng chứng nghiệp
 vụ; bản ghi giáo viên đã tạo vẫn giữ người ghi nhận.
+
+**Thực đơn tuần** (FR-MENU-01): gỡ một ngày khỏi thực đơn bằng cách gửi lại danh sách
+không còn ngày đó là **sửa**, không phải xóa. Thực đơn tuần vẫn còn, và thực đơn không được
+để trống hoàn toàn nên không có cách xóa trắng. Thực đơn tạo nhầm tuần thì chỉ sửa lại nội
+dung, không chuyển sang tuần khác được.
 
 **Hồ sơ giáo viên** (FR-TEACHER-01) chỉ có **Tạo + Xem**, không sửa, không xóa. Bảng
 `teachers` không có trường nào để sửa: họ tên và email thuộc tài khoản, chỉ Admin sửa

@@ -367,6 +367,7 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 - Khóa ngoại: `weekly_menu_id` → `weekly_menus.id` **not null**
 - Trường: `day_of_week` smallint **not null**; `description` text **not null**
 - Duy nhất: (`weekly_menu_id`, `day_of_week`)
+- **Ghi chú (D39 mục 13):** `weekly_menus.week_start_date` luôn là thứ Hai. `day_of_week` theo ISO 8601 (1 = thứ Hai … 7 = Chủ nhật) và `description` tối đa 1000 ký tự sau khi cắt khoảng trắng hai đầu; hai giới hạn này do validator giữ, database chưa có CHECK. Sửa thực đơn xóa dòng `menu_entries` của ngày không còn trong danh sách gửi lại; dòng `weekly_menus` không bị xóa.
 
 ### `notifications`
 - Khóa chính: `id`

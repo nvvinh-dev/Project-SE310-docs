@@ -694,9 +694,10 @@ Quy ước:
 
 ### AC-MENU-03 — Phụ huynh không sửa được thực đơn tuần
 - **Cho trước:** Một người dùng Phụ huynh đã xác thực.
-- **Khi:** Phụ huynh gửi yêu cầu tạo, sửa hoặc xóa thực đơn tuần.
+- **Khi:** Phụ huynh gửi yêu cầu tạo hoặc sửa thực đơn tuần.
 - **Thì:** Hệ thống từ chối với mã 403 và không thay đổi dữ liệu.
-- **Truy vết:** FR-MENU-02 | BR-MENU-02 | UC-MENU-02
+- **Phạm vi kiểm thử:** Tạo dùng `POST /api/weekly-menus`, sửa dùng `PUT /api/weekly-menus/{id}`. Thực đơn tuần không có thao tác xóa (D40 mục 1): `DELETE` vào các route này trả 405, không phải ca phân quyền.
+- **Truy vết:** FR-MENU-02 | BR-MENU-02 | UC-MENU-02 (A1)
 
 ---
 

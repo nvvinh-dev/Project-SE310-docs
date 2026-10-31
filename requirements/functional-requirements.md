@@ -409,7 +409,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Kế toán quản lý thực đơn tuần.
 - **Kết quả mong đợi:** Nhà trường có một thực đơn tuần.
 - **Ưu tiên:** Trung bình
-- **Quy định:** Kế toán là vai trò duy nhất tạo và sửa thực đơn tuần. Không có thao tác xóa (D40 mục 1).
+- **Quy định:** Kế toán là vai trò duy nhất tạo và sửa thực đơn tuần, và xem được thực đơn của mọi tuần. Mỗi tuần một thực đơn, 1–7 ngày; sửa là gửi lại đủ các ngày của tuần, ngày không gửi bị gỡ khỏi thực đơn (D39 mục 13). Không có thao tác xóa (D40 mục 1).
 
 ### FR-MENU-02 — Phụ huynh xem thực đơn tuần
 - **Tác nhân:** Phụ huynh

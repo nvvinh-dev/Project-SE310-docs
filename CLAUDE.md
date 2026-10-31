@@ -176,7 +176,17 @@ toán, gửi `{ paymentMethod, externalReference }` → 200; hóa đơn không t
 409; `TuitionRepository.RecordPaymentAsync` chạy `UPDATE invoices ... WHERE status = 'unpaid'
 RETURNING amount` rồi tạo `payments` trong cùng transaction, nên hai yêu cầu cùng lúc chỉ một yêu
 cầu thành công; số tiền lấy từ `RETURNING`, không từ lần đọc trước; commit xong mới ghi
-`invoice_marked_paid`), điểm danh vào lớp (FR-ATT-01:
+`invoice_marked_paid`), thực đơn tuần (FR-MENU-01, FR-MENU-02, PR #62: `MenuController` đặt
+`[Route("api/weekly-menus")]`, `[Authorize]` ở mức class và `Roles` ở từng action; `GET
+?weekStartDate=` cho Kế toán và Phụ huynh dùng chung một DTO, không lọc theo trẻ hay lớp, tuần
+không phải thứ Hai → 400, tuần chưa có → 404 không tạo bản ghi rỗng; `POST` chỉ Kế toán, tuần đã
+có → 409 nhờ unique `week_start_date` (`23505` dịch ở `MenuRepository`, không kiểm trước);
+`PUT /{id}` gửi lại đủ các ngày: ngày đã có giữ dòng và sửa mô tả, ngày mới thì thêm, ngày không
+gửi bị gỡ — D40 mục 1; `MenuRepository.ReplaceEntriesAsync` khóa dòng thực đơn bằng `SELECT ...
+FOR UPDATE` viết qua `SqlQuery` trong transaction, bỏ khóa thì PUT đồng thời vấp unique
+`(weekly_menu_id, day_of_week)` và trả 500; 1–7 ngày, mô tả ≤ 1000 ký tự sau Trim, `dayOfWeek` theo
+ISO 1–7 chỉ do validator giữ chưa có CHECK; không có `DELETE` nên trả 405; không sinh thông báo,
+không ghi `security_events`), điểm danh vào lớp (FR-ATT-01:
 phạm vi giáo viên lọc ngay trong truy vấn theo `classes.homeroom_teacher_id` của `sub`; ngày
 "hôm nay" theo `Asia/Ho_Chi_Minh` lấy từ `VietnamTime.DateOf` (`NhaTre.Application/common/`), riêng
 `ClassService` còn tự tính; trùng UNIQUE

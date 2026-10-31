@@ -358,7 +358,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ## 13. BR-MENU — Thực đơn tuần
 
 ### BR-MENU-01 — Kế toán quản lý thực đơn tuần
-- **Quy tắc:** Chỉ Kế toán / Văn phòng được tạo và sửa thực đơn tuần. Không có thao tác xóa.
+- **Quy tắc:** Chỉ Kế toán / Văn phòng được tạo và sửa thực đơn tuần. Mỗi tuần (tính từ thứ Hai) có tối đa một thực đơn gồm 1–7 ngày, mỗi ngày một mô tả không trống và tối đa 1000 ký tự; tuần đã có thực đơn thì không tạo lại mà sửa. Sửa là gửi lại đủ các ngày của tuần, ngày không gửi bị gỡ khỏi thực đơn, và không đổi được tuần (D39 mục 13). Không có thao tác xóa.
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
 ### BR-MENU-02 — Phụ huynh xem thực đơn tuần

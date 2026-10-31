@@ -656,9 +656,14 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Kế toán.
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Kế toán (X-403 với vai trò khác).
 - **Luồng chính:**
-  1. Kế toán tạo hoặc cập nhật thực đơn tuần.
-  2. Hệ thống lưu thực đơn tuần.
-- **Luồng thay thế / ngoại lệ:** Không có thao tác xóa (D40 mục 1).
+  1. Kế toán chọn một tuần (ngày thứ Hai của tuần) và xem thực đơn tuần đó nếu đã có (D40 mục 1).
+  2. Kế toán tạo thực đơn cho tuần chưa có, hoặc cập nhật thực đơn đã có bằng cách gửi lại đủ các ngày của tuần.
+  3. Hệ thống lưu thực đơn tuần.
+- **Luồng thay thế / ngoại lệ:**
+  - **E1 — Dữ liệu không hợp lệ:** Ngày bắt đầu tuần không phải thứ Hai, thực đơn không có ngày nào hoặc quá 7 ngày, ngày ngoài 1–7 hoặc nhập trùng, mô tả trống hoặc quá 1000 ký tự → X-400, thực đơn giữ nguyên (D39 mục 13).
+  - **E2 — Tạo thực đơn cho tuần đã có thực đơn:** X-409, thực đơn đã có giữ nguyên.
+  - **E3 — Sửa thực đơn không tồn tại:** X-404.
+  - Sửa thực đơn không đổi được tuần; ngày không có trong danh sách gửi lại bị gỡ khỏi thực đơn (D39 mục 13). Không có thao tác xóa thực đơn (D40 mục 1).
 - **Hậu điều kiện:** Nhà trường có một thực đơn tuần.
 - **Mã FR liên quan:** FR-MENU-01
 
@@ -667,14 +672,15 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Tác nhân hỗ trợ:** Không có.
 - **Mục tiêu:** Phụ huynh biết các bữa ăn trong tuần của trẻ.
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Phụ huynh, và nhà trường đã có thực đơn tuần.
-- **Xác thực / Phân quyền:** Bắt buộc / chỉ Phụ huynh (X-403 với vai trò khác).
+- **Xác thực / Phân quyền:** Bắt buộc / Phụ huynh; Kế toán xem cùng thực đơn này để tạo và sửa (UC-MENU-01); X-403 với vai trò khác.
 - **Luồng chính:**
   1. Phụ huynh mở màn hình thực đơn tuần.
   2. Hệ thống trả về thực đơn tuần của nhà trường ở dạng chỉ đọc.
 - **Luồng thay thế / ngoại lệ:**
-  - **E1 — Chưa có thực đơn cho tuần được yêu cầu:** hệ thống báo chưa có thực đơn, không tạo bản ghi rỗng.
+  - **E1 — Chưa có thực đơn cho tuần được yêu cầu:** hệ thống báo chưa có thực đơn (X-404), không tạo bản ghi rỗng.
+  - **E2 — Thiếu tuần hoặc ngày bắt đầu tuần không phải thứ Hai:** X-400.
 - **Luồng lạm dụng:**
-  - **A1 — Gửi yêu cầu sửa hay xóa thực đơn:** X-403; phụ huynh chỉ đọc (BR-MENU-02).
+  - **A1 — Gửi yêu cầu tạo hay sửa thực đơn:** X-403; phụ huynh chỉ đọc (BR-MENU-02). Hệ thống không có thao tác xóa thực đơn nên yêu cầu xóa trả 405 (D40 mục 1).
 - **Hậu điều kiện:** Không thay đổi dữ liệu.
 - **Mã FR liên quan:** FR-MENU-02
 
