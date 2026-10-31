@@ -193,7 +193,7 @@ Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò k
 | SCR-ACC-03 | Báo cáo doanh thu | `/accountant/revenue` | FR-TUITION-03, FR-TUITION-04 | Khung | Có |
 | SCR-ACC-04 | Hồ sơ trẻ và phụ huynh | `/accountant/students` | FR-STU-01, FR-STU-02 | Khung | Có |
 | SCR-ACC-05 | Hồ sơ giáo viên | `/accountant/teachers` | FR-TEACHER-01 | Khung | Có |
-| SCR-ACC-06 | Quản lý thực đơn tuần | `/accountant/menu` | FR-MENU-01 | Khung | Chờ |
+| SCR-ACC-06 | Quản lý thực đơn tuần | `/accountant/menu` | FR-MENU-01 | Khung | Có |
 | SCR-ACC-07 | Thông báo nghỉ học | `/accountant/notifications` | FR-NOTI-03 | Khung | Chờ |
 | SCR-PAR-01 | Tổng quan | `/parent` | — | Khung | — |
 | SCR-PAR-02 | Điểm danh của con | `/parent/attendance` | FR-ATT-02 | Khung | Có |
@@ -201,7 +201,7 @@ Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò k
 | SCR-PAR-04 | Đăng ký người đón | `/parent/pickup` | FR-PICKUP-03 | Khung | Có |
 | SCR-PAR-05 | Ảnh hoạt động | `/parent/activities` | FR-MEDIA-02 | Khung | Chờ |
 | SCR-PAR-06 | Học phí và hóa đơn | `/parent/tuition` | FR-TUITION-05 | Khung | Có |
-| SCR-PAR-07 | Thực đơn tuần | `/parent/menu` | FR-MENU-02 | Khung | Chờ |
+| SCR-PAR-07 | Thực đơn tuần | `/parent/menu` | FR-MENU-02 | Khung | Có |
 | SCR-PAR-08 | Thông báo | `/parent/notifications` | FR-NOTI-01 | Khung | Có |
 | SCR-PAR-09 | Phản ánh tới Ban giám hiệu | `/parent/complaints` | FR-COMPLAINT-01 | Chưa có | Chờ |
 
@@ -976,7 +976,7 @@ Chia sẻ ảnh hoạt động cho lớp
 
 1. Kiểm tra phía client theo §4.4 trước khi bật nút Chia sẻ.
 2. Chia sẻ → API chờ. Không có ô chọn lớp: backend lấy lớp từ tài khoản đang đăng nhập (D44).
-   Giáo viên phụ trách nhiều lớp thì chưa chốt (§11 mục 7).
+   Giáo viên phụ trách nhiều lớp thì chưa chốt (§11 mục 6).
    Thành công → xóa ảnh đã chọn, báo đã chia sẻ; phụ huynh của các trẻ trong lớp nhận thông báo.
 3. Không có thư viện ảnh đã chia sẻ: giáo viên chỉ có quyền Tạo (`user-roles.md` §7).
 
@@ -1353,7 +1353,8 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 - **Mục đích:** Kế toán nhập thực đơn từng ngày của một tuần để phụ huynh xem.
 - **Route:** `/accountant/menu` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-MENU-01 · UC-MENU-01 · AC-MENU-01
-- **Hiện trạng:** khung · API chờ (thẻ FR-MENU-01, FR-MENU-02)
+- **Hiện trạng:** khung · API có: `GET /api/weekly-menus?weekStartDate=`, `POST /api/weekly-menus`,
+  `PUT /api/weekly-menus/{id}`
 
 **Bố cục**
 
@@ -1362,21 +1363,31 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 [2] Thứ 2  [ Cháo thịt bằm; sữa chua                              ]
     Thứ 3  [                                                      ]
     ...
+    Chủ nhật [                                                    ]
 ```
 
 **Vùng**
 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
-| 1 | Chọn tuần | `week_start_date`; mỗi tuần có tối đa một thực đơn | Chờ |
-| 2 | Mô tả từng ngày | `day_of_week`, `description`; mỗi ngày tối đa một mô tả | Chờ |
+| 1 | Chọn tuần | `weekStartDate` là ngày thứ Hai của tuần; mỗi tuần có tối đa một thực đơn | `GET /api/weekly-menus?weekStartDate=` |
+| 2 | Mô tả từng ngày | 7 ô, thứ Hai tới Chủ nhật; `entries` gồm `dayOfWeek` (1 = thứ Hai … 7 = Chủ nhật) và `description`, ≤ 1000 ký tự sau khi bỏ khoảng trắng hai đầu, có đếm ký tự | `POST /api/weekly-menus`, `PUT /api/weekly-menus/{id}` |
 
 **Hành vi**
 
-1. Tuần chưa có thực đơn → các ô trống, Lưu sẽ tạo mới. Tuần đã có → sửa.
-2. Không xóa thực đơn (D40 mục 1).
-3. Những ngày nào trong tuần, ngày bắt đầu tuần là thứ mấy và độ dài tối đa của mô tả: chốt khi có
-   API (§11 mục 4).
+1. **Chọn tuần** → client tự tính ngày thứ Hai của tuần, gọi `GET /api/weekly-menus?weekStartDate=`
+   dạng `yyyy-MM-dd`; ngày không phải thứ Hai thì backend trả 400. Tuần đã có thực đơn (200) → điền
+   các ô theo `entries`, giữ `id` để sửa; ngày không có trong `entries` để ô trống. Tuần chưa có
+   (404 "Chưa có thực đơn cho tuần này.") → không báo lỗi, các ô trống, Lưu sẽ tạo mới.
+2. **Lưu tuần chưa có thực đơn** → `POST /api/weekly-menus` gửi `{ weekStartDate, entries }`, `entries`
+   chỉ gồm những ngày có mô tả → 201. Tuần vừa được tạo ở nơi khác → 409, hiện message rồi tải lại
+   thực đơn của tuần.
+3. **Lưu tuần đã có thực đơn** → `PUT /api/weekly-menus/{id}` gửi `{ entries }` là **toàn bộ** các
+   ngày còn mô tả: ô để trống là gỡ ngày đó khỏi thực đơn. Không đổi được tuần của thực đơn. Hai Kế
+   toán sửa cùng lúc thì lần sau ghi đè lần trước (D39 mục 13). Trả thực đơn sau khi sửa.
+4. Thực đơn có 1–7 ngày: chặn Lưu khi mọi ô đều trống, vì không có cách xóa trắng thực đơn. 400 báo
+   theo tên ngày ("Thực đơn thứ Ba không được để trống.") nên gắn lỗi vào đúng ô.
+5. Không xóa thực đơn (D40 mục 1).
 
 **Quy tắc liên quan** — BR-MENU-01.
 
@@ -1642,12 +1653,12 @@ ghi nhận ở SCR-ACC-02 (D21). Con không thuộc mình → 404 (§4.2).
 - **Mục đích:** Phụ huynh xem thực đơn từng ngày trong tuần của trường.
 - **Route:** `/parent/menu` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-MENU-02 · UC-MENU-02 · AC-MENU-02, AC-MENU-03
-- **Hiện trạng:** khung · API chờ (thẻ FR-MENU-01, FR-MENU-02)
+- **Hiện trạng:** khung · API có: `GET /api/weekly-menus?weekStartDate=`
 
 **Bố cục**
 
 ```text
-[1] Tuần 12/10 – 16/10/2026     ‹ Tuần trước   Tuần sau ›
+[1] Tuần 12/10 – 18/10/2026     ‹ Tuần trước   Tuần sau ›
 [2] Thứ 2   Cháo thịt bằm; sữa chua
     Thứ 3   ...
 ```
@@ -1656,12 +1667,16 @@ ghi nhận ở SCR-ACC-02 (D21). Con không thuộc mình → 404 (§4.2).
 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
-| 1 | Chọn tuần | Những tuần nào xem được: chốt theo API | Chờ |
-| 2 | Thực đơn | Mô tả từng ngày, văn bản thuần | Chờ |
+| 1 | Chọn tuần | Tuần bất kỳ, tìm theo `weekStartDate` là ngày thứ Hai của tuần | `GET /api/weekly-menus?weekStartDate=` |
+| 2 | Thực đơn | `entries` xếp theo `dayOfWeek` (1 = thứ Hai … 7 = Chủ nhật), chỉ gồm ngày có thực đơn; mô tả là văn bản thuần | như trên |
 
-**Trạng thái** — rỗng: "Nhà trường chưa đăng thực đơn cho tuần này."
+**Trạng thái** — rỗng: 404 "Chưa có thực đơn cho tuần này." → hiện "Nhà trường chưa đăng thực đơn
+cho tuần này.", không phải lỗi. Tuần có thực đơn nhưng thiếu một ngày → ngày đó hiện "Chưa có thực
+đơn".
 
-**Hành vi** — chỉ đọc. Không có ô chọn con: thực đơn áp dụng cho toàn trường.
+**Hành vi** — chỉ đọc. Client tự tính ngày thứ Hai của tuần đang chọn và gửi dạng `yyyy-MM-dd`; ngày
+không phải thứ Hai thì backend trả 400. Không có ô chọn con: thực đơn áp dụng cho toàn trường, không
+phụ thuộc trẻ nào phụ huynh liên kết.
 
 **Quy tắc liên quan** — BR-MENU-02.
 
@@ -1766,13 +1781,11 @@ Các điểm Lead cần chốt. Chốt xong thì sửa màn hình liên quan ở
    cũng vướng như vậy.
 3. **Đính thêm ảnh vào sự cố đã lưu.** `user-roles.md` §7 cho giáo viên "Tạo / đính thêm" ảnh sự cố,
    nhưng giáo viên không có danh sách sự cố, nên chỉ đính được ngay sau khi tạo. Chốt phạm vi.
-4. **Thực đơn tuần.** Miền giá trị `day_of_week` (thứ 2 đến thứ 6 hay cả tuần), ngày bắt đầu tuần,
-   độ dài tối đa của mô tả, và phụ huynh xem được những tuần nào.
-5. **Chọn GVCN và giáo viên phụ.** Cả hai hộp thoại của SCR-ADM-03 lọc giáo viên từ
+4. **Chọn GVCN và giáo viên phụ.** Cả hai hộp thoại của SCR-ADM-03 lọc giáo viên từ
    `GET /api/users`, không biết tài khoản nào đã có hồ sơ giáo viên; chọn nhầm thì backend mới báo
    lỗi. Chốt có cần API trả riêng giáo viên đã có hồ sơ không.
-6. **Xuất Excel/PDF (SCR-ACC-03)** cần thư viện mới: chọn thư viện và Lead duyệt (D35).
-7. **Ảnh hoạt động khi giáo viên phụ trách nhiều lớp.** SCR-TCH-06 không có ô chọn lớp, backend lấy
+5. **Xuất Excel/PDF (SCR-ACC-03)** cần thư viện mới: chọn thư viện và Lead duyệt (D35).
+6. **Ảnh hoạt động khi giáo viên phụ trách nhiều lớp.** SCR-TCH-06 không có ô chọn lớp, backend lấy
    lớp từ tài khoản đang đăng nhập. Giáo viên chủ nhiệm nhiều lớp, hoặc chủ nhiệm một lớp và làm
    giáo viên phụ lớp khác (FR-CLASS-02), thì backend không biết chia sẻ cho lớp nào; FR-MEDIA-01
    lại cho client gửi id lớp. Cần ô chọn lớp và một API trả các lớp giáo viên phụ trách; chốt

@@ -3,8 +3,8 @@
 ## 0. Về tài liệu này
 
 `api/openapi.json` là hợp đồng API giữa frontend và backend, xuất từ Swagger của backend
-(`/swagger/v1/swagger.json`) theo code trên nhánh `develop` ở commit `c211283`, ngày 30/10/2026:
-OpenAPI 3.0.4, 69 endpoint, 98 schema. File được sinh ra, không sửa tay; cách tạo lại ở §4.
+(`/swagger/v1/swagger.json`) theo code trên nhánh `develop` ở commit `f434075`, ngày 31/10/2026:
+OpenAPI 3.0.4, 72 endpoint, 104 schema. File được sinh ra, không sửa tay; cách tạo lại ở §4.
 
 File này bổ sung những gì `openapi.json` không có hoặc ghi chưa đúng: vai trò được gọi từng endpoint,
 status thành công thật, mã lỗi và quy ước chung.
@@ -35,11 +35,11 @@ nên có thêm schema ghép như `AttendanceResponseApiResponse`,
 | Giá trị liệt kê chỉ ghi `type: string` | Chỉ nhận đúng các giá trị trong `NhaTre.Domain.Constants` (`AttendanceStatuses`, `HealthMoods`, `Roles`...) | `frontend/ui-screens.md` §4.4 |
 | Nhiều trường chuỗi ghi `nullable: true` | Swagger không đọc nullable của C#; trường như `childFullName`, `status` luôn có giá trị | DTO trong `backend/NhaTre.Application/DTOs/<Module>/` (`string?` mới là cho phép `null`) |
 | Không có ràng buộc độ dài, định dạng, bắt buộc | Kiểm ở validator FluentValidation | `backend/NhaTre.Application/Validators/<Module>/`; giới hạn hiển thị trên form ghi ở mục SCR của `ui-screens.md` |
-| Tham số query đều ghi không bắt buộc | `GET /api/attendances` phải có `childId` hoặc `date`, `GET /api/pickups` phải có `date`; thiếu thì 400 | Mục SCR gọi endpoint đó trong `ui-screens.md` |
+| Tham số query đều ghi không bắt buộc | `GET /api/attendances` phải có `childId` hoặc `date`, `GET /api/pickups` phải có `date`; thiếu thì 400. `GET /api/weekly-menus` phải có `weekStartDate` là ngày thứ Hai; thiếu hoặc không phải thứ Hai thì 400 | Mục SCR gọi endpoint đó trong `ui-screens.md` |
 | Trường thời điểm trong body chỉ ghi `format: date-time` | `occurredAtUtc` của `POST /api/incidents` phải kèm múi giờ (`...Z` hoặc `...+07:00`) và không được sau hiện tại quá 5 phút; thiếu múi giờ thì 400 | D39 mục 17; SCR-TCH-03 |
 | Body multipart của `POST` và `PUT /api/children/{childId}/pickup-persons...` ghi tên trường PascalCase (`FullName`...), `facePhoto` là mảng | Tên trường form không phân biệt hoa thường nên gửi camelCase như JSON. `facePhoto` đúng 1 ảnh khi thêm, tối đa 1 khi sửa; JPEG hoặc PNG, tối đa 5 MB; cả request tối đa 10 MB, quá thì 413 | D24, D39 mục 5; SCR-PAR-04 |
 | Body multipart của `POST /api/incidents/{id}/photos` không ghi giới hạn | `photos` từ 1 tới 5 ảnh, JPEG hoặc PNG theo cả `Content-Type` lẫn đuôi tên file, mỗi ảnh tối đa 5 MB; một ảnh sai thì cả lần gửi bị từ chối (400). Cả request tối đa 40 MB, quá thì 413 | D39 mục 5; SCR-TCH-03 |
-| `HealthHistoryItemResponse` (phần tử `items` của `GET /api/school-children/{childId}/health-history`) chỉ ghi `id`, `occurredAtUtc` | Swagger không đọc `[JsonPolymorphic]`. Mỗi phần tử có `type` đứng đầu, rồi `id`, `occurredAtUtc` và đúng các trường của loại đó: `Incident` thêm `description`; `QuickHealthStatus` thêm `mood`, `temperatureCelsius`, `notes`; `GrowthMeasurement` thêm `heightCm`, `weightKg` | `backend/NhaTre.Application/DTOs/Health/HealthHistoryItemResponse.cs`; SCR-MED-02 |
+| `HealthHistoryItemResponse` (phần tử `items` của `GET /api/school-children/{childId}/health-history`) chỉ ghi `id`, `occurredAtUtc` | Swagger không đọc `[JsonPolymorphic]`. Mỗi phần tử có `type` đứng đầu, rồi `id`, `occurredAtUtc` và đúng các trường của loại đó: `Incident` thêm `description`, `photoCount`; `QuickHealthStatus` thêm `mood`, `temperatureCelsius`, `notes`; `GrowthMeasurement` thêm `heightCm`, `weightKg` | `backend/NhaTre.Application/DTOs/Health/HealthHistoryItemResponse.cs`; SCR-MED-02 |
 | Không có mô tả nghiệp vụ | | FR, BR, UC, AC của chức năng |
 
 ---
@@ -70,7 +70,7 @@ Một endpoint cụ thể trả những mã nào thì xem `switch` theo `Outcome
 
 Vai trò ghi theo claim `role` (`Admin`, `Teacher`, `Accountant`, `Medical`, `Parent`). "Thành công"
 là status khi thao tác thành công. Nhóm là tag trong `openapi.json`, trùng tên controller. Bảng lấy
-từ code controller và khớp đủ 69 endpoint của `openapi.json`.
+từ code controller và khớp đủ 72 endpoint của `openapi.json`.
 
 | Nhóm | Method | Đường dẫn | Vai trò | Thành công |
 | :---- | :---- | :---- | :---- | :---- |
@@ -107,8 +107,11 @@ từ code controller và khớp đủ 69 endpoint của `openapi.json`.
 | Health | GET | `/api/school-children` | Medical | 200 |
 | Health | GET | `/api/school-children/{childId}/health-history` | Medical | 200 |
 | Incidents | POST | `/api/incidents` | Teacher | 201 |
-| Incidents | GET | `/api/incidents/{id}` | Teacher | 200 |
+| Incidents | GET | `/api/incidents/{id}` | Teacher, Medical | 200 |
 | Incidents | POST | `/api/incidents/{id}/photos` | Teacher | 201 |
+| Menu | GET | `/api/weekly-menus` | Accountant, Parent | 200 |
+| Menu | POST | `/api/weekly-menus` | Accountant | 201 |
+| Menu | PUT | `/api/weekly-menus/{id}` | Accountant | 200 |
 | Notifications | GET | `/api/notifications` | Parent, Medical | 200 |
 | Pickup | GET | `/api/children/{childId}/pickup-persons` | Parent | 200 |
 | Pickup | POST | `/api/children/{childId}/pickup-persons` | Parent | 201 |
