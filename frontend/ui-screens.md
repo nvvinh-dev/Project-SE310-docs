@@ -892,9 +892,10 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 
 - **Mục đích:** Y tế xem sự cố, sức khỏe nhanh và số đo của một trẻ trên cùng một dòng thời gian.
 - **Route:** `/medical/history` · **Vai trò:** Y tế
-- **Yêu cầu:** FR-HEALTH-04 · UC-HEALTH-03 · AC-HEALTH-04, AC-HEALTH-08, AC-INCIDENT-04
+- **Yêu cầu:** FR-HEALTH-04 · UC-HEALTH-03 · AC-HEALTH-04, AC-HEALTH-08, AC-HEALTH-18, AC-INCIDENT-04
 - **Hiện trạng:** khung · API có: `GET /api/school-children` (chọn trẻ, lưu ý),
-  `GET /api/school-children/{childId}/health-history` (dòng thời gian)
+  `GET /api/school-children/{childId}/health-history` (dòng thời gian), `GET /api/incidents/{id}`
+  (ảnh của một sự cố)
 
 **Bố cục**
 
@@ -902,7 +903,7 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 [1] Trẻ [ Tìm theo họ tên ▾ ]
 [2] Lưu ý sức khỏe: Dị ứng hải sản và sữa bò.                ( Sửa lưu ý › )
 [3] Dòng thời gian (mới nhất trước)
-    [Sự cố]          16/10/2026 10:15  Ngã ở sân chơi, trầy đầu gối...
+    [Sự cố]          16/10/2026 10:15  Ngã ở sân chơi, trầy đầu gối...   ( Xem ảnh (2) )
     [Sức khỏe nhanh] 16/10/2026 08:00  Mệt · 37,8 °C · Ho nhẹ buổi sáng
     [Số đo]          01/10/2026 09:00  102,5 cm · 16,2 kg
 ```
@@ -913,17 +914,20 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 | :---- | :---- | :---- | :---- |
 | 1 | Chọn trẻ | Toàn trường (mở đầu §8) | `GET /api/school-children` |
 | 2 | Lưu ý sức khỏe | `healthNotes` của trẻ đang chọn, hoặc "Không có lưu ý" khi `null`; nút sang SCR-MED-03 | `GET /api/school-children` |
-| 3 | Dòng thời gian | `items` gộp sự cố, sức khỏe nhanh và số đo, mới nhất trước, mỗi mục có nhãn loại theo `type`: `Incident` → `description`; `QuickHealthStatus` → `mood` (nhãn ở §4.4), `temperatureCelsius`, `notes`; `GrowthMeasurement` → `heightCm`, `weightKg`. Thời điểm là `occurredAtUtc` | `GET /api/school-children/{childId}/health-history` |
+| 3 | Dòng thời gian | `items` gộp sự cố, sức khỏe nhanh và số đo, mới nhất trước, mỗi mục có nhãn loại theo `type`: `Incident` → `description`; `QuickHealthStatus` → `mood` (nhãn ở §4.4), `temperatureCelsius`, `notes`; `GrowthMeasurement` → `heightCm`, `weightKg`. Thời điểm là `occurredAtUtc`. Sự cố có `photoCount` > 0 thì có nút xem ảnh | `GET /api/school-children/{childId}/health-history` |
+| 4 | Ảnh của sự cố | Mở khi bấm nút xem ảnh: `photos` của sự cố, mỗi ảnh `id`, `url` ký 60 phút | `GET /api/incidents/{id}` |
 
 **Hành vi**
 
 - Chỉ xem.
 - Không có thông tin lớp hay điểm danh của trẻ (D40 mục 3).
-- Không có ảnh sự cố: lịch sử gộp chỉ gồm ba bảng của D39 mục 9, và ma trận ở `user-roles.md` §7
-  không cho Y tế quyền nào với ảnh sự cố.
+- Lịch sử không có URL ảnh, chỉ có `photoCount`. Bấm "Xem ảnh" thì gọi `GET /api/incidents/{id}`
+  của sự cố đó rồi hiện ảnh; Y tế mở được sự cố của mọi trẻ, chỉ sự cố không tồn tại mới 404.
+  Ảnh tải lỗi (URL hết hạn) thì gọi lại route đó để nhận URL mới (D53). Y tế chỉ xem, không đính
+  ảnh.
 - Nhiệt độ, chiều cao, cân nặng có thể `null`: để trống, không hiện 0.
 
-**Quy tắc liên quan** — D39 mục 9, D40 mục 3, D45.
+**Quy tắc liên quan** — D39 mục 9, D40 mục 3, D45, D53.
 
 ### SCR-MED-03 — Lưu ý sức khỏe
 
