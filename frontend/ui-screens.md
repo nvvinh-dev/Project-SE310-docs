@@ -1388,6 +1388,9 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 4. Thực đơn có 1–7 ngày: chặn Lưu khi mọi ô đều trống, vì không có cách xóa trắng thực đơn. 400 báo
    theo tên ngày ("Thực đơn thứ Ba không được để trống.") nên gắn lỗi vào đúng ô.
 5. Không xóa thực đơn (D40 mục 1).
+6. **Đổi tuần khi còn thay đổi chưa lưu** → `ConfirmDialog` "Bỏ thay đổi chưa lưu của tuần …?";
+   đồng ý thì chuyển tuần và bỏ phần đang gõ, hủy thì ở lại tuần đang sửa. Không có thay đổi thì
+   chuyển ngay.
 
 **Quy tắc liên quan** — BR-MENU-01.
 
