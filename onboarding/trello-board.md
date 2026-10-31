@@ -133,7 +133,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 
 ## 4. Thẻ theo người
 
-### 🔴 Lead — Dựng dự án, xác thực, bảo mật nền, giao diện Kế toán, Postman (**21 thẻ**)
+### 🔴 Lead — Dựng dự án, xác thực, bảo mật nền, giao diện Kế toán, Postman (**25 thẻ**)
 
 #### Dựng dự án
 
@@ -157,6 +157,10 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FR-AUTH-03] API đăng xuất + thu hồi token | AC-AUTH-08 | `POST /api/auth/logout` tăng `token_version`; `ActiveUserMiddleware` so `tv` trong token với DB — thêm 1 cột vào câu query đã có, không thêm truy vấn mới (D48) |
 | [KT] Ghi `security_events` — service + 3 sự kiện Auth | AC-SEC-15 | Service dùng chung; Lead ghi `login_succeeded`, `login_failed`, `logout`. Lỗi khi ghi thì log Serilog và đi tiếp, **không** chặn nghiệp vụ (D50) |
 | [KT] Middleware header bảo mật | AC-SEC-13, AC-SEC-14 | Hai header `X-Content-Type-Options: nosniff` và `X-Frame-Options: DENY` (D55); giữ `UseHttpsRedirection` (D56). **Không chờ migration** |
+| **[KT] API Y tế xem ảnh sự cố** | AC-HEALTH-18 | Bổ sung cho FR-HEALTH-04 (D39 mục 9). (1) Mở `GET /api/incidents/{id}` cho Y tế, cùng route với Giáo viên (`Roles.Teacher + "," + Roles.Medical` như `NotificationsController`): Y tế mở được sự cố của mọi trẻ trong trường, chỉ sự cố không tồn tại mới **404**; Giáo viên giữ phạm vi lớp chủ nhiệm; Admin, Kế toán, Phụ huynh → **403**. Response giữ nguyên `IncidentResponse`, ảnh ký URL hạn 60 phút như phía Giáo viên (D53). (2) Mỗi phần tử `Incident` của `GET /api/school-children/{childId}/health-history` thêm `photoCount`, đếm `incident_photos`; lịch sử **không** ký URL. Không migration, không sinh thông báo, không thêm lớp hay người ghi nhận vào response (D45). **Chặn phần ảnh của `[FE][FR-HEALTH-04]` (Kiệt)** |
+| **[FR-CLASS-02] API phân công giáo viên phụ + migration `class_teachers`** | AC-CLASS-05 | **Chặn `[KT] Mở phạm vi giáo viên cho giáo viên phụ` và `[FE][FR-CLASS-02]` của Giang.** Migration: bảng `class_teachers` (`class_id`, `teacher_id`), khóa chính gồm hai cột, FK `Restrict`, index `teacher_id`; bật RLS ngay sau khi chạy. `PUT /api/classes/{id}/assistant-teachers`, chỉ Admin, gửi `{ teacherUserIds: [...] }` là **toàn bộ** danh sách (rỗng = gỡ hết, không có `DELETE`); id trùng → **400**, lớp không tồn tại → **404**, tài khoản không phải giáo viên đang hoạt động có hồ sơ hoặc đang là GVCN của lớp → **409**. `PUT .../homeroom-teacher` gán GVCN cho người đang là giáo viên phụ của lớp → **409**. `GET /api/classes` thêm `assistantTeachers: [{ userId, fullName }]` (D39 mục 3, D45). Không ghi `security_events` |
+| [KT] Mở phạm vi giáo viên cho giáo viên phụ | AC-CLASS-06 | Chờ `[FR-CLASS-02]`. "Lớp mình" thành lớp mình là GVCN **hoặc** giáo viên phụ (D40 mục 2), ở mọi truy vấn phạm vi của `AttendanceRepository`, `PickupRepository`, `HealthRepository`, `IncidentRepository`. Gom điều kiện vào một biểu thức dùng chung ở Infrastructure thay vì sửa từng chỗ; FR-MEDIA-01 làm sau dùng lại biểu thức này. Route giữ nguyên tên (`homeroom-children`, ...), không thêm message lỗi, ngoài phạm vi vẫn **404**. Bản ghi vẫn lưu người ghi nhận là giáo viên đã tạo |
+| **[FR-COMPLAINT-01, FR-COMPLAINT-02] API phản ánh + migration `complaints`** | AC-COMPLAINT-01, AC-COMPLAINT-02, AC-COMPLAINT-03, AC-COMPLAINT-04 | **Chặn `[FE][FR-COMPLAINT-01]` của Kiệt và `[FE][FR-COMPLAINT-02]` của Giang.** Migration: bảng `complaints` (`child_id`, `submitted_by_user_id`, `handled_by_user_id`, `content`, `status`, `resolution`, `created_at`, `resolved_at`), CHECK `status` và kết quả khi `Resolved` (D51), FK `Restrict`, index `child_id`, `status`; bật RLS ngay sau khi chạy; hằng số `ComplaintStatuses`. Phụ huynh: `POST`/`GET /api/children/{childId}/complaints`, lọc `child_guardians` theo `sub`, ngoài phạm vi → **404**. Admin: `GET /api/complaints?status=&page=&pageSize=` (khuôn phân trang §2.1), `PUT /api/complaints/{id}/handling` gửi `{ status, resolution }`; `Resolved` thiếu kết quả → **400**, đã `Resolved` → **409**. Thông báo qua `INotificationService`: phản ánh mới → mọi Admin đang hoạt động, xử lý xong → phụ huynh đã gửi; `GET /api/notifications` mở thêm cho Admin (FR-NOTI-04, AC-NOTI-05). Giáo viên, Kế toán, Y tế gọi → **403** (D39 mục 18) |
 
 #### Giao diện Kế toán và kiểm thử
 
@@ -209,7 +213,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [Test] Kịch bản người dùng — Kế toán/Văn phòng | Chạy song song khi Giang xong từng module và Lead xong giao diện Kế toán. Gồm: liên kết/gỡ liên kết phụ huynh rồi kiểm tra phụ huynh thấy/mất dữ liệu con ngay; Kế toán bấm ghi nhận hai lần cho cùng hóa đơn (chỉ 1 thanh toán), rồi phụ huynh thấy hóa đơn đã thanh toán; phát thông báo nghỉ học |
 | [Test] Kịch bản người dùng — Admin | AC-USER-01 … AC-USER-08, AC-CLASS-01 … AC-CLASS-04, AC-DASH-01 … AC-DASH-06. Chờ Giang (FR-USER, FR-CLASS, giao diện Admin, dashboard). Gồm: tạo, vô hiệu hóa, đặt lại mật khẩu tài khoản; đổi vai trò; Admin tự vô hiệu hóa hay tự đổi vai trò → **409**; xếp trẻ sai nhóm tuổi bị từ chối; dashboard chỉ có số liệu tổng hợp |
 
-### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, giao diện Admin, dashboard (**25 thẻ**)
+### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, giao diện Admin, dashboard (**27 thẻ**)
 
 #### Backend
 
@@ -241,12 +245,14 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | **[FE] Layout + menu điều hướng cho vai trò Admin** | Đã xong. Khung trang và điều hướng: `ui-screens.md` §2.1, §4.1 |
 | [FE][FR-USER-01/02] Giao diện quản lý tài khoản + đổi vai trò | SCR-ADM-02. API đã có |
 | [FE][FR-CLASS-01] Giao diện xếp trẻ vào lớp + gán giáo viên chủ nhiệm | SCR-ADM-03. API đã có |
+| [FE][FR-CLASS-02] Giao diện phân công giáo viên phụ | SCR-ADM-03, thêm phần giáo viên phụ; hành vi theo FR-CLASS-02 và D39 mục 3. Chờ Lead (FR-CLASS-02) |
+| [FE][FR-COMPLAINT-02] Ban giám hiệu xử lý phản ánh + xem thông báo | Màn hình mới của Admin; hành vi theo FR-COMPLAINT-02, FR-NOTI-04 và D39 mục 18. Chờ Lead (FR-COMPLAINT-01, FR-COMPLAINT-02) |
 | [FR-DASH-01/02] Dashboard tổng quan + thống kê số trẻ | Cần FR-STU-01. Tổng số trẻ + tách theo 3 lớp. Màn hình: SCR-ADM-01 |
 | [FR-DASH-03] Thống kê điểm danh | Chờ Đức xong FR-ATT-01. Tỷ lệ có mặt **theo tháng hiện tại**, tách theo lớp. Nhớ lọc `status = 'Present'` (xem ghi chú `check_in_time` ở D23). Màn hình: SCR-ADM-01 |
 | [FR-DASH-04] Thống kê doanh thu | Tổng thu **tháng hiện tại** + số hóa đơn chưa thanh toán. Lấy số liệu bằng `ITuitionService.GetRevenueReportAsync()` (FR-TUITION-03, đã có, cùng nguồn với `GET /api/revenue-reports/current`), không tự tính lại. Màn hình: SCR-ADM-01 |
 | [Test] Kịch bản người dùng — Giáo viên | Chạy song song khi Đức xong từng module và Kiệt xong giao diện Giáo viên (D31). Với đón trả: khớp người chính, khớp người dự phòng, không khớp nhưng gọi xác nhận được, không ai xác nhận (không có bản ghi), trẻ chưa có người đón chính (409) |
 
-### 🟡 Kiệt — Giao diện Giáo viên + Y tế + Phụ huynh (**20 thẻ**)
+### 🟡 Kiệt — Giao diện Giáo viên + Y tế + Phụ huynh (**21 thẻ**)
 
 | Thẻ | Phụ thuộc |
 | :---- | :---- |
@@ -270,6 +276,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | SCR-PAR-03. API sức khỏe và danh sách con đã có; sự cố chờ Đức (FR-INCIDENT-03) |
 | [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | SCR-PAR-06. API đã có |
 | [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | SCR-PAR-04, SCR-PAR-08. API đã có |
+| [FE][FR-COMPLAINT-01] Phụ huynh gửi và theo dõi phản ánh | Màn hình mới của phụ huynh; hành vi theo FR-COMPLAINT-01 và D39 mục 18. Chờ Lead (FR-COMPLAINT-01, FR-COMPLAINT-02) |
 
 ---
 
@@ -277,15 +284,15 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 
 | Người | Số thẻ | Cập nhật backend | Làm trên repo này |
 | :---- | ----: | ----: | ----: |
-| Lead 🔴 | 21 | 7 | 14 |
+| Lead 🔴 | 25 | 11 | 14 |
 | Đức 🔵 | 26 | 22 | 4 |
-| Giang 🟢 | 25 | 18 | 7 |
-| Kiệt 🟡 | 20 | 0 | 20 |
-| **Tổng** | **92** | **47** | **45** |
+| Giang 🟢 | 27 | 18 | 9 |
+| Kiệt 🟡 | 21 | 0 | 21 |
+| **Tổng** | **99** | **51** | **48** |
 
 Thẻ cập nhật backend sang Done khi code vào `develop` (§3.4). Việc làm trên repo này tập trung ở
-giao diện và kiểm thử: Kiệt 20 thẻ giao diện; Lead 5 thẻ dựng dự án, 6 thẻ giao diện Kế
-toán, thẻ bucket Storage và 2 thẻ kiểm thử; Giang 3 thẻ giao diện Admin, 3 thẻ dashboard và 1 thẻ kiểm thử; Đức 4
+giao diện và kiểm thử: Kiệt 21 thẻ giao diện; Lead 5 thẻ dựng dự án, 6 thẻ giao diện Kế
+toán, thẻ bucket Storage và 2 thẻ kiểm thử; Giang 5 thẻ giao diện Admin, 3 thẻ dashboard và 1 thẻ kiểm thử; Đức 4
 thẻ kiểm thử.
 
 ---
@@ -327,10 +334,11 @@ Cách một thẻ đi qua các cột trong một vòng làm việc, kèm lệnh 
      nhiều nhất
 - **Migration trên DB dùng chung phải được Lead duyệt trước khi chạy** (guide §6). Migration đến
   qua commit cập nhật backend; Lead chạy lên database của repo này ngay khi code vào `develop`. Hiện có
-  **bảy** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
+  **chín** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
   thêm cột `children.health_notes` (thẻ `[KT]` của Giang), migration người đón (thẻ `[KT]`
   của Đức), thêm cột `invoices.description` (thẻ FR-TUITION-02 của Giang), tạo sẵn 3 lớp cố
-  định `SeedClasses` (thẻ FR-CLASS-01 của Giang, chỉ thêm dữ liệu), và migration `payments`
-  (thẻ FR-TUITION-06 của Giang).
+  định `SeedClasses` (thẻ FR-CLASS-01 của Giang, chỉ thêm dữ liệu), migration `payments`
+  (thẻ FR-TUITION-06 của Giang), bảng `class_teachers` (thẻ FR-CLASS-02 của Lead) và bảng
+  `complaints` (thẻ FR-COMPLAINT-01, FR-COMPLAINT-02 của Lead).
 - **Thẻ bị chặn quá 3 ngày** → chuyển sang "Chờ quyết định" và báo Lead trong group.
 - Mỗi thẻ khi làm xong ghi số PR vào phần bình luận để truy vết lúc báo cáo.

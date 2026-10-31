@@ -148,6 +148,18 @@ Quy ước:
 - **Thì:** Mỗi trẻ chỉ có họ tên, ngày sinh, lớp hiện tại; không có dữ liệu điểm danh, sức khỏe, hóa đơn.
 - **Truy vết:** FR-CLASS-01 | BR-SCOPE-03 | UC-CLASS-01 | NFR-SEC-13, NFR-SEC-18
 
+### AC-CLASS-05 — Admin phân công giáo viên phụ cho lớp
+- **Cho trước:** Admin đã xác thực; Lớp Chồi có giáo viên chủ nhiệm T1; T2 và T3 là tài khoản Giáo viên đang hoạt động có hồ sơ giáo viên.
+- **Khi:** Admin gửi danh sách giáo viên phụ của Lớp Chồi là (a) [T2, T3]; (b) [T2, T2]; (c) [T1]; (d) một tài khoản Kế toán; (e) danh sách rỗng; (f) Kế toán gọi thẳng API này.
+- **Thì:** (a) **200**, lớp kèm hai giáo viên phụ T2, T3 (id tài khoản, họ tên); (b) **400**; (c) **409**, vì T1 là giáo viên chủ nhiệm của lớp; (d) **409**; với (b), (c), (d) danh sách cũ giữ nguyên; (e) **200**, lớp không còn giáo viên phụ; (f) **403**.
+- **Truy vết:** FR-CLASS-02 | BR-CLASS-04 | UC-CLASS-02 (A1, E1, E3, E4) | NFR-SEC-12
+
+### AC-CLASS-06 — Giáo viên phụ thao tác được với trẻ lớp mình phụ trách
+- **Cho trước:** T2 là giáo viên phụ của Lớp Chồi và không phụ trách Lớp Mầm; trẻ A thuộc Lớp Chồi, chưa được điểm danh hôm nay; trẻ C thuộc Lớp Mầm.
+- **Khi:** (a) T2 điểm danh trẻ A; (b) T2 xem lưu ý sức khỏe của trẻ A; (c) T2 điểm danh trẻ C; (d) Admin gỡ T2 khỏi Lớp Chồi, rồi T2 xem lưu ý sức khỏe của trẻ A.
+- **Thì:** (a) **201**, người ghi nhận là T2; (b) **200**; (c) **404**; (d) **404** ngay ở request sau khi gỡ.
+- **Truy vết:** FR-CLASS-02, FR-ATT-01, FR-HEALTH-07 | BR-CLASS-04, BR-SCOPE-02 | UC-CLASS-02, UC-ATT-01, UC-HEALTH-06 | NFR-SEC-12
+
 ---
 
 ## 4. Quản lý Trẻ
@@ -253,7 +265,7 @@ Quy ước:
 ### AC-ATT-09 — Giáo viên không xem được lịch sử điểm danh lớp khác
 - **Cho trước:** Giáo viên T chủ nhiệm Lớp Mầm; trẻ C thuộc Lớp Chồi.
 - **Khi:** T gọi thẳng API xem lịch sử điểm danh với id của trẻ C, hoặc gửi kèm id của Lớp Chồi.
-- **Thì:** Hệ thống trả **404**; phạm vi tính từ `classes.homeroom_teacher_id`, không từ giá trị client gửi.
+- **Thì:** Hệ thống trả **404**; phạm vi tính từ `classes.homeroom_teacher_id` và `class_teachers`, không từ giá trị client gửi.
 - **Truy vết:** FR-ATT-03 | BR-SCOPE-02, BR-SCOPE-04 | UC-ATT-03 (A1) | NFR-SEC-12
 
 ### AC-ATT-10 — Ngày và giờ điểm danh do server đặt
@@ -470,6 +482,12 @@ Quy ước:
 - **Khi:** T gọi thẳng API xem lưu ý sức khỏe với id của trẻ C.
 - **Thì:** Hệ thống trả **404**, không trả nội dung lưu ý.
 - **Truy vết:** FR-HEALTH-07 | BR-SCOPE-02, BR-SCOPE-04 | UC-HEALTH-06 (A1) | NFR-SEC-12
+
+### AC-HEALTH-18 — Y tế xem ảnh sự cố
+- **Cho trước:** Y tế đã xác thực; trẻ C thuộc Lớp Chồi có một sự cố kèm 2 ảnh; giáo viên T chủ nhiệm Lớp Mầm.
+- **Khi:** (a) Y tế xem lịch sử gộp của trẻ C; (b) Y tế mở sự cố đó; (c) Y tế mở một sự cố không tồn tại; (d) T mở sự cố đó; (e) Admin, Kế toán hoặc Phụ huynh gọi thẳng API mở sự cố đó.
+- **Thì:** (a) Sự cố có số ảnh là 2, không kèm đường dẫn ảnh; (b) **200** kèm mô tả, thời điểm và 2 ảnh, mỗi ảnh một đường dẫn có chữ ký hạn 60 phút; không kèm lớp hay người ghi nhận; (c) **404**; (d) **404**, vì trẻ C không thuộc lớp của T; (e) **403**.
+- **Truy vết:** FR-HEALTH-04 | BR-HEALTH-04, BR-INCIDENT-04, BR-SCOPE-02 | UC-HEALTH-03 | NFR-SEC-13, NFR-SEC-19
 
 ---
 
@@ -709,10 +727,10 @@ Quy ước:
 - **Truy vết:** FR-NOTI-02 | BR-NOTIFICATION-01 | UC-NOTI-01
 
 ### AC-NOTI-05 — Vai trò không nhận thông báo bị từ chối
-- **Cho trước:** Người dùng đã xác thực với vai trò Admin (lặp lại với Kế toán, Giáo viên).
+- **Cho trước:** Người dùng đã xác thực với vai trò Kế toán (lặp lại với Giáo viên).
 - **Khi:** Gọi thẳng API xem danh sách thông báo.
 - **Thì:** Hệ thống trả **403**.
-- **Truy vết:** FR-NOTI-01, FR-NOTI-02 | BR-NOTIFICATION-01 | UC-NOTI-01 | NFR-SEC-10
+- **Truy vết:** FR-NOTI-01, FR-NOTI-02, FR-NOTI-04 | BR-NOTIFICATION-01 | UC-NOTI-01 | NFR-SEC-10
 
 ### AC-NOTI-06 — Kế toán phát thông báo nghỉ học
 - **Cho trước:** Ba tài khoản Phụ huynh P1, P2 đang hoạt động và P3 đã bị vô hiệu hóa; một tài khoản Y tế M.
@@ -765,6 +783,34 @@ Quy ước:
 - **Khi:** Admin gọi API dashboard và kiểm tra toàn bộ phản hồi.
 - **Thì:** Phản hồi chỉ chứa số liệu tổng hợp; không có tên trẻ, id trẻ, hay bản ghi điểm danh/hóa đơn riêng lẻ.
 - **Truy vết:** FR-DASH-01 tới FR-DASH-04 | BR-DASHBOARD-03 | UC-DASH-01 | NFR-SEC-13, NFR-SEC-18
+
+---
+
+## 14b. Phản ánh
+
+### AC-COMPLAINT-01 — Phụ huynh gửi phản ánh về con
+- **Cho trước:** Phụ huynh P liên kết với trẻ A; có hai tài khoản Admin đang hoạt động và một tài khoản Admin đã bị vô hiệu hóa.
+- **Khi:** P gửi phản ánh về trẻ A với nội dung hợp lệ, gửi kèm `status = Resolved`.
+- **Thì:** **201**; phản ánh ở trạng thái `New`, người gửi là P, trạng thái gửi kèm bị bỏ qua. Mỗi tài khoản Admin đang hoạt động nhận đúng một thông báo ghi họ tên P và trẻ A, không chép nội dung phản ánh; tài khoản Admin đã vô hiệu hóa không nhận. P xem danh sách phản ánh của trẻ A thấy phản ánh vừa gửi, không kèm người xử lý.
+- **Truy vết:** FR-COMPLAINT-01, FR-NOTI-04 | BR-COMPLAINT-01, BR-NOTIFICATION-01 | UC-COMPLAINT-01 (A3), UC-NOTI-01 | NFR-SEC-11
+
+### AC-COMPLAINT-02 — Phản ánh sai dữ liệu hoặc ngoài phạm vi bị từ chối
+- **Cho trước:** Phụ huynh P liên kết với trẻ A, không liên kết với trẻ C.
+- **Khi:** P gửi phản ánh (a) nội dung rỗng; (b) nội dung 2001 ký tự; (c) về trẻ C; P (d) xem danh sách phản ánh của trẻ C.
+- **Thì:** (a), (b) **400**; (c), (d) **404**. Không phản ánh và không thông báo nào được tạo.
+- **Truy vết:** FR-COMPLAINT-01 | BR-COMPLAINT-01, BR-SCOPE-01 | UC-COMPLAINT-01 (E1, E2) | NFR-SEC-11, NFR-SEC-14
+
+### AC-COMPLAINT-03 — Ban giám hiệu xử lý phản ánh
+- **Cho trước:** Admin đã xác thực; phản ánh R của phụ huynh P đang ở trạng thái `New`.
+- **Khi:** Admin (a) chuyển R sang `InProgress`; (b) chuyển R sang `Resolved` không kèm kết quả; (c) chuyển R sang `Resolved` kèm kết quả; (d) chuyển R về `InProgress`; (e) xử lý một phản ánh không tồn tại.
+- **Thì:** (a) **200**; (b) **400**, R giữ `InProgress`; (c) **200**, R có kết quả, người xử lý là Admin đó và có thời điểm xử lý xong; P nhận đúng một thông báo và xem danh sách thấy trạng thái đã xử lý cùng kết quả; (d) **409**, R giữ nguyên; (e) **404**.
+- **Truy vết:** FR-COMPLAINT-02 | BR-COMPLAINT-02 | UC-COMPLAINT-02 (E1, E2, E3) | NFR-SEC-14
+
+### AC-COMPLAINT-04 — Vai trò khác không xem hay xử lý phản ánh
+- **Cho trước:** Giáo viên T chủ nhiệm lớp của trẻ A; trẻ A có phản ánh R nói về T; người dùng Kế toán và Y tế đã xác thực; P là phụ huynh của trẻ A.
+- **Khi:** T (lặp lại với Kế toán, Y tế) gọi thẳng API xem danh sách phản ánh của Admin, xử lý R, và xem phản ánh của trẻ A; P gọi thẳng API xem danh sách phản ánh của Admin.
+- **Thì:** Mọi yêu cầu trả **403**; không trả nội dung phản ánh nào.
+- **Truy vết:** FR-COMPLAINT-01, FR-COMPLAINT-02 | BR-COMPLAINT-03 | UC-COMPLAINT-01, UC-COMPLAINT-02 | NFR-SEC-10, NFR-SEC-13
 
 ---
 

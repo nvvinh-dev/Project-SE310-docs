@@ -712,10 +712,10 @@ Hệ quả:
 
 - ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`). Migration chỉ vào repo này
   qua commit cập nhật backend của Lead (`team-workflow.md` §3.4); Lead chạy migration lên
-  database ngay khi code đó vào `develop`. Database hiện có đủ 21 bảng của `database-design.md`;
-  phần còn thiếu (cột `payments.payment_method` và `payments.recorded_by_user_id`) được thêm qua
-  migration `payments` của thẻ FR-TUITION-06, migration duy nhất chưa chạy trong danh sách đã
-  duyệt ở `trello-board.md` §7.
+  database ngay khi code đó vào `develop`. Database hiện có 21 trong 23 bảng của
+  `database-design.md`; còn thiếu `class_teachers` và `complaints`, thêm qua migration của thẻ
+  `[FR-CLASS-02]` và thẻ `[FR-COMPLAINT-01, FR-COMPLAINT-02]`, hai migration chưa chạy trong danh
+  sách đã duyệt ở `trello-board.md` §7.
   Thấy thiếu cột ngoài danh sách đó là dấu hiệu cần bàn lại thiết kế, không phải tự thêm.
 - ⛔ **Tuyệt đối không** chạy `dotnet ef database drop`, không `database update` về migration
   cũ, không xóa bảng bằng tay trên Supabase Studio. Một lệnh sai làm mất dữ liệu của cả 3
@@ -886,7 +886,7 @@ Năm điểm dễ làm sai, đọc kỹ trước khi code:
 | `DECISIONS.md` | Mọi quyết định kỹ thuật của hệ thống — đặc biệt **D20/D48** (xác thực), **D35** (không tự thêm công nghệ), **D37** (delete behavior của khóa ngoại), **D38** (khuôn response), **D43/D44** (phân quyền và dữ liệu từ client) |
 | `docs/api/api-conventions.md` | **Quy ước viết API — bắt buộc đọc trước khi viết Controller đầu tiên** |
 | `docs/api/openapi.json`, `docs/api/api-notes.md` | Hợp đồng API xuất từ Swagger: đường dẫn, tham số, schema request và response; ghi chú kèm vai trò, status thành công, mã lỗi của từng endpoint |
-| `docs/database/database-design.md` | Toàn bộ 21 bảng, traceability về Business Rules |
+| `docs/database/database-design.md` | Toàn bộ 23 bảng, traceability về Business Rules |
 | `docs/architecture/architecture.md` | Kiến trúc 4 lớp, error handling, logging, ranh giới media/payment |
 | `docs/business/business-rules.md` | Nghiệp vụ chi tiết từng module |
 | `docs/business/user-roles.md` | Ma trận vai trò – quyền, dùng để quyết định `[Authorize(Roles = ...)]` |

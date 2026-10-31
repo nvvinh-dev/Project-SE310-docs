@@ -122,8 +122,30 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   - **E1 — Lớp không khớp độ tuổi:** Từ chối, không ghi nhận (X-400).
   - **E2 — Trẻ chưa có hồ sơ nhập học:** Không hoàn tất việc xếp lớp.
   - **E3 — Vai trò khác gọi chức năng:** X-403.
-- **Hậu điều kiện:** Mỗi trẻ đã xếp gắn với một lớp phù hợp nhóm tuổi. Việc gán giáo viên chủ nhiệm cho lớp quyết định phạm vi dữ liệu của giáo viên đó (BR-SCOPE-02).
+- **Hậu điều kiện:** Mỗi trẻ đã xếp gắn với một lớp phù hợp nhóm tuổi. Việc gán giáo viên chủ nhiệm và giáo viên phụ (UC-CLASS-02) cho lớp quyết định phạm vi dữ liệu của giáo viên đó (BR-SCOPE-02).
 - **Mã FR liên quan:** FR-CLASS-01
+
+### UC-CLASS-02 — Phân công giáo viên phụ cho lớp
+- **Tác nhân chính:** Admin / Ban giám hiệu
+- **Tác nhân hỗ trợ:** Không có.
+- **Mục tiêu:** Mỗi lớp có đủ giáo viên làm việc trên hệ thống, để ngày giáo viên chủ nhiệm vắng vẫn có người điểm danh, giao trẻ và ghi sức khỏe, sự cố.
+- **Điều kiện tiên quyết:** Giáo viên được phân công có tài khoản vai trò Giáo viên đang hoạt động và có hồ sơ giáo viên (FR-TEACHER-01).
+- **Xác thực / Phân quyền:** Bắt buộc / chỉ Admin (X-403 với vai trò khác).
+- **Kiểm tra dữ liệu:** Lớp tồn tại; danh sách không có giáo viên trùng nhau; mỗi tài khoản là giáo viên đang hoạt động có hồ sơ và không phải giáo viên chủ nhiệm của lớp đó (BR-CLASS-04).
+- **Luồng chính:**
+  1. Admin mở danh sách lớp, thấy giáo viên chủ nhiệm và các giáo viên phụ của từng lớp.
+  2. Admin chọn lại toàn bộ danh sách giáo viên phụ của một lớp.
+  3. Hệ thống thay danh sách giáo viên phụ của lớp bằng danh sách mới.
+- **Dữ liệu trả về:** Lớp kèm giáo viên chủ nhiệm và danh sách giáo viên phụ (id tài khoản, họ tên); không kèm dữ liệu trẻ (D45).
+- **Luồng thay thế / ngoại lệ:**
+  - **A1 — Gỡ hết giáo viên phụ:** Admin gửi danh sách rỗng; lớp chỉ còn giáo viên chủ nhiệm.
+  - **A2 — Giáo viên lớp khác đến trông thay:** Admin thêm giáo viên đó làm giáo viên phụ trong thời gian trông thay, rồi gỡ ra.
+  - **E1 — Danh sách có giáo viên trùng nhau:** Từ chối (X-400).
+  - **E2 — Lớp không tồn tại:** X-404.
+  - **E3 — Tài khoản không phải giáo viên đang hoạt động có hồ sơ, hoặc đang là giáo viên chủ nhiệm của lớp:** Từ chối, danh sách cũ giữ nguyên (X-409).
+  - **E4 — Vai trò khác gọi chức năng:** X-403.
+- **Hậu điều kiện:** Giáo viên phụ thao tác được với trẻ lớp đó từ request kế tiếp, như giáo viên chủ nhiệm (BR-SCOPE-02); giáo viên bị gỡ mất quyền ngay ở request kế tiếp. Bản ghi đã tạo vẫn giữ người ghi nhận là giáo viên đã tạo.
+- **Mã FR liên quan:** FR-CLASS-02
 
 ---
 
@@ -239,10 +261,10 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 ### UC-ATT-03 — Xem lịch sử điểm danh của lớp mình
 - **Tác nhân chính:** Giáo viên
 - **Tác nhân hỗ trợ:** Không có.
-- **Mục tiêu:** Xem lại các bản ghi điểm danh đã có của lớp mình chủ nhiệm.
+- **Mục tiêu:** Xem lại các bản ghi điểm danh đã có của lớp mình phụ trách.
 - **Điều kiện tiên quyết:** Giáo viên đã được gán làm chủ nhiệm một lớp; đã có bản ghi điểm danh (UC-ATT-01).
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Giáo viên (X-403 với vai trò khác).
-- **Phạm vi:** Trẻ thuộc lớp giáo viên chủ nhiệm, tính từ `classes.homeroom_teacher_id` (BR-SCOPE-02). Trẻ lớp khác → X-404.
+- **Phạm vi:** Trẻ thuộc lớp giáo viên phụ trách, tính từ `classes.homeroom_teacher_id` và `class_teachers` (BR-SCOPE-02). Trẻ lớp khác → X-404.
 - **Luồng chính:**
   1. Giáo viên chọn một ngày hoặc một trẻ trong lớp mình.
   2. Hệ thống tính phạm vi lớp của giáo viên từ database.
@@ -366,9 +388,10 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Xác thực / Phân quyền:** Bắt buộc / **chỉ Y tế**; Admin, Kế toán, Giáo viên → X-403 (D40 mục 3). Phụ huynh cũng nhận X-403 ở use case này vì nó xem được mọi trẻ trong trường; phụ huynh dùng UC-HEALTH-04 và UC-INCIDENT-02, giới hạn ở con mình.
 - **Luồng chính:**
   1. Y tế chọn một trẻ.
-  2. Hệ thống hiển thị lịch sử gộp sự cố, số đo tăng trưởng và sức khỏe nhanh của trẻ đó theo thứ tự thời gian giảm dần (D39 mục 9).
-- **Dữ liệu trả về:** Dữ liệu sức khỏe và sự cố của trẻ được chọn; không kèm phân lớp hay điểm danh (D40, D45).
-- **Luồng thay thế / ngoại lệ:** Trẻ không tồn tại → X-404.
+  2. Hệ thống hiển thị lịch sử gộp sự cố, số đo tăng trưởng và sức khỏe nhanh của trẻ đó theo thứ tự thời gian giảm dần (D39 mục 9); mỗi sự cố kèm số ảnh đã đính.
+  3. Với sự cố có ảnh, Y tế mở sự cố đó; hệ thống trả mô tả, thời điểm và từng ảnh dưới dạng đường dẫn có chữ ký hạn 60 phút (D53).
+- **Dữ liệu trả về:** Dữ liệu sức khỏe và sự cố của trẻ được chọn, kèm ảnh sự cố khi mở từng sự cố; không kèm phân lớp, điểm danh hay người ghi nhận (D40, D45).
+- **Luồng thay thế / ngoại lệ:** Trẻ không tồn tại → X-404. Sự cố không tồn tại → X-404. Đường dẫn ảnh hết hạn → Y tế mở lại sự cố để nhận đường dẫn mới.
 - **Hậu điều kiện:** Y tế đã xem lịch sử hiện có. Use case này không được mở rộng thêm chức năng sức khỏe ngoài phạm vi đã duyệt.
 - **Mã FR liên quan:** FR-HEALTH-04
 
@@ -662,21 +685,21 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 ## 13. Thông báo
 
 ### UC-NOTI-01 — Nhận thông báo
-- **Tác nhân chính:** Phụ huynh, Y tế
+- **Tác nhân chính:** Phụ huynh, Y tế, Admin / Ban giám hiệu
 - **Tác nhân hỗ trợ:** Không có.
 - **Mục tiêu:** Được thông tin về các sự kiện liên quan qua hệ thống.
-- **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Phụ huynh hoặc Y tế.
-- **Xác thực / Phân quyền:** Bắt buộc / chỉ Phụ huynh và Y tế xem thông báo (X-403 với vai trò khác).
+- **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Phụ huynh, Y tế hoặc Admin.
+- **Xác thực / Phân quyền:** Bắt buộc / chỉ Phụ huynh, Y tế và Admin xem thông báo (X-403 với vai trò khác).
 - **Phạm vi:** Chỉ thông báo có người nhận là người đang đăng nhập (BR-NOTIFICATION-02).
 - **Luồng chính:**
-  1. Một trong 4 sự kiện đã chốt xảy ra: có hóa đơn mới hoặc hóa đơn chưa thanh toán được sửa, có bản ghi sự cố/sức khỏe nhanh mới, Kế toán phát thông báo nghỉ học (UC-NOTI-02), hoặc có ảnh hoạt động mới của lớp con (D39 mục 6).
-  2. Hệ thống tự sinh thông báo cho đúng phụ huynh liên quan. Nếu sự kiện là sự cố, hệ thống sinh thêm một thông báo cho mỗi tài khoản Y tế đang hoạt động. Người nhận và nội dung do hệ thống quyết định (D25, D44).
+  1. Một trong 6 sự kiện đã chốt xảy ra: có hóa đơn mới hoặc hóa đơn chưa thanh toán được sửa, có bản ghi sự cố/sức khỏe nhanh mới, Kế toán phát thông báo nghỉ học (UC-NOTI-02), có ảnh hoạt động mới của lớp con, có phản ánh mới (UC-COMPLAINT-01), hoặc một phản ánh được xử lý xong (UC-COMPLAINT-02) (D39 mục 6).
+  2. Hệ thống tự sinh thông báo cho đúng phụ huynh liên quan. Nếu sự kiện là sự cố, hệ thống sinh thêm một thông báo cho mỗi tài khoản Y tế đang hoạt động. Nếu sự kiện là phản ánh mới, hệ thống sinh một thông báo cho mỗi tài khoản Admin đang hoạt động thay vì phụ huynh; phản ánh xử lý xong chỉ báo phụ huynh đã gửi. Người nhận và nội dung do hệ thống quyết định (D25, D44).
   3. Người nhận xem danh sách thông báo của mình trong ứng dụng.
 - **Dữ liệu trả về:** Nội dung và thời điểm tạo của thông báo gửi cho chính người gọi. Thông báo sự cố gửi phụ huynh và Y tế cùng một nội dung: họ tên trẻ, thời điểm sự cố và mô tả, không ghi lớp (D40 mục 3).
 - **Luồng lạm dụng:**
   - **A1 — Yêu cầu xem thông báo của người khác:** Không nằm trong danh sách trả về; yêu cầu trực tiếp theo id → X-404.
 - **Hậu điều kiện:** Người nhận đã được thông tin về sự kiện. Kênh gửi **chỉ in-app**, **không** đánh dấu đã đọc được (D25), nên thông báo không thay thế việc gọi điện khi khẩn cấp (D39 mục 15).
-- **Mã FR liên quan:** FR-NOTI-01, FR-NOTI-02
+- **Mã FR liên quan:** FR-NOTI-01, FR-NOTI-02, FR-NOTI-04
 
 ### UC-NOTI-02 — Phát thông báo nghỉ học
 - **Tác nhân chính:** Kế toán / Văn phòng
@@ -719,6 +742,54 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 
 ---
 
+## 14b. Phản ánh
+
+### UC-COMPLAINT-01 — Phụ huynh gửi và theo dõi phản ánh
+- **Tác nhân chính:** Phụ huynh
+- **Tác nhân hỗ trợ:** Không có.
+- **Mục tiêu:** Báo cho Ban giám hiệu một việc liên quan tới con mình mà không đi qua giáo viên, và biết việc đó đã được xử lý ra sao.
+- **Điều kiện tiên quyết:** Phụ huynh có liên kết với hồ sơ của trẻ.
+- **Xác thực / Phân quyền:** Bắt buộc / chỉ Phụ huynh (X-403 với vai trò khác).
+- **Phạm vi:** Trẻ có liên kết với phụ huynh trong `child_guardians` (BR-SCOPE-01). Trẻ khác → X-404.
+- **Kiểm tra dữ liệu:** Nội dung bắt buộc, tối đa 2000 ký tự sau khi bỏ khoảng trắng hai đầu (BR-COMPLAINT-01).
+- **Luồng chính:**
+  1. Phụ huynh chọn con và nhập nội dung phản ánh.
+  2. Hệ thống ghi phản ánh ở trạng thái mới, người gửi lấy từ phiên đăng nhập, rồi báo cho mỗi tài khoản Admin đang hoạt động (UC-NOTI-01).
+  3. Phụ huynh xem danh sách phản ánh của con cùng trạng thái và kết quả xử lý.
+- **Dữ liệu trả về:** Nội dung, trạng thái, kết quả, thời điểm gửi và thời điểm xử lý xong của từng phản ánh; không kèm người xử lý (D45).
+- **Luồng thay thế / ngoại lệ:**
+  - **A1 — Phản ánh được xử lý xong:** Phụ huynh đã gửi nhận thông báo (UC-NOTI-01) và thấy kết quả trong danh sách.
+  - **E1 — Nội dung rỗng hoặc quá 2000 ký tự:** X-400, không ghi phản ánh.
+  - **E2 — Trẻ không liên kết với phụ huynh hoặc không tồn tại:** X-404.
+- **Luồng lạm dụng:**
+  - **A2 — Muốn sửa hoặc xóa phản ánh đã gửi:** Không làm được; phản ánh giữ nguyên.
+  - **A3 — Gửi kèm trạng thái hoặc người xử lý:** Bị bỏ qua; phản ánh mới luôn ở trạng thái mới (D44).
+- **Hậu điều kiện:** Phản ánh nằm trong danh sách của Ban giám hiệu; giáo viên không xem được (BR-COMPLAINT-03).
+- **Mã FR liên quan:** FR-COMPLAINT-01
+
+### UC-COMPLAINT-02 — Ban giám hiệu xử lý phản ánh
+- **Tác nhân chính:** Admin / Ban giám hiệu
+- **Tác nhân hỗ trợ:** Không có.
+- **Mục tiêu:** Mỗi phản ánh của phụ huynh có người chịu trách nhiệm xử lý và có kết quả ghi lại.
+- **Điều kiện tiên quyết:** Có phản ánh do phụ huynh gửi (UC-COMPLAINT-01).
+- **Xác thực / Phân quyền:** Bắt buộc / chỉ Admin (X-403 với vai trò khác, kể cả giáo viên bị phản ánh).
+- **Kiểm tra dữ liệu:** Trạng thái mới là `InProgress` hoặc `Resolved`; `Resolved` phải kèm kết quả, tối đa 2000 ký tự (BR-COMPLAINT-02).
+- **Luồng chính:**
+  1. Admin mở danh sách phản ánh, lọc các phản ánh mới.
+  2. Admin chuyển một phản ánh sang đang xử lý, rồi làm việc với phụ huynh và giáo viên ngoài hệ thống (BR-COMPLAINT-04).
+  3. Admin chuyển phản ánh sang đã xử lý, kèm kết quả.
+  4. Hệ thống ghi người xử lý và thời điểm xử lý xong, rồi báo cho phụ huynh đã gửi (UC-NOTI-01).
+- **Dữ liệu trả về:** Mỗi phản ánh kèm họ tên trẻ, lớp hiện tại, họ tên phụ huynh gửi, nội dung, trạng thái, kết quả; không kèm điểm danh, sức khỏe, sự cố hay học phí của trẻ (D40 mục 3, D45).
+- **Luồng thay thế / ngoại lệ:**
+  - **A1 — Xử lý xong ngay:** Admin chuyển thẳng từ mới sang đã xử lý, kèm kết quả.
+  - **E1 — Chuyển sang đã xử lý mà thiếu kết quả, hoặc kết quả quá dài:** X-400.
+  - **E2 — Phản ánh không tồn tại:** X-404.
+  - **E3 — Phản ánh đã xử lý xong:** X-409, trạng thái và kết quả giữ nguyên.
+- **Hậu điều kiện:** Phản ánh đã xử lý xong có kết quả và không đổi được nữa.
+- **Mã FR liên quan:** FR-COMPLAINT-02
+
+---
+
 ## 15. Bảng tổng hợp Use Case
 
 | Mã UC | Tên Use Case | Tác nhân chính | Phạm vi dữ liệu | Nhạy cảm bảo mật | Mã FR liên quan |
@@ -728,6 +799,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 | UC-USER-01 | Quản lý tài khoản người dùng | Admin / Ban giám hiệu | Mọi tài khoản | Cao | FR-USER-01 |
 | UC-USER-02 | Quản lý vai trò / phân quyền | Admin / Ban giám hiệu | Mọi tài khoản | Cao | FR-USER-02 |
 | UC-CLASS-01 | Xếp trẻ vào lớp theo nhóm tuổi | Admin / Ban giám hiệu | Thông tin tối thiểu của trẻ | Trung bình | FR-CLASS-01 |
+| UC-CLASS-02 | Phân công giáo viên phụ cho lớp | Admin / Ban giám hiệu | Lớp và giáo viên; không kèm dữ liệu trẻ | Trung bình | FR-CLASS-02 |
 | UC-STU-01 | Quản lý hồ sơ nhập học của trẻ | Kế toán / Văn phòng | Mọi hồ sơ trẻ | Trung bình | FR-STU-01 |
 | UC-STU-02 | Liên kết phụ huynh với trẻ | Kế toán / Văn phòng | Mọi hồ sơ trẻ, tài khoản Phụ huynh | Cao | FR-STU-02 |
 | UC-TEACHER-01 | Quản lý hồ sơ giáo viên | Kế toán / Văn phòng | Mọi hồ sơ giáo viên | Thấp | FR-TEACHER-01 |
@@ -753,9 +825,11 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 | UC-TUITION-05 | Ghi nhận thanh toán | Kế toán / Văn phòng | Mọi hóa đơn | Cao | FR-TUITION-06 |
 | UC-MENU-01 | Quản lý thực đơn tuần | Kế toán / Văn phòng | Toàn trường | Thấp | FR-MENU-01 |
 | UC-MENU-02 | Xem thực đơn tuần | Phụ huynh | Toàn trường | Thấp | FR-MENU-02 |
-| UC-NOTI-01 | Nhận thông báo | Phụ huynh, Y tế | Thông báo của mình | Trung bình | FR-NOTI-01, FR-NOTI-02 |
+| UC-NOTI-01 | Nhận thông báo | Phụ huynh, Y tế, Admin / Ban giám hiệu | Thông báo của mình | Trung bình | FR-NOTI-01, FR-NOTI-02, FR-NOTI-04 |
 | UC-NOTI-02 | Phát thông báo nghỉ học | Kế toán / Văn phòng | Mọi phụ huynh | Trung bình | FR-NOTI-03 |
 | UC-DASH-01 | Xem dashboard & thống kê | Admin / Ban giám hiệu | Tổng hợp | Trung bình | FR-DASH-01, FR-DASH-02, FR-DASH-03, FR-DASH-04 |
+| UC-COMPLAINT-01 | Phụ huynh gửi và theo dõi phản ánh | Phụ huynh | Con mình | Trung bình | FR-COMPLAINT-01 |
+| UC-COMPLAINT-02 | Ban giám hiệu xử lý phản ánh | Admin / Ban giám hiệu | Mọi phản ánh; không kèm dữ liệu khác của trẻ | Trung bình | FR-COMPLAINT-02 |
 
 ---
 
@@ -763,10 +837,10 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 
 | Tác nhân | Use Case |
 |---|---|
-| Admin / Ban giám hiệu | UC-AUTH-01, UC-AUTH-02, UC-USER-01, UC-USER-02, UC-CLASS-01, UC-DASH-01 |
+| Admin / Ban giám hiệu | UC-AUTH-01, UC-AUTH-02, UC-USER-01, UC-USER-02, UC-CLASS-01, UC-CLASS-02, UC-NOTI-01, UC-COMPLAINT-02, UC-DASH-01 |
 | Giáo viên | UC-AUTH-01, UC-AUTH-02, UC-ATT-01, UC-ATT-03, UC-PICKUP-01, UC-HEALTH-01, UC-HEALTH-06, UC-INCIDENT-01, UC-MEDIA-01 |
 | Kế toán / Văn phòng | UC-AUTH-01, UC-AUTH-02, UC-STU-01, UC-STU-02, UC-TEACHER-01, UC-TUITION-01, UC-TUITION-02, UC-TUITION-03, UC-TUITION-05, UC-MENU-01, UC-NOTI-02 |
 | Y tế | UC-AUTH-01, UC-AUTH-02, UC-HEALTH-02, UC-HEALTH-03, UC-HEALTH-05, UC-NOTI-01 |
-| Phụ huynh | UC-AUTH-01, UC-AUTH-02, UC-ATT-02, UC-HEALTH-04, UC-INCIDENT-02, UC-PICKUP-02, UC-MEDIA-02, UC-TUITION-04, UC-MENU-02, UC-NOTI-01 |
+| Phụ huynh | UC-AUTH-01, UC-AUTH-02, UC-ATT-02, UC-HEALTH-04, UC-INCIDENT-02, UC-PICKUP-02, UC-MEDIA-02, UC-TUITION-04, UC-MENU-02, UC-NOTI-01, UC-COMPLAINT-01 |
 
 Mọi ô không có trong ma trận này → X-403 (`user-roles.md` §7).

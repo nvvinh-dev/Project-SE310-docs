@@ -5,7 +5,7 @@
 '
 ' Authorization (role + scope) is enforced in the backend (DECISIONS.md D43);
 ' the relationships below are the data it needs: users.role_id, child_guardians,
-' classes.homeroom_teacher_id, children.class_id.
+' classes.homeroom_teacher_id, class_teachers, children.class_id.
 '
 ' Every required FK is declared ON DELETE RESTRICT explicitly (D37) instead of
 ' falling back to the EF Core CASCADE convention; classes.homeroom_teacher_id
@@ -90,8 +90,18 @@ entity "classes" as classes {
 }
 note right of classes
   3 fixed classes 36-48 / 48-60 / 60-72 months (D39.3).
-  homeroom_teacher_id is the source of the
-  Teacher "own class" scope (D40.2).
+  homeroom_teacher_id and class_teachers are the
+  source of the Teacher "own class" scope (D40.2).
+end note
+
+entity "class_teachers" as class_teachers {
+  * class_id: uuid <<PK, FK>>
+  * teacher_id: uuid <<PK, FK>>
+}
+note right of class_teachers
+  Assistant teachers of a class, same rights as
+  the homeroom teacher (D39.3). Never the homeroom
+  teacher of the same class (checked in the backend).
 end note
 
 entity "attendances" as attendances {
@@ -299,9 +309,29 @@ entity "notifications" as notifications {
 }
 note right of notifications
   In-app only, no is_read column,
-  4 trigger events (D25, D39.6).
-  Recipient is a Parent, or a Medical
-  user for new incidents.
+  6 trigger events (D25, D39.6).
+  Recipient is a Parent, a Medical user
+  for new incidents, or an Admin for new
+  complaints.
+end note
+
+entity "complaints" as complaints {
+  * id: uuid <<PK>>
+  --
+  * child_id: uuid <<FK>>
+  * submitted_by_user_id: uuid <<FK>>
+  handled_by_user_id: uuid <<FK, nullable>>
+  * content: text
+  * status: text
+  resolution: text <<nullable>>
+  * created_at: timestamptz
+  resolved_at: timestamptz <<nullable>>
+}
+note right of complaints
+  Parent complaint to the school board (D39.18).
+  status New / InProgress / Resolved (CHECK, D51);
+  resolution required once Resolved.
+  Teachers, Accounting and Medical cannot read it.
 end note
 
 entity "security_events" as security_events {
@@ -338,6 +368,8 @@ children ||--o{ child_guardians: "child_id"
 
 classes |o--o{ children: "class_id"
 teachers |o--o{ classes: "homeroom_teacher_id"
+classes ||--o{ class_teachers: "class_id"
+teachers ||--o{ class_teachers: "teacher_id"
 
 children ||--o{ attendances: "child_id"
 teachers ||--o{ attendances: "recorded_by_teacher_id"
@@ -368,6 +400,10 @@ users ||--o{ payments: "recorded_by_user_id"
 weekly_menus ||--o{ menu_entries: "weekly_menu_id"
 
 users ||--o{ notifications: "recipient_user_id"
+
+children ||--o{ complaints: "child_id"
+users ||--o{ complaints: "submitted_by_user_id"
+users |o--o{ complaints: "handled_by_user_id"
 
 users |o--o{ security_events: "actor_user_id"
 users |o--o{ security_events: "target_user_id"

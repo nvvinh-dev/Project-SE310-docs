@@ -295,7 +295,13 @@ trong `HealthController`, chỉ Y tế; trẻ toàn trường nên chỉ trẻ k
 `quick_health_statuses`, `growth_measurements`, mới nhất trước rồi id tăng dần, không phân trang;
 mỗi phần tử có `type` (`Incident`, `QuickHealthStatus`, `GrowthMeasurement`), `id`, `occurredAtUtc`
 rồi đúng các trường của loại đó, nhờ `[JsonPolymorphic]` trên `HealthHistoryItemResponse`; không
-kèm lớp hay người ghi nhận),
+kèm lớp hay người ghi nhận; phần tử `Incident` có thêm `photoCount`, đếm `incident_photos`
+nạp kèm bằng `Include`, lịch sử không ký URL),
+Y tế xem ảnh sự cố (`GET /api/incidents/{id}` nhận cả Giáo viên lẫn Y tế, controller rẽ
+nhánh bằng `User.IsInRole(Roles.Medical)`; Y tế đi qua `GetIncidentForMedicalAsync` →
+`IncidentRepository.FindIncidentAsync`, không lọc lớp, chỉ sự cố không tồn tại mới 404; giáo viên
+giữ luồng lớp chủ nhiệm; thêm vai trò vào `Roles` thì phải thêm nhánh — `api-conventions.md` §7.2;
+Y tế vẫn không đính ảnh),
 phụ huynh xem sức khỏe của con (FR-HEALTH-05: `GET /api/children/{childId}/health`
 trong `HealthController`, chỉ Phụ huynh; cả ba truy vấn lọc `child_guardians` theo `sub`,
 không phụ thuộc lớp; trẻ ngoài phạm vi/không tồn tại cùng 404; trả `healthNotes`,
@@ -313,8 +319,9 @@ rỗng/whitespace/`null` → lưu `null`; repository đọc trẻ có theo dõi 
 ghi nhận sự cố (FR-INCIDENT-01: module riêng `IncidentsController` → `IncidentService` →
 `IncidentRepository`, FR-INCIDENT-02/03 thêm action vào đây; `POST /api/incidents` gửi
 `{ childId, occurredAtUtc, description }` → 201, `GET /api/incidents/{id}` cho `Location`, chỉ
-Giáo viên; phạm vi lọc theo `classes.homeroom_teacher_id` như FR-ATT-01, `GET` xét theo lớp hiện
-tại của trẻ; `occurredAtUtc` đọc thành `DateTime`, chuỗi không múi giờ có `Kind` `Unspecified` nên
+Giáo viên (riêng `GET /api/incidents/{id}` mở thêm cho Y tế); phạm vi lọc theo
+`classes.homeroom_teacher_id` như FR-ATT-01, `GET` xét theo lớp hiện tại của trẻ;
+`occurredAtUtc` đọc thành `DateTime`, chuỗi không múi giờ có `Kind` `Unspecified` nên
 validator từ chối (D39 mục 17); lưu xong mới gọi `NotifyParentsOfChildAsync` rồi
 `NotifyActiveMedicalUsersAsync`, giờ trong thông báo đổi bằng `VietnamTime.ToVietnamTime`),
 xem thông báo của chính mình (FR-NOTI-01, FR-NOTI-02: `GET /api/notifications?page=&pageSize=`

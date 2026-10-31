@@ -50,11 +50,11 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Phụ huynh.
 
 ### BR-SCOPE-02 — Giáo viên chỉ thao tác trên trẻ lớp mình
-- **Quy tắc:** Mọi thao tác của giáo viên — điểm danh vào lớp, xem lịch sử điểm danh, đón về, xem thông tin người đón, sức khỏe nhanh, xem lưu ý sức khỏe, sự cố và ảnh sự cố, ảnh hoạt động — chỉ áp dụng cho trẻ/lớp mà giáo viên là giáo viên chủ nhiệm. Giáo viên chưa được gán lớp không thao tác được với trẻ nào.
+- **Quy tắc:** Mọi thao tác của giáo viên — điểm danh vào lớp, xem lịch sử điểm danh, đón về, xem thông tin người đón, sức khỏe nhanh, xem lưu ý sức khỏe, sự cố và ảnh sự cố, ảnh hoạt động — chỉ áp dụng cho trẻ/lớp mà giáo viên phụ trách: là giáo viên chủ nhiệm hoặc giáo viên phụ của lớp đó (BR-CLASS-04). Giáo viên chưa được gán lớp không thao tác được với trẻ nào.
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-SCOPE-03 — Không xem chéo dữ liệu giữa các vai trò
-- **Quy tắc:** Admin chỉ xem số liệu tổng hợp, không xem bản ghi chi tiết của trẻ, điểm danh, sức khỏe, học phí; ngoại lệ duy nhất là họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01). Kế toán không xem điểm danh, sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ. Y tế không xem điểm danh, phân lớp. Admin, Kế toán, Y tế không xem thông tin người đón (BR-PICKUP-09).
+- **Quy tắc:** Admin chỉ xem số liệu tổng hợp, không xem bản ghi chi tiết của trẻ, điểm danh, sức khỏe, học phí; ngoại lệ là họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01), và phản ánh của phụ huynh khi xử lý phản ánh (BR-COMPLAINT-02). Kế toán không xem điểm danh, sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ. Y tế không xem điểm danh, phân lớp. Admin, Kế toán, Y tế không xem thông tin người đón (BR-PICKUP-09).
 - **Áp dụng cho:** Admin, Kế toán, Y tế.
 
 ### BR-SCOPE-04 — Cách từ chối
@@ -101,6 +101,10 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Quy tắc:** Trẻ chỉ được xếp vào lớp có khoảng tuổi (tính theo tháng) chứa tuổi của trẻ. Khoảng tuổi tính nửa mở: tuổi không nhỏ hơn cận dưới và nhỏ hơn cận trên, nên trẻ ở đúng mốc 48 hoặc 60 tháng thuộc lớp lớn hơn (D39 mục 3). Xếp sai nhóm tuổi bị từ chối. Tuổi là số tháng tròn tính từ ngày sinh đã lưu, không từ giá trị tuổi client gửi.
 - **Áp dụng cho:** Admin / Ban giám hiệu.
 
+### BR-CLASS-04 — Lớp có giáo viên chủ nhiệm và giáo viên phụ
+- **Quy tắc:** Mỗi lớp có tối đa một giáo viên chủ nhiệm và có thể có thêm giáo viên phụ. Giáo viên phụ làm được mọi thao tác của giáo viên với trẻ lớp đó như giáo viên chủ nhiệm (BR-SCOPE-02). Một giáo viên không vừa là giáo viên chủ nhiệm vừa là giáo viên phụ của cùng một lớp. Chỉ Admin phân công; giáo viên bị gỡ khỏi lớp mất quyền với trẻ lớp đó ngay ở request kế tiếp.
+- **Áp dụng cho:** Admin / Ban giám hiệu (phân công); Giáo viên (bị ảnh hưởng).
+
 ---
 
 ## 5. BR-STUDENT — Quản lý trẻ
@@ -142,7 +146,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-ATTENDANCE-03 — Lịch sử điểm danh giới hạn theo phạm vi của người xem
-- **Quy tắc:** Phụ huynh chỉ được xem lịch sử điểm danh của (các) con mình đã liên kết. Giáo viên chỉ được xem lịch sử điểm danh của trẻ thuộc lớp mình chủ nhiệm. Cả hai đều chỉ đọc, không sửa được bản ghi đã có.
+- **Quy tắc:** Phụ huynh chỉ được xem lịch sử điểm danh của (các) con mình đã liên kết. Giáo viên chỉ được xem lịch sử điểm danh của trẻ thuộc lớp mình phụ trách. Cả hai đều chỉ đọc, không sửa được bản ghi đã có.
 - **Áp dụng cho:** Phụ huynh, Giáo viên.
 
 ### BR-ATTENDANCE-04 — Mỗi trẻ một bản điểm danh mỗi ngày, không ghi đè
@@ -194,7 +198,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Phụ huynh.
 
 ### BR-PICKUP-09 — Thông tin định danh người đón chỉ người cần mới xem được
-- **Quy tắc:** Số điện thoại, số CCCD và ảnh khuôn mặt của người đón chỉ phụ huynh của trẻ và giáo viên chủ nhiệm lớp của trẻ xem được. Admin, Kế toán, Y tế không xem. Ảnh khuôn mặt chỉ mở qua đường dẫn có chữ ký do backend cấp sau khi kiểm phạm vi. Ảnh cũ bị xóa khỏi nơi lưu trữ khi phụ huynh thay ảnh, thay người hay xóa người dự phòng.
+- **Quy tắc:** Số điện thoại, số CCCD và ảnh khuôn mặt của người đón chỉ phụ huynh của trẻ và giáo viên phụ trách lớp của trẻ (chủ nhiệm hoặc giáo viên phụ) xem được. Admin, Kế toán, Y tế không xem. Ảnh khuôn mặt chỉ mở qua đường dẫn có chữ ký do backend cấp sau khi kiểm phạm vi. Ảnh cũ bị xóa khỏi nơi lưu trữ khi phụ huynh thay ảnh, thay người hay xóa người dự phòng.
 - **Áp dụng cho:** Phụ huynh, Giáo viên.
 
 ### BR-PICKUP-10 — Phải có xác nhận đồng ý trước khi lưu thông tin người đón
@@ -222,7 +226,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Giáo viên, Y tế.
 
 ### BR-HEALTH-04 — Y tế xem lịch sử sức khỏe/sự cố toàn trường
-- **Quy tắc:** Y tế xem lại lịch sử sự cố và vấn đề sức khỏe của bất kỳ trẻ nào trong trường. Lịch sử gộp sự cố, số đo tăng trưởng và sức khỏe nhanh. Admin, Kế toán và Giáo viên không xem lịch sử này.
+- **Quy tắc:** Y tế xem lại lịch sử sự cố và vấn đề sức khỏe của bất kỳ trẻ nào trong trường. Lịch sử gộp sự cố, số đo tăng trưởng và sức khỏe nhanh. Y tế xem được cả ảnh sự cố, qua đường dẫn có chữ ký do backend cấp khi mở từng sự cố. Admin, Kế toán và Giáo viên không xem lịch sử này.
 - **Áp dụng cho:** Y tế.
 
 ### BR-HEALTH-05 — Giá trị hợp lệ của bản ghi sức khỏe
@@ -260,7 +264,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-INCIDENT-04 — Sự cố trở thành một phần lịch sử sức khỏe của trẻ
-- **Quy tắc:** Bản ghi sự cố trở thành một phần lịch sử sự cố của trẻ; Y tế xem được trên toàn trường và được thông báo khi có sự cố mới (BR-NOTIFICATION-01), phụ huynh của trẻ xem được bản ghi của con mình.
+- **Quy tắc:** Bản ghi sự cố trở thành một phần lịch sử sự cố của trẻ; Y tế xem được trên toàn trường, kể cả ảnh sự cố, và được thông báo khi có sự cố mới (BR-NOTIFICATION-01), phụ huynh của trẻ xem được bản ghi của con mình.
 - **Áp dụng cho:** Giáo viên (tạo), Y tế và Phụ huynh (xem).
 
 ### BR-INCIDENT-05 — Giới hạn ảnh upload
@@ -290,7 +294,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Ghi chú:** Bucket lưu ảnh đặt private. Mỗi lượt xem đi qua API: backend kiểm tra phạm vi rồi cấp một đường dẫn có chữ ký, hết hiệu lực sau 60 phút. Biết đường dẫn file không mở được ảnh.
 
 ### BR-MEDIA-03 — Giáo viên chỉ chia sẻ cho lớp mình, trong giới hạn upload
-- **Quy tắc:** Giáo viên chỉ chia sẻ ảnh hoạt động cho lớp mình chủ nhiệm, với cùng giới hạn upload như BR-INCIDENT-05. Chỉ ảnh, không video.
+- **Quy tắc:** Giáo viên chỉ chia sẻ ảnh hoạt động cho lớp mình phụ trách, với cùng giới hạn upload như BR-INCIDENT-05. Chỉ ảnh, không video.
 - **Áp dụng cho:** Giáo viên.
 
 ---
@@ -366,12 +370,12 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ## 14. BR-NOTIFICATION — Thông báo
 
 ### BR-NOTIFICATION-01 — Người nhận thông báo
-- **Quy tắc:** Phụ huynh nhận thông báo theo 4 sự kiện đã chốt. Y tế nhận thông báo khi có sự cố mới; thông báo gửi tới mọi tài khoản Y tế đang hoạt động. Admin, Giáo viên, Kế toán không nhận thông báo.
-- **Áp dụng cho:** Phụ huynh, Y tế.
+- **Quy tắc:** Phụ huynh nhận thông báo theo 5 sự kiện đã chốt, gồm phản ánh của mình đã được xử lý xong. Y tế nhận thông báo khi có sự cố mới; thông báo gửi tới mọi tài khoản Y tế đang hoạt động. Admin nhận thông báo khi có phản ánh mới; thông báo gửi tới mọi tài khoản Admin đang hoạt động. Giáo viên, Kế toán không nhận thông báo.
+- **Áp dụng cho:** Phụ huynh, Y tế, Admin / Ban giám hiệu.
 
 ### BR-NOTIFICATION-02 — Thông báo do hệ thống sinh, chỉ người nhận xem được
-- **Quy tắc:** Thông báo do hệ thống sinh ra khi xảy ra một trong 4 sự kiện đã chốt, gửi tới đúng người nhận theo BR-NOTIFICATION-01; người dùng không tự chọn người nhận. Nội dung do hệ thống sinh, trừ phần nội dung của thông báo nghỉ học do Kế toán nhập (BR-NOTIFICATION-03). Mỗi người chỉ xem được thông báo gửi cho chính mình.
-- **Áp dụng cho:** Phụ huynh, Y tế.
+- **Quy tắc:** Thông báo do hệ thống sinh ra khi xảy ra một trong 6 sự kiện đã chốt, gửi tới đúng người nhận theo BR-NOTIFICATION-01; người dùng không tự chọn người nhận. Nội dung do hệ thống sinh, trừ phần nội dung của thông báo nghỉ học do Kế toán nhập (BR-NOTIFICATION-03). Mỗi người chỉ xem được thông báo gửi cho chính mình.
+- **Áp dụng cho:** Phụ huynh, Y tế, Admin / Ban giám hiệu.
 
 ### BR-NOTIFICATION-03 — Kế toán phát thông báo nghỉ học
 - **Quy tắc:** Chỉ Kế toán / Văn phòng phát thông báo nghỉ học. Nội dung bắt buộc, tối đa 500 ký tự; hệ thống gửi cho mọi tài khoản Phụ huynh đang hoạt động, kèm tiền tố cố định cho biết đây là thông báo nghỉ học của nhà trường. Thông báo đã gửi không sửa, không thu hồi được.
@@ -395,7 +399,27 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 
 ---
 
-## 16. Vòng đời trạng thái
+## 16. BR-COMPLAINT — Phản ánh của phụ huynh
+
+### BR-COMPLAINT-01 — Phụ huynh gửi phản ánh về con mình
+- **Quy tắc:** Chỉ phụ huynh gửi phản ánh, và chỉ cho trẻ có liên kết với mình (BR-SCOPE-01). Nội dung bắt buộc, tối đa 2000 ký tự. Phản ánh đã gửi không sửa, không xóa. Phụ huynh của trẻ xem được mọi phản ánh của trẻ đó cùng trạng thái và kết quả xử lý.
+- **Áp dụng cho:** Phụ huynh.
+
+### BR-COMPLAINT-02 — Ban giám hiệu xử lý phản ánh
+- **Quy tắc:** Ban giám hiệu (Admin) là người nhận và xử lý phản ánh: xem mọi phản ánh, chuyển trạng thái và ghi kết quả. Phản ánh đã xử lý xong phải có kết quả và không đổi được nữa; phụ huynh đã gửi được báo khi phản ánh xử lý xong.
+- **Áp dụng cho:** Admin / Ban giám hiệu.
+
+### BR-COMPLAINT-03 — Giáo viên và nhân viên khác không xem phản ánh
+- **Quy tắc:** Giáo viên, Kế toán, Y tế không xem phản ánh nào, kể cả phản ánh nói về chính mình.
+- **Áp dụng cho:** Giáo viên, Kế toán / Văn phòng, Y tế.
+
+### BR-COMPLAINT-04 — Phản ánh không thay thế quy trình xử lý của nhà trường
+- **Quy tắc:** Hệ thống chỉ ghi nhận phản ánh, chuyển tới Ban giám hiệu và báo kết quả cho phụ huynh. Việc xử lý thật — gặp phụ huynh, làm rõ với giáo viên, kỷ luật — làm ngoài hệ thống theo quy trình của nhà trường. Trẻ bị thương hay gặp nguy hiểm thì vẫn xử lý khẩn cấp như BR-INCIDENT-07.
+- **Áp dụng cho:** Admin / Ban giám hiệu, Phụ huynh.
+
+---
+
+## 17. Vòng đời trạng thái
 
 Các trạng thái nghiệp vụ của hệ thống và những chuyển đổi hợp lệ giữa chúng.
 
@@ -410,5 +434,6 @@ Các trạng thái nghiệp vụ của hệ thống và những chuyển đổi 
 | Người đón đã đăng ký | chưa có → có người chính → (có thêm người dự phòng) | Thêm người chính trước; thay thông tin bất kỳ lúc nào; thêm hoặc xóa người dự phòng | Xóa người chính; thêm người dự phòng khi chưa có người chính; thêm người thứ ba; người dự phòng trùng CCCD người chính | BR-PICKUP-03, 07, 08 |
 | Lưu ý sức khỏe (`children.health_notes`) | rỗng ↔ có nội dung | Y tế ghi, sửa hoặc xóa trắng | Vai trò khác ghi hoặc sửa; nội dung quá 1000 ký tự | BR-HEALTH-07 |
 | Sự cố | đã tạo → (có thể đính thêm ảnh) | Đính thêm ảnh trong giới hạn upload | Sửa mô tả; xóa sự cố | BR-INCIDENT-03, 05 |
+| Phản ánh (`complaints.status`) | `New` → `InProgress` → `Resolved` | Tạo luôn `New`; Admin chuyển `New` → `InProgress`, hoặc `New`/`InProgress` → `Resolved` kèm kết quả | Tạo thẳng `InProgress`/`Resolved`; `Resolved` không kèm kết quả; đổi trạng thái sau `Resolved`; phụ huynh sửa hoặc xóa phản ánh đã gửi | BR-COMPLAINT-01, BR-COMPLAINT-02 |
 | Hóa đơn (`invoices.status`) | `unpaid` → `paid` | Tạo luôn `unpaid`; sửa khi còn `unpaid`; sang `paid` chỉ khi Kế toán ghi nhận thanh toán | Tạo thẳng `paid`; `paid → unpaid`; ghi nhận thanh toán lần 2; đổi `paid` không qua ghi nhận thanh toán; sửa hóa đơn đã `paid` | BR-TUITION-09, 10, 12 |
 | Thanh toán (`payments`) | (chưa có) → đã ghi nhận | Một lần cho hóa đơn `unpaid`: Kế toán ghi nhận tiền mặt/chuyển khoản phụ huynh đã nộp; số tiền = số tiền hóa đơn | Ghi nhận cho hóa đơn đã `paid` hoặc không tồn tại; số tiền do client gửi; thu một phần; sửa hoặc xóa thanh toán đã ghi | BR-TUITION-05, 10, 11, 13 |
