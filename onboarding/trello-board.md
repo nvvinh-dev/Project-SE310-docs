@@ -246,7 +246,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-USER-01/02] Giao diện quản lý tài khoản + đổi vai trò | SCR-ADM-02. API đã có |
 | [FE][FR-CLASS-01] Giao diện xếp trẻ vào lớp + gán giáo viên chủ nhiệm | SCR-ADM-03. API đã có |
 | [FE][FR-CLASS-02] Giao diện phân công giáo viên phụ | SCR-ADM-03, thêm phần giáo viên phụ; hành vi theo FR-CLASS-02 và D39 mục 3. Chờ Lead (FR-CLASS-02) |
-| [FE][FR-COMPLAINT-02] Ban giám hiệu xử lý phản ánh + xem thông báo | Màn hình mới của Admin; hành vi theo FR-COMPLAINT-02, FR-NOTI-04 và D39 mục 18. Chờ Lead (FR-COMPLAINT-01, FR-COMPLAINT-02) |
+| [FE][FR-COMPLAINT-02] Ban giám hiệu xử lý phản ánh + xem thông báo | SCR-ADM-04, SCR-ADM-05; hành vi theo FR-COMPLAINT-02, FR-NOTI-04 và D39 mục 18. Chờ Lead (FR-COMPLAINT-01, FR-COMPLAINT-02) |
 | [FR-DASH-01/02] Dashboard tổng quan + thống kê số trẻ | Cần FR-STU-01. Tổng số trẻ + tách theo 3 lớp. Màn hình: SCR-ADM-01 |
 | [FR-DASH-03] Thống kê điểm danh | Chờ Đức xong FR-ATT-01. Tỷ lệ có mặt **theo tháng hiện tại**, tách theo lớp. Nhớ lọc `status = 'Present'` (xem ghi chú `check_in_time` ở D23). Màn hình: SCR-ADM-01 |
 | [FR-DASH-04] Thống kê doanh thu | Tổng thu **tháng hiện tại** + số hóa đơn chưa thanh toán. Lấy số liệu bằng `ITuitionService.GetRevenueReportAsync()` (FR-TUITION-03, đã có, cùng nguồn với `GET /api/revenue-reports/current`), không tự tính lại. Màn hình: SCR-ADM-01 |
@@ -276,7 +276,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | SCR-PAR-03. API sức khỏe và danh sách con đã có; sự cố chờ Đức (FR-INCIDENT-03) |
 | [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | SCR-PAR-06. API đã có |
 | [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | SCR-PAR-04, SCR-PAR-08. API đã có |
-| [FE][FR-COMPLAINT-01] Phụ huynh gửi và theo dõi phản ánh | Màn hình mới của phụ huynh; hành vi theo FR-COMPLAINT-01 và D39 mục 18. Chờ Lead (FR-COMPLAINT-01, FR-COMPLAINT-02) |
+| [FE][FR-COMPLAINT-01] Phụ huynh gửi và theo dõi phản ánh | SCR-PAR-09; hành vi theo FR-COMPLAINT-01 và D39 mục 18. Chờ Lead (FR-COMPLAINT-01, FR-COMPLAINT-02) |
 
 ---
 

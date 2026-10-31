@@ -23,7 +23,8 @@ sách cấm) và `frontend/frontend-architecture.md` (công nghệ, routing, sta
 File này nói màn hình làm gì; ba file kia nói hiện ra bằng gì, viết code thế nào và frontend được
 dựng ra sao.
 
-Route, menu và tên màn hình khớp với `frontend/src/app/` trên nhánh `develop` ngày 16/10/2026. Sơ
+Route, menu và tên màn hình khớp với `frontend/src/app/` trên nhánh `develop` ngày 16/10/2026;
+màn hình chưa có trang (cột Code ở §3 ghi "Chưa có") thì route và tên là thiết kế. Sơ
 đồ viết bằng chữ trong khối `text` để đọc được ngay trên GitHub. Sơ đồ chính thức của dự án dùng
 PlantUML (D32).
 
@@ -119,11 +120,11 @@ Có phiên? ── không ──▶ /login (SCR-AUTH-01) ── đăng nhập th
 
 | Vai trò | Nhãn hiển thị | Tên cổng | `/<vai-trò>` | Menu, theo thứ tự hiển thị |
 | :---- | :---- | :---- | :---- | :---- |
-| `Admin` | Quản trị viên | Cổng Quản Trị | chuyển tới `/admin/dashboard` | SCR-ADM-01 Tổng quan · SCR-ADM-02 Tài khoản và vai trò · SCR-ADM-03 Lớp và giáo viên chủ nhiệm |
+| `Admin` | Quản trị viên | Cổng Quản Trị | chuyển tới `/admin/dashboard` | SCR-ADM-01 Tổng quan · SCR-ADM-02 Tài khoản và vai trò · SCR-ADM-03 Lớp và giáo viên · SCR-ADM-04 Phản ánh của phụ huynh · SCR-ADM-05 Thông báo |
 | `Teacher` | Giáo viên | Cổng Giáo Viên | chuyển tới `/teacher/attendance` | SCR-TCH-01 Điểm danh vào lớp · SCR-TCH-02 Lịch sử điểm danh lớp · SCR-TCH-03 Sức khỏe nhanh và sự cố · SCR-TCH-04 Đón về · SCR-TCH-05 Lưu ý sức khỏe của lớp · SCR-TCH-06 Ảnh hoạt động |
 | `Medical` | Nhân viên Y tế | Cổng Y Tế | chuyển tới `/medical/health` | SCR-MED-01 Chiều cao, cân nặng · SCR-MED-02 Lịch sử sức khỏe và sự cố · SCR-MED-03 Lưu ý sức khỏe · SCR-MED-04 Thông báo sự cố |
 | `Accountant` | Kế toán | Cổng Kế Toán | SCR-ACC-01 Tổng quan | SCR-ACC-02 Quản lý học phí và hóa đơn · SCR-ACC-03 Báo cáo doanh thu · SCR-ACC-04 Hồ sơ trẻ và phụ huynh · SCR-ACC-05 Hồ sơ giáo viên · SCR-ACC-06 Quản lý thực đơn tuần · SCR-ACC-07 Thông báo nghỉ học |
-| `Parent` | Phụ huynh | Cổng Phụ Huynh | SCR-PAR-01 Tổng quan | SCR-PAR-02 Điểm danh của con · SCR-PAR-03 Sức khỏe và sự cố của con · SCR-PAR-04 Đăng ký người đón · SCR-PAR-05 Ảnh hoạt động · SCR-PAR-06 Học phí và hóa đơn · SCR-PAR-07 Thực đơn tuần · SCR-PAR-08 Thông báo |
+| `Parent` | Phụ huynh | Cổng Phụ Huynh | SCR-PAR-01 Tổng quan | SCR-PAR-02 Điểm danh của con · SCR-PAR-03 Sức khỏe và sự cố của con · SCR-PAR-04 Đăng ký người đón · SCR-PAR-05 Ảnh hoạt động · SCR-PAR-06 Học phí và hóa đơn · SCR-PAR-07 Thực đơn tuần · SCR-PAR-08 Thông báo · SCR-PAR-09 Phản ánh tới Ban giám hiệu |
 
 Menu, nhãn và tên cổng khai báo trong `src/app/(<nhóm>)/layout.tsx`. Nhãn vai trò lấy từ
 `ROLE_VIETNAMESE_LABELS` trong `src/components/DashboardLayout.tsx`.
@@ -140,8 +141,10 @@ có, và màn hình phải hiện gì khi bước đó chưa làm:
 | :---- | :---- | :---- |
 | SCR-ACC-05 lập hồ sơ giáo viên | Admin tạo tài khoản Giáo viên (SCR-ADM-02) | Danh sách chọn rỗng, nhắc nhờ Admin tạo tài khoản |
 | SCR-ADM-03 gán giáo viên chủ nhiệm | Kế toán lập hồ sơ giáo viên (SCR-ACC-05) | Message của backend khi gán |
+| SCR-ADM-03 sửa giáo viên phụ | Kế toán lập hồ sơ giáo viên (SCR-ACC-05) | Message của backend khi lưu |
 | SCR-ADM-03 xếp lớp | Kế toán lập hồ sơ trẻ (SCR-ACC-04) | Trẻ chưa có hồ sơ thì không có trong danh sách |
-| Mọi màn hình `TCH` | Admin gán giáo viên làm chủ nhiệm lớp và xếp trẻ vào lớp (SCR-ADM-03) | Rỗng: "Chưa có trẻ nào trong lớp chủ nhiệm của bạn. Nếu bạn chưa được phân công lớp, liên hệ Ban giám hiệu." |
+| Mọi màn hình `TCH` | Admin gán giáo viên làm chủ nhiệm hoặc giáo viên phụ của lớp, và xếp trẻ vào lớp (SCR-ADM-03) | Rỗng: "Chưa có trẻ nào trong lớp bạn phụ trách. Nếu bạn chưa được phân công lớp, liên hệ Ban giám hiệu." |
+| SCR-ADM-04 xử lý phản ánh | Phụ huynh gửi phản ánh (SCR-PAR-09) | Rỗng: "Chưa có phản ánh nào của phụ huynh." |
 | Mọi màn hình `PAR` cần chọn con | Kế toán liên kết phụ huynh với trẻ (SCR-ACC-04) | Rỗng: "Tài khoản chưa được liên kết với trẻ nào. Liên hệ văn phòng nhà trường." |
 | SCR-TCH-04 giao trẻ | Trẻ được điểm danh Có mặt hôm nay (SCR-TCH-01); phụ huynh đã đăng ký người đón chính (SCR-PAR-04) | Không có nút giao trẻ, kèm lý do (§7, SCR-TCH-04) |
 | SCR-ACC-02 lập hóa đơn | Đã có biểu phí (cùng màn hình) | Nút lập hóa đơn bị khóa, nhắc tạo biểu phí trước |
@@ -157,20 +160,24 @@ Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò k
 | SCR-TCH-06 ảnh hoạt động | Thông báo ở SCR-PAR-08; SCR-PAR-05 |
 | SCR-ACC-02 hóa đơn mới hoặc hóa đơn chưa thanh toán bị sửa | Thông báo ở SCR-PAR-08; SCR-PAR-06 |
 | SCR-ACC-07 thông báo nghỉ học | SCR-PAR-08 |
+| SCR-PAR-09 phản ánh mới | Thông báo ở SCR-ADM-05; SCR-ADM-04 |
+| SCR-ADM-04 phản ánh đã xử lý xong | Thông báo ở SCR-PAR-08, chỉ cho phụ huynh đã gửi; SCR-PAR-09 |
 | SCR-ACC-02 hóa đơn và thanh toán | SCR-ACC-03, SCR-ADM-01 (doanh thu) |
 
 ---
 
 ## 3. Bảng tổng hợp
 
-"Khung" là trang chỉ có component `UnderConstruction`.
+"Khung" là trang chỉ có component `UnderConstruction`; "Chưa có" là chưa có trang.
 
 | Mã | Màn hình | Route | FR | Code | API |
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | SCR-AUTH-01 | Đăng nhập | `/login` | FR-AUTH-01, FR-AUTH-02 | Đã làm | Có |
 | SCR-ADM-01 | Tổng quan | `/admin/dashboard` | FR-DASH-01..04 | Một phần | Một phần |
 | SCR-ADM-02 | Tài khoản và vai trò | `/admin/users` | FR-USER-01, FR-USER-02 | Đã làm | Có |
-| SCR-ADM-03 | Lớp và giáo viên chủ nhiệm | `/admin/classes` | FR-CLASS-01 | Khung | Có |
+| SCR-ADM-03 | Lớp và giáo viên | `/admin/classes` | FR-CLASS-01, FR-CLASS-02 | Một phần | Một phần |
+| SCR-ADM-04 | Phản ánh của phụ huynh | `/admin/complaints` | FR-COMPLAINT-02 | Chưa có | Chờ |
+| SCR-ADM-05 | Thông báo | `/admin/notifications` | FR-NOTI-04 | Chưa có | Chờ |
 | SCR-TCH-01 | Điểm danh vào lớp | `/teacher/attendance` | FR-ATT-01, FR-HEALTH-07 | Khung | Có |
 | SCR-TCH-02 | Lịch sử điểm danh lớp | `/teacher/attendance-history` | FR-ATT-03 | Khung | Có |
 | SCR-TCH-03 | Sức khỏe nhanh và sự cố | `/teacher/quick-health` | FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 | Khung | Có |
@@ -196,6 +203,7 @@ Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò k
 | SCR-PAR-06 | Học phí và hóa đơn | `/parent/tuition` | FR-TUITION-05 | Khung | Có |
 | SCR-PAR-07 | Thực đơn tuần | `/parent/menu` | FR-MENU-02 | Khung | Chờ |
 | SCR-PAR-08 | Thông báo | `/parent/notifications` | FR-NOTI-01 | Khung | Có |
+| SCR-PAR-09 | Phản ánh tới Ban giám hiệu | `/parent/complaints` | FR-COMPLAINT-01 | Chưa có | Chờ |
 
 Đối chiếu ngược: mọi FR trong `user-roles.md` §7 có mặt ở ít nhất một màn hình, trừ FR-AUTH-03 (nút
 Đăng xuất của khung trang, §4.1). Hai màn hình chưa ứng với FR nào là SCR-ACC-01 và SCR-PAR-01.
@@ -279,10 +287,13 @@ giây.
 - Đang gửi thì khóa nút gửi. Chỉ đóng hộp thoại hay xóa form khi gửi thành công.
 - Thao tác không hoàn tác được thì luôn đi qua `ConfirmDialog`, nêu rõ đối tượng và hậu quả: ghi
   nhận thanh toán, phát thông báo nghỉ học, gỡ liên kết phụ huynh, vô hiệu hóa tài khoản, đổi vai
-  trò, đặt lại mật khẩu, xóa người đón dự phòng, điểm danh vắng.
+  trò, đặt lại mật khẩu, xóa người đón dự phòng, điểm danh vắng, gửi phản ánh, ghi kết quả xử lý
+  phản ánh.
 - Hai ngoại lệ, vì lặp lại cho cả lớp mỗi ngày (NFR-USE-04): điểm danh "Có mặt" bấm một lần là ghi
   (SCR-TCH-01), và giao trẻ không có hộp thoại riêng vì khung xác minh người đón đã là bước kiểm
   tra (SCR-TCH-04).
+- Chuyển phản ánh sang đang xử lý (SCR-ADM-04) cũng bấm một lần là ghi: bước này không báo cho ai,
+  và sau đó vẫn ghi kết quả được.
 
 ### 4.4 Hiển thị dữ liệu
 
@@ -298,6 +309,7 @@ trong frontend; hiện mới có bảng nhãn vai trò.
 | Cách đón | `Primary` → Người đón chính · `Backup` → Người dự phòng · `PhoneConfirmed` → Người khác, đã gọi xác nhận | File này |
 | Hóa đơn | `unpaid` → Chưa thanh toán · `paid` → Đã thanh toán | `InvoiceStatuses` |
 | Hình thức thanh toán | `Cash` → Tiền mặt · `BankTransfer` → Chuyển khoản | D21 |
+| Phản ánh | `New` → Mới · `InProgress` → Đang xử lý · `Resolved` → Đã xử lý | `ComplaintStatuses` |
 
 **Ngày giờ.** Trường kết thúc bằng `Utc` (`checkInTimeUtc`, `createdAtUtc`, `issuedAtUtc`...) đổi
 sang giờ Việt Nam (`Asia/Ho_Chi_Minh`) khi hiển thị, dạng `dd/MM/yyyy HH:mm`. Trường chỉ có ngày
@@ -485,64 +497,194 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
 
 **Quy tắc liên quan** — BR-USER-*; D20, D39 mục 7, D40 mục 1, D43 mục 5, D45, D48.
 
-### SCR-ADM-03 — Lớp và giáo viên chủ nhiệm
+### SCR-ADM-03 — Lớp và giáo viên
 
-- **Mục đích:** Admin gán giáo viên chủ nhiệm cho ba lớp và xếp, chuyển, gỡ trẻ khỏi lớp theo nhóm tuổi.
+- **Mục đích:** Admin gán giáo viên chủ nhiệm và giáo viên phụ cho ba lớp, và xếp, chuyển, gỡ trẻ khỏi lớp theo nhóm tuổi.
 - **Route:** `/admin/classes` · **Vai trò:** Admin
-- **Yêu cầu:** FR-CLASS-01 · UC-CLASS-01 · AC-CLASS-01..04
-- **Hiện trạng:** khung · API có: `GET /api/classes`, `PUT /api/classes/{id}/homeroom-teacher`,
-  `GET /api/class-placements`, `PUT /api/class-placements/{childId}`; danh sách giáo viên để chọn
-  lấy từ `GET /api/users`
+- **Yêu cầu:** FR-CLASS-01, FR-CLASS-02 · UC-CLASS-01, UC-CLASS-02 · AC-CLASS-01..05
+- **Hiện trạng:** đã làm phần giáo viên chủ nhiệm và xếp lớp; phần giáo viên phụ chưa làm · API
+  có: `GET /api/classes`, `PUT /api/classes/{id}/homeroom-teacher`, `GET /api/class-placements`,
+  `PUT /api/class-placements/{childId}`; chờ `PUT /api/classes/{id}/assistant-teachers` và trường
+  `assistantTeachers` của `GET /api/classes` (thẻ FR-CLASS-02). Danh sách giáo viên để chọn lấy từ
+  `GET /api/users`
 
 **Bố cục**
 
 ```text
 [1] Lớp
-    Mầm · 36–48 tháng · GVCN: Nguyễn Văn A          ( Đổi GVCN ) ( Bỏ GVCN )
-    Chồi · 48–60 tháng · GVCN: chưa có              ( Gán GVCN )
-    Lá  · 60–72 tháng · GVCN: Trần Thị B            ( Đổi GVCN ) ( Bỏ GVCN )
+    Mầm · 36–48 tháng
+      GVCN: Nguyễn Văn A                     ( Đổi GVCN ) ( Bỏ GVCN )
+      Giáo viên phụ: Lê Văn C · Phạm Thị D   ( Sửa giáo viên phụ )
+    Chồi · 48–60 tháng
+      GVCN: chưa có                          ( Gán GVCN )
+      Giáo viên phụ: chưa có                 ( Sửa giáo viên phụ )
+    Lá · 60–72 tháng
+      GVCN: Trần Thị B                       ( Đổi GVCN ) ( Bỏ GVCN )
+      Giáo viên phụ: chưa có                 ( Sửa giáo viên phụ )
 [2] Xếp lớp   [ Tìm theo họ tên ] [ Tất cả | Chưa xếp lớp | Mầm | Chồi | Lá ▾ ]
     Họ tên         | Ngày sinh  | Lớp hiện tại | Thao tác
     Nguyễn Văn D   | 12/03/2022 | Chưa xếp     | ( Xếp lớp ▾ )
     Lê Thị E       | 01/01/2021 | Chồi         | ( Chuyển lớp ▾ ) ( Gỡ lớp )
+[3] Hộp thoại "Giáo viên phụ lớp Mầm"
+    [ Tìm theo họ tên ]
+    ☑ Lê Văn C
+    ☑ Phạm Thị D
+    ☐ Trần Thị B
+    ☐ Nguyễn Văn A   (giáo viên chủ nhiệm của lớp này)
+                                                   ( Hủy ) ( Lưu )
 ```
 
 **Vùng**
 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
-| 1 | Ba lớp cố định | `name`, `minAgeMonths`–`maxAgeMonths`, `homeroomTeacher.fullName` hoặc "Chưa có". Không có nút tạo hay xóa lớp (D39 mục 3) | `GET /api/classes` |
+| 1 | Ba lớp cố định | `name`, `minAgeMonths`–`maxAgeMonths`, `homeroomTeacher.fullName` hoặc "Chưa có", `assistantTeachers[].fullName` theo thứ tự backend trả hoặc "Chưa có". Không có nút tạo hay xóa lớp (D39 mục 3) | `GET /api/classes` |
 | 2 | Danh sách trẻ | Chỉ `fullName`, `dateOfBirth`, `className` (D45, AC-CLASS-04). Tìm và lọc ở client | `GET /api/class-placements` |
+| 3 | Hộp thoại giáo viên phụ | Tài khoản vai trò Giáo viên đang hoạt động, lọc từ `GET /api/users`, tìm ở client. Giáo viên phụ hiện tại đánh dấu sẵn. Giáo viên chủ nhiệm của chính lớp đó có trong danh sách nhưng không chọn được | `PUT /api/classes/{id}/assistant-teachers` (chờ) |
 
 **Hành vi**
 
 1. **Gán hoặc đổi GVCN:** chọn một tài khoản vai trò Giáo viên đang hoạt động (lọc từ
-   `GET /api/users`) → `PUT /api/classes/{id}/homeroom-teacher` gửi `{ teacherUserId }`. Tài khoản
-   chưa có hồ sơ giáo viên (chưa qua SCR-ACC-05), không phải Giáo viên, đã bị vô hiệu hóa, hoặc đã
-   là GVCN của chính lớp đó → hiện message của backend.
+   `GET /api/users`) → `PUT /api/classes/{id}/homeroom-teacher` gửi `{ teacherUserId }`. Giáo viên
+   phụ của chính lớp đó có trong danh sách nhưng không chọn được, ghi "(giáo viên phụ của lớp
+   này)"; muốn đưa người đó lên làm GVCN thì gỡ khỏi giáo viên phụ trước. Tài khoản chưa có hồ sơ
+   giáo viên (chưa qua SCR-ACC-05), không phải Giáo viên, đã bị vô hiệu hóa, đã là GVCN của chính
+   lớp đó, hoặc vừa được một Admin khác thêm làm giáo viên phụ của lớp → hiện message của backend.
 2. **Bỏ GVCN:** hộp thoại xác nhận → gửi `{ teacherUserId: null }`. Trường này bắt buộc có mặt
    trong body (`[JsonRequired]`); `null` nghĩa là bỏ.
-3. **Xếp hoặc chuyển lớp:** chọn lớp → `PUT /api/class-placements/{childId}` gửi `{ classId }`.
+3. **Sửa giáo viên phụ:** đánh dấu hoặc bỏ đánh dấu trong hộp thoại [3] → Lưu → hộp thoại xác
+   nhận nêu tên người được thêm và người bị gỡ → `PUT /api/classes/{id}/assistant-teachers` gửi
+   `{ teacherUserIds }`. Đây là **toàn bộ** danh sách sau khi sửa, không phải phần thay đổi; bỏ
+   hết thì gửi `[]`. Chưa đổi gì thì nút Lưu bị khóa. Một giáo viên được làm giáo viên phụ của
+   nhiều lớp, và giáo viên chủ nhiệm lớp này vẫn làm giáo viên phụ được ở lớp khác; hai trường hợp
+   này không khóa.
+4. Lưu giáo viên phụ thành công → thay lớp đó bằng lớp trong response, báo "Đã cập nhật giáo viên
+   phụ lớp Mầm.". 409 (tài khoản chưa có hồ sơ giáo viên, đã bị vô hiệu hóa, hoặc vừa được gán làm
+   GVCN của lớp) → hiện message của backend, tải lại `GET /api/classes`; danh sách giáo viên phụ cũ
+   giữ nguyên. 404 → tải lại.
+5. **Xếp hoặc chuyển lớp:** chọn lớp → `PUT /api/class-placements/{childId}` gửi `{ classId }`.
    Sai nhóm tuổi → 400, hiện nguyên message của backend (AC-CLASS-03). Ngày sinh của trẻ vừa bị Kế
    toán sửa → 409, tải lại danh sách.
-4. **Gỡ lớp:** hộp thoại xác nhận → gửi `{ classId: null }`.
-5. Hộp thoại xác nhận nói rõ hậu quả: gán hay bỏ GVCN quyết định giáo viên đó thấy những trẻ nào;
-   xếp, chuyển hay gỡ lớp làm trẻ hiện hoặc mất ngay ở màn hình của giáo viên (AUTH-RULE-06).
+6. **Gỡ lớp:** hộp thoại xác nhận → gửi `{ classId: null }`.
+7. Hộp thoại xác nhận nói rõ hậu quả. Gán hay bỏ GVCN, thêm hay gỡ giáo viên phụ quyết định giáo
+   viên đó thấy những trẻ nào: người được thêm thao tác với trẻ lớp đó như GVCN, người bị gỡ mất
+   quyền ngay ở thao tác kế tiếp, bản ghi đã tạo vẫn giữ người ghi nhận. Xếp, chuyển hay gỡ lớp
+   làm trẻ hiện hoặc mất ngay ở màn hình của giáo viên lớp đó, cả GVCN lẫn giáo viên phụ
+   (AUTH-RULE-06).
 
-**Quy tắc liên quan** — BR-CLASS-03; D39 mục 3, D45.
+**Quy tắc liên quan** — BR-CLASS-03, BR-CLASS-04; D39 mục 3, D45.
+
+### SCR-ADM-04 — Phản ánh của phụ huynh
+
+- **Mục đích:** Ban giám hiệu (Admin) xem phản ánh của phụ huynh, chuyển sang đang xử lý và ghi kết quả.
+- **Route:** `/admin/complaints` · **Vai trò:** Admin
+- **Yêu cầu:** FR-COMPLAINT-02 · UC-COMPLAINT-02 · AC-COMPLAINT-03, AC-COMPLAINT-04
+- **Hiện trạng:** chưa có trang · API chờ (thẻ FR-COMPLAINT-01, FR-COMPLAINT-02):
+  `GET /api/complaints?status=&page=&pageSize=`, `PUT /api/complaints/{id}/handling`
+
+**Bố cục**
+
+```text
+Phản ánh của phụ huynh
+[1] [ Tất cả ] [ Mới ] [ Đang xử lý ] [ Đã xử lý ]
+[2] 16/10/2026 10:20 · Mới
+    Trẻ: Nguyễn Văn A · Chồi · Phụ huynh gửi: Trần Thị B
+    <nội dung phản ánh>
+                          ( Chuyển sang đang xử lý ) ( Ghi kết quả )
+    12/10/2026 08:05 · Đã xử lý lúc 14/10/2026 16:30
+    Trẻ: Lê Thị E · Chưa xếp lớp · Phụ huynh gửi: Lê Văn F
+    <nội dung phản ánh>
+    Kết quả: <kết quả xử lý>
+[3] ‹ 1 2 3 ›
+[4] Hộp thoại "Ghi kết quả xử lý"
+    Phản ánh về Nguyễn Văn A, gửi lúc 16/10/2026 10:20
+    Kết quả  [                                                 ]  0/2000
+    Phụ huynh đọc được nguyên văn kết quả này.
+                                     ( Hủy ) ( Đánh dấu đã xử lý )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Lọc trạng thái | Tất cả · Mới · Đang xử lý · Đã xử lý, mặc định Tất cả. Lọc ở server: gửi `status`, bỏ trống khi chọn Tất cả. Đổi bộ lọc thì về trang 1 | `GET /api/complaints` |
+| 2 | Danh sách | `createdAtUtc`, `status`, `childFullName`, `className` (`null` → "Chưa xếp lớp"), `submittedByFullName`, `content`; phản ánh đã xử lý thêm `resolvedAtUtc`, `resolution`. Mới nhất trước. Mỗi phản ánh là một thẻ ở mọi cỡ màn hình, vì nội dung dài. Không có id trẻ, người xử lý, hay điểm danh, sức khỏe, sự cố, học phí của trẻ (D40 mục 3, D45) | như trên |
+| 3 | Phân trang | `page`, `pageSize` (mặc định 20, tối đa 100), `totalCount` | như trên |
+| 4 | Hộp thoại ghi kết quả | Họ tên trẻ, thời điểm gửi. Kết quả bắt buộc, ≤ 2000 ký tự sau khi bỏ khoảng trắng hai đầu, có đếm ký tự | `PUT /api/complaints/{id}/handling` |
+
+**Trạng thái**
+
+- Rỗng khi chọn Tất cả: "Chưa có phản ánh nào của phụ huynh."
+- Rỗng do bộ lọc: "Không có phản ánh nào ở trạng thái này."
+
+**Hành vi**
+
+1. **Chuyển sang đang xử lý** chỉ có ở phản ánh Mới: bấm một lần là gửi
+   `{ status: "InProgress", resolution: null }`, không qua hộp thoại xác nhận (§4.3).
+2. **Ghi kết quả** có ở phản ánh Mới và Đang xử lý: mở hộp thoại [4]. Kiểm tra phía client: "Vui
+   lòng nhập kết quả xử lý", "Kết quả xử lý không được vượt quá 2000 ký tự". Bấm "Đánh dấu đã xử
+   lý" → hộp thoại xác nhận "<họ tên phụ huynh gửi> sẽ nhận thông báo. Phản ánh đã xử lý không đổi
+   được nữa." → gửi `{ status: "Resolved", resolution }`.
+3. Thành công → báo đã cập nhật, tải lại danh sách (phản ánh có thể rời khỏi bộ lọc đang chọn).
+   409 (một Admin khác vừa xử lý xong phản ánh này) → hiện message, tải lại danh sách. 404 → tải
+   lại danh sách. 400 → liệt kê `errors` trong hộp thoại.
+4. Phản ánh đã xử lý chỉ để xem, không có nút. Không xóa phản ánh, không có liên kết sang hồ sơ
+   hay dữ liệu khác của trẻ.
+5. Việc xử lý thật (gặp phụ huynh, làm rõ với giáo viên) làm ngoài hệ thống (BR-COMPLAINT-04). Ô
+   Kết quả ghi lại kết quả đó; phụ huynh của trẻ đọc nguyên văn ở SCR-PAR-09.
+
+**Quy tắc liên quan** — BR-COMPLAINT-02, BR-COMPLAINT-03, BR-COMPLAINT-04; D39 mục 18; D40 mục 3, D45.
+
+### SCR-ADM-05 — Thông báo
+
+- **Mục đích:** Ban giám hiệu (Admin) xem thông báo có phản ánh mới của phụ huynh.
+- **Route:** `/admin/notifications` · **Vai trò:** Admin
+- **Yêu cầu:** FR-NOTI-04 · UC-NOTI-01 · AC-COMPLAINT-01
+- **Hiện trạng:** chưa có trang · API chờ: `GET /api/notifications?page=&pageSize=` đã có cho Phụ
+  huynh và Y tế, mở thêm cho Admin ở thẻ FR-COMPLAINT-01, FR-COMPLAINT-02
+
+**Bố cục**
+
+```text
+[1] 16/10/2026 10:20  <message do backend soạn: họ tên phụ huynh, họ tên trẻ>
+    15/10/2026 14:02  <message>
+    ...
+[2] ‹ 1 2 3 ›                                    ( Mở danh sách phản ánh › )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Danh sách thông báo | `message` nguyên văn, `createdAtUtc`; mới nhất trước | `GET /api/notifications` |
+| 2 | Phân trang | `page`, `pageSize` (mặc định 20, tối đa 100), `totalCount` | như trên |
+
+**Trạng thái** — rỗng: "Chưa có thông báo nào."
+
+**Hành vi**
+
+- Admin chỉ nhận thông báo phản ánh mới. Nội dung ghi họ tên phụ huynh và họ tên trẻ, không chép
+  nội dung phản ánh (D39 mục 6).
+- Không có đã đọc hay chưa đọc, không xóa thông báo (D25).
+- Thông báo không có id phản ánh, nên chưa mở thẳng được phản ánh đó; nút "Mở danh sách phản ánh"
+  chỉ sang SCR-ADM-04 (§11 mục 2).
+
+**Quy tắc liên quan** — D25, D39 mục 6, 18.
 
 ---
 
 ## 7. Giáo viên
 
 Mọi màn hình giáo viên lấy trẻ của lớp từ `GET /api/homeroom-children` (`id`, `fullName`,
-`healthNotes`). Backend đã lọc theo lớp giáo viên chủ nhiệm, nên giao diện không gửi id lớp. Một
-giáo viên có thể chủ nhiệm nhiều lớp; khi đó danh sách gộp trẻ của mọi lớp đó. Danh sách rỗng →
-câu ở §2.3.
+`healthNotes`). Backend đã lọc theo lớp giáo viên phụ trách, tức lớp mình chủ nhiệm hoặc làm giáo
+viên phụ (BR-CLASS-04), nên giao diện không gửi id lớp. Một giáo viên có thể phụ trách nhiều lớp;
+khi đó danh sách gộp trẻ của mọi lớp đó. Giáo viên phụ dùng đúng các màn hình như giáo viên chủ
+nhiệm; phạm vi của giáo viên phụ chờ thẻ `[KT] Mở phạm vi giáo viên cho giáo viên phụ`, giao diện
+không phải sửa gì. Danh sách rỗng → câu ở §2.3.
 
 ### SCR-TCH-01 — Điểm danh vào lớp
 
-- **Mục đích:** Giáo viên ghi trẻ có mặt hay vắng cho cả lớp chủ nhiệm mỗi sáng, và thấy ngay trẻ nào có lưu ý sức khỏe.
+- **Mục đích:** Giáo viên ghi trẻ có mặt hay vắng cho cả lớp mình phụ trách mỗi sáng, và thấy ngay trẻ nào có lưu ý sức khỏe.
 - **Route:** `/teacher/attendance` (`/teacher` chuyển tiếp tới đây) · **Vai trò:** Giáo viên
 - **Yêu cầu:** FR-ATT-01, FR-HEALTH-07 · UC-ATT-01, UC-HEALTH-06 · AC-ATT-01, AC-ATT-02,
   AC-ATT-05, AC-ATT-06, AC-ATT-07, AC-ATT-10, AC-HEALTH-16
@@ -809,7 +951,7 @@ lọc".
 
 ### SCR-TCH-06 — Ảnh hoạt động
 
-- **Mục đích:** Giáo viên chia sẻ ảnh hoạt động của lớp chủ nhiệm cho phụ huynh.
+- **Mục đích:** Giáo viên chia sẻ ảnh hoạt động của lớp mình phụ trách cho phụ huynh.
 - **Route:** `/teacher/class-activities` · **Vai trò:** Giáo viên
 - **Yêu cầu:** FR-MEDIA-01 · UC-MEDIA-01 · AC-MEDIA-01, AC-MEDIA-03, AC-MEDIA-05
 - **Hiện trạng:** khung · API chờ (thẻ FR-MEDIA-01)
@@ -817,7 +959,7 @@ lọc".
 **Bố cục**
 
 ```text
-Chia sẻ ảnh hoạt động cho lớp chủ nhiệm
+Chia sẻ ảnh hoạt động cho lớp
 [1] ( Chọn ảnh )   tối đa 5 ảnh một lần, mỗi ảnh ≤ 5 MB, JPEG/PNG
 [2] [ảnh ✕] [ảnh ✕] [ảnh ✕]
                                                            ( Chia sẻ )
@@ -834,6 +976,7 @@ Chia sẻ ảnh hoạt động cho lớp chủ nhiệm
 
 1. Kiểm tra phía client theo §4.4 trước khi bật nút Chia sẻ.
 2. Chia sẻ → API chờ. Không có ô chọn lớp: backend lấy lớp từ tài khoản đang đăng nhập (D44).
+   Giáo viên phụ trách nhiều lớp thì chưa chốt (§11 mục 7).
    Thành công → xóa ảnh đã chọn, báo đã chia sẻ; phụ huynh của các trẻ trong lớp nhận thông báo.
 3. Không có thư viện ảnh đã chia sẻ: giáo viên chỉ có quyền Tạo (`user-roles.md` §7).
 
@@ -961,7 +1104,7 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
    Trẻ không tồn tại → 404.
 2. Lưu thành công (200) → response là trẻ đã sửa, cùng dạng một phần tử của
    `GET /api/school-children`: thay vào danh sách đang có để ô chọn và SCR-MED-02 thấy lưu ý mới,
-   không tải lại. Lưu ý hiện ngay cho giáo viên chủ nhiệm (SCR-TCH-01, SCR-TCH-05) và phụ huynh
+   không tải lại. Lưu ý hiện ngay cho giáo viên của lớp (SCR-TCH-01, SCR-TCH-05) và phụ huynh
    (SCR-PAR-03).
 3. Không có danh mục dị nguyên; hệ thống không đối chiếu lưu ý với thực đơn (D39 mục 14).
 
@@ -1410,8 +1553,8 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 
    > Tôi xác nhận người được đăng ký (hoặc chính tôi, nếu tôi tự đăng ký) đồng ý cung cấp họ tên,
    > số điện thoại, số CCCD và ảnh khuôn mặt để nhà trường xác minh khi đón trẻ. Thông tin chỉ phụ
-   > huynh của trẻ và giáo viên chủ nhiệm lớp xem được, và bị xóa khi người này không còn được
-   > đăng ký.
+   > huynh của trẻ và giáo viên phụ trách lớp của trẻ xem được, và bị xóa khi người này không còn
+   > được đăng ký.
 
    Mỗi lần thêm hay sửa đều phải đánh dấu lại; nút Lưu chỉ bấm được khi đã đánh dấu; gửi
    `consentConfirmed: true`.
@@ -1524,7 +1667,7 @@ ghi nhận ở SCR-ACC-02 (D21). Con không thuộc mình → 404 (§4.2).
 
 ### SCR-PAR-08 — Thông báo
 
-- **Mục đích:** Phụ huynh xem thông báo nhà trường gửi: hóa đơn, sự cố, sức khỏe, ảnh hoạt động, nghỉ học.
+- **Mục đích:** Phụ huynh xem thông báo nhà trường gửi: hóa đơn, sự cố, sức khỏe, ảnh hoạt động, nghỉ học, kết quả phản ánh.
 - **Route:** `/parent/notifications` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-NOTI-01 · UC-NOTI-01 · AC-NOTI-01, AC-NOTI-02
 - **Hiện trạng:** khung · API có: `GET /api/notifications?page=&pageSize=`
@@ -1549,13 +1692,63 @@ ghi nhận ở SCR-ACC-02 (D21). Con không thuộc mình → 404 (§4.2).
 
 **Hành vi**
 
-- Thông báo của tài khoản, không lọc theo con. Có bốn loại sự kiện: hóa đơn mới hoặc hóa đơn chưa
-  thanh toán bị sửa; sự cố hoặc sức khỏe nhanh mới; thông báo nghỉ học; ảnh hoạt động mới
-  (FR-NOTI-01).
+- Thông báo của tài khoản, không lọc theo con. Có năm loại sự kiện: hóa đơn mới hoặc hóa đơn chưa
+  thanh toán bị sửa; sự cố hoặc sức khỏe nhanh mới; thông báo nghỉ học; ảnh hoạt động mới; phản
+  ánh mình gửi đã được xử lý xong (FR-NOTI-01).
 - Không có đã đọc hay chưa đọc, không xóa (D25).
 - Chưa mở thẳng tới chi tiết được, cùng lý do như SCR-MED-04 (§11 mục 2).
 
 **Quy tắc liên quan** — D25, D39 mục 6.
+
+### SCR-PAR-09 — Phản ánh tới Ban giám hiệu
+
+- **Mục đích:** Phụ huynh gửi phản ánh về con tới Ban giám hiệu mà không qua giáo viên, rồi theo dõi kết quả xử lý.
+- **Route:** `/parent/complaints` · **Vai trò:** Phụ huynh
+- **Yêu cầu:** FR-COMPLAINT-01 · UC-COMPLAINT-01 · AC-COMPLAINT-01, AC-COMPLAINT-02
+- **Hiện trạng:** chưa có trang · API có: `GET /api/children/mine`; chờ `POST` và
+  `GET /api/children/{childId}/complaints` (thẻ FR-COMPLAINT-01, FR-COMPLAINT-02)
+
+**Bố cục**
+
+```text
+[1] Con [ Nguyễn Văn A ▾ ]
+[2] Gửi phản ánh tới Ban giám hiệu
+    Phản ánh gửi thẳng tới Ban giám hiệu, giáo viên không xem được.
+    Gửi xong không sửa hay xóa được.
+    [                                                         ]  0/2000
+                                                    ( Gửi phản ánh )
+[3] Phản ánh về Nguyễn Văn A — gồm cả phản ánh do phụ huynh khác của con gửi
+    16/10/2026 10:20 · Đang xử lý
+    <nội dung phản ánh>
+    12/10/2026 08:05 · Đã xử lý lúc 14/10/2026 16:30
+    <nội dung phản ánh>
+    Kết quả: <kết quả xử lý>
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn con | Danh sách con | `GET /api/children/mine` |
+| 2 | Gửi phản ánh | Hai câu cố định: phản ánh gửi thẳng tới Ban giám hiệu, giáo viên không xem được; gửi xong không sửa hay xóa được. Nội dung bắt buộc, ≤ 2000 ký tự sau khi bỏ khoảng trắng hai đầu, có đếm ký tự | `POST /api/children/{childId}/complaints` |
+| 3 | Phản ánh của con | `createdAtUtc`, `status`, `content`; phản ánh đã xử lý thêm `resolvedAtUtc`, `resolution`. Mới nhất trước, không phân trang. Tiêu đề ghi rõ danh sách gồm cả phản ánh do phụ huynh khác của con gửi, vì response không cho biết ai gửi; không có người xử lý (D45) | `GET /api/children/{childId}/complaints` |
+
+**Trạng thái** — rỗng: "Chưa có phản ánh nào về con."
+
+**Hành vi**
+
+1. Kiểm tra phía client: "Vui lòng nhập nội dung phản ánh", "Nội dung phản ánh không được vượt
+   quá 2000 ký tự".
+2. Gửi → hộp thoại xác nhận "Gửi phản ánh về <họ tên con> tới Ban giám hiệu? Phản ánh đã gửi
+   không sửa và không xóa được." → gửi `{ content }`. Không gửi trạng thái hay người gửi; backend
+   tự đặt (D44).
+3. Thành công → xóa ô nội dung, báo "Đã gửi phản ánh. Ban giám hiệu sẽ báo kết quả qua Thông
+   báo.", tải lại vùng 3. Thất bại → giữ nguyên chữ đã nhập.
+4. Không có nút sửa hay xóa phản ánh đã gửi.
+5. Xử lý xong thì chỉ phụ huynh đã gửi nhận thông báo ở SCR-PAR-08; phụ huynh khác của con thấy
+   kết quả ở vùng 3.
+
+**Quy tắc liên quan** — BR-COMPLAINT-01, BR-COMPLAINT-03, BR-SCOPE-01; D39 mục 10, 18; D44, D45.
 
 ---
 
@@ -1569,12 +1762,18 @@ Các điểm Lead cần chốt. Chốt xong thì sửa màn hình liên quan ở
 2. **Mở thông báo sang chi tiết.** Thẻ Trello muốn mở thông báo sự cố sang lịch sử của trẻ
    (SCR-MED-04 → SCR-MED-02), FR-INCIDENT-03 nói phụ huynh "mở thông báo sự cố". Nhưng
    `NotificationResponse` chỉ có `id`, `message`, `createdAtUtc`. Cần thêm trường tham chiếu (cân
-   nhắc D45), hoặc bỏ yêu cầu mở thẳng.
+   nhắc D45), hoặc bỏ yêu cầu mở thẳng. Thông báo phản ánh mới của Admin (SCR-ADM-05 → SCR-ADM-04)
+   cũng vướng như vậy.
 3. **Đính thêm ảnh vào sự cố đã lưu.** `user-roles.md` §7 cho giáo viên "Tạo / đính thêm" ảnh sự cố,
    nhưng giáo viên không có danh sách sự cố, nên chỉ đính được ngay sau khi tạo. Chốt phạm vi.
 4. **Thực đơn tuần.** Miền giá trị `day_of_week` (thứ 2 đến thứ 6 hay cả tuần), ngày bắt đầu tuần,
    độ dài tối đa của mô tả, và phụ huynh xem được những tuần nào.
-5. **Chọn GVCN.** SCR-ADM-03 lọc giáo viên từ `GET /api/users`, không biết tài khoản nào đã có hồ sơ
-   giáo viên; chọn nhầm thì backend mới báo lỗi. Chốt có cần API trả riêng giáo viên đã có hồ sơ
-   không.
+5. **Chọn GVCN và giáo viên phụ.** Cả hai hộp thoại của SCR-ADM-03 lọc giáo viên từ
+   `GET /api/users`, không biết tài khoản nào đã có hồ sơ giáo viên; chọn nhầm thì backend mới báo
+   lỗi. Chốt có cần API trả riêng giáo viên đã có hồ sơ không.
 6. **Xuất Excel/PDF (SCR-ACC-03)** cần thư viện mới: chọn thư viện và Lead duyệt (D35).
+7. **Ảnh hoạt động khi giáo viên phụ trách nhiều lớp.** SCR-TCH-06 không có ô chọn lớp, backend lấy
+   lớp từ tài khoản đang đăng nhập. Giáo viên chủ nhiệm nhiều lớp, hoặc chủ nhiệm một lớp và làm
+   giáo viên phụ lớp khác (FR-CLASS-02), thì backend không biết chia sẻ cho lớp nào; FR-MEDIA-01
+   lại cho client gửi id lớp. Cần ô chọn lớp và một API trả các lớp giáo viên phụ trách; chốt
+   trước thẻ FR-MEDIA-01.
