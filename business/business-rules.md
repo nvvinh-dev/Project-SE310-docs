@@ -50,7 +50,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Phụ huynh.
 
 ### BR-SCOPE-02 — Giáo viên chỉ thao tác trên trẻ lớp mình
-- **Quy tắc:** Mọi thao tác của giáo viên — điểm danh vào lớp, xem lịch sử điểm danh, đón về, xem thông tin người đón, sức khỏe nhanh, xem lưu ý sức khỏe, sự cố và ảnh sự cố, ảnh hoạt động — chỉ áp dụng cho trẻ/lớp mà giáo viên là giáo viên chủ nhiệm. Giáo viên chưa được gán lớp không thao tác được với trẻ nào.
+- **Quy tắc:** Mọi thao tác của giáo viên — điểm danh vào lớp, xem lịch sử điểm danh, đón về, xem thông tin người đón, sức khỏe nhanh, xem lưu ý sức khỏe, sự cố và ảnh sự cố, ảnh hoạt động — chỉ áp dụng cho trẻ/lớp mà giáo viên phụ trách: là giáo viên chủ nhiệm hoặc giáo viên phụ của lớp đó (BR-CLASS-04). Giáo viên chưa được gán lớp không thao tác được với trẻ nào.
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-SCOPE-03 — Không xem chéo dữ liệu giữa các vai trò
@@ -101,6 +101,10 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Quy tắc:** Trẻ chỉ được xếp vào lớp có khoảng tuổi (tính theo tháng) chứa tuổi của trẻ. Khoảng tuổi tính nửa mở: tuổi không nhỏ hơn cận dưới và nhỏ hơn cận trên, nên trẻ ở đúng mốc 48 hoặc 60 tháng thuộc lớp lớn hơn (D39 mục 3). Xếp sai nhóm tuổi bị từ chối. Tuổi là số tháng tròn tính từ ngày sinh đã lưu, không từ giá trị tuổi client gửi.
 - **Áp dụng cho:** Admin / Ban giám hiệu.
 
+### BR-CLASS-04 — Lớp có giáo viên chủ nhiệm và giáo viên phụ
+- **Quy tắc:** Mỗi lớp có tối đa một giáo viên chủ nhiệm và có thể có thêm giáo viên phụ. Giáo viên phụ làm được mọi thao tác của giáo viên với trẻ lớp đó như giáo viên chủ nhiệm (BR-SCOPE-02). Một giáo viên không vừa là giáo viên chủ nhiệm vừa là giáo viên phụ của cùng một lớp. Chỉ Admin phân công; giáo viên bị gỡ khỏi lớp mất quyền với trẻ lớp đó ngay ở request kế tiếp.
+- **Áp dụng cho:** Admin / Ban giám hiệu (phân công); Giáo viên (bị ảnh hưởng).
+
 ---
 
 ## 5. BR-STUDENT — Quản lý trẻ
@@ -142,7 +146,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-ATTENDANCE-03 — Lịch sử điểm danh giới hạn theo phạm vi của người xem
-- **Quy tắc:** Phụ huynh chỉ được xem lịch sử điểm danh của (các) con mình đã liên kết. Giáo viên chỉ được xem lịch sử điểm danh của trẻ thuộc lớp mình chủ nhiệm. Cả hai đều chỉ đọc, không sửa được bản ghi đã có.
+- **Quy tắc:** Phụ huynh chỉ được xem lịch sử điểm danh của (các) con mình đã liên kết. Giáo viên chỉ được xem lịch sử điểm danh của trẻ thuộc lớp mình phụ trách. Cả hai đều chỉ đọc, không sửa được bản ghi đã có.
 - **Áp dụng cho:** Phụ huynh, Giáo viên.
 
 ### BR-ATTENDANCE-04 — Mỗi trẻ một bản điểm danh mỗi ngày, không ghi đè
@@ -194,7 +198,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Phụ huynh.
 
 ### BR-PICKUP-09 — Thông tin định danh người đón chỉ người cần mới xem được
-- **Quy tắc:** Số điện thoại, số CCCD và ảnh khuôn mặt của người đón chỉ phụ huynh của trẻ và giáo viên chủ nhiệm lớp của trẻ xem được. Admin, Kế toán, Y tế không xem. Ảnh khuôn mặt chỉ mở qua đường dẫn có chữ ký do backend cấp sau khi kiểm phạm vi. Ảnh cũ bị xóa khỏi nơi lưu trữ khi phụ huynh thay ảnh, thay người hay xóa người dự phòng.
+- **Quy tắc:** Số điện thoại, số CCCD và ảnh khuôn mặt của người đón chỉ phụ huynh của trẻ và giáo viên phụ trách lớp của trẻ (chủ nhiệm hoặc giáo viên phụ) xem được. Admin, Kế toán, Y tế không xem. Ảnh khuôn mặt chỉ mở qua đường dẫn có chữ ký do backend cấp sau khi kiểm phạm vi. Ảnh cũ bị xóa khỏi nơi lưu trữ khi phụ huynh thay ảnh, thay người hay xóa người dự phòng.
 - **Áp dụng cho:** Phụ huynh, Giáo viên.
 
 ### BR-PICKUP-10 — Phải có xác nhận đồng ý trước khi lưu thông tin người đón
@@ -290,7 +294,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Ghi chú:** Bucket lưu ảnh đặt private. Mỗi lượt xem đi qua API: backend kiểm tra phạm vi rồi cấp một đường dẫn có chữ ký, hết hiệu lực sau 60 phút. Biết đường dẫn file không mở được ảnh.
 
 ### BR-MEDIA-03 — Giáo viên chỉ chia sẻ cho lớp mình, trong giới hạn upload
-- **Quy tắc:** Giáo viên chỉ chia sẻ ảnh hoạt động cho lớp mình chủ nhiệm, với cùng giới hạn upload như BR-INCIDENT-05. Chỉ ảnh, không video.
+- **Quy tắc:** Giáo viên chỉ chia sẻ ảnh hoạt động cho lớp mình phụ trách, với cùng giới hạn upload như BR-INCIDENT-05. Chỉ ảnh, không video.
 - **Áp dụng cho:** Giáo viên.
 
 ---

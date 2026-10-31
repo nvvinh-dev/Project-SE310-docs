@@ -148,6 +148,18 @@ Quy ước:
 - **Thì:** Mỗi trẻ chỉ có họ tên, ngày sinh, lớp hiện tại; không có dữ liệu điểm danh, sức khỏe, hóa đơn.
 - **Truy vết:** FR-CLASS-01 | BR-SCOPE-03 | UC-CLASS-01 | NFR-SEC-13, NFR-SEC-18
 
+### AC-CLASS-05 — Admin phân công giáo viên phụ cho lớp
+- **Cho trước:** Admin đã xác thực; Lớp Chồi có giáo viên chủ nhiệm T1; T2 và T3 là tài khoản Giáo viên đang hoạt động có hồ sơ giáo viên.
+- **Khi:** Admin gửi danh sách giáo viên phụ của Lớp Chồi là (a) [T2, T3]; (b) [T2, T2]; (c) [T1]; (d) một tài khoản Kế toán; (e) danh sách rỗng; (f) Kế toán gọi thẳng API này.
+- **Thì:** (a) **200**, lớp kèm hai giáo viên phụ T2, T3 (id tài khoản, họ tên); (b) **400**; (c) **409**, vì T1 là giáo viên chủ nhiệm của lớp; (d) **409**; với (b), (c), (d) danh sách cũ giữ nguyên; (e) **200**, lớp không còn giáo viên phụ; (f) **403**.
+- **Truy vết:** FR-CLASS-02 | BR-CLASS-04 | UC-CLASS-02 (A1, E1, E3, E4) | NFR-SEC-12
+
+### AC-CLASS-06 — Giáo viên phụ thao tác được với trẻ lớp mình phụ trách
+- **Cho trước:** T2 là giáo viên phụ của Lớp Chồi và không phụ trách Lớp Mầm; trẻ A thuộc Lớp Chồi, chưa được điểm danh hôm nay; trẻ C thuộc Lớp Mầm.
+- **Khi:** (a) T2 điểm danh trẻ A; (b) T2 xem lưu ý sức khỏe của trẻ A; (c) T2 điểm danh trẻ C; (d) Admin gỡ T2 khỏi Lớp Chồi, rồi T2 xem lưu ý sức khỏe của trẻ A.
+- **Thì:** (a) **201**, người ghi nhận là T2; (b) **200**; (c) **404**; (d) **404** ngay ở request sau khi gỡ.
+- **Truy vết:** FR-CLASS-02, FR-ATT-01, FR-HEALTH-07 | BR-CLASS-04, BR-SCOPE-02 | UC-CLASS-02, UC-ATT-01, UC-HEALTH-06 | NFR-SEC-12
+
 ---
 
 ## 4. Quản lý Trẻ
@@ -253,7 +265,7 @@ Quy ước:
 ### AC-ATT-09 — Giáo viên không xem được lịch sử điểm danh lớp khác
 - **Cho trước:** Giáo viên T chủ nhiệm Lớp Mầm; trẻ C thuộc Lớp Chồi.
 - **Khi:** T gọi thẳng API xem lịch sử điểm danh với id của trẻ C, hoặc gửi kèm id của Lớp Chồi.
-- **Thì:** Hệ thống trả **404**; phạm vi tính từ `classes.homeroom_teacher_id`, không từ giá trị client gửi.
+- **Thì:** Hệ thống trả **404**; phạm vi tính từ `classes.homeroom_teacher_id` và `class_teachers`, không từ giá trị client gửi.
 - **Truy vết:** FR-ATT-03 | BR-SCOPE-02, BR-SCOPE-04 | UC-ATT-03 (A1) | NFR-SEC-12
 
 ### AC-ATT-10 — Ngày và giờ điểm danh do server đặt

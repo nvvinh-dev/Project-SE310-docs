@@ -60,7 +60,7 @@ Bảng `children` có đúng 5 trường, mỗi trường do một vai trò ghi:
 Không có giấy tờ đính kèm, không có cột trạng thái học sinh. Trẻ nghỉ học thì được
 gỡ khỏi lớp (`class_id = null`).
 
-### 3. Lớp học (FR-CLASS-01)
+### 3. Lớp học (FR-CLASS-01, FR-CLASS-02)
 
 Đúng 3 lớp cố định, khớp nhóm tuổi 3–6 của D2:
 
@@ -78,6 +78,20 @@ số tháng tròn tính từ ngày sinh đã lưu tới hôm nay theo giờ `Asi
 ngày 15/03/2022 tròn 47 tháng vào ngày 14/03/2026 và tròn 48 tháng từ ngày 15/03/2026. Nhờ vậy
 mỗi mốc chỉ thuộc một lớp: trẻ đúng 48 tháng vào Lớp Chồi, đúng 60 tháng vào Lớp Lá. Trẻ dưới
 36 tháng hoặc từ 72 tháng trở lên không xếp được vào lớp nào.
+
+Mỗi lớp có tối đa một giáo viên chủ nhiệm (`classes.homeroom_teacher_id`) và có thể có thêm
+giáo viên phụ (bảng `class_teachers`). Giáo viên phụ có quyền như giáo viên chủ nhiệm với trẻ
+lớp đó (D40 mục 2); giáo viên chủ nhiệm là người chịu trách nhiệm chính của lớp. Một giáo viên
+không vừa là giáo viên chủ nhiệm vừa là giáo viên phụ của cùng một lớp, và được phụ trách nhiều
+lớp. Admin thay **toàn bộ** danh sách giáo viên phụ của một lớp qua
+`PUT /api/classes/{id}/assistant-teachers`; danh sách rỗng là gỡ hết, nên không cần endpoint
+`DELETE`. Phân công không có thời hạn: giáo viên lớp khác đến trông thay thì Admin thêm vào,
+xong việc thì gỡ ra.
+
+**Reason:** Một lớp mầm non thường có ít nhất hai giáo viên cùng trông. Nếu chỉ giáo viên chủ
+nhiệm thao tác được, ngày giáo viên chủ nhiệm vắng không ai điểm danh, giao trẻ hay ghi sự cố
+trên hệ thống. Mỗi bản ghi vẫn lưu đúng giáo viên đã ghi (`recorded_by_teacher_id`), nên lớp
+có nhiều giáo viên vẫn truy được ai làm gì.
 
 ### 4. Biểu phí học (FR-TUITION-01)
 
@@ -181,7 +195,7 @@ Lịch sử gộp cả 3 nguồn theo thứ tự thời gian giảm dần: `inci
 Y tế xem được ảnh sự cố. Mỗi sự cố trong lịch sử kèm `photoCount` (số ảnh đã đính),
 không kèm URL ảnh. Muốn xem ảnh thì Y tế mở sự cố đó qua `GET /api/incidents/{id}`:
 Y tế mở được sự cố của mọi trẻ trong trường, response kèm từng ảnh với URL ký hạn 60
-phút (D53). Giáo viên gọi cùng route vẫn chỉ trong lớp mình chủ nhiệm (D40 mục 2).
+phút (D53). Giáo viên gọi cùng route vẫn chỉ trong lớp mình phụ trách (D40 mục 2).
 Y tế không đính ảnh (FR-INCIDENT-02 chỉ của Giáo viên).
 
 **Reason:** Bản ghi sức khỏe nhanh của giáo viên thường là dấu hiệu sớm nhất (trẻ
@@ -793,14 +807,14 @@ Frontend  ──GET /api/<module>/photos/{id}/url──►  API
 Frontend  ──GET signed URL──►  Supabase Storage (không qua API)
 ```
 
-- Ảnh hoạt động: phạm vi theo `activity_photos.class_id` — giáo viên chủ nhiệm lớp
-  đó, hoặc phụ huynh có con trong lớp đó.
-- Ảnh sự cố: phạm vi theo `incidents.child_id` — giáo viên chủ nhiệm lớp của trẻ đó,
+- Ảnh hoạt động: phạm vi theo `activity_photos.class_id` — giáo viên phụ trách lớp
+  đó (D40 mục 2), hoặc phụ huynh có con trong lớp đó.
+- Ảnh sự cố: phạm vi theo `incidents.child_id` — giáo viên phụ trách lớp của trẻ đó,
   phụ huynh của trẻ đó (FR-INCIDENT-03), hoặc Y tế (mọi trẻ trong trường, D39 mục 9).
   URL ký trả ngay trong response của một sự cố, không có endpoint xin URL riêng cho
   từng ảnh; URL hết hạn thì gọi lại API của sự cố đó.
 - Ảnh khuôn mặt người đón: phạm vi theo `registered_pickup_persons.child_id` — phụ
-  huynh của trẻ đó, hoặc giáo viên chủ nhiệm lớp của trẻ đó. Mỗi trẻ có tối đa 2 ảnh,
+  huynh của trẻ đó, hoặc giáo viên phụ trách lớp của trẻ đó. Mỗi trẻ có tối đa 2 ảnh,
   nên URL ký trả ngay trong danh sách người đón của trẻ (FR-PICKUP-02), không có
   endpoint xin URL riêng cho từng ảnh; URL hết hạn thì gọi lại API danh sách đó. Vẫn
   đúng thứ tự của sơ đồ: kiểm phạm vi (bước 3) xong mới ký (bước 4), trẻ ngoài phạm vi
@@ -892,18 +906,24 @@ người đón không làm mất lịch sử đón vì bản ghi đón lưu họ
 khi liên kết đó sai hoặc không còn đúng (D39 mục 16). Dòng liên kết không phải bằng
 chứng nghiệp vụ; mọi bản ghi của trẻ vẫn nguyên sau khi gỡ.
 
+**Ngoại lệ thứ ba:** Admin gỡ được **giáo viên phụ** khỏi lớp (`class_teachers`, D39 mục 3),
+bằng cách gửi lại danh sách không còn giáo viên đó. Dòng phân công không phải bằng chứng nghiệp
+vụ; bản ghi giáo viên đã tạo vẫn giữ người ghi nhận.
+
 **Hồ sơ giáo viên** (FR-TEACHER-01) chỉ có **Tạo + Xem**, không sửa, không xóa. Bảng
 `teachers` không có trường nào để sửa: họ tên và email thuộc tài khoản, chỉ Admin sửa
-(FR-USER-01). Gắn hồ sơ sang tài khoản khác thì lớp chủ nhiệm và mọi bản ghi điểm danh,
+(FR-USER-01). Gắn hồ sơ sang tài khoản khác thì lớp chủ nhiệm, lớp làm giáo viên phụ và mọi bản ghi điểm danh,
 đón về, sức khỏe, sự cố, ảnh hoạt động của giáo viên cũ chuyển sang người mới.
 
 ### 2. Giáo viên bị giới hạn theo lớp
 
 Mọi thao tác của giáo viên — điểm danh vào lớp, xem lịch sử điểm danh, đón trả trẻ,
 sức khỏe nhanh, xem lưu ý sức khỏe, ghi sự cố, chia sẻ ảnh hoạt động — chỉ áp dụng
-cho **trẻ thuộc lớp mình dạy**. Thao tác với trẻ lớp khác trả về **404**.
+cho **trẻ thuộc lớp mình phụ trách**. Thao tác với trẻ lớp khác trả về **404**.
 
-Quan hệ giáo viên–lớp lấy từ `classes.homeroom_teacher_id`.
+Lớp mình phụ trách là lớp mà giáo viên là giáo viên chủ nhiệm (`classes.homeroom_teacher_id`)
+hoặc giáo viên phụ (`class_teachers`), với quyền như nhau (D39 mục 3). Bị gỡ khỏi lớp thì giáo
+viên mất quyền với trẻ lớp đó ngay ở request kế tiếp.
 
 ### 3. Không xem chéo vai trò
 
@@ -962,7 +982,7 @@ client gửi `classId` của lớp khác thì vẫn bị so với lớp thật c
 | Vai trò | Phạm vi |
 | :---- | :---- |
 | Phụ huynh | Trẻ có dòng `child_guardians` với `guardian_user_id = sub`; ảnh hoạt động theo `class_id` của các trẻ đó; thông báo có `recipient_user_id = sub` |
-| Giáo viên | Trẻ có `children.class_id` thuộc lớp mà `classes.homeroom_teacher_id` là hồ sơ `teachers` của `sub` |
+| Giáo viên | Trẻ có `children.class_id` thuộc lớp mà hồ sơ `teachers` của `sub` là giáo viên chủ nhiệm (`classes.homeroom_teacher_id`) hoặc giáo viên phụ (`class_teachers`) |
 | Y tế | Dữ liệu sức khỏe và sự cố toàn trường, gồm lưu ý sức khỏe của trẻ; thông báo có `recipient_user_id = sub`; không thấy điểm danh hay phân lớp |
 | Kế toán | Dữ liệu thuộc module của mình, gồm liên kết phụ huynh–trẻ và id, họ tên, email của tài khoản Phụ huynh (D39 mục 16); không thấy điểm danh hay sức khỏe, kể cả `children.health_notes` |
 | Admin | Người dùng, lớp, dashboard tổng hợp; khi xếp lớp chỉ nhận họ tên, ngày sinh, lớp hiện tại của trẻ; không truy cập bản ghi chi tiết khác |
@@ -1079,6 +1099,7 @@ chữ ký nội dung file.
    | Lịch sử đón về | `pickup_method`, `picker_full_name`, `confirmed_by_name`, thời điểm đón; không kèm số CCCD hay số điện thoại |
    | Dashboard Admin (FR-DASH) | Số liệu tổng hợp; không danh sách hay tên trẻ |
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |
+   | Admin phân công giáo viên cho lớp (FR-CLASS-01, FR-CLASS-02) | Mỗi lớp: id, tên, khoảng tuổi, giáo viên chủ nhiệm và danh sách giáo viên phụ (id tài khoản, họ tên); không kèm dữ liệu trẻ |
    | Thông báo (FR-NOTI-01, FR-NOTI-02) | `id`, `message`, `created_at` của chính người gọi |
    | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Id, họ tên, ngày sinh và `health_notes` của trẻ toàn trường; không kèm phân lớp, điểm danh hay ngày nhập học. Đây là danh sách mà các màn hình Y tế dùng để chọn trẻ, nên phải có id để gửi `childId`; ngày sinh để phân biệt trẻ trùng tên |
    | Số đo tăng trưởng (FR-HEALTH-02, FR-HEALTH-03) | `id`, `child_id`, `measured_at`, `height_cm`, `weight_kg`; không kèm họ tên trẻ, lớp hay người ghi nhận, vì Y tế đã chọn trẻ trước khi ghi hay xem số đo |
@@ -1404,7 +1425,7 @@ người đón bất kỳ lúc nào mà lịch sử ai đã đón trẻ vẫn gi
 Số điện thoại, số CCCD và ảnh khuôn mặt là dữ liệu cá nhân của người ngoài nhà
 trường.
 
-- Chỉ phụ huynh của trẻ và giáo viên chủ nhiệm lớp của trẻ xem được. Admin, Kế
+- Chỉ phụ huynh của trẻ và giáo viên phụ trách lớp của trẻ xem được. Admin, Kế
   toán, Y tế không truy cập (→ 403).
 - Ảnh khuôn mặt nằm trong bucket private, xem qua URL ký hạn 60 phút (D53).
 - Số CCCD và số điện thoại không được ghi vào log (D45 mục 5).

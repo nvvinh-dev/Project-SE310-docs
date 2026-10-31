@@ -16,7 +16,7 @@ ngoài phạm vi → **404**; sai vai trò → **403** (D43).
 | Mã vai trò | Tên vai trò | Mô tả ngắn | Phạm vi dữ liệu |
 |---|---|---|---|
 | ROLE-ADMIN | Admin / Ban giám hiệu | Quản lý người dùng, phân quyền, phân lớp theo độ tuổi, và xem dashboard/thống kê toàn trường. | Tài khoản người dùng, 3 lớp, số liệu **tổng hợp** toàn trường. |
-| ROLE-TEACHER | Giáo viên | Điểm danh hằng ngày và điểm danh lúc đón về, ghi nhận tình trạng sức khỏe nhanh và sự cố, xem lưu ý sức khỏe của trẻ, chia sẻ ảnh hoạt động. | Chỉ trẻ thuộc **lớp mình chủ nhiệm**. |
+| ROLE-TEACHER | Giáo viên | Điểm danh hằng ngày và điểm danh lúc đón về, ghi nhận tình trạng sức khỏe nhanh và sự cố, xem lưu ý sức khỏe của trẻ, chia sẻ ảnh hoạt động. | Chỉ trẻ thuộc **lớp mình phụ trách** (chủ nhiệm hoặc giáo viên phụ). |
 | ROLE-ACCOUNTING | Kế toán / Văn phòng | Quản lý học phí, hóa đơn, thực đơn tuần, hồ sơ nhập học của trẻ, liên kết phụ huynh với trẻ, hồ sơ nhân sự giáo viên, và báo cáo doanh thu; ghi nhận thanh toán tiền mặt/chuyển khoản; phát thông báo nghỉ học. | Dữ liệu của các module mình quản lý; không có dữ liệu điểm danh/sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ. |
 | ROLE-MEDICAL | Y tế | Theo dõi chiều cao và cân nặng của trẻ, ghi lưu ý sức khỏe (dị ứng, bệnh nền), nhận thông báo sự cố, xem lại lịch sử sức khỏe/sự cố trong phạm vi đã quy định. | Dữ liệu sức khỏe/sự cố của trẻ toàn trường và thông báo gửi cho chính mình; không có điểm danh/phân lớp. |
 | ROLE-PARENT | Phụ huynh | Xem điểm danh, sức khỏe, sự cố, ảnh hoạt động, thông báo và hóa đơn của con mình, xem thực đơn tuần; quản lý người được đăng ký đón trẻ. | Chỉ trẻ có liên kết với mình (`child_guardians`) và thông báo gửi cho chính mình. |
@@ -35,6 +35,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Quản lý tài khoản người dùng.
 - Quản lý phân quyền.
 - Phân loại/tổ chức trẻ vào lớp theo nhóm tuổi.
+- Phân công giáo viên chủ nhiệm và giáo viên phụ cho lớp.
 - Xem dashboard tổng quan và thống kê (số lượng trẻ, điểm danh, doanh thu).
 
 **Nhóm chức năng được phép:** Quản lý Người dùng & Phân quyền, Quản lý Lớp, Dashboard & Thống kê cho Admin.
@@ -76,7 +77,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 
 **Nhóm chức năng được phép:** Điểm danh (ghi và xem lịch sử), Điểm danh đón trả trẻ & Người đón đã đăng ký, Theo dõi Sức khỏe (ghi nhanh và xem lưu ý sức khỏe), Ghi nhận Sự cố, Chia sẻ Ảnh hoạt động.
 
-**Phạm vi dữ liệu (D40 mục 2):** mọi hành động dưới đây chỉ áp dụng cho **trẻ thuộc lớp mà giáo viên là giáo viên chủ nhiệm** (`classes.homeroom_teacher_id`). Phạm vi do backend tính từ dữ liệu trong DB, không từ lớp mà client gửi lên. Trẻ lớp khác → **404**. Giáo viên chưa được gán lớp nào → không thao tác được với trẻ nào (fail closed, D46).
+**Phạm vi dữ liệu (D40 mục 2):** mọi hành động dưới đây chỉ áp dụng cho **trẻ thuộc lớp mà giáo viên phụ trách**: là giáo viên chủ nhiệm (`classes.homeroom_teacher_id`) hoặc giáo viên phụ (`class_teachers`) của lớp đó, với quyền như nhau (BR-CLASS-04). Phạm vi do backend tính từ dữ liệu trong DB, không từ lớp mà client gửi lên. Trẻ lớp khác → **404**. Giáo viên chưa được gán lớp nào → không thao tác được với trẻ nào (fail closed, D46).
 
 **Hành động được phép:**
 
@@ -90,7 +91,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-HEALTH-07 | Giáo viên xem lưu ý sức khỏe của trẻ lớp mình | Xem | Trẻ lớp mình; hiện trong danh sách trẻ của lớp. Chỉ id, họ tên và lưu ý, không kèm lịch sử sức khỏe (D39 mục 14, D45). |
 | FR-INCIDENT-01 | Ghi nhận sự cố / tai nạn | Tạo | Trẻ lớp mình. 2 trường: thời điểm xảy ra (ghi rõ múi giờ, không sau hiện tại), mô tả ≤ 1000 ký tự (D39 mục 17). Ghi sau khi nhà trường đã xử lý theo quy trình khẩn cấp; sự việc ảnh hưởng nhiều trẻ ghi một sự cố cho mỗi trẻ (D39 mục 15). |
 | FR-INCIDENT-02 | Đính kèm ảnh sự cố | Tạo / Sửa | "Sửa" ở đây là **đính thêm ảnh** vào sự cố đã có, không phải sửa mô tả sự cố. Sự cố của trẻ lớp mình; ≤ 5 ảnh/lần, ≤ 5 MB/ảnh, JPEG/PNG (D39 mục 5). |
-| FR-MEDIA-01 | Chia sẻ ảnh hoạt động theo nhóm / lớp | Tạo | Chỉ cho lớp mình chủ nhiệm; giới hạn upload như trên. |
+| FR-MEDIA-01 | Chia sẻ ảnh hoạt động theo nhóm / lớp | Tạo | Chỉ cho lớp mình phụ trách; giới hạn upload như trên. |
 
 **Vai trò này KHÔNG được phép:**
 - Thao tác với trẻ không thuộc lớp mình (D40 mục 2).
@@ -234,6 +235,7 @@ Chú thích: `–` = **bị cấm** (backend trả 403). *(lớp mình)* = chỉ
 | FR-USER-01 | Quản lý tài khoản người dùng | Quản lý (không tự vô hiệu hóa mình) | – | – | – | – |
 | FR-USER-02 | Quản lý vai trò / phân quyền | Quản lý (đổi vai trò, trừ vai trò của chính mình) | – | – | – | – |
 | FR-CLASS-01 | Quản lý lớp theo nhóm tuổi | Quản lý | – | – | – | – |
+| FR-CLASS-02 | Phân công giáo viên phụ cho lớp | Quản lý | – | – | – | – |
 | FR-STU-01 | Quản lý hồ sơ nhập học của trẻ | – | – | Quản lý | – | – |
 | FR-STU-02 | Kế toán liên kết phụ huynh với trẻ | – | – | Tạo / Xem / Gỡ | – | – |
 | FR-TEACHER-01 | Quản lý hồ sơ giáo viên | – | – | Tạo / Xem | – | – |
@@ -284,7 +286,7 @@ Các quy tắc phân quyền áp dụng cho mọi vai trò và mọi chức năn
 - **AUTH-RULE-03 — Không tự mở rộng phạm vi:** Không được mở rộng quyền của một vai trò vượt quá đặc tả nếu chưa được duyệt. Điều này được nêu chung và nêu riêng cho Y tế.
 - **AUTH-RULE-04 — Phụ huynh chỉ thấy dữ liệu con mình:** Phụ huynh chỉ được xem điểm danh, sức khỏe (gồm lưu ý sức khỏe), sự cố, ảnh hoạt động, hóa đơn, và chỉ được quản lý người đón của trẻ có liên kết trong `child_guardians`; chỉ xem thông báo gửi cho chính mình. Thực đơn tuần là ngoại lệ duy nhất. Ngoài phạm vi → 404 (BR-SCOPE-01, D39 mục 10, D25).
 - **AUTH-RULE-05 — Một nguồn phân quyền nhất quán (ghi chú hướng triển khai):** Quyền phải được định nghĩa theo vai trò và không hard-code rải rác nhiều nơi. Mỗi kiểu lọc phạm vi viết một lần và dùng lại (D43 mục 7).
-- **AUTH-RULE-06 — Giáo viên chỉ thao tác trên lớp mình:** Mọi thao tác của giáo viên chỉ áp dụng cho trẻ thuộc lớp mà giáo viên là chủ nhiệm (`classes.homeroom_teacher_id`); ngoài phạm vi → 404 (D40 mục 2).
+- **AUTH-RULE-06 — Giáo viên chỉ thao tác trên lớp mình:** Mọi thao tác của giáo viên chỉ áp dụng cho trẻ thuộc lớp mà giáo viên là giáo viên chủ nhiệm (`classes.homeroom_teacher_id`) hoặc giáo viên phụ (`class_teachers`); ngoài phạm vi → 404 (D40 mục 2).
 - **AUTH-RULE-07 — Không xem chéo vai trò:** Admin chỉ xem số liệu tổng hợp, trừ họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01); Kế toán không xem điểm danh/sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ; Y tế không xem điểm danh/phân lớp (D40 mục 3).
 - **AUTH-RULE-08 — Backend kiểm tra ở mọi request (Complete Mediation):** Vai trò, trạng thái tài khoản, **phiên bản token** và phạm vi được backend kiểm tra lại ở mỗi request, bất kể request đến từ giao diện, Postman hay Swagger. Tài khoản bị vô hiệu hóa, bị đổi vai trò, bị Admin đặt lại mật khẩu, hoặc đã đăng xuất đều mất quyền ngay ở request kế tiếp (D20, D43 mục 1, 3; D48).
 - **AUTH-RULE-09 — Mặc định từ chối (Secure by Default / Fail Securely):** Không có vai trò mặc định; chức năng không được liệt kê cho vai trò nào thì không ai làm được; khi không xác định được quyền hoặc phạm vi (lỗi, thiếu dữ liệu liên kết) thì từ chối (D43 mục 4–5, D46 mục 3).

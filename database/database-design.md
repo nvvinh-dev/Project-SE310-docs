@@ -31,14 +31,15 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 | FR-USER-01, BR-USER-01, BR-USER-03 | `users` (Admin quản lý bảng này); `role_id` NOT NULL, không default; chỉ vô hiệu hóa qua `is_active`. |
 | FR-USER-02, BR-USER-02, BR-USER-04 | Bảng tra cứu `roles`; không có bảng quyền riêng (D40 mục 1, D43). |
 | FR-CLASS-01, BR-CLASS-01, BR-CLASS-03 | Bảng `classes` (`min_age_months`, `max_age_months`); khóa ngoại `children.class_id`. So khớp tuổi do backend kiểm tra. |
+| FR-CLASS-02, BR-CLASS-04 | Bảng `class_teachers` (`class_id`, `teacher_id`); giáo viên không đồng thời là `classes.homeroom_teacher_id` của cùng lớp, do backend kiểm tra. |
 | BR-CLASS-02, BR-STUDENT-02 | `children.class_id` cho phép rỗng; tầng ứng dụng đảm bảo bản ghi trẻ phải tồn tại trước khi gán `class_id`. |
 | FR-STU-01, BR-STUDENT-01 | Bảng `children` (Kế toán quản lý `full_name`, `date_of_birth`, `enrollment_date`). |
 | FR-STU-02, BR-STUDENT-03 | Bảng nối `child_guardians`; Kế toán tạo và gỡ dòng (D39 mục 16). Vai trò Phụ huynh và `is_active` của `guardian_user_id` do backend kiểm tra. |
 | FR-TEACHER-01, BR-TEACHER-01 | Bảng `teachers` (1:1 với `users`, Kế toán lập; không sửa, không xóa). |
 | FR-ATT-01, BR-ATTENDANCE-01, 02, 04, 05, 06 | Bảng `attendances`; khóa ngoại tới `children` và `teachers`; UNIQUE (`child_id`, `attendance_date`). `attendance_date`, `check_in_time` do server đặt (D23). |
 | FR-ATT-02, BR-ATTENDANCE-03, BR-SCOPE-01 | Bảng nối `child_guardians` (định nghĩa "con mình"); lọc ở mức truy vấn, không phải một cột riêng. |
-| FR-ATT-03, BR-ATTENDANCE-03, BR-SCOPE-02 | Cùng bảng `attendances`; phạm vi lọc theo `classes.homeroom_teacher_id` → `children.class_id`, không phải một cột riêng. |
-| BR-SCOPE-02 | `classes.homeroom_teacher_id` → `teachers.user_id` → `users.id`: nguồn dữ liệu để backend tính "lớp mình" của giáo viên. |
+| FR-ATT-03, BR-ATTENDANCE-03, BR-SCOPE-02 | Cùng bảng `attendances`; phạm vi lọc theo `classes.homeroom_teacher_id` hoặc `class_teachers` → `children.class_id`, không phải một cột riêng. |
+| BR-SCOPE-02 | `classes.homeroom_teacher_id` và `class_teachers.teacher_id` → `teachers.user_id` → `users.id`: nguồn dữ liệu để backend tính "lớp mình phụ trách" của giáo viên. |
 | FR-PICKUP-01, BR-PICKUP-01, BR-PICKUP-06 | Bảng `pickups`; khóa ngoại tới `attendances` và `teachers`; UNIQUE `attendance_id`. |
 | FR-PICKUP-02, BR-PICKUP-02, BR-PICKUP-04, BR-PICKUP-05 | `pickups.pickup_method`, `picker_full_name`, `confirmed_by_name` (CHECK theo D51). Việc người đón hoặc người xác nhận phải thuộc cùng trẻ với bản điểm danh do backend kiểm tra (§9.5). |
 | FR-PICKUP-03, BR-PICKUP-03, BR-PICKUP-07, BR-PICKUP-08, BR-PICKUP-09, BR-PICKUP-10 | Bảng `registered_pickup_persons`; khóa ngoại tới `children`; UNIQUE (`child_id`, `priority`) giới hạn một người chính và một người dự phòng; phân quyền đi qua `child_guardians`. Ảnh khuôn mặt lưu trong bucket private (D53). `consent_confirmed_at`, `consent_confirmed_by_user_id` lưu bằng chứng xác nhận đồng ý. |
@@ -260,6 +261,13 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 - Index: `homeroom_teacher_id` (phục vụ kiểm tra BR-SCOPE-02)
 - Dữ liệu: 3 lớp cố định theo D39 mục 3.
 
+### `class_teachers`
+- Khóa chính: (`class_id`, `teacher_id`)
+- Khóa ngoại: `class_id` → `classes.id` **not null**; `teacher_id` → `teachers.id` **not null** (cả hai `ON DELETE RESTRICT`)
+- Ý đồ ràng buộc (do ứng dụng thực thi, không phải CHECK ở DB): `teacher_id` không phải `homeroom_teacher_id` của cùng lớp (BR-CLASS-04).
+- Index: `teacher_id` (phục vụ kiểm tra BR-SCOPE-02: tìm các lớp giáo viên làm giáo viên phụ)
+- **Ghi chú (D39 mục 3):** giáo viên phụ có quyền như giáo viên chủ nhiệm với trẻ lớp đó. Admin thay toàn bộ danh sách của một lớp; dòng bị gỡ thì xóa khỏi bảng (D40 mục 1, ngoại lệ thứ ba), bản ghi giáo viên đã tạo vẫn giữ người ghi nhận.
+
 ### `attendances`
 - Khóa chính: `id`
 - Khóa ngoại: `child_id` → `children.id` **not null**; `recorded_by_teacher_id` → `teachers.id` **not null** (`ON DELETE RESTRICT` — D37)
@@ -377,6 +385,7 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 | Child ↔ Hồ sơ nhập học | `children` là bản ghi/hồ sơ chính của trẻ, đồng thời là hồ sơ nhập học | Không có bảng `enrollments` riêng (D39 mục 2). |
 | Child ↔ Class | `children.class_id` → `classes.id` (nhiều-một, cho phép rỗng) | Đã xác nhận (D39 mục 3). |
 | Teacher ↔ Class | `classes.homeroom_teacher_id` → `teachers.id` (nhiều-một, cho phép rỗng) | Đã xác nhận; nguồn cho phạm vi giáo viên (D40 mục 2). |
+| Teacher ↔ Class (giáo viên phụ) | `class_teachers` (nhiều-nhiều) | Nguồn thứ hai cho phạm vi giáo viên (D40 mục 2). |
 | Child ↔ Attendance | `attendances.child_id` (một-nhiều) | Đã xác nhận; mỗi trẻ một dòng mỗi ngày. |
 | Child ↔ Người đón | `registered_pickup_persons.child_id` (một trẻ – tối đa hai người) | UNIQUE (`child_id`, `priority`): một người đón chính, một người dự phòng (D24). |
 | Người đón ↔ Phụ huynh xác nhận đồng ý | `registered_pickup_persons.consent_confirmed_by_user_id` → `users.id` (nhiều-một) | Bằng chứng ai đã xác nhận đồng ý cung cấp thông tin (D24). |
@@ -411,7 +420,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 6. **Quan hệ truy cập của phụ huynh đủ và không bị siết sai tầng** — đã xác nhận: giới hạn chỉ-con-mình (D39 mục 10) được thực thi bằng bộ lọc qua `child_guardians` ở backend; không cần CHECK/ràng buộc DB riêng cho ảnh hay hóa đơn.
 7. **Phạm vi của giáo viên không bị mở rộng quá những gì đã xác nhận** — đã xác nhận: khóa ngoại người-ghi-nhận-là-giáo-viên chỉ tồn tại ở những module mà Quy tắc Nghiệp vụ nêu đích danh giáo viên là người ghi nhận duy nhất; phạm vi lớp lấy từ `classes.homeroom_teacher_id`.
 8. **Quyền truy cập của Admin không được giả định vượt tài liệu** — đã xác nhận: không bảng nào cho Admin quyền truy cập mức dòng vượt quá việc quản lý `users`/`classes`; dữ liệu dashboard được tính toán (D40 mục 3).
-9. **Schema giữ được mức đơn giản hợp lý** — 21 bảng, không dùng pattern nâng cao; bảng nào cũng phục vụ trực tiếp một nhóm yêu cầu, không có lớp trừu tượng khi chưa có nhu cầu thực tế (D35). Bảng thứ 21 (`security_events`) chỉ có 8 cột và một danh sách sự kiện đóng.
+9. **Schema giữ được mức đơn giản hợp lý** — 22 bảng, không dùng pattern nâng cao; bảng nào cũng phục vụ trực tiếp một nhóm yêu cầu, không có lớp trừu tượng khi chưa có nhu cầu thực tế (D35). Bảng thứ 21 (`security_events`) chỉ có 8 cột và một danh sách sự kiện đóng.
 10. **Tương thích PostgreSQL** — mọi kiểu (`uuid`, `timestamptz`, `numeric`, `smallint`, `text`, `date`, `varchar`) và cấu trúc (CHECK, khóa duy nhất/khóa chính tổ hợp) đều là gốc của PostgreSQL.
 11. **Toàn vẹn tham chiếu** — mọi khóa ngoại đều được nêu rõ có cho phép rỗng hay không. **Mọi** khóa ngoại bắt buộc khai báo `ON DELETE RESTRICT` tường minh (D37). Ngoại lệ duy nhất: `classes.homeroom_teacher_id` cho phép rỗng và dùng `SetNull`.
 12. **Quyết định cho phép rỗng / không cho phép rỗng đều có căn cứ từ yêu cầu** — ví dụ `children.class_id` cho phép rỗng vì việc nhập học có thể diễn ra trước khi phân lớp (BR-CLASS-02); `pickups.confirmed_by_name` chỉ có giá trị khi cách đón là `PhoneConfirmed` (D39 mục 11).
@@ -420,7 +429,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 
 ## 8. Tóm tắt thiết kế
 
-- **Số bảng:** 21 (`roles`, `users`, `teachers`, `children`, `child_guardians`, `classes`, `attendances`, `pickups`, `registered_pickup_persons`, `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`, `tuition_fees`, `invoices`, `payments`, `weekly_menus`, `menu_entries`, `notifications`, `security_events`).
+- **Số bảng:** 22 (`roles`, `users`, `teachers`, `children`, `child_guardians`, `classes`, `class_teachers`, `attendances`, `pickups`, `registered_pickup_persons`, `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`, `tuition_fees`, `invoices`, `payments`, `weekly_menus`, `menu_entries`, `notifications`, `security_events`).
 - **Thực thể chính:** User/Role, Teacher, Child, Class, Attendance/Pickup, Sức khỏe (QuickHealthStatus, GrowthMeasurement), Incident, ActivityPhoto, Học phí (TuitionFee, Invoice, Payment), WeeklyMenu, Notification.
 - **Quan hệ chính:** User↔Role, User↔Teacher (1:1), Child↔Class, Teacher↔Class (chủ nhiệm), Child↔ChildGuardian↔User(Phụ huynh), Child↔Attendance↔Pickup, Child↔RegisteredPickupPerson, Child↔QuickHealthStatus/GrowthMeasurement/Incident, Incident↔IncidentPhoto, Class↔ActivityPhoto, Child↔Invoice↔Payment, TuitionFee↔Invoice, WeeklyMenu↔MenuEntry, User(Phụ huynh, Y tế)↔Notification.
 - **Ràng buộc được hỗ trợ rõ ràng:** mọi user bắt buộc có vai trò (không default); email duy nhất; quan hệ 1:1 User–Teacher; mỗi trẻ một bản điểm danh mỗi ngày; mỗi bản điểm danh một lần đón về; mỗi trẻ tối đa một người đón chính và một người dự phòng; liên kết phụ huynh–trẻ không trùng; ảnh sự cố là tùy chọn; trạng thái hóa đơn giới hạn ở paid/unpaid; kiểm tra số tiền dương cho phí/hóa đơn/thanh toán; ít nhất một trong hai giá trị chiều cao/cân nặng mỗi lần đo; CHECK cho trạng thái điểm danh, `mood`, cách đón, thứ tự ưu tiên người đón, hình thức thanh toán, miền nhiệt độ/chiều cao/cân nặng và `event_type` (D51, D50); **mọi** FK bắt buộc dùng RESTRICT tường minh (D37).
@@ -444,7 +453,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 | Ghi vết sự kiện tài khoản, liên kết phụ huynh–trẻ và tiền | NFR-SEC-24, BR-AUTH-07 | Service gọi ghi sự kiện; lỗi ghi không chặn nghiệp vụ (D50) | Bảng `security_events`, CHECK `event_type`, FK RESTRICT |
 | Không có vai trò mặc định | BR-USER-01 | Validator bắt buộc chọn vai trò | `role_id` NOT NULL, không default |
 | Phụ huynh chỉ thấy con mình | NFR-SEC-11, BR-SCOPE-01 | Lọc qua `child_guardians` theo `sub` | PK tổ hợp `child_guardians` (chống trùng) |
-| Giáo viên chỉ thao tác lớp mình | NFR-SEC-12, BR-SCOPE-02 | So `children.class_id` với lớp có `homeroom_teacher_id` của giáo viên | FK `class_id`, `homeroom_teacher_id` |
+| Giáo viên chỉ thao tác lớp mình | NFR-SEC-12, BR-SCOPE-02 | So `children.class_id` với lớp có `homeroom_teacher_id` hoặc dòng `class_teachers` của giáo viên | FK `class_id`, `homeroom_teacher_id`; PK `class_teachers` |
 | Chỉ Y tế ghi lưu ý sức khỏe; Kế toán không đọc | NFR-SEC-13, BR-HEALTH-07, BR-SCOPE-03 | Endpoint riêng cho Y tế chỉ sửa `health_notes`; DTO hồ sơ trẻ của Kế toán không có trường này (D45) | — (cột nằm chung bảng `children`, database không phân quyền theo cột) |
 | Người ghi nhận là người đăng nhập | NFR-SEC-15, BR-AUTH-04 | Lấy từ `sub`, không nhận từ client | FK `recorded_by_*` NOT NULL, RESTRICT |
 | Một điểm danh/trẻ/ngày | NFR-SEC-16, BR-ATTENDANCE-04 | Kiểm tra trước khi ghi, trả lỗi rõ | UNIQUE (`child_id`, `attendance_date`) |
@@ -542,12 +551,12 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 | "Con mình" của phụ huynh | `child_guardians (guardian_user_id → child_id)` | Đủ; Kế toán ghi (D39 mục 16) |
 | Ảnh của lớp con mình | `child_guardians → children.class_id → activity_photos.class_id` | Đủ |
 | Hóa đơn/thanh toán của con mình | `child_guardians → invoices.child_id → payments.invoice_id` | Đủ |
-| "Lớp mình" của giáo viên | `users.id → teachers.user_id → classes.homeroom_teacher_id → children.class_id` | Đủ |
+| "Lớp mình" của giáo viên | `users.id → teachers.user_id → classes.homeroom_teacher_id hoặc class_teachers.teacher_id → children.class_id` | Đủ |
 | Đón về: bản điểm danh, người đón của trẻ | `pickups.attendance_id → attendances.child_id`; `registered_pickup_persons.child_id` của người được chọn | Đủ để so khớp trước khi chép họ tên |
-| Thông tin người đón của trẻ lớp mình | `classes.homeroom_teacher_id → children.class_id → registered_pickup_persons.child_id` | Đủ |
+| Thông tin người đón của trẻ lớp mình | `classes.homeroom_teacher_id hoặc class_teachers → children.class_id → registered_pickup_persons.child_id` | Đủ |
 | Ảnh sự cố thuộc trẻ nào | `incident_photos.incident_id → incidents.child_id → children.class_id` | Đủ |
 | Thông báo của chính mình | `notifications.recipient_user_id` | Đủ |
-| Lưu ý sức khỏe của trẻ lớp mình | `users.id → teachers.user_id → classes.homeroom_teacher_id → children.class_id`, đọc `children.health_notes` | Đủ |
+| Lưu ý sức khỏe của trẻ lớp mình | `users.id → teachers.user_id → classes.homeroom_teacher_id hoặc class_teachers.teacher_id → children.class_id`, đọc `children.health_notes` | Đủ |
 | Người ghi nhận | Các cột `recorded_by_*`, `uploaded_by_*` | Đủ |
 
 | Ai đã làm gì với tài khoản, liên kết phụ huynh–trẻ và tiền | `security_events.actor_user_id`, `target_user_id`, `target_reference`, `event_type` | Đủ cho 8 sự kiện của D50; **không** phủ thao tác CRUD trên bảng nghiệp vụ |

@@ -33,7 +33,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **CC-02 — Không tự mở rộng phạm vi:** Chức năng không được liệt kê ở tài liệu này thì không được thêm vào.
 - **CC-03 — Quyết định kỹ thuật nằm ở `DECISIONS.md`:** cơ chế xác thực (D20), luồng thanh toán (D21), nơi lưu ảnh (D22, D53) và cơ chế thông báo (D25) được tham chiếu ở đây, không được quyết lại trong tài liệu này.
 - **CC-04 — Backend là nơi enforce (Complete Mediation):** Xác thực, vai trò và phạm vi dữ liệu của mọi yêu cầu dưới đây được backend kiểm tra lại ở **mỗi** request, bất kể request đến từ giao diện hay công cụ khác. Giao diện ẩn một chức năng không được coi là đã chặn nó. Khi không xác định được quyền thì từ chối (D43, D46).
-- **CC-05 — Phạm vi dữ liệu:** Phụ huynh chỉ thao tác trên trẻ có liên kết với mình (`child_guardians`); giáo viên chỉ thao tác trên trẻ thuộc lớp mình chủ nhiệm; Admin chỉ xem số liệu tổng hợp, trừ họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01); Kế toán/Y tế không xem chéo dữ liệu của nhau. Đúng vai trò nhưng tài nguyên ngoài phạm vi → **404** (`business-rules.md` BR-SCOPE).
+- **CC-05 — Phạm vi dữ liệu:** Phụ huynh chỉ thao tác trên trẻ có liên kết với mình (`child_guardians`); giáo viên chỉ thao tác trên trẻ thuộc lớp mình phụ trách (chủ nhiệm hoặc giáo viên phụ — D40 mục 2); Admin chỉ xem số liệu tổng hợp, trừ họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01); Kế toán/Y tế không xem chéo dữ liệu của nhau. Đúng vai trò nhưng tài nguyên ngoài phạm vi → **404** (`business-rules.md` BR-SCOPE).
 - **CC-06 — Dữ liệu client không đáng tin:** Mọi input được validate ở backend. Các giá trị hệ thống phải tự xác định — người thực hiện/người ghi nhận, ngày và giờ điểm danh, trạng thái hóa đơn, số tiền và thời điểm thanh toán, người nhận thông báo — không được nhận từ client (D44).
 
 ---
@@ -100,8 +100,17 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Admin định nghĩa lớp và xếp trẻ vào lớp dựa trên độ tuổi.
 - **Kết quả mong đợi:** Mỗi trẻ gắn với một lớp phù hợp nhóm tuổi của mình.
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 3):** 3 lớp cố định — Mầm 36–48 tháng, Chồi 48–60, Lá 60–72. Phân công giáo viên **thuộc** phạm vi này, qua `classes.homeroom_teacher_id`.
-- **Phân quyền & phạm vi:** Chỉ Admin xếp trẻ vào lớp và gán giáo viên chủ nhiệm. Backend tính tuổi từ ngày sinh đã lưu và từ chối lớp không khớp độ tuổi (BR-CLASS-03). Việc gán giáo viên chủ nhiệm quyết định luôn phạm vi dữ liệu của giáo viên đó (CC-05). Khi xếp lớp, Admin chỉ nhận thông tin tối thiểu của trẻ (họ tên, ngày sinh, lớp hiện tại).
+- **Quy định (D39 mục 3):** 3 lớp cố định — Mầm 36–48 tháng, Chồi 48–60, Lá 60–72. Phân công giáo viên chủ nhiệm **thuộc** phạm vi này, qua `classes.homeroom_teacher_id`; giáo viên phụ thuộc FR-CLASS-02.
+- **Phân quyền & phạm vi:** Chỉ Admin xếp trẻ vào lớp và gán giáo viên chủ nhiệm. Backend tính tuổi từ ngày sinh đã lưu và từ chối lớp không khớp độ tuổi (BR-CLASS-03). Việc gán giáo viên chủ nhiệm quyết định luôn phạm vi dữ liệu của giáo viên đó (CC-05). Khi xếp lớp, Admin chỉ nhận thông tin tối thiểu của trẻ (họ tên, ngày sinh, lớp hiện tại). Gán giáo viên chủ nhiệm cho người đang là giáo viên phụ của lớp đó → 409 (BR-CLASS-04).
+
+### FR-CLASS-02 — Phân công giáo viên phụ cho lớp
+- **Tác nhân:** Admin / Ban giám hiệu
+- **Mô tả:** Admin phân công thêm giáo viên phụ cho một lớp, ngoài giáo viên chủ nhiệm.
+- **Luồng chính:** Admin chọn danh sách giáo viên phụ của lớp; hệ thống thay danh sách cũ bằng danh sách mới.
+- **Kết quả mong đợi:** Một lớp có thể có nhiều giáo viên làm việc trên hệ thống; giáo viên chủ nhiệm vắng thì giáo viên phụ vẫn điểm danh, đón trả trẻ, ghi sức khỏe và sự cố cho trẻ lớp đó.
+- **Ưu tiên:** Trung bình
+- **Quy định (D39 mục 3, D40 mục 2):** Giáo viên phụ lưu ở bảng `class_teachers`. Giáo viên phụ có quyền như giáo viên chủ nhiệm với trẻ lớp đó. Một giáo viên không vừa là giáo viên chủ nhiệm vừa là giáo viên phụ của cùng một lớp; một giáo viên được phụ trách nhiều lớp. Phân công không có thời hạn: giáo viên lớp khác đến trông thay thì Admin thêm vào rồi gỡ ra.
+- **Phân quyền & phạm vi:** Chỉ Admin; vai trò khác → 403. Admin gửi **toàn bộ** danh sách giáo viên phụ của lớp, mỗi phần tử là id tài khoản vai trò Giáo viên, backend tự tìm hồ sơ `teachers`; danh sách rỗng là gỡ hết. Danh sách có id trùng nhau hoặc thiếu trường → 400; lớp không tồn tại → 404; tài khoản không phải giáo viên đang hoạt động có hồ sơ, hoặc đang là giáo viên chủ nhiệm của lớp → 409, danh sách cũ giữ nguyên. Thay đổi có hiệu lực từ request kế tiếp của giáo viên. Response chỉ kèm id tài khoản và họ tên giáo viên, không kèm dữ liệu trẻ (D45). Không ghi `security_events` (D50), như gán giáo viên chủ nhiệm.
 
 ---
 
@@ -153,7 +162,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Một bản ghi điểm danh được tạo cho trẻ trong ngày hôm đó.
 - **Ưu tiên:** Cao
 - **Quy định:** Trạng thái điểm danh là `Present` / `AbsentExcused` / `AbsentUnexcused` — xem `DECISIONS.md` D23. Không có trạng thái "Đi muộn"; việc đi muộn suy ra từ `check_in_time`.
-- **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** điểm danh cho trẻ thuộc **lớp mình chủ nhiệm** (D40 mục 2); trẻ lớp khác → 404. Người ghi nhận lấy từ phiên đăng nhập, không từ client (D44). Chỉ điểm danh cho **hôm nay**: ngày điểm danh là ngày hiện tại theo giờ Việt Nam, `check_in_time` là giờ server; ngày hay giờ client gửi bị bỏ qua (D23). Mỗi trẻ một bản ghi mỗi ngày; gửi lần hai bị từ chối, không ghi đè (BR-ATTENDANCE-04). Không sửa/xóa sau khi tạo.
+- **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** điểm danh cho trẻ thuộc **lớp mình phụ trách** (D40 mục 2); trẻ lớp khác → 404. Người ghi nhận lấy từ phiên đăng nhập, không từ client (D44). Chỉ điểm danh cho **hôm nay**: ngày điểm danh là ngày hiện tại theo giờ Việt Nam, `check_in_time` là giờ server; ngày hay giờ client gửi bị bỏ qua (D23). Mỗi trẻ một bản ghi mỗi ngày; gửi lần hai bị từ chối, không ghi đè (BR-ATTENDANCE-04). Không sửa/xóa sau khi tạo.
 
 ### FR-ATT-02 — Phụ huynh xem lịch sử điểm danh
 - **Tác nhân:** Phụ huynh
@@ -167,12 +176,12 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 
 ### FR-ATT-03 — Giáo viên xem lịch sử điểm danh lớp mình
 - **Tác nhân:** Giáo viên
-- **Mô tả:** Giáo viên xem lịch sử điểm danh của trẻ trong lớp mình chủ nhiệm.
+- **Mô tả:** Giáo viên xem lịch sử điểm danh của trẻ trong lớp mình phụ trách.
 - **Điều kiện tiên quyết:** Giáo viên đã được gán làm chủ nhiệm một lớp.
 - **Luồng chính:** Giáo viên chọn một trẻ hoặc một ngày trong lớp mình và xem các bản ghi điểm danh đã có.
 - **Kết quả mong đợi:** Giáo viên thấy lịch sử điểm danh của trẻ thuộc lớp mình.
 - **Ưu tiên:** Trung bình
-- **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa, không xóa (bản ghi điểm danh không sửa được sau khi tạo — BR-ATTENDANCE-04). Phạm vi tính từ `classes.homeroom_teacher_id`, không từ id lớp client gửi; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chưa được gán lớp không thấy bản ghi nào. Chỉ trả các trường cần để hiển thị lịch sử (D45).
+- **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa, không xóa (bản ghi điểm danh không sửa được sau khi tạo — BR-ATTENDANCE-04). Phạm vi tính từ `classes.homeroom_teacher_id` và `class_teachers`, không từ id lớp client gửi; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chưa được gán lớp không thấy bản ghi nào. Chỉ trả các trường cần để hiển thị lịch sử (D45).
 
 ---
 
@@ -199,7 +208,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Trẻ chỉ được giao cho người đã đăng ký, hoặc người được một trong hai người đã đăng ký xác nhận qua điện thoại.
 - **Ưu tiên:** Cao
 - **Quy định:** Giáo viên **so khuôn mặt bằng mắt**; hệ thống không nhận diện khuôn mặt tự động (D24). Hệ thống không thực hiện hay kiểm tra cuộc gọi; thứ tự ưu tiên do giao diện luôn hiện người đón chính trước (D39 mục 11).
-- **Phân quyền & phạm vi:** Giáo viên chỉ **xem** thông tin người đón và các bản ghi đón về của trẻ thuộc lớp mình; trẻ lớp khác → 404 (D40 mục 2). Mỗi người đón kèm thứ tự ưu tiên (1 chính, 2 dự phòng) để giao diện ghi đúng cách đón (D45). Ảnh khuôn mặt mở qua URL ký hạn 60 phút do backend cấp sau khi kiểm phạm vi, trả cùng thông tin người đón (D53). Trẻ lớp mình chưa có người đón → danh sách rỗng, không phải lỗi; ghi đón về cho trẻ đó mới bị 409 (FR-PICKUP-01). Bản ghi đón về xem theo từng ngày, gộp mọi lớp mình chủ nhiệm, không phân trang; giáo viên chưa được gán lớp không thấy bản ghi nào. Giáo viên không tạo, sửa, xóa người đón.
+- **Phân quyền & phạm vi:** Giáo viên chỉ **xem** thông tin người đón và các bản ghi đón về của trẻ thuộc lớp mình; trẻ lớp khác → 404 (D40 mục 2). Mỗi người đón kèm thứ tự ưu tiên (1 chính, 2 dự phòng) để giao diện ghi đúng cách đón (D45). Ảnh khuôn mặt mở qua URL ký hạn 60 phút do backend cấp sau khi kiểm phạm vi, trả cùng thông tin người đón (D53). Trẻ lớp mình chưa có người đón → danh sách rỗng, không phải lỗi; ghi đón về cho trẻ đó mới bị 409 (FR-PICKUP-01). Bản ghi đón về xem theo từng ngày, gộp mọi lớp mình phụ trách, không phân trang; giáo viên chưa được gán lớp không thấy bản ghi nào. Giáo viên không tạo, sửa, xóa người đón.
 
 ### FR-PICKUP-03 — Phụ huynh quản lý người đón đã đăng ký
 - **Tác nhân:** Phụ huynh
@@ -276,12 +285,12 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 
 ### FR-HEALTH-07 — Giáo viên xem lưu ý sức khỏe của trẻ lớp mình
 - **Tác nhân:** Giáo viên
-- **Mô tả:** Giáo viên xem lưu ý sức khỏe của trẻ thuộc lớp mình chủ nhiệm.
+- **Mô tả:** Giáo viên xem lưu ý sức khỏe của trẻ thuộc lớp mình phụ trách.
 - **Điều kiện tiên quyết:** Giáo viên đã được gán làm chủ nhiệm một lớp.
 - **Luồng chính:** Giáo viên mở danh sách trẻ của lớp; trẻ có lưu ý được đánh dấu, và giáo viên xem được nội dung lưu ý ngay tại đó.
 - **Kết quả mong đợi:** Giáo viên biết trước trẻ nào dị ứng gì hoặc có bệnh nền, trước khi cho trẻ ăn hay cho trẻ hoạt động.
 - **Ưu tiên:** Cao
-- **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa. Phạm vi tính từ `classes.homeroom_teacher_id`; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chỉ nhận id, họ tên trẻ và lưu ý, không nhận lịch sử sức khỏe gộp (FR-HEALTH-04) (D45). Trẻ không có lưu ý thì lưu ý trả về là `null`.
+- **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa. Phạm vi tính từ `classes.homeroom_teacher_id` và `class_teachers`; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chỉ nhận id, họ tên trẻ và lưu ý, không nhận lịch sử sức khỏe gộp (FR-HEALTH-04) (D45). Trẻ không có lưu ý thì lưu ý trả về là `null`.
 
 ---
 
@@ -326,7 +335,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Ảnh đã chia sẻ hiển thị được cho phụ huynh của trẻ trong nhóm/lớp đó (xem FR-MEDIA-02).
 - **Ưu tiên:** Trung bình
 - **Quy định:** Nơi lưu ảnh là Supabase Storage, **chỉ ảnh, không video** — xem `DECISIONS.md` D22.
-- **Phân quyền & phạm vi:** Giáo viên chỉ chia sẻ ảnh cho **lớp mình chủ nhiệm**; lớp khác → 404, kể cả khi client gửi id lớp khác (D40 mục 2, D43 mục 1). Cùng giới hạn upload như FR-INCIDENT-02 (D39 mục 5). Người tải lên lấy từ phiên đăng nhập (D44). Chia sẻ ảnh sinh thông báo cho phụ huynh của các trẻ trong lớp đó (D39 mục 6).
+- **Phân quyền & phạm vi:** Giáo viên chỉ chia sẻ ảnh cho **lớp mình phụ trách**; lớp khác → 404, kể cả khi client gửi id lớp khác (D40 mục 2, D43 mục 1). Cùng giới hạn upload như FR-INCIDENT-02 (D39 mục 5). Người tải lên lấy từ phiên đăng nhập (D44). Chia sẻ ảnh sinh thông báo cho phụ huynh của các trẻ trong lớp đó (D39 mục 6).
 
 ### FR-MEDIA-02 — Phụ huynh xem ảnh hoạt động
 - **Tác nhân:** Phụ huynh

@@ -39,7 +39,7 @@ Mức C (Confidentiality — ai được xem), I (Integrity — ai được sử
 | Mã | Tài sản | Dữ liệu cụ thể | C | I | A | Vì sao quan trọng |
 |---|---|---|---|---|---|---|
 | ASSET-01 | Tài khoản & thông tin xác thực | `users.login_identifier`, `users.credential_reference`, JWT, mật khẩu thô lúc Admin tạo tài khoản | Cao | Cao | TB | Chiếm được tài khoản là có toàn bộ quyền của vai trò đó. |
-| ASSET-02 | Dữ liệu quyết định phân quyền | `users.role_id`, `users.is_active`, `child_guardians`, `classes.homeroom_teacher_id`, `children.class_id` | TB | **Cao** | Cao | Sửa trái phép là leo thang quyền hoặc mở rộng phạm vi dữ liệu. |
+| ASSET-02 | Dữ liệu quyết định phân quyền | `users.role_id`, `users.is_active`, `child_guardians`, `classes.homeroom_teacher_id`, `class_teachers`, `children.class_id` | TB | **Cao** | Cao | Sửa trái phép là leo thang quyền hoặc mở rộng phạm vi dữ liệu. |
 | ASSET-03 | Hồ sơ trẻ | `children` (họ tên, ngày sinh, ngày nhập học) | Cao | Cao | TB | Thông tin cá nhân của trẻ em. |
 | ASSET-04 | Điểm danh & đón trả | `attendances`, `pickups`, `registered_pickup_persons` (số điện thoại, số CCCD, ảnh khuôn mặt người đón) | **Cao** | **Cao** | **Cao** | Quyết định ai được đưa trẻ ra khỏi trường; dùng gấp giờ đưa/đón. Số CCCD và ảnh khuôn mặt là dữ liệu định danh của người ngoài nhà trường. |
 | ASSET-05 | Sức khỏe & sự cố | `children.health_notes`, `quick_health_statuses`, `growth_measurements`, `incidents` | **Cao** | Cao | TB | Dữ liệu sức khỏe trẻ em. Lưu ý dị ứng, bệnh nền bị sửa sai hoặc xóa mất thì giáo viên chăm sóc trẻ dựa trên thông tin sai. |
@@ -88,7 +88,7 @@ Yêu cầu viết theo dạng **Ai — được hoặc không được — làm 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
 | NFR-SEC-11 | **Phụ huynh** chỉ được xem lịch sử điểm danh, xem lưu ý sức khỏe, bản ghi sức khỏe nhanh và số đo tăng trưởng, xem sự cố và ảnh sự cố, xem ảnh hoạt động, xem và thanh toán hóa đơn, quản lý người đón — **của trẻ có liên kết với mình trong `child_guardians`**; chỉ xem thông báo có người nhận là chính mình. Ngoài phạm vi → 404. Thực đơn tuần là ngoại lệ duy nhất, xem được không qua phạm vi này. | Cao |
-| NFR-SEC-12 | **Giáo viên** chỉ được ghi điểm danh và xem lịch sử điểm danh, ghi đón về và xem thông tin người đón, ghi sức khỏe nhanh, xem lưu ý sức khỏe, ghi sự cố và đính ảnh sự cố, chia sẻ ảnh hoạt động — **cho trẻ và lớp mà mình là giáo viên chủ nhiệm** (`classes.homeroom_teacher_id`). Phạm vi tính từ database, không từ `classId` client gửi. Ngoài phạm vi → 404. | Cao |
+| NFR-SEC-12 | **Giáo viên** chỉ được ghi điểm danh và xem lịch sử điểm danh, ghi đón về và xem thông tin người đón, ghi sức khỏe nhanh, xem lưu ý sức khỏe, ghi sự cố và đính ảnh sự cố, chia sẻ ảnh hoạt động — **cho trẻ và lớp mà mình phụ trách**: giáo viên chủ nhiệm (`classes.homeroom_teacher_id`) hoặc giáo viên phụ (`class_teachers`). Phạm vi tính từ database, không từ `classId` client gửi. Ngoài phạm vi → 404. | Cao |
 | NFR-SEC-13 | Không vai trò nào xem chéo dữ liệu ngoài ma trận: **Admin** chỉ nhận số liệu tổng hợp (ngoài họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01)), không nhận bản ghi chi tiết trẻ/điểm danh/sức khỏe/học phí; **Kế toán** không truy cập điểm danh, sức khỏe, sự cố, kể cả lưu ý sức khỏe trong hồ sơ trẻ (API hồ sơ trẻ không trả `health_notes`); **Y tế** không truy cập điểm danh, phân lớp; **Admin, Kế toán, Y tế** không truy cập số điện thoại, số CCCD, ảnh khuôn mặt của người đón. → 403. | Cao |
 
 #### SEC-4 — Validate dữ liệu đầu vào
@@ -155,7 +155,7 @@ Yêu cầu viết theo dạng **Ai — được hoặc không được — làm 
 | Sửa claim `role` hoặc `sub` trong JWT | Leo quyền lên Admin | Verify chữ ký, chỉ chấp nhận HS256, kiểm `iss`/`aud`; vai trò đọc lại từ database mỗi request (NFR-SEC-07, 08) |
 | Gọi thẳng API của vai trò khác bằng Postman, bỏ qua giao diện | Thực hiện chức năng không được phép | Role check ở backend mọi request, deny by default (NFR-SEC-10) |
 | Phụ huynh đổi id trẻ, hóa đơn hoặc ảnh trên URL | Lộ dữ liệu của trẻ khác | Phạm vi qua `child_guardians`, trả 404 (NFR-SEC-11) |
-| Giáo viên ghi dữ liệu cho trẻ lớp khác | Bản ghi sai, thao tác ngoài trách nhiệm | Phạm vi theo lớp chủ nhiệm, trả 404 (NFR-SEC-12) |
+| Giáo viên ghi dữ liệu cho trẻ lớp khác | Bản ghi sai, thao tác ngoài trách nhiệm | Phạm vi theo lớp mình phụ trách, trả 404 (NFR-SEC-12) |
 | Sửa body request: gửi `status: "paid"`, `amount`, hoặc mã người ghi nhận của đồng nghiệp | Tự đánh dấu đã trả tiền; ghi nhận thay người khác | Server tự quyết các giá trị này (NFR-SEC-15) |
 | Chọn người đón đã đăng ký của **trẻ khác** để hợp thức hóa người đang đón | Giao trẻ cho người không được phụ huynh của trẻ đó ủy quyền | Kiểm tra người đón và người xác nhận thuộc đúng trẻ; không khớp thì chặn (NFR-SEC-17) |
 | Bấm thanh toán nhiều lần hoặc gửi hai request đồng thời | Hai bản ghi thanh toán, doanh thu sai | 409 cho hóa đơn đã `paid`; cập nhật có điều kiện trong cùng transaction (NFR-SEC-16) |

@@ -110,7 +110,7 @@ chưa xong của người kia.
 
 | Nhánh | Người | Thẻ |
 | :---- | :---- | :---- |
-| `feature/auth` | Lead | `[KT] Migration bảo mật gộp`, `[KT] Middleware header bảo mật`, `[FR-AUTH-03]` đăng xuất + thu hồi token, `[KT] Ghi security_events`, `[KT] API Y tế xem ảnh sự cố` |
+| `feature/auth` | Lead | `[KT] Migration bảo mật gộp`, `[KT] Middleware header bảo mật`, `[FR-AUTH-03]` đăng xuất + thu hồi token, `[KT] Ghi security_events`, `[KT] API Y tế xem ảnh sự cố`, `[FR-CLASS-02]`, `[KT] Mở phạm vi giáo viên cho giáo viên phụ` |
 | `feature/user` | Giang | `[KT] Bổ sung fullName vào GET /api/auth/me`, `[FR-USER-01]`, `[FR-USER-02]` |
 | `feature/student` | Giang | `[KT] Thêm cột children.health_notes`, `[FR-STU-01]`, `[FR-STU-02]`, `[KT] API danh sách con của phụ huynh` |
 | `feature/class` | Giang | `[FR-CLASS-01]` |
@@ -125,7 +125,7 @@ chưa xong của người kia.
 | `feature/fe-medical` | Tiền | `[FE] Chuyển trang đăng nhập sang React Hook Form`, `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên`, `[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]` |
 | `feature/fe-accounting` | Trang | `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh`, `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]`, `[FE][FR-TUITION-03/04]` |
 | `feature/fe-parent` | Trang | `[FE] Bộ component dùng chung`, `[FE][FR-ATT-02]`, `[FE][FR-MENU-02]`, `[FE][FR-HEALTH-05, FR-INCIDENT-03]`, `[FE][FR-TUITION-05]`, `[FE][FR-MEDIA-02]`, `[FE][FR-PICKUP-03, FR-NOTI-01]` |
-| `feature/fe-admin` | Tiên | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]` |
+| `feature/fe-admin` | Tiên | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]`, `[FE][FR-CLASS-02]` |
 | `feature/dashboard` | Tiên | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` — cả backend lẫn giao diện dashboard |
 
 **Thẻ không cần nhánh:** `[KT] Đặt bucket Storage sang private` (cấu hình trên Supabase, không có
