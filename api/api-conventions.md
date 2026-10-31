@@ -206,6 +206,18 @@ Lấy `userId` của người đang đăng nhập từ claim `sub`:
 var userId = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
 ```
 
+### 7.2 Một route cho nhiều phạm vi, hay tách route
+
+- **Tách route** khi mỗi vai trò nhận một tập bản ghi hoặc một dạng response khác nhau: giáo viên
+  xem trẻ lớp mình ở `homeroom-children`, Y tế xem trẻ toàn trường ở `school-children`, phụ huynh
+  xem điểm danh của con ở `children/{childId}/attendances`.
+- **Dùng chung một route** khi các vai trò cùng mở một bản ghi theo id và nhận cùng một DTO, chỉ
+  khác phạm vi: `GET /api/incidents/{id}` cho Giáo viên (lớp mình) và Y tế (toàn trường).
+  `Roles` của action liệt kê đủ các vai trò; controller rẽ nhánh bằng `User.IsInRole` để gọi
+  method Service tương ứng, còn phạm vi vẫn lọc ngay trong truy vấn ở Repository. Thêm vai trò vào
+  `Roles` thì phải thêm nhánh cho vai trò đó, vì vai trò không khớp nhánh nào sẽ rơi vào nhánh
+  còn lại.
+
 ---
 
 ## 8. Controller mẫu đầy đủ
