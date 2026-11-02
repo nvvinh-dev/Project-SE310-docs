@@ -1385,12 +1385,18 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 3. **Lưu tuần đã có thực đơn** → `PUT /api/weekly-menus/{id}` gửi `{ entries }` là **toàn bộ** các
    ngày còn mô tả: ô để trống là gỡ ngày đó khỏi thực đơn. Không đổi được tuần của thực đơn. Hai Kế
    toán sửa cùng lúc thì lần sau ghi đè lần trước (D39 mục 13). Trả thực đơn sau khi sửa.
-4. Thực đơn có 1–7 ngày: chặn Lưu khi mọi ô đều trống, vì không có cách xóa trắng thực đơn. 400 báo
-   theo tên ngày ("Thực đơn thứ Ba không được để trống.") nên gắn lỗi vào đúng ô.
+4. Thực đơn có 1–7 ngày: chặn Lưu khi mọi ô đều trống, vì không có cách xóa trắng thực đơn. Kiểm
+   tra phía client dùng đúng câu của validator, báo theo tên ngày ("Thực đơn thứ Ba không được dài quá
+   1000 ký tự.") và hiện dưới ô. Lỗi 400 từ API hiện trong một khung phía trên form như mọi form
+   khác (§4.2); câu lỗi có tên ngày nên Kế toán biết sửa ô nào.
 5. Không xóa thực đơn (D40 mục 1).
 6. **Đổi tuần khi còn thay đổi chưa lưu** → `ConfirmDialog` "Bỏ thay đổi chưa lưu của tuần …?";
    đồng ý thì chuyển tuần và bỏ phần đang gõ, hủy thì ở lại tuần đang sửa. Không có thay đổi thì
-   chuyển ngay.
+   chuyển ngay. Đổi tuần thì ẩn dải thông báo lưu thành công hay thất bại của tuần vừa rời: ngoại lệ
+   của quy tắc dải lỗi ở §4.2, vì lỗi đó không còn đúng với tuần đang xem.
+7. **Tải lại được bản mới của cùng thực đơn** (Kế toán khác vừa sửa, trang tự tải lại khi quay về tab
+   hay quay lại tuần đã xem) → ô chưa sửa nhận nội dung mới, ô đang sửa giữ phần đang gõ, để lần Lưu
+   sau không gửi lại bản cũ của những ngày mình không sửa.
 
 **Quy tắc liên quan** — BR-MENU-01.
 
