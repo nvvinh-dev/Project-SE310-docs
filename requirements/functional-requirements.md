@@ -323,6 +323,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Phụ huynh biết điều gì đã xảy ra với con mình.
 - **Ưu tiên:** Trung bình
 - **Phân quyền & phạm vi:** Phụ huynh chỉ **xem**, không tạo, không sửa, không xóa. Phạm vi tính từ `child_guardians`; sự cố của trẻ khác → 404 (D39 mục 10). Ảnh sự cố đi qua đúng cơ chế của FR-INCIDENT-02: bucket private, mỗi lượt xem gọi API để backend kiểm phạm vi rồi cấp URL ký hạn 60 phút (D53, NFR-SEC-19).
+- **API đã triển khai:** `GET /api/children/{childId}/incidents` trả danh sách `id`, `occurredAtUtc`, `description`, `photoCount`, mới nhất trước, trùng thời điểm theo id tăng dần, không phân trang, không kèm URL ảnh; con mình chưa có sự cố thì danh sách rỗng. `GET /api/children/{childId}/incidents/{incidentId}` trả `id`, `occurredAtUtc`, `description`, `photos` (`id`, `url` ký hạn 60 phút, xếp theo id); URL hết hạn thì gọi lại route này. Trẻ ngoài phạm vi → 404 "Không tìm thấy trẻ."; sự cố không tồn tại, của trẻ khác hay trẻ không liên kết → 404 "Không tìm thấy sự cố." (D39 mục 10). Thông báo sự cố không kèm id sự cố, nên phụ huynh mở sự cố từ danh sách.
 
 ---
 

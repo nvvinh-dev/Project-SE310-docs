@@ -497,17 +497,17 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Phụ huynh (X-403 với vai trò khác).
 - **Phạm vi:** Trẻ có liên kết với phụ huynh trong `child_guardians` (BR-SCOPE-01). Sự cố của trẻ khác → X-404.
 - **Luồng chính:**
-  1. Phụ huynh mở thông báo sự cố hoặc danh sách sự cố của con mình.
-  2. Hệ thống kiểm tra liên kết giữa phụ huynh và trẻ.
-  3. Hệ thống trả về mô tả sự cố, thời điểm xảy ra và danh sách ảnh đính kèm.
-  4. Với mỗi ảnh phụ huynh mở, hệ thống kiểm phạm vi lại rồi cấp đường dẫn có chữ ký hạn 60 phút (D53).
-- **Dữ liệu trả về:** Mô tả, thời điểm, ảnh của sự cố thuộc con mình; không kèm dữ liệu trẻ khác (D45).
-- **Luồng thay thế / ngoại lệ:** Sự cố không có ảnh → chỉ trả phần mô tả (BR-INCIDENT-03).
+  1. Phụ huynh mở thông báo sự cố hoặc danh sách sự cố của con mình. Thông báo không kèm id sự cố, nên muốn xem ảnh thì phụ huynh mở sự cố từ danh sách.
+  2. Hệ thống kiểm tra liên kết giữa phụ huynh và trẻ, rồi trả danh sách sự cố của trẻ: thời điểm, mô tả và số ảnh của từng sự cố, mới nhất trước.
+  3. Phụ huynh mở một sự cố; hệ thống kiểm phạm vi lại rồi trả mô tả, thời điểm xảy ra và từng ảnh đính kèm.
+  4. Mỗi ảnh kèm một đường dẫn có chữ ký hạn 60 phút, cấp sau khi kiểm phạm vi (D53). Danh sách không kèm đường dẫn ảnh.
+- **Dữ liệu trả về:** Danh sách `id`, `occurredAtUtc`, `description`, `photoCount` qua `GET /api/children/{childId}/incidents`; một sự cố `id`, `occurredAtUtc`, `description`, `photos` (`id`, `url`) qua `GET /api/children/{childId}/incidents/{incidentId}`. Không kèm trẻ, lớp, người ghi nhận hay khóa file trên Storage (D45).
+- **Luồng thay thế / ngoại lệ:** Sự cố không có ảnh → chỉ trả phần mô tả, `photos` rỗng (BR-INCIDENT-03). Con mình chưa có sự cố nào → danh sách rỗng.
 - **Luồng lạm dụng:**
   - **A1 — Đổi id sự cố trên URL sang sự cố của trẻ khác:** X-404.
   - **A2 — Mở ảnh bằng đường dẫn file đoán được trong Storage:** Không mở được; bucket private, mọi lượt xem đều phải qua API (D53, NFR-SEC-19).
-  - **A3 — Dùng lại đường dẫn có chữ ký sau khi hết hạn:** Không mở được; phải xin đường dẫn mới qua API.
-  - **A4 — Gửi yêu cầu sửa hoặc xóa sự cố:** X-403; phụ huynh chỉ đọc (BR-INCIDENT-06).
+  - **A3 — Dùng lại đường dẫn có chữ ký sau khi hết hạn:** Không mở được; phụ huynh mở lại sự cố đó để nhận đường dẫn mới.
+  - **A4 — Gửi yêu cầu tạo, sửa hoặc xóa sự cố, hay đính ảnh:** Tạo sự cố và đính ảnh → X-403; phụ huynh chỉ đọc (BR-INCIDENT-06). Hệ thống không có thao tác sửa hay xóa sự cố (UC-INCIDENT-01) nên yêu cầu sửa hoặc xóa trả 405.
 - **Hậu điều kiện:** Không thay đổi dữ liệu.
 - **Mã FR liên quan:** FR-INCIDENT-03
 
