@@ -112,7 +112,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Tổ chức những trẻ đã nhập học vào lớp phù hợp độ tuổi.
 - **Điều kiện tiên quyết:** Trẻ có hồ sơ nhập học (FR-STU-01).
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Admin (X-403 với vai trò khác).
-- **Kiểm tra dữ liệu:** Trẻ và lớp tồn tại; tuổi của trẻ (tính từ ngày sinh đã lưu) nằm trong khoảng tuổi của lớp (BR-CLASS-03).
+- **Kiểm tra dữ liệu:** Trẻ và lớp tồn tại; tuổi của trẻ (tính từ ngày sinh đã lưu) nằm trong khoảng tuổi của lớp (BR-CLASS-03); giáo viên được gán làm chủ nhiệm không đang là giáo viên phụ của lớp đó (BR-CLASS-04).
 - **Luồng chính:**
   1. Admin xem lại những trẻ cần được xếp lớp.
   2. Admin xếp một trẻ vào lớp khớp nhóm tuổi.
@@ -122,6 +122,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   - **E1 — Lớp không khớp độ tuổi:** Từ chối, không ghi nhận (X-400).
   - **E2 — Trẻ chưa có hồ sơ nhập học:** Không hoàn tất việc xếp lớp.
   - **E3 — Vai trò khác gọi chức năng:** X-403.
+  - **E4 — Gán giáo viên chủ nhiệm cho người đang là giáo viên phụ của lớp:** Từ chối, giáo viên chủ nhiệm giữ nguyên (X-409, BR-CLASS-04).
 - **Hậu điều kiện:** Mỗi trẻ đã xếp gắn với một lớp phù hợp nhóm tuổi. Việc gán giáo viên chủ nhiệm và giáo viên phụ (UC-CLASS-02) cho lớp quyết định phạm vi dữ liệu của giáo viên đó (BR-SCOPE-02).
 - **Mã FR liên quan:** FR-CLASS-01
 
