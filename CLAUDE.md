@@ -284,6 +284,15 @@ không ký URL; một sự cố trả `id`, `occurredAtUtc`, `description`, `pho
 phút, xếp theo id), sự cố không tồn tại/của trẻ khác/trẻ không liên kết cùng 404 "Không tìm thấy
 sự cố."; ký URL qua hàm dùng chung `SignPhotosAsync` của `IncidentService`; không kèm trẻ, lớp,
 người ghi nhận hay khóa file — D45; thông báo sự cố không kèm id sự cố),
+giáo viên chia sẻ ảnh hoạt động (FR-MEDIA-01, PR #65: module riêng `MediaController` →
+`MediaService` → `MediaRepository`, controller đặt `[Route("api")]`; `POST
+/api/classes/{classId}/activity-photos`, chỉ Giáo viên, multipart 1–5 ảnh ở trường `photos`, cùng
+giới hạn và cùng thứ tự với đính ảnh sự cố: validator (400) → kiểm lớp (404, trước khi upload) →
+upload `activities/` → thêm `activity_photos` → ký URL → lưu → thông báo, lỗi trước khi lưu xong thì
+xóa mọi ảnh vừa upload; phạm vi hiện theo `classes.homeroom_teacher_id`, giáo viên phụ chờ thẻ KT;
+các ảnh của một lần cùng `uploaded_at`; 201 trả `[{ id, uploadedAtUtc, url }]` không kèm `Location`
+vì chưa có route xem — ngoại lệ ghi ở `api-conventions.md` §4; lưu xong gọi
+`NotifyParentsOfClassAsync` một lần cho cả lượt chia sẻ; không ghi `security_events`),
 xem thông báo của chính mình (FR-NOTI-01, FR-NOTI-02: `GET /api/notifications?page=&pageSize=`
 trong `NotificationsController`, Phụ huynh và Y tế; trả `{ items, page, pageSize, totalCount }`,
 mới nhất trước; khuôn phân trang chung ở `api-conventions.md` §2.1),

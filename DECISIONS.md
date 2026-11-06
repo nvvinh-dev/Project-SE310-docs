@@ -1168,6 +1168,8 @@ chữ ký nội dung file.
    | Số đo tăng trưởng (FR-HEALTH-02, FR-HEALTH-03) | `id`, `child_id`, `measured_at`, `height_cm`, `weight_kg`; không kèm họ tên trẻ, lớp hay người ghi nhận, vì Y tế đã chọn trẻ trước khi ghi hay xem số đo |
    | Y tế mở một sự cố để xem ảnh (FR-HEALTH-04) | `id`, `child_id`, họ tên trẻ, `occurred_at`, `description` và từng ảnh (id, URL ký hạn 60 phút); không kèm lớp, người ghi nhận hay khóa file trên Storage. Trong lịch sử gộp, sự cố chỉ kèm số ảnh, không kèm URL |
    | Giáo viên xem lưu ý sức khỏe (FR-HEALTH-07) | Id, họ tên và `health_notes` của trẻ lớp mình. Đây cũng là danh sách trẻ của lớp mà màn hình giáo viên dùng để chọn trẻ (ví dụ điểm danh), nên phải có id để gửi `childId` |
+   | Giáo viên chọn lớp mình phụ trách | Id và tên của các lớp giáo viên là chủ nhiệm hoặc giáo viên phụ; không kèm khoảng tuổi, giáo viên hay trẻ. Đây là danh sách mà màn hình chia sẻ ảnh hoạt động dùng để chọn lớp, nên phải có id để gửi `classId` |
+   | Giáo viên chia sẻ ảnh hoạt động (FR-MEDIA-01) | Từng ảnh vừa chia sẻ: id, `uploaded_at` và URL ký hạn 60 phút, theo thứ tự gửi lên; không kèm lớp, người tải lên hay khóa file trên Storage, vì giáo viên đã chọn lớp trên đường dẫn |
    | Hồ sơ trẻ phía Kế toán (FR-STU-01) | Họ tên, ngày sinh, ngày nhập học; không kèm `health_notes` |
    | Kế toán chọn tài khoản phụ huynh để liên kết (FR-STU-02) | Id, họ tên, email của tài khoản vai trò Phụ huynh đang hoạt động; không kèm vai trò hay trạng thái tài khoản. Id là mã Kế toán gửi lại khi liên kết hoặc gỡ liên kết |
    | Kế toán xem phụ huynh đã liên kết với trẻ (FR-STU-02) | Id, họ tên, email của các tài khoản có liên kết với trẻ đó, kể cả tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò; không kèm vai trò hay trạng thái tài khoản |
