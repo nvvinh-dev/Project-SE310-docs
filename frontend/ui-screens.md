@@ -1180,11 +1180,11 @@ sức khỏe vào (AUTH-RULE-07).
 ```text
 [1] Biểu phí chung: Học phí tháng · 1.500.000 ₫                            ( Sửa biểu phí )
 [2] Hóa đơn   [ Tất cả trẻ ▾ ] [ Tất cả | Chưa thanh toán | Đã thanh toán ▾ ]  ( + Lập hóa đơn )
-[3] Ngày lập   | Trẻ          | Mô tả                  | Số tiền     | Trạng thái      | Thao tác
-    01/10/2026 | Nguyễn Văn A | Học phí tháng 10/2026  | 1.500.000 ₫ | Chưa thanh toán | Sửa · Ghi nhận đã thu
-    01/09/2026 | Nguyễn Văn A | Học phí tháng 9/2026   | 1.500.000 ₫ | Đã thanh toán   | —
+[3] Ngày lập         | Trẻ          | Mô tả                 | Số tiền     | Trạng thái      | Thao tác
+    01/10/2026 08:15 | Nguyễn Văn A | Học phí tháng 10/2026 | 1.500.000 ₫ | Chưa thanh toán | Sửa · Ghi nhận đã thu
+    01/09/2026 08:02 | Nguyễn Văn A | Học phí tháng 9/2026  | 1.500.000 ₫ | Đã thanh toán   | —
 ──── Hộp thoại "Ghi nhận đã thu", bước 1 ────
-[4] Hình thức  (•) Tiền mặt  ( ) Chuyển khoản      Mã giao dịch [            ]
+[4] Hình thức  ( ) Tiền mặt  ( ) Chuyển khoản      Mã giao dịch [            ]
 ──── Bước 2 ────
 [5] Xác nhận ghi nhận: Nguyễn Văn A · Học phí tháng 10/2026 · 1.500.000 ₫ · Tiền mặt
     Ghi nhận không sửa và không hủy được.                   ( Quay lại ) ( Ghi nhận )
@@ -1196,7 +1196,7 @@ sức khỏe vào (AUTH-RULE-07).
 | :---- | :---- | :---- | :---- |
 | 1 | Biểu phí | Một mức chung toàn trường: `description`, `amount`. Chưa có → nút "Tạo biểu phí"; đã có → chỉ có "Sửa" | `GET`, `POST`, `PUT /api/tuition-fees` |
 | 2 | Bộ lọc | Trẻ, trạng thái; gửi lên server dưới dạng `childId`, `status` | — |
-| 3 | Danh sách hóa đơn | `issuedAtUtc`, `childFullName`, `description`, `amount`, `status` | `GET /api/invoices` |
+| 3 | Danh sách hóa đơn | `issuedAtUtc` (ngày giờ lập theo giờ Việt Nam), `childFullName`, `description`, `amount`, `status` | `GET /api/invoices` |
 | 4, 5 | Ghi nhận đã thu | Hình thức, mã giao dịch; bước xác nhận lại | `POST /api/invoices/{id}/record-payment` |
 
 **Hành vi**
@@ -1207,15 +1207,16 @@ sức khỏe vào (AUTH-RULE-07).
 2. **Lập hóa đơn:** chọn trẻ; số tiền và mô tả điền sẵn từ biểu phí, Kế toán sửa mô tả để ghi kỳ
    thu (ví dụ "Học phí tháng 10/2026"). Mô tả bắt buộc, ≤ 1000 ký tự; số tiền như biểu phí. Không
    có ô trạng thái: hóa đơn mới luôn "Chưa thanh toán" (BR-TUITION-09). Chưa có biểu phí → nút lập
-   hóa đơn bị khóa, kèm nhắc tạo biểu phí trước (backend trả 409). Lưu xong → phụ huynh của trẻ
-   nhận thông báo.
+   hóa đơn bị khóa, kèm nhắc tạo biểu phí trước (backend trả 409, khi đó tải lại biểu phí). Lập
+   hoặc sửa với trẻ không tồn tại → 404 "Không tìm thấy trẻ.", tải lại danh sách trẻ. Lưu xong →
+   phụ huynh của trẻ nhận thông báo.
 3. **Sửa hóa đơn:** chỉ hóa đơn "Chưa thanh toán"; hóa đơn "Đã thanh toán" không có nút sửa
    (BR-TUITION-12). Hóa đơn được ghi nhận thanh toán đúng lúc đang sửa → 409, tải lại. Đổi sang trẻ
    khác thì phụ huynh của trẻ cũ nhận thông báo không cần thanh toán; hộp thoại sửa ghi rõ điều
    này.
 4. **Ghi nhận đã thu** (chỉ hóa đơn "Chưa thanh toán"), hai bước:
-   1. Chọn Tiền mặt hoặc Chuyển khoản. Chuyển khoản thì nhập mã giao dịch (bắt buộc, ≤ 100 ký tự);
-      tiền mặt thì không có ô này.
+   1. Chọn Tiền mặt hoặc Chuyển khoản; không chọn sẵn, chưa chọn thì báo lỗi và không sang bước 2.
+      Chuyển khoản thì nhập mã giao dịch (bắt buộc, ≤ 100 ký tự); tiền mặt thì không có ô này.
    2. Hộp thoại xác nhận lại trẻ, mô tả, số tiền hóa đơn, hình thức và mã giao dịch, kèm câu "Ghi
       nhận không sửa và không hủy được."
 
