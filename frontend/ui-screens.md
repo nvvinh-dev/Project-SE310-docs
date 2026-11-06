@@ -1379,7 +1379,9 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 1. **Chọn tuần** → client tự tính ngày thứ Hai của tuần, gọi `GET /api/weekly-menus?weekStartDate=`
    dạng `yyyy-MM-dd`; ngày không phải thứ Hai thì backend trả 400. Tuần đã có thực đơn (200) → điền
    các ô theo `entries`, giữ `id` để sửa; ngày không có trong `entries` để ô trống. Tuần chưa có
-   (404 "Chưa có thực đơn cho tuần này.") → không báo lỗi, các ô trống, Lưu sẽ tạo mới.
+   (404 "Chưa có thực đơn cho tuần này.") → không báo lỗi, các ô trống, Lưu sẽ tạo mới. Gõ ngày bằng
+   bàn phím thì ô giữ phần đang gõ, chỉ đổi tuần khi ngừng gõ chừng 0,6 giây, bấm Enter hay rời ô, và
+   năm đủ 4 chữ số; chọn trên lịch bật lên cũng chờ chừng đó.
 2. **Lưu tuần chưa có thực đơn** → `POST /api/weekly-menus` gửi `{ weekStartDate, entries }`, `entries`
    chỉ gồm những ngày có mô tả → 201. Tuần vừa được tạo ở nơi khác → 409, hiện message rồi tải lại
    thực đơn của tuần.
@@ -1395,9 +1397,10 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
    đồng ý thì chuyển tuần và bỏ phần đang gõ, hủy thì ở lại tuần đang sửa. Không có thay đổi thì
    chuyển ngay. Đổi tuần thì ẩn dải thông báo lưu thành công hay thất bại của tuần vừa rời: ngoại lệ
    của quy tắc dải lỗi ở §4.2, vì lỗi đó không còn đúng với tuần đang xem.
-7. **Tải lại được bản mới của cùng thực đơn** (Kế toán khác vừa sửa, trang tự tải lại khi quay về tab
-   hay quay lại tuần đã xem) → ô chưa sửa nhận nội dung mới, ô đang sửa giữ phần đang gõ, để lần Lưu
-   sau không gửi lại bản cũ của những ngày mình không sửa.
+7. **Tải lại được bản mới của tuần đang xem** (Kế toán khác vừa sửa, hay vừa tạo thực đơn cho tuần
+   đang trống; trang tự tải lại khi quay về tab, quay lại tuần đã xem hay sau 409) → ô chưa sửa nhận
+   nội dung mới, ô đang sửa giữ phần đang gõ, để lần Lưu sau không gửi lại bản cũ của những ngày mình
+   không sửa. Tuần trống vừa có thực đơn thì Lưu lần sau gửi `PUT`. Chỉ đổi tuần mới xóa form.
 
 **Quy tắc liên quan** — BR-MENU-01.
 
