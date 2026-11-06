@@ -169,7 +169,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-STU-01/02] Giao diện hồ sơ trẻ + liên kết phụ huynh | SCR-ACC-04. API đã có |
 | [FE][FR-TEACHER-01] Giao diện hồ sơ giáo viên | SCR-ACC-05. API đã có |
 | [FE][FR-TUITION-01/02/06] Giao diện học phí + hóa đơn + ghi nhận thanh toán | SCR-ACC-02. API đã có |
-| [FE][FR-NOTI-03] Kế toán phát thông báo nghỉ học | SCR-ACC-07. Chờ Giang (FR-NOTI-03) |
+| [FE][FR-NOTI-03] Kế toán phát thông báo nghỉ học | SCR-ACC-07. API đã có |
 | [FE][FR-MENU-01] Giao diện thực đơn tuần cho Kế toán (tạo/sửa) | SCR-ACC-06. API đã có |
 | [FE][FR-TUITION-03/04] Kế toán xem + xuất báo cáo doanh thu | SCR-ACC-03. API đã có. Thư viện xuất Excel/PDF là package mới, hỏi Lead trước (D35) |
 | **[Test] Dựng Postman Collection dùng chung** | **Làm ngay, không phụ thuộc ai.** Bắt đầu từ 2 request Auth đã chạy được |
@@ -267,14 +267,14 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-ATT-03] Giao diện giáo viên xem lịch sử điểm danh lớp mình | SCR-TCH-02. API đã có |
 | [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | SCR-MED-01. API đã có |
 | [FE][FR-HEALTH-07] Đánh dấu lưu ý sức khỏe trong danh sách lớp của giáo viên | SCR-TCH-01 (đánh dấu trên danh sách điểm danh), SCR-TCH-05. API đã có |
-| [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | SCR-TCH-06. Chờ Đức (FR-MEDIA-01) |
+| [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | SCR-TCH-06. API chia sẻ ảnh đã có; chọn lớp chờ Đức (`[KT] API lớp phụ trách của giáo viên`) |
 | [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | SCR-MED-03, SCR-MED-04. API đã có |
 | **[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh** | Đã xong. Khung trang và điều hướng: `ui-screens.md` §2.1, §4.1 |
 | **[FE] Bộ component dùng chung: bảng, form, phân trang, hộp thoại xác nhận** | Đã xong. Props và cách dùng: `design-system.md` §5; trong màn hình: `ui-screens.md` §4.2, §4.3 |
 | [FE][FR-MENU-02] Giao diện thực đơn tuần cho phụ huynh (chỉ đọc) | SCR-PAR-07. API đã có |
 | [FE][FR-ATT-02] Phụ huynh xem lịch sử điểm danh | SCR-PAR-02. API đã có |
 | [FE][FR-MEDIA-02] Phụ huynh xem ảnh hoạt động | SCR-PAR-05. Chờ Đức (FR-MEDIA-02) |
-| [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | SCR-PAR-03. API sức khỏe và danh sách con đã có; sự cố chờ Đức (FR-INCIDENT-03) |
+| [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | SCR-PAR-03. API đã có |
 | [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | SCR-PAR-06. API đã có |
 | [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | SCR-PAR-04, SCR-PAR-08. API đã có |
 | [FE][FR-COMPLAINT-01] Phụ huynh gửi và theo dõi phản ánh | SCR-PAR-09; hành vi theo FR-COMPLAINT-01 và D39 mục 18. Chờ Lead (FR-COMPLAINT-01, FR-COMPLAINT-02) |
