@@ -404,9 +404,9 @@ URL (NFR-SEC-04).
 - **Mục đích:** Admin xem nhanh số trẻ theo lớp, tỷ lệ có mặt và doanh thu của tháng hiện tại, không đi vào từng trẻ.
 - **Route:** `/admin/dashboard` (`/admin` chuyển tiếp tới đây) · **Vai trò:** Admin
 - **Yêu cầu:** FR-DASH-01..04 · UC-DASH-01 · AC-DASH-01..06
-- **Hiện trạng:** vùng 1 đã làm (FR-DASH-01, FR-DASH-02), vùng 2 và 3 chờ thẻ FR-DASH-03,
-  FR-DASH-04 · API có: `GET /api/dashboard/child-statistics`. Các thẻ FR-DASH làm cả backend lẫn
-  giao diện trên nhánh `feature/dashboard`
+- **Hiện trạng:** vùng 1 và 2 đã làm (FR-DASH-01, FR-DASH-02, FR-DASH-03), vùng 3 chờ thẻ
+  FR-DASH-04 · API có: `GET /api/dashboard/child-statistics`, `GET /api/dashboard/attendance-statistics`.
+  Các thẻ FR-DASH làm cả backend lẫn giao diện trên nhánh `feature/dashboard`
 
 **Bố cục**
 
@@ -423,7 +423,7 @@ URL (NFR-SEC-04).
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
 | 1 | Số trẻ (FR-DASH-02) | Tổng số trẻ, tách theo 3 lớp; tổng bằng cộng 3 lớp, không tính trẻ chưa xếp lớp (D39 mục 12) | `GET /api/dashboard/child-statistics` → `{ totalChildren, classes: [{ className, childCount }] }`, đủ 3 lớp xếp Mầm, Chồi, Lá |
-| 2 | Điểm danh (FR-DASH-03) | Tỷ lệ có mặt trong tháng hiện tại, toàn trường và theo lớp; chỉ đếm `Present` (D23) | Chờ |
+| 2 | Điểm danh (FR-DASH-03) | Tỷ lệ có mặt trong tháng hiện tại, toàn trường và theo lớp; chỉ đếm `Present` (D23); lớp lấy theo lớp hiện tại của trẻ (D39 mục 12). Tiêu đề lấy tháng từ `year`/`month` của API. Phần trăm cắt bớt tới 1 chữ số thập phân, không làm tròn, để còn một lượt vắng thì không hiện 100% | `GET /api/dashboard/attendance-statistics` → `{ year, month, presentCount, recordCount, presentRate, classes: [{ className, presentCount, recordCount, presentRate }] }`, đủ 3 lớp xếp Mầm, Chồi, Lá; `presentRate` từ 0 tới 1, `null` khi chưa có bản ghi |
 | 3 | Doanh thu (FR-DASH-04) | Cùng số liệu với SCR-ACC-03, lấy qua `ITuitionService.GetRevenueReportAsync()` | Chờ |
 
 **Trạng thái** — chưa có dữ liệu thì hiện số 0 và tỷ lệ "—", không dùng `EmptyState`.

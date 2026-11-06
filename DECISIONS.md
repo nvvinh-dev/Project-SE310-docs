@@ -276,6 +276,13 @@ là số tại lúc xem: không có lịch sử phân lớp để tính theo th�
 Khi tính thống kê điểm danh phải lọc `status = 'Present'` trước — xem ghi chú về
 `check_in_time` ở D23.
 
+Tỷ lệ có mặt là số bản ghi `Present` chia tổng số bản ghi điểm danh có `attendance_date` trong
+tháng; ngày không điểm danh không có bản ghi nên không tính là vắng, tháng chưa có bản ghi thì tỷ lệ
+để trống (`null`), không phải 0. Lớp của một bản ghi lấy theo `children.class_id` **lúc xem**:
+`attendances` không lưu lớp lúc điểm danh, nên trẻ chuyển lớp giữa tháng được tính toàn bộ cho lớp
+mới, trẻ đã gỡ khỏi lớp (mục 2) không được tính. Tỷ lệ toàn trường cộng từ 3 lớp, cùng cách với số
+lượng trẻ. Muốn tính theo lớp lúc điểm danh thì phải thêm cột lớp vào `attendances`.
+
 ### 13. Hai phạm vi hẹp kèm theo
 
 - **FR-USER-02:** "Quản lý quyền" là đổi vai trò của một user trong 5 vai trò cố

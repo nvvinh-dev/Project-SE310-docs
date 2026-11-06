@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Nhà Trẻ API — Collection dùng chung",
-    "description": "Collection dùng chung của nhóm (D30) cho các API: Auth, hồ sơ trẻ, biểu phí, hóa đơn, thống kê số trẻ của dashboard Admin.\n\nCÁCH CHẠY\n1. Chạy backend: dotnet run --project backend/NhaTre.API (http://localhost:5015).\n2. Chạy cả collection bằng Collection Runner, giữ nguyên thứ tự. Mất khoảng 1–2 phút vì phải chờ rate limit đăng nhập hồi lượt (script cấp collection tự chờ).\n   Chạy bằng dòng lệnh: npx newman run docs/testing/NhaTre.postman_collection.json\n3. Muốn chạy riêng một nhóm thì chạy nhóm 0 trước để lấy token (token hạn 10 giờ).\n\nTÀI KHOẢN TEST\nCả nhóm dùng chung database nên dùng chung 5 tài khoản trong biến của collection (adminEmail/adminPassword, teacherEmail, accountantEmail, medicalEmail, parentEmail). Không vô hiệu hóa, đổi vai trò hay đặt lại mật khẩu các tài khoản này. Cần tài khoản để thử các thao tác đó thì tạo tài khoản riêng, tên bắt đầu bằng [TEST].\n\nCÁC NHÓM\n- 0: đăng nhập 5 vai trò, lưu token.\n- A: ca lỗi đăng nhập và chuẩn hóa email.\n- B, C, D: token, mã lỗi do framework sinh, CORS.\n- S, T, I: hồ sơ trẻ, biểu phí, hóa đơn — chỉ các ca không ghi DB.\n- Q: thống kê số trẻ của dashboard Admin (FR-DASH-02), chỉ đọc.\n- W: GHI DỮ LIỆU THẬT (trẻ \"[TEST] Bé Postman\", hóa đơn của trẻ đó, biểu phí nếu trường chưa có). Chạy lại thì dùng lại dữ liệu cũ.\n- F: đăng xuất tài khoản Phụ huynh test — mọi token Phụ huynh test của cả nhóm hết hiệu lực.\n- E: rate limit, chạy cuối.\n\nKIỂM TRA CHUNG (script cấp collection)\nMọi response phải có header X-Content-Type-Options: nosniff và X-Frame-Options: DENY (D55), và body (trừ preflight CORS) đúng khuôn ApiResponse { success, data, message, errors } (D38).\n\nTHÊM REQUEST CHO MODULE MỚI\nThêm một nhóm theo module, tối thiểu 1 ca thành công, 1 ca validate lỗi, 1 ca sai vai trò (checklist PR ở api-conventions.md). Ca ghi DB đặt vào nhóm W, đặt tên dữ liệu bắt đầu bằng [TEST] và dùng lại bản ghi đã có thay vì tạo mới mỗi lần chạy.\n\nCHƯA TEST ĐƯỢC\nSửa hóa đơn đã thanh toán (409) — chưa có API ghi nhận thanh toán. Tài khoản bị vô hiệu hóa hoặc đổi vai trò (401) — chưa có API quản lý tài khoản. Token hết hạn — phải chờ 10 giờ.",
+    "description": "Collection dùng chung của nhóm (D30) cho các API: Auth, hồ sơ trẻ, biểu phí, hóa đơn, thống kê số trẻ và điểm danh của dashboard Admin.\n\nCÁCH CHẠY\n1. Chạy backend: dotnet run --project backend/NhaTre.API (http://localhost:5015).\n2. Chạy cả collection bằng Collection Runner, giữ nguyên thứ tự. Mất khoảng 1–2 phút vì phải chờ rate limit đăng nhập hồi lượt (script cấp collection tự chờ).\n   Chạy bằng dòng lệnh: npx newman run docs/testing/NhaTre.postman_collection.json\n3. Muốn chạy riêng một nhóm thì chạy nhóm 0 trước để lấy token (token hạn 10 giờ).\n\nTÀI KHOẢN TEST\nCả nhóm dùng chung database nên dùng chung 5 tài khoản trong biến của collection (adminEmail/adminPassword, teacherEmail, accountantEmail, medicalEmail, parentEmail). Không vô hiệu hóa, đổi vai trò hay đặt lại mật khẩu các tài khoản này. Cần tài khoản để thử các thao tác đó thì tạo tài khoản riêng, tên bắt đầu bằng [TEST].\n\nCÁC NHÓM\n- 0: đăng nhập 5 vai trò, lưu token.\n- A: ca lỗi đăng nhập và chuẩn hóa email.\n- B, C, D: token, mã lỗi do framework sinh, CORS.\n- S, T, I: hồ sơ trẻ, biểu phí, hóa đơn — chỉ các ca không ghi DB.\n- Q: thống kê số trẻ và tỷ lệ có mặt của dashboard Admin (FR-DASH-02, FR-DASH-03), chỉ đọc.\n- W: GHI DỮ LIỆU THẬT (trẻ \"[TEST] Bé Postman\", hóa đơn của trẻ đó, biểu phí nếu trường chưa có). Chạy lại thì dùng lại dữ liệu cũ.\n- F: đăng xuất tài khoản Phụ huynh test — mọi token Phụ huynh test của cả nhóm hết hiệu lực.\n- E: rate limit, chạy cuối.\n\nKIỂM TRA CHUNG (script cấp collection)\nMọi response phải có header X-Content-Type-Options: nosniff và X-Frame-Options: DENY (D55), và body (trừ preflight CORS) đúng khuôn ApiResponse { success, data, message, errors } (D38).\n\nTHÊM REQUEST CHO MODULE MỚI\nThêm một nhóm theo module, tối thiểu 1 ca thành công, 1 ca validate lỗi, 1 ca sai vai trò (checklist PR ở api-conventions.md). Ca ghi DB đặt vào nhóm W, đặt tên dữ liệu bắt đầu bằng [TEST] và dùng lại bản ghi đã có thay vì tạo mới mỗi lần chạy.\n\nCHƯA TEST ĐƯỢC\nSửa hóa đơn đã thanh toán (409) — chưa có API ghi nhận thanh toán. Tài khoản bị vô hiệu hóa hoặc đổi vai trò (401) — chưa có API quản lý tài khoản. Token hết hạn — phải chờ 10 giờ.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -2163,8 +2163,8 @@
       ]
     },
     {
-      "name": "Q — Dashboard Admin (FR-DASH-01/02, không ghi DB)",
-      "description": "Chỉ Admin (BR-DASHBOARD-01); vai trò khác gọi thẳng API → 403 (AC-DASH-05). Chỉ đọc, không ghi DB. Endpoint không nhận tham số nên không có ca dữ liệu sai; Q7 thay bằng ca sai method. Tổng số trẻ bằng cộng 3 lớp, không tính trẻ chưa xếp lớp (D39 mục 12).",
+      "name": "Q — Dashboard Admin (FR-DASH-01/02/03, không ghi DB)",
+      "description": "Chỉ Admin (BR-DASHBOARD-01); vai trò khác gọi thẳng API → 403 (AC-DASH-05). Chỉ đọc, không ghi DB. Endpoint không nhận tham số nên không có ca dữ liệu sai; Q7 thay bằng ca sai method. Tổng số trẻ bằng cộng 3 lớp, không tính trẻ chưa xếp lớp (D39 mục 12). Q8–Q12: tỷ lệ có mặt tháng hiện tại (FR-DASH-03): chỉ đếm Present, tỷ lệ null khi chưa có bản ghi, lớp lấy theo lớp hiện tại của trẻ (D39 mục 12).",
       "item": [
         {
           "name": "Q1 - Thống kê số trẻ (200)",
@@ -2175,16 +2175,16 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
-                  "const data = pm.response.json().data;",
+                  "const stats = pm.response.json().data;",
                   "pm.test('Chỉ có số liệu tổng hợp, không id hay tên trẻ (AC-DASH-06)', () => {",
-                  "  pm.expect(data).to.have.all.keys('totalChildren', 'classes');",
-                  "  for (const c of data.classes) pm.expect(c).to.have.all.keys('className', 'childCount');",
+                  "  pm.expect(stats).to.have.all.keys('totalChildren', 'classes');",
+                  "  for (const c of stats.classes) pm.expect(c).to.have.all.keys('className', 'childCount');",
                   "});",
                   "pm.test('Đủ 3 lớp, xếp Mầm, Chồi, Lá (AC-DASH-02)', () => {",
-                  "  pm.expect(data.classes.map(c => c.className)).to.eql(['Lớp Mầm', 'Lớp Chồi', 'Lớp Lá']);",
+                  "  pm.expect(stats.classes.map(c => c.className)).to.eql(['Lớp Mầm', 'Lớp Chồi', 'Lớp Lá']);",
                   "});",
                   "pm.test('Tổng bằng cộng 3 lớp (D39 mục 12)', () => {",
-                  "  pm.expect(data.totalChildren).to.eql(data.classes.reduce((sum, c) => sum + c.childCount, 0));",
+                  "  pm.expect(stats.totalChildren).to.eql(stats.classes.reduce((sum, c) => sum + c.childCount, 0));",
                   "});"
                 ]
               }
@@ -2412,6 +2412,198 @@
                 "api",
                 "dashboard",
                 "child-statistics"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Q8 - Thống kê điểm danh (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
+                  "const stats = pm.response.json().data;",
+                  "pm.test('Chỉ có số liệu tổng hợp, không id hay tên trẻ (AC-DASH-06)', () => {",
+                  "  pm.expect(stats).to.have.all.keys('year', 'month', 'presentCount', 'recordCount', 'presentRate', 'classes');",
+                  "  for (const c of stats.classes) pm.expect(c).to.have.all.keys('className', 'presentCount', 'recordCount', 'presentRate');",
+                  "});",
+                  "pm.test('Đủ 3 lớp, xếp Mầm, Chồi, Lá', () => {",
+                  "  pm.expect(stats.classes.map(c => c.className)).to.eql(['Lớp Mầm', 'Lớp Chồi', 'Lớp Lá']);",
+                  "});",
+                  "pm.test('Kỳ là tháng hiện tại theo giờ Việt Nam (D39 mục 12)', () => {",
+                  "  const vn = new Date(Date.now() + 7 * 3600 * 1000);",
+                  "  pm.expect([stats.year, stats.month]).to.eql([vn.getUTCFullYear(), vn.getUTCMonth() + 1]);",
+                  "});",
+                  "pm.test('Toàn trường bằng cộng 3 lớp (D39 mục 12)', () => {",
+                  "  pm.expect(stats.presentCount).to.eql(stats.classes.reduce((sum, c) => sum + c.presentCount, 0));",
+                  "  pm.expect(stats.recordCount).to.eql(stats.classes.reduce((sum, c) => sum + c.recordCount, 0));",
+                  "});",
+                  "pm.test('Tỷ lệ = Present / số bản ghi, chưa có bản ghi thì null (AC-DASH-03)', () => {",
+                  "  for (const s of [stats, ...stats.classes]) {",
+                  "    pm.expect(s.presentCount).to.be.at.most(s.recordCount);",
+                  "    if (s.recordCount === 0) pm.expect(s.presentRate).to.eql(null);",
+                  "    else pm.expect(s.presentRate).to.be.closeTo(s.presentCount / s.recordCount, 1e-9);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/attendance-statistics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "attendance-statistics"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Q9 - Thống kê điểm danh: không token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 401', () => pm.response.to.have.status(401));",
+                  "pm.test('message đúng', () => pm.expect(pm.response.json().message).to.eql(\"Chưa đăng nhập hoặc token không hợp lệ.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/attendance-statistics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "attendance-statistics"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Q10 - Thống kê điểm danh: Giáo viên (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 403', () => pm.response.to.have.status(403));",
+                  "pm.test('message đúng', () => pm.expect(pm.response.json().message).to.eql(\"Bạn không có quyền thực hiện hành động này.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/attendance-statistics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "attendance-statistics"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Q11 - Thống kê điểm danh: Phụ huynh (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 403', () => pm.response.to.have.status(403));",
+                  "pm.test('message đúng', () => pm.expect(pm.response.json().message).to.eql(\"Bạn không có quyền thực hiện hành động này.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{parentToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/attendance-statistics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "attendance-statistics"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Q12 - Thống kê điểm danh: sai HTTP method (405)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 405', () => pm.response.to.have.status(405));",
+                  "pm.test('message đúng', () => pm.expect(pm.response.json().message).to.eql(\"Phương thức HTTP không được hỗ trợ cho đường dẫn này.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/attendance-statistics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard",
+                "attendance-statistics"
               ]
             }
           }
