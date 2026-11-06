@@ -1164,6 +1164,7 @@ chữ ký nội dung file.
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |
    | Admin phân công giáo viên cho lớp (FR-CLASS-01, FR-CLASS-02) | Mỗi lớp: id, tên, khoảng tuổi, giáo viên chủ nhiệm và danh sách giáo viên phụ (id tài khoản, họ tên); không kèm dữ liệu trẻ |
    | Thông báo (FR-NOTI-01, FR-NOTI-02, FR-NOTI-04) | `id`, `message`, `created_at` của chính người gọi |
+   | Kế toán phát thông báo nghỉ học (FR-NOTI-03) | Chỉ số phụ huynh đã nhận (`recipientCount`); không kèm danh sách người nhận hay các thông báo vừa tạo |
    | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Id, họ tên, ngày sinh và `health_notes` của trẻ toàn trường; không kèm phân lớp, điểm danh hay ngày nhập học. Đây là danh sách mà các màn hình Y tế dùng để chọn trẻ, nên phải có id để gửi `childId`; ngày sinh để phân biệt trẻ trùng tên |
    | Số đo tăng trưởng (FR-HEALTH-02, FR-HEALTH-03) | `id`, `child_id`, `measured_at`, `height_cm`, `weight_kg`; không kèm họ tên trẻ, lớp hay người ghi nhận, vì Y tế đã chọn trẻ trước khi ghi hay xem số đo |
    | Y tế mở một sự cố để xem ảnh (FR-HEALTH-04) | `id`, `child_id`, họ tên trẻ, `occurred_at`, `description` và từng ảnh (id, URL ký hạn 60 phút); không kèm lớp, người ghi nhận hay khóa file trên Storage. Trong lịch sử gộp, sự cố chỉ kèm số ảnh, không kèm URL |

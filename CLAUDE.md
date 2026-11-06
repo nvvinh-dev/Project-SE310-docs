@@ -296,6 +296,12 @@ vì chưa có route xem — ngoại lệ ghi ở `api-conventions.md` §4; lưu 
 xem thông báo của chính mình (FR-NOTI-01, FR-NOTI-02: `GET /api/notifications?page=&pageSize=`
 trong `NotificationsController`, Phụ huynh và Y tế; trả `{ items, page, pageSize, totalCount }`,
 mới nhất trước; khuôn phân trang chung ở `api-conventions.md` §2.1),
+Kế toán phát thông báo nghỉ học (FR-NOTI-03, PR #64: `POST /api/notifications/school-closures` trong
+`NotificationsController`, chỉ Kế toán; body `{ content }`, bắt buộc, ≤ 500 ký tự đo sau Trim;
+`NotificationService.BroadcastSchoolClosureAsync` ghép tiền tố "Nhà trường thông báo nghỉ học: " rồi
+gọi `NotifyActiveParentsAsync`, giờ trả `Task<int>` là số người nhận; trả 200 kèm `{ recipientCount }`,
+không 201 vì là hành động nghiệp vụ — `api-conventions.md` §4; không chống trùng, không ghi
+`security_events`),
 migration bảo mật gộp (cột
 `users.token_version`, bảng `security_events`, CHECK của D51 trên các cột đang có, FK
 `Restrict`), migration người đón, middleware header bảo mật (D55), `INotificationService` dùng

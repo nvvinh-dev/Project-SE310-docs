@@ -539,7 +539,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 | `activity_photos.class_id` | FK chỉ kiểm tra lớp tồn tại | So với lớp giáo viên phụ trách (chủ nhiệm hoặc giáo viên phụ) | BR-MEDIA-03 |
 | `invoices.status` | CHECK cho phép cả `paid` khi INSERT | DTO tạo hóa đơn không có `status`; server đặt `unpaid` | BR-TUITION-09 |
 | `payments.amount`, `paid_at` | CHECK chỉ yêu cầu dương | Lấy từ `invoices.amount` và giờ server | BR-TUITION-11 |
-| `notifications.recipient_user_id` | FK tới mọi user | Backend sinh theo sự kiện, không có API client tạo thông báo; người nhận chỉ là Phụ huynh liên quan, Y tế hoặc Admin đang hoạt động | BR-NOTIFICATION-01, BR-NOTIFICATION-02 |
+| `notifications.recipient_user_id` | FK tới mọi user | Backend sinh theo sự kiện; client không chọn người nhận. Riêng Kế toán phát thông báo nghỉ học chỉ gửi phần nội dung, backend ghép tiền tố và chọn mọi Phụ huynh đang hoạt động. Người nhận chỉ là Phụ huynh liên quan, Y tế hoặc Admin đang hoạt động | BR-NOTIFICATION-01, BR-NOTIFICATION-02, BR-NOTIFICATION-03 |
 | `complaints.status`, `submitted_by_user_id`, `handled_by_user_id` | CHECK cho phép mọi trạng thái khi INSERT; FK tới mọi user | DTO gửi phản ánh không có trạng thái hay người gửi; server đặt `New`, người gửi và người xử lý lấy từ `sub` | BR-COMPLAINT-01, BR-COMPLAINT-02 |
 | `child_guardians.guardian_user_id` | FK tới mọi user, không chỉ Phụ huynh | Kế toán ghi; backend kiểm tra tài khoản có vai trò Phụ huynh và `is_active = true` | BR-STUDENT-03 |
 | `payments.recorded_by_user_id`, `paid_at`, `amount` | FK tới mọi user; thời điểm và số tiền nhận mọi giá trị hợp kiểu | Lấy từ `sub`, giờ server và `invoices.amount`; không nhận từ client | D21, D44 |

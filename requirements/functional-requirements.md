@@ -447,7 +447,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Kế toán nhập nội dung (ví dụ ngày nghỉ và lý do), xem lại rồi gửi; hệ thống tạo một thông báo cho mỗi tài khoản Phụ huynh đang hoạt động.
 - **Kết quả mong đợi:** Mọi phụ huynh đang hoạt động thấy thông báo nghỉ học trong danh sách thông báo của mình (FR-NOTI-01).
 - **Ưu tiên:** Trung bình
-- **Quy định (D39 mục 6, D25):** Nội dung bắt buộc, tối đa 500 ký tự. Backend ghép tiền tố cố định "Nhà trường thông báo nghỉ học: " với nội dung; frontend hiển thị dạng văn bản thuần. Thông báo đã gửi không sửa, không thu hồi được. Kế toán không nhận thông báo và không có danh sách thông báo đã gửi.
+- **Quy định (D39 mục 6, D25):** Nội dung bắt buộc, tối đa 500 ký tự. Backend ghép tiền tố cố định "Nhà trường thông báo nghỉ học: " với nội dung; frontend hiển thị dạng văn bản thuần. Thông báo đã gửi không sửa, không thu hồi được. Kế toán không nhận thông báo và không có danh sách thông báo đã gửi; gửi xong chỉ biết số phụ huynh đã nhận (0 khi chưa có tài khoản Phụ huynh nào đang hoạt động).
 - **Phân quyền & phạm vi:** Chỉ Kế toán phát; vai trò khác → 403. Nội dung rỗng hoặc quá 500 ký tự → 400. Người nhận do backend xác định từ các tài khoản vai trò Phụ huynh có `is_active = true` lúc gửi, không do client gửi (D44).
 
 ### FR-NOTI-04 — Ban giám hiệu nhận thông báo phản ánh mới

@@ -36,7 +36,12 @@ hoàn toàn cho kiểm thử end-to-end.
 | Y tế ghi lưu ý sức khỏe của trẻ (`PUT /api/children/{childId}/health-notes` — chỉ Y tế, FR-HEALTH-06) | ✅ đã merge PR #59; kết quả và giới hạn kiểm thử ở §6.2 |
 | Xem thông báo của chính mình (`/api/notifications` — Phụ huynh, Y tế) | ✅ có API, chưa có bài test trong tài liệu này |
 | Ghi nhận sự cố (`/api/incidents` — Giáo viên; riêng `GET /api/incidents/{id}` mở thêm cho Y tế để xem ảnh, PR #60) | ✅ có API, chưa có bài test trong tài liệu này |
-| Phụ huynh quản lý người đón, ảnh sự cố, phụ huynh xem sự cố, ảnh hoạt động, phát thông báo nghỉ học, thực đơn… | ⛔ **chưa có API** — không có gì để test |
+| Phụ huynh quản lý người đón (`/api/children/{childId}/pickup-persons` — chỉ Phụ huynh) | ✅ có API, chưa có bài test trong tài liệu này |
+| Phụ huynh xem sự cố của con (`/api/children/{childId}/incidents` — chỉ Phụ huynh) | ✅ có API, chưa có bài test trong tài liệu này |
+| Thực đơn tuần (`/api/weekly-menus` — Kế toán tạo, sửa; Kế toán và Phụ huynh xem) | ✅ có API, chưa có bài test trong tài liệu này |
+| Giáo viên chia sẻ ảnh hoạt động (`POST /api/classes/{classId}/activity-photos` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
+| Kế toán phát thông báo nghỉ học (`POST /api/notifications/school-closures` — chỉ Kế toán) | ✅ có API, chưa có bài test trong tài liệu này. Gọi thành công là gửi thông báo thật cho mọi phụ huynh đang hoạt động trên DB dùng chung |
+| Phụ huynh xem ảnh hoạt động, phản ánh… | ⛔ **chưa có API** — không có gì để test |
 
 **403 (sai vai trò):** đăng nhập bằng một tài khoản không phải Kế toán ở §1.3 (ví dụ Y tế), rồi
 gọi `GET /api/children` kèm token đó → mong đợi `403` +
