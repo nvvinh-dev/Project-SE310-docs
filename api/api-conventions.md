@@ -119,6 +119,15 @@ Serilog không ghi được gì, debug sẽ rất khổ (`architecture.md` §8).
 | Vi phạm quy tắc nghiệp vụ | 409 | `Conflict(ApiResponse<T>.Fail("..."))` |
 | Lỗi hệ thống | 500 | **không tự trả** — để `GlobalExceptionHandler` |
 
+Tạo mới mà chưa có route xem lại bản ghi vừa tạo (ví dụ giáo viên chia sẻ ảnh hoạt động, FR-MEDIA-01:
+ảnh chỉ xem được ở route của phụ huynh) thì trả `StatusCode(StatusCodes.Status201Created,
+ApiResponse<T>.Ok(data))`, không kèm `Location`. Có route xem thì vẫn dùng `CreatedAtAction`.
+
+Hành động nghiệp vụ không tạo ra tài nguyên để người gọi xem lại thì trả 200 như dòng `record-payment`
+ở mục 2, kể cả khi hành động đó ghi bản ghi cho người khác: Kế toán phát thông báo nghỉ học
+(FR-NOTI-03, `POST /api/notifications/school-closures`) tạo một thông báo cho mỗi phụ huynh rồi trả 200
+kèm `recipientCount`.
+
 ### 4.1 Khi nào 400, khi nào 409?
 
 Ranh giới hay gây tranh cãi giữa 2 người viết, nên chốt cứng:

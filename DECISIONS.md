@@ -210,10 +210,10 @@ liệu hữu ích nhất. Ảnh cho Y tế thấy vết thương, vết phát ba
 tả hết. Lịch sử không phân trang, nên URL ký chỉ được cấp khi Y tế mở một sự cố, không
 cấp cho mọi ảnh của trẻ mỗi lần xem lịch sử.
 
-### 10. Phạm vi phụ huynh xem dữ liệu (FR-ATT-02, FR-MEDIA-02, FR-TUITION-05, FR-HEALTH-05)
+### 10. Phạm vi phụ huynh xem dữ liệu (FR-ATT-02, FR-MEDIA-02, FR-TUITION-05, FR-HEALTH-05, FR-INCIDENT-03)
 
-Giới hạn **chỉ con mình** cho các luồng điểm danh, ảnh hoạt động, hóa đơn và sức khỏe,
-lọc qua bảng `child_guardians`. Truy cập dữ liệu trẻ khác trả về **404**, không
+Giới hạn **chỉ con mình** cho các luồng điểm danh, ảnh hoạt động, hóa đơn, sức khỏe và sự
+cố, lọc qua bảng `child_guardians`. Truy cập dữ liệu trẻ khác trả về **404**, không
 phải 403: trả 403 là gián tiếp xác nhận bản ghi có tồn tại.
 
 FR-HEALTH-05 dùng route riêng `GET /api/children/{childId}/health`, chỉ Phụ huynh:
@@ -221,6 +221,14 @@ lấy `health_notes` và hai danh sách `quickHealthStatuses`, `growthMeasuremen
 lần gọi; không gộp sự cố (FR-INCIDENT-03). Cả ba truy vấn lọc liên kết theo claim `sub`,
 không phụ thuộc lớp. Trẻ không tồn tại và trẻ không liên kết cùng trả 404 với message
 "Không tìm thấy trẻ."; con mình chưa có bản ghi thì trả hai danh sách rỗng.
+
+FR-INCIDENT-03 dùng hai route riêng, chỉ Phụ huynh: `GET /api/children/{childId}/incidents`
+(danh sách) và `GET /api/children/{childId}/incidents/{incidentId}` (một sự cố). Cả hai truy
+vấn lọc liên kết theo claim `sub`, không phụ thuộc lớp. Danh sách: trẻ không tồn tại và trẻ
+không liên kết cùng trả 404 "Không tìm thấy trẻ."; con mình chưa có sự cố thì trả danh sách
+rỗng. Một sự cố: sự cố không tồn tại, sự cố của trẻ khác và trẻ không liên kết cùng trả 404
+"Không tìm thấy sự cố.". Như Y tế ở mục 9, danh sách chỉ kèm số ảnh; URL ký hạn 60 phút cấp
+khi phụ huynh mở một sự cố (D53).
 
 **Reason:** Phụ huynh cần đủ ba loại dữ liệu trên cùng màn hình, trong khi route số đo của
 Y tế có phạm vi toàn trường. Route riêng giữ nguyên quyền Y tế và tránh rẽ nhánh phạm vi
@@ -1165,10 +1173,13 @@ chữ ký nội dung file.
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |
    | Admin phân công giáo viên cho lớp (FR-CLASS-01, FR-CLASS-02) | Mỗi lớp: id, tên, khoảng tuổi, giáo viên chủ nhiệm và danh sách giáo viên phụ (id tài khoản, họ tên); không kèm dữ liệu trẻ |
    | Thông báo (FR-NOTI-01, FR-NOTI-02, FR-NOTI-04) | `id`, `message`, `created_at` của chính người gọi |
+   | Kế toán phát thông báo nghỉ học (FR-NOTI-03) | Chỉ số phụ huynh đã nhận (`recipientCount`); không kèm danh sách người nhận hay các thông báo vừa tạo |
    | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Id, họ tên, ngày sinh và `health_notes` của trẻ toàn trường; không kèm phân lớp, điểm danh hay ngày nhập học. Đây là danh sách mà các màn hình Y tế dùng để chọn trẻ, nên phải có id để gửi `childId`; ngày sinh để phân biệt trẻ trùng tên |
    | Số đo tăng trưởng (FR-HEALTH-02, FR-HEALTH-03) | `id`, `child_id`, `measured_at`, `height_cm`, `weight_kg`; không kèm họ tên trẻ, lớp hay người ghi nhận, vì Y tế đã chọn trẻ trước khi ghi hay xem số đo |
    | Y tế mở một sự cố để xem ảnh (FR-HEALTH-04) | `id`, `child_id`, họ tên trẻ, `occurred_at`, `description` và từng ảnh (id, URL ký hạn 60 phút); không kèm lớp, người ghi nhận hay khóa file trên Storage. Trong lịch sử gộp, sự cố chỉ kèm số ảnh, không kèm URL |
    | Giáo viên xem lưu ý sức khỏe (FR-HEALTH-07) | Id, họ tên và `health_notes` của trẻ lớp mình. Đây cũng là danh sách trẻ của lớp mà màn hình giáo viên dùng để chọn trẻ (ví dụ điểm danh), nên phải có id để gửi `childId` |
+   | Giáo viên chọn lớp mình phụ trách | Id và tên của các lớp giáo viên là chủ nhiệm hoặc giáo viên phụ; không kèm khoảng tuổi, giáo viên hay trẻ. Đây là danh sách mà màn hình chia sẻ ảnh hoạt động dùng để chọn lớp, nên phải có id để gửi `classId` |
+   | Giáo viên chia sẻ ảnh hoạt động (FR-MEDIA-01) | Từng ảnh vừa chia sẻ: id, `uploaded_at` và URL ký hạn 60 phút, theo thứ tự gửi lên; không kèm lớp, người tải lên hay khóa file trên Storage, vì giáo viên đã chọn lớp trên đường dẫn |
    | Hồ sơ trẻ phía Kế toán (FR-STU-01) | Họ tên, ngày sinh, ngày nhập học; không kèm `health_notes` |
    | Kế toán chọn tài khoản phụ huynh để liên kết (FR-STU-02) | Id, họ tên, email của tài khoản vai trò Phụ huynh đang hoạt động; không kèm vai trò hay trạng thái tài khoản. Id là mã Kế toán gửi lại khi liên kết hoặc gỡ liên kết |
    | Kế toán xem phụ huynh đã liên kết với trẻ (FR-STU-02) | Id, họ tên, email của các tài khoản có liên kết với trẻ đó, kể cả tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò; không kèm vai trò hay trạng thái tài khoản |
@@ -1177,6 +1188,7 @@ chữ ký nội dung file.
    | Phụ huynh chọn con (danh sách con của mình) | Id và họ tên của các trẻ có liên kết với chính mình; không kèm ngày sinh, lớp, `health_notes`. Đây là danh sách mà các màn hình phụ huynh dùng để chọn trẻ, nên phải có id để gửi `childId` |
    | Phụ huynh xem hóa đơn (FR-TUITION-05) | `id`, `amount`, `description` (ghi kỳ thu — D39 mục 4), `status`, `issued_at` của hóa đơn thuộc con mình; không kèm id, họ tên trẻ hay biểu phí, vì phụ huynh đã chọn trẻ trước khi xem. Id là mã giao diện gửi lại khi xem một hóa đơn |
    | Phụ huynh xem sức khỏe của con (FR-HEALTH-05) | JSON gồm `healthNotes`; `quickHealthStatuses` với `id`, `recordedAtUtc`, `mood`, `temperatureCelsius`, `notes`; `growthMeasurements` với `id`, `measuredAtUtc`, `heightCm`, `weightKg`. Không kèm id/họ tên trẻ, lớp, người ghi nhận, `type` hay sự cố. `healthNotes` rỗng/whitespace → `null`; nhiệt độ hoặc từng số đo có thể `null`. Chi tiết và ví dụ: [API sức khỏe phụ huynh](api/parent-health.md) |
+   | Phụ huynh xem sự cố của con (FR-INCIDENT-03) | Danh sách: `id`, `occurred_at`, `description` và số ảnh của sự cố thuộc con mình, không kèm URL. Một sự cố: `id`, `occurred_at`, `description` và từng ảnh (id, URL ký hạn 60 phút). Không kèm id, họ tên trẻ, lớp, người ghi nhận hay khóa file trên Storage, vì phụ huynh đã chọn trẻ trước khi xem |
    | Phụ huynh xem phản ánh của con (FR-COMPLAINT-01) | `id`, `content`, `status`, `resolution`, `createdAtUtc`, `resolvedAtUtc`; không kèm người gửi, người xử lý, họ tên trẻ hay lớp |
    | Admin xử lý phản ánh (FR-COMPLAINT-02) | `id`, id và họ tên trẻ, lớp hiện tại của trẻ, họ tên phụ huynh gửi, `content`, `status`, `resolution`, `createdAtUtc`, `resolvedAtUtc`; không kèm điểm danh, sức khỏe, sự cố hay học phí của trẻ |
    | Danh sách người dùng (FR-USER-01) | Họ tên, email, vai trò, `is_active` |

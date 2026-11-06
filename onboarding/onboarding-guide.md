@@ -712,10 +712,10 @@ Hệ quả:
 
 - ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`). Migration chỉ vào repo này
   qua commit cập nhật backend của Lead (`team-workflow.md` §3.4); Lead chạy migration lên
-  database ngay khi code đó vào `develop`. Database hiện có 21 trong 23 bảng của
-  `database-design.md`; còn thiếu `class_teachers` và `complaints`, thêm qua migration của thẻ
-  `[FR-CLASS-02]` và thẻ `[FR-COMPLAINT-01, FR-COMPLAINT-02]`, hai migration chưa chạy trong danh
-  sách đã duyệt ở `trello-board.md` §7.
+  database ngay khi code đó vào `develop`. Database hiện có 22 trong 23 bảng của
+  `database-design.md`; còn thiếu `complaints`, thêm qua migration của thẻ
+  `[FR-COMPLAINT-01, FR-COMPLAINT-02]`, migration duy nhất chưa chạy trong danh sách đã duyệt ở
+  `trello-board.md` §7.
   Thấy thiếu cột ngoài danh sách đó là dấu hiệu cần bàn lại thiết kế, không phải tự thêm.
 - ⛔ **Tuyệt đối không** chạy `dotnet ef database drop`, không `database update` về migration
   cũ, không xóa bảng bằng tay trên Supabase Studio. Một lệnh sai làm mất dữ liệu của cả 3

@@ -35,7 +35,8 @@ Response theo `ApiResponse<T>`: `{ success, data, message, errors }`. `data` ch�
 - `heightCm`, `weightKg` là số hoặc `null`; một lần đo có ít nhất một giá trị. Frontend
   không đổi `null` thành 0 và không giả định mỗi bản ghi có cả chiều cao lẫn cân nặng.
 - Không trả thông tin trẻ/lớp/người ghi nhận, khóa `type`, sự cố hoặc ảnh sự cố. Sự cố
-  thuộc FR-INCIDENT-03; không suy ra chức năng đó đã có từ endpoint sức khỏe này.
+  của con có route riêng (FR-INCIDENT-03, D39 mục 10): `GET /api/children/{childId}/incidents`
+  cho danh sách, `GET /api/children/{childId}/incidents/{incidentId}` cho một sự cố kèm ảnh.
 
 Ví dụ **minh họa hợp đồng**, không phải dữ liệu sức khỏe đang có trong DB chung:
 

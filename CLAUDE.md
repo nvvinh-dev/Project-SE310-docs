@@ -317,8 +317,8 @@ trong `HealthController`, chỉ Phụ huynh; cả ba truy vấn lọc `child_gua
 không phụ thuộc lớp; trẻ ngoài phạm vi/không tồn tại cùng 404; trả `healthNotes`,
 `quickHealthStatuses`, `growthMeasurements`, mỗi danh sách mới nhất trước rồi id tăng dần,
 không phân trang; con chưa có bản ghi thì hai danh sách rỗng; lưu ý rỗng → `null` qua
-`HealthNotesOrNull`; route số đo của Y tế giữ nguyên chỉ Y tế; sự cố thuộc FR-INCIDENT-03,
-không gộp vào response này; hợp đồng chi tiết ở `docs/api/parent-health.md`),
+`HealthNotesOrNull`; route số đo của Y tế giữ nguyên chỉ Y tế; sự cố có route riêng của
+FR-INCIDENT-03, không gộp vào response này; hợp đồng chi tiết ở `docs/api/parent-health.md`),
 Y tế ghi lưu ý sức khỏe (FR-HEALTH-06: `PUT /api/children/{childId}/health-notes` trong
 `HealthController`, chỉ Y tế; trẻ toàn trường nên chỉ trẻ không tồn tại mới 404; ghi đè toàn
 bộ lưu ý; DTO đánh `[JsonRequired]` nên thiếu trường `healthNotes` là 400, không bị hiểu thành
@@ -327,16 +327,43 @@ rỗng/whitespace/`null` → lưu `null`; repository đọc trẻ có theo dõi 
 `health_notes`; 200 trả trẻ đã sửa cùng dạng `school-children`; không sinh thông báo, không ghi
 `security_events`, không lưu lịch sử),
 ghi nhận sự cố (FR-INCIDENT-01: module riêng `IncidentsController` → `IncidentService` →
-`IncidentRepository`, FR-INCIDENT-02/03 thêm action vào đây; `POST /api/incidents` gửi
+`IncidentRepository`, FR-INCIDENT-02/03 cũng nằm trong module này; controller đặt
+`[Route("api")]` vì có hai tài nguyên `incidents` và `children/{childId}/incidents`, `[Authorize]`
+ở mức class và `Roles` ở từng action; `POST /api/incidents` gửi
 `{ childId, occurredAtUtc, description }` → 201, `GET /api/incidents/{id}` cho `Location`, chỉ
 Giáo viên (riêng `GET /api/incidents/{id}` mở thêm cho Y tế); phạm vi lọc theo
 `classes.homeroom_teacher_id` như FR-ATT-01, `GET` xét theo lớp hiện tại của trẻ;
 `occurredAtUtc` đọc thành `DateTime`, chuỗi không múi giờ có `Kind` `Unspecified` nên
 validator từ chối (D39 mục 17); lưu xong mới gọi `NotifyParentsOfChildAsync` rồi
 `NotifyActiveMedicalUsersAsync`, giờ trong thông báo đổi bằng `VietnamTime.ToVietnamTime`),
+phụ huynh xem sự cố của con (FR-INCIDENT-03: `GET /api/children/{childId}/incidents` và
+`.../{incidentId}` trong `IncidentsController`, chỉ Phụ huynh; cả hai truy vấn lọc
+`child_guardians` theo `sub` ngay trong câu SQL, không phụ thuộc lớp; danh sách kiểm liên kết
+trước bằng `IChildGuardianRepository.LinkExistsAsync` như FR-TUITION-05: trẻ ngoài phạm vi → 404
+"Không tìm thấy trẻ.", con mình chưa có sự cố → danh sách rỗng; danh sách trả `id`,
+`occurredAtUtc`, `description`, `photoCount`, mới nhất trước rồi id tăng dần, không phân trang,
+không ký URL; một sự cố trả `id`, `occurredAtUtc`, `description`, `photos` (`id`, `url` ký 60
+phút, xếp theo id), sự cố không tồn tại/của trẻ khác/trẻ không liên kết cùng 404 "Không tìm thấy
+sự cố."; ký URL qua hàm dùng chung `SignPhotosAsync` của `IncidentService`; không kèm trẻ, lớp,
+người ghi nhận hay khóa file — D45; thông báo sự cố không kèm id sự cố),
+giáo viên chia sẻ ảnh hoạt động (FR-MEDIA-01: module riêng `MediaController` →
+`MediaService` → `MediaRepository`, controller đặt `[Route("api")]`; `POST
+/api/classes/{classId}/activity-photos`, chỉ Giáo viên, multipart 1–5 ảnh ở trường `photos`, cùng
+giới hạn và cùng thứ tự với đính ảnh sự cố: validator (400) → kiểm lớp (404, trước khi upload) →
+upload `activities/` → thêm `activity_photos` → ký URL → lưu → thông báo, lỗi trước khi lưu xong thì
+xóa mọi ảnh vừa upload; phạm vi hiện theo `classes.homeroom_teacher_id`, giáo viên phụ chờ thẻ KT;
+các ảnh của một lần cùng `uploaded_at`; 201 trả `[{ id, uploadedAtUtc, url }]` không kèm `Location`
+vì chưa có route xem — ngoại lệ ghi ở `api-conventions.md` §4; lưu xong gọi
+`NotifyParentsOfClassAsync` một lần cho cả lượt chia sẻ; không ghi `security_events`),
 xem thông báo của chính mình (FR-NOTI-01, FR-NOTI-02: `GET /api/notifications?page=&pageSize=`
 trong `NotificationsController`, Phụ huynh và Y tế; trả `{ items, page, pageSize, totalCount }`,
 mới nhất trước; khuôn phân trang chung ở `api-conventions.md` §2.1),
+Kế toán phát thông báo nghỉ học (FR-NOTI-03: `POST /api/notifications/school-closures` trong
+`NotificationsController`, chỉ Kế toán; body `{ content }`, bắt buộc, ≤ 500 ký tự đo sau Trim;
+`NotificationService.BroadcastSchoolClosureAsync` ghép tiền tố "Nhà trường thông báo nghỉ học: " rồi
+gọi `NotifyActiveParentsAsync`, giờ trả `Task<int>` là số người nhận; trả 200 kèm `{ recipientCount }`,
+không 201 vì là hành động nghiệp vụ — `api-conventions.md` §4; không chống trùng, không ghi
+`security_events`),
 dashboard Admin thống kê số trẻ (FR-DASH-01, FR-DASH-02: `GET /api/dashboard/child-statistics` trong
 `DashboardController` → `DashboardService` → `DashboardRepository`, chỉ Admin; vào `develop` qua PR
 từ `feature/dashboard`, không qua `chore: cập nhật backend`; trả
