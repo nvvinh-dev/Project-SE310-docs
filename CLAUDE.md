@@ -48,7 +48,12 @@ Chiều phụ thuộc: `Domain ← Application ← Infrastructure`, `API → App
 Application khai báo interface (`IAuthRepository`, `ITokenService`, `IPasswordHasher`),
 Infrastructure hiện thực. **Chỉ Repository ở Infrastructure được gọi `AppDbContext`** (ngoại lệ
 duy nhất: `ActiveUserMiddleware`). Repository viết theo từng tính năng, chỉ khai báo đúng method
-cần dùng — không làm generic repository hay unit-of-work (D35).
+cần dùng — không làm generic repository hay unit-of-work (D35). Phạm vi giáo viên (lớp mình là GVCN
+hoặc giáo viên phụ, D40 mục 2) chỉ lấy từ `Persistence/TeacherScope.cs`: extension `internal` trên
+`AppDbContext`, chỉ Repository gọi; `ClassIdsInScope(teacherUserId)` trả truy vấn chưa chạy, lọc bằng
+`scope.Contains(x.ClassId)` thành `class_id IN (subquery)`; `FindTeacherIdAsync` lấy hồ sơ `teachers`
+của `sub` làm người ghi nhận (D44 mục 2), không lấy GVCN của lớp. Module mới lọc theo lớp của giáo
+viên thì dùng lại hai hàm này, không tự so `homeroom_teacher_id`.
 
 **Thêm một module** — chép đúng khuôn của Auth:
 
@@ -187,12 +192,12 @@ FOR UPDATE` viết qua `SqlQuery` trong transaction, bỏ khóa thì PUT đồng
 `(weekly_menu_id, day_of_week)` và trả 500; 1–7 ngày, mô tả ≤ 1000 ký tự sau Trim, `dayOfWeek` theo
 ISO 1–7 chỉ do validator giữ chưa có CHECK; không có `DELETE` nên trả 405; không sinh thông báo,
 không ghi `security_events`), điểm danh vào lớp (FR-ATT-01:
-phạm vi giáo viên lọc ngay trong truy vấn theo `classes.homeroom_teacher_id` của `sub`; ngày
+phạm vi giáo viên lọc ngay trong truy vấn qua `TeacherScope` (GVCN hoặc giáo viên phụ); ngày
 "hôm nay" theo `Asia/Ho_Chi_Minh` lấy từ `VietnamTime.DateOf` (`NhaTre.Application/common/`), riêng
 `ClassService` còn tự tính; trùng UNIQUE
 `23505` dịch thành 409 ở `AttendanceRepository`), giáo viên xem lịch sử điểm danh lớp mình
 (FR-ATT-03: `GET /api/attendances` phải có `childId` hoặc `date`, thiếu cả hai → 400; `classId` chỉ
-thu hẹp; cùng phạm vi lớp chủ nhiệm như FR-ATT-01), phụ huynh xem lịch sử điểm danh của con
+thu hẹp; cùng phạm vi lớp phụ trách như FR-ATT-01), phụ huynh xem lịch sử điểm danh của con
 (FR-ATT-02: `GET /api/children/{childId}/attendances` nằm trong `AttendanceController`, nên
 controller đặt `[Route("api")]`, `[Authorize]` ở mức class và `Roles` ở từng action; phạm vi lọc
 qua `child_guardians` theo `sub`, không phụ thuộc lớp; trẻ ngoài phạm vi → 404, con mình chưa có
@@ -207,8 +212,8 @@ FR-USER-02: vô hiệu hóa và đổi vai trò cùng gọi `UserRepository.Lock
 Admin đang hoạt động bằng `SELECT ... ORDER BY id FOR UPDATE` trong transaction rồi mới xét quy
 tắc Admin cuối cùng — D39 mục 7; `ORDER BY id` để hai transaction khóa cùng thứ tự, không
 deadlock), ghi nhận sức khỏe nhanh (FR-HEALTH-01: `HealthController` dùng chung cho các thẻ
-FR-HEALTH sau nên đặt `[Route("api")]` và route ở từng action; phạm vi lọc theo
-`classes.homeroom_teacher_id` như FR-ATT-01; lưu bản ghi xong mới gọi `NotifyParentsOfChildAsync`,
+FR-HEALTH sau nên đặt `[Route("api")]` và route ở từng action; phạm vi lọc qua
+`TeacherScope` như FR-ATT-01; lưu bản ghi xong mới gọi `NotifyParentsOfChildAsync`,
 tâm trạng trong thông báo viết tiếng Việt), số đo chiều cao, cân nặng (FR-HEALTH-02, FR-HEALTH-03:
 `POST`/`GET /api/children/{childId}/growth-measurements` và `GET /api/growth-measurements/{id}`
 trong `HealthController`, chỉ Y tế; trẻ toàn trường nên chỉ trẻ không tồn tại mới 404; ít nhất một
@@ -219,7 +224,15 @@ thông báo), xếp lớp và gán giáo viên chủ nhiệm (FR-CLASS-01:
 `ClassAgeRules`; xếp sai nhóm tuổi trả 400 theo AC-CLASS-03, không phải 409; lưu lớp bằng
 UPDATE có điều kiện `date_of_birth`, ngày sinh bị sửa xen giữa thì 409; GVCN chọn bằng id tài
 khoản, backend tự tìm hồ sơ `teachers`; `null` nghĩa là gỡ lớp/bỏ GVCN nên DTO đánh
-`[JsonRequired]`, thiếu trường là 400 chứ không bị hiểu thành `null`), điểm danh đón về
+`[JsonRequired]`, thiếu trường là 400 chứ không bị hiểu thành `null`), phân công giáo viên phụ
+(FR-CLASS-02, PR #67: bảng `class_teachers` khóa chính `(class_id, teacher_id)`, FK `Restrict`;
+`PUT /api/classes/{id}/assistant-teachers` trong `ClassesController`, chỉ Admin, gửi toàn bộ
+`{ teacherUserIds }`, rỗng là gỡ hết, không có `DELETE`; id trùng → 400, lớp không tồn tại → 404, tài
+khoản không phải giáo viên đang hoạt động có hồ sơ hoặc là GVCN của lớp → 409; gán GVCN cho người
+đang là giáo viên phụ của lớp → 409; gán GVCN và gán giáo viên phụ cùng khóa dòng lớp bằng `SELECT
+... FOR UPDATE` trong transaction rồi mới kiểm BR-CLASS-04; `GET /api/classes` trả thêm
+`assistantTeachers: [{ userId, fullName }]`; không ghi `security_events`; giáo viên phụ có cùng phạm vi
+với GVCN qua `TeacherScope`, PR #69), điểm danh đón về
 (FR-PICKUP-01: `POST /api/pickups` gửi `childId`, backend tự tìm bản điểm danh hôm nay của trẻ;
 `Primary`/`Backup` chép họ tên người đón đã đăng ký, bỏ qua `pickerFullName` client gửi;
 `pickupPersonId` không thuộc trẻ → 404; chưa điểm danh hôm nay, trẻ vắng, đã đón hoặc cách đón
@@ -227,7 +240,7 @@ không khớp người được chọn → 409), giáo viên xem người đón 
 `GET /api/homeroom-children/{childId}/pickup-persons` và `GET /api/pickups?date=` trong
 `PickupController`; người đón trả `id`, `priority`, họ tên, mối liên hệ, SĐT, CCCD và URL ký của
 ảnh ngay trong danh sách, kiểm phạm vi xong mới ký; trẻ lớp mình chưa có người đón → danh sách
-rỗng; đón về trong ngày lọc theo `attendances.attendance_date`, gộp các lớp chủ nhiệm, không
+rỗng; đón về trong ngày lọc theo `attendances.attendance_date`, gộp các lớp phụ trách, không
 phân trang, thiếu `date` → 400), giáo viên xem lưu ý sức khỏe trẻ lớp mình (FR-HEALTH-07:
 `GET /api/homeroom-children` và `/{childId}` trong `HealthController`, cũng là danh sách trẻ cho
 màn hình điểm danh; trả `id`, `fullName`, `healthNotes`, lưu ý rỗng → `null`), danh sách con của
@@ -249,7 +262,7 @@ nạp kèm bằng `Include`, lịch sử không ký URL),
 Y tế xem ảnh sự cố (PR #60: `GET /api/incidents/{id}` nhận cả Giáo viên lẫn Y tế, controller rẽ
 nhánh bằng `User.IsInRole(Roles.Medical)`; Y tế đi qua `GetIncidentForMedicalAsync` →
 `IncidentRepository.FindIncidentAsync`, không lọc lớp, chỉ sự cố không tồn tại mới 404; giáo viên
-giữ luồng lớp chủ nhiệm; thêm vai trò vào `Roles` thì phải thêm nhánh — `api-conventions.md` §7.2;
+giữ luồng lớp phụ trách; thêm vai trò vào `Roles` thì phải thêm nhánh — `api-conventions.md` §7.2;
 Y tế vẫn không đính ảnh),
 phụ huynh xem sức khỏe của con (FR-HEALTH-05, PR #58: `GET /api/children/{childId}/health`
 trong `HealthController`, chỉ Phụ huynh; cả ba truy vấn lọc `child_guardians` theo `sub`,
@@ -270,8 +283,8 @@ ghi nhận sự cố (FR-INCIDENT-01: module riêng `IncidentsController` → `I
 `[Route("api")]` vì có hai tài nguyên `incidents` và `children/{childId}/incidents`, `[Authorize]`
 ở mức class và `Roles` ở từng action; `POST /api/incidents` gửi
 `{ childId, occurredAtUtc, description }` → 201, `GET /api/incidents/{id}` cho `Location`, chỉ
-Giáo viên (riêng `GET /api/incidents/{id}` mở thêm cho Y tế từ PR #60); phạm vi lọc theo
-`classes.homeroom_teacher_id` như FR-ATT-01, `GET` xét theo lớp hiện tại của trẻ; `occurredAtUtc` đọc thành `DateTime`, chuỗi không múi giờ có `Kind` `Unspecified` nên
+Giáo viên (riêng `GET /api/incidents/{id}` mở thêm cho Y tế từ PR #60); phạm vi lọc qua
+`TeacherScope` như FR-ATT-01, `GET` xét theo lớp hiện tại của trẻ; `occurredAtUtc` đọc thành `DateTime`, chuỗi không múi giờ có `Kind` `Unspecified` nên
 validator từ chối (D39 mục 17); lưu xong mới gọi `NotifyParentsOfChildAsync` rồi
 `NotifyActiveMedicalUsersAsync`, giờ trong thông báo đổi bằng `VietnamTime.ToVietnamTime`),
 phụ huynh xem sự cố của con (FR-INCIDENT-03, PR #61: `GET /api/children/{childId}/incidents` và
@@ -289,7 +302,7 @@ giáo viên chia sẻ ảnh hoạt động (FR-MEDIA-01, PR #65: module riêng `
 /api/classes/{classId}/activity-photos`, chỉ Giáo viên, multipart 1–5 ảnh ở trường `photos`, cùng
 giới hạn và cùng thứ tự với đính ảnh sự cố: validator (400) → kiểm lớp (404, trước khi upload) →
 upload `activities/` → thêm `activity_photos` → ký URL → lưu → thông báo, lỗi trước khi lưu xong thì
-xóa mọi ảnh vừa upload; phạm vi hiện theo `classes.homeroom_teacher_id`, giáo viên phụ chờ thẻ KT;
+xóa mọi ảnh vừa upload; phạm vi lọc qua `TeacherScope` như FR-ATT-01;
 các ảnh của một lần cùng `uploaded_at`; 201 trả `[{ id, uploadedAtUtc, url }]` không kèm `Location`
 vì chưa có route xem — ngoại lệ ghi ở `api-conventions.md` §4; lưu xong gọi
 `NotifyParentsOfClassAsync` một lần cho cả lượt chia sẻ; không ghi `security_events`),

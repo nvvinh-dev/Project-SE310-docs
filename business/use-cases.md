@@ -223,7 +223,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Ghi nhận những trẻ nào có mặt ở lớp trong một ngày.
 - **Điều kiện tiên quyết:** Trẻ có hồ sơ nhập học và đã được xếp vào lớp của giáo viên (FR-ATT-01).
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Giáo viên (X-403 với vai trò khác).
-- **Phạm vi:** Trẻ thuộc lớp mà giáo viên là chủ nhiệm, tính từ DB (BR-SCOPE-02). Trẻ lớp khác → X-404.
+- **Phạm vi:** Trẻ thuộc lớp giáo viên phụ trách, tính từ `classes.homeroom_teacher_id` và `class_teachers` (BR-SCOPE-02). Trẻ lớp khác → X-404.
 - **Kiểm tra dữ liệu:** Trạng thái thuộc `Present` / `AbsentExcused` / `AbsentUnexcused` (D23). Người ghi nhận **không** nhận từ client mà lấy từ phiên đăng nhập (BR-AUTH-04).
 - **Luồng chính:**
   1. Một trẻ đến lớp.
@@ -290,7 +290,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Chỉ giao trẻ cho người đã đăng ký hoặc người được họ xác nhận, và ghi nhận ai đã đón trẻ.
 - **Điều kiện tiên quyết:** Trẻ đã được điểm danh vào lớp trong ngày (UC-ATT-01); phụ huynh đã đăng ký người đón chính (UC-PICKUP-02).
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Giáo viên (X-403 với vai trò khác).
-- **Phạm vi:** Trẻ thuộc lớp giáo viên chủ nhiệm (BR-SCOPE-02); thông tin người đón chỉ của trẻ đó.
+- **Phạm vi:** Trẻ thuộc lớp giáo viên phụ trách, tính từ `classes.homeroom_teacher_id` và `class_teachers` (BR-SCOPE-02); thông tin người đón chỉ của trẻ đó.
 - **Kiểm tra dữ liệu:** Bản điểm danh thuộc đúng trẻ và đúng ngày; `pickupMethod` thuộc 3 giá trị; người đón hoặc người xác nhận được chọn là người đã đăng ký **cho chính trẻ này** (BR-PICKUP-04); với `PhoneConfirmed` thì họ tên người đến đón bắt buộc, ≤ 100 ký tự; người ghi nhận lấy từ phiên đăng nhập.
 - **Luồng chính:**
   1. Một người tới đón trẻ.
@@ -352,7 +352,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Ghi lại một quan sát ngắn về tình trạng sức khỏe của trẻ trong ngày.
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Giáo viên; trẻ thuộc lớp của giáo viên.
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Giáo viên (X-403 với vai trò khác).
-- **Phạm vi:** Trẻ thuộc lớp giáo viên chủ nhiệm (BR-SCOPE-02). Trẻ khác → X-404.
+- **Phạm vi:** Trẻ thuộc lớp giáo viên phụ trách, tính từ `classes.homeroom_teacher_id` và `class_teachers` (BR-SCOPE-02). Trẻ khác → X-404.
 - **Kiểm tra dữ liệu:** `mood` thuộc 4 giá trị, `notes` bắt buộc và tối đa 1000 ký tự, nhiệt độ tùy chọn (D39 mục 1); người ghi nhận lấy từ phiên.
 - **Luồng chính:**
   1. Giáo viên quan sát thấy điều gì đó đáng ghi nhận về sức khỏe của trẻ.
@@ -446,7 +446,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Biết trước trẻ nào dị ứng gì hoặc có bệnh nền, trước khi cho trẻ ăn hay cho trẻ hoạt động.
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Giáo viên và là chủ nhiệm một lớp.
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Giáo viên (X-403 với vai trò khác).
-- **Phạm vi:** Trẻ thuộc lớp giáo viên chủ nhiệm (BR-SCOPE-02). Trẻ khác → X-404.
+- **Phạm vi:** Trẻ thuộc lớp giáo viên phụ trách, tính từ `classes.homeroom_teacher_id` và `class_teachers` (BR-SCOPE-02). Trẻ khác → X-404.
 - **Luồng chính:**
   1. Giáo viên mở danh sách trẻ của lớp mình.
   2. Hệ thống trả về danh sách trẻ; trẻ có lưu ý sức khỏe được đánh dấu.
@@ -469,7 +469,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Ghi lại một sự cố hoặc tai nạn liên quan tới trẻ.
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Giáo viên; trẻ thuộc lớp của giáo viên.
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Giáo viên (X-403 với vai trò khác).
-- **Phạm vi:** Trẻ thuộc lớp giáo viên chủ nhiệm (BR-SCOPE-02). Trẻ khác → X-404.
+- **Phạm vi:** Trẻ thuộc lớp giáo viên phụ trách, tính từ `classes.homeroom_teacher_id` và `class_teachers` (BR-SCOPE-02). Trẻ khác → X-404.
 - **Kiểm tra dữ liệu:** Mô tả bắt buộc, tối đa 1000 ký tự. Thời điểm xảy ra bắt buộc, ghi rõ múi giờ, không sau thời điểm hiện tại, không giới hạn phía quá khứ (D39 mục 17). Ảnh (nếu có): ≤ 5 ảnh/lần, ≤ 5 MB/ảnh, chỉ JPEG/PNG, kiểm tra **trước** khi lưu vào Storage (D39 mục 5). Người ghi nhận lấy từ phiên.
 - **Luồng chính:**
   1. Xảy ra một sự cố hoặc tai nạn liên quan tới trẻ. Nhà trường xử lý trước theo quy trình riêng — sơ cứu, gọi cấp cứu, gọi điện cho phụ huynh — bên ngoài hệ thống (BR-INCIDENT-07).

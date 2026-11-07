@@ -277,7 +277,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Y tế ghi và cập nhật lưu ý sức khỏe của trẻ: dị ứng (thức ăn, thuốc), bệnh nền và những điều cần chú ý khi chăm sóc.
 - **Điều kiện tiên quyết:** Trẻ đã có hồ sơ nhập học (FR-STU-01).
 - **Luồng chính:** Y tế chọn trẻ, nhập hoặc sửa lưu ý theo thông tin phụ huynh cung cấp, rồi lưu.
-- **Kết quả mong đợi:** Lưu ý hiện cho giáo viên chủ nhiệm của trẻ (FR-HEALTH-07) và phụ huynh của trẻ (FR-HEALTH-05).
+- **Kết quả mong đợi:** Lưu ý hiện cho giáo viên phụ trách lớp của trẻ (FR-HEALTH-07) và phụ huynh của trẻ (FR-HEALTH-05).
 - **Ưu tiên:** Cao
 - **Quy định (D39 mục 14):** Một trường văn bản tự do `children.health_notes`, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục dị nguyên; hệ thống không tự đối chiếu lưu ý với thực đơn tuần. Trẻ không còn lưu ý thì Y tế xóa trắng nội dung. Backend bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu; còn rỗng thì lưu `null`.
 - **Phân quyền & phạm vi:** Chỉ Y tế ghi và sửa; vai trò khác → 403. Y tế không bị giới hạn theo lớp (D43 mục 2). Trẻ không tồn tại → 404. Nội dung quá 1000 ký tự → 400. Endpoint chỉ nhận `health_notes`, không sửa được họ tên, ngày sinh hay lớp của trẻ.

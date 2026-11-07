@@ -482,7 +482,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 | Người đón thuộc đúng trẻ | NFR-SEC-17, BR-PICKUP-04 | **Bắt buộc** so `registered_pickup_persons.child_id` của người được chọn (người đón hoặc người xác nhận) với `attendances.child_id` trước khi chép họ tên | **Không có** — xem 9.5 |
 | Một người đón chính, một người dự phòng | BR-PICKUP-03, BR-PICKUP-07 | Không cho xóa người chính; chặn người dự phòng khi chưa có người chính hoặc trùng CCCD, trả 409 | UNIQUE (`child_id`, `priority`), CHECK `priority in (1, 2)` |
 | Lịch sử đón không đổi khi thay người đón | BR-PICKUP-07 | Chép họ tên vào `pickups` lúc đón | Không có khóa ngoại từ `pickups` tới `registered_pickup_persons` |
-| Thông tin định danh người đón chỉ phụ huynh và giáo viên lớp đó xem | NFR-SEC-13, NFR-SEC-19, BR-PICKUP-09 | Role check + phạm vi theo `child_guardians` hoặc lớp chủ nhiệm; ảnh qua URL ký 60 phút | — (bucket private ở Storage) |
+| Thông tin định danh người đón chỉ phụ huynh và giáo viên lớp đó xem | NFR-SEC-13, NFR-SEC-19, BR-PICKUP-09 | Role check + phạm vi theo `child_guardians` hoặc lớp giáo viên phụ trách; ảnh qua URL ký 60 phút | — (bucket private ở Storage) |
 | Giá trị liệt kê (status, mood) | NFR-SEC-14, NFR-SEC-26, BR-ATTENDANCE-05, BR-HEALTH-05 | FluentValidation (nơi sinh thông báo lỗi tiếng Việt) | CHECK `attendances.status`, CHECK `quick_health_statuses.mood` (D51) |
 | Miền giá trị số đo | NFR-SEC-26, BR-HEALTH-05 | Validator | CHECK nhiệt độ 30–45, chiều cao 0–200, cân nặng 0–100 (D51) |
 | Số đo có ít nhất một giá trị | BR-HEALTH-05 | Validator | CHECK `height_cm is not null or weight_kg is not null` |
