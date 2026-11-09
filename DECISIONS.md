@@ -236,6 +236,21 @@ theo vai trò trong cùng endpoint. Hai danh sách tách biệt để frontend d
 biểu đồ và sức khỏe nhanh cho danh sách; mỗi danh sách mới nhất trước, trùng thời điểm thì
 theo id tăng dần, không phân trang. Hợp đồng JSON ở [API sức khỏe phụ huynh](api/parent-health.md).
 
+FR-MEDIA-02 dùng route `GET /api/children/{childId}/activity-photos?page=&pageSize=`, chỉ Phụ
+huynh: phụ huynh chọn con, không chọn lớp, và nhận ảnh của lớp mà con đó **đang** thuộc. Truy vấn
+lọc liên kết theo claim `sub` và so `children.class_id` với lớp của ảnh. Trẻ không tồn tại, trẻ
+không liên kết và id lớp gửi vào chỗ id trẻ cùng trả 404 "Không tìm thấy trẻ."; con chưa xếp lớp
+hoặc lớp chưa có ảnh thì trả trang rỗng. Con chuyển lớp thì thấy mọi ảnh của lớp mới, kể cả ảnh
+chia sẻ trước khi con vào lớp, và không còn thấy ảnh lớp cũ. Danh sách phân trang theo khuôn chung
+(api-conventions §2.1, mặc định 20, tối đa 100), mới nhất trước, trùng thời điểm tải lên thì theo
+id tăng dần; chỉ ảnh của trang đang xem được ký URL hạn 60 phút (D53). Tham số trang sai trả 400
+trước khi xét trẻ.
+
+**Reason:** Phụ huynh đã có `childId` từ danh sách con của mình, nên route theo con giống các
+API phụ huynh khác và phụ huynh không thể chỉ định lớp nào ngoài lớp của con. Ảnh hoạt động tích
+lũy suốt năm học và mỗi ảnh trong trang cần một lần xin URL ký từ Storage, nên danh sách này có
+phân trang dù các danh sách phụ huynh khác trả toàn bộ.
+
 ### 11. Người đến đón không khớp người đã đăng ký (FR-PICKUP-02)
 
 Giáo viên **tự gọi điện** bằng điện thoại của mình để xác minh; hệ thống không có chức
@@ -1180,6 +1195,7 @@ chữ ký nội dung file.
    | Phụ huynh xem hóa đơn (FR-TUITION-05) | `id`, `amount`, `description` (ghi kỳ thu — D39 mục 4), `status`, `issued_at` của hóa đơn thuộc con mình; không kèm id, họ tên trẻ hay biểu phí, vì phụ huynh đã chọn trẻ trước khi xem. Id là mã giao diện gửi lại khi xem một hóa đơn |
    | Phụ huynh xem sức khỏe của con (FR-HEALTH-05) | JSON gồm `healthNotes`; `quickHealthStatuses` với `id`, `recordedAtUtc`, `mood`, `temperatureCelsius`, `notes`; `growthMeasurements` với `id`, `measuredAtUtc`, `heightCm`, `weightKg`. Không kèm id/họ tên trẻ, lớp, người ghi nhận, `type` hay sự cố. `healthNotes` rỗng/whitespace → `null`; nhiệt độ hoặc từng số đo có thể `null`. Chi tiết và ví dụ: [API sức khỏe phụ huynh](api/parent-health.md) |
    | Phụ huynh xem sự cố của con (FR-INCIDENT-03) | Danh sách: `id`, `occurred_at`, `description` và số ảnh của sự cố thuộc con mình, không kèm URL. Một sự cố: `id`, `occurred_at`, `description` và từng ảnh (id, URL ký hạn 60 phút). Không kèm id, họ tên trẻ, lớp, người ghi nhận hay khóa file trên Storage, vì phụ huynh đã chọn trẻ trước khi xem |
+   | Phụ huynh xem ảnh hoạt động (FR-MEDIA-02) | Một trang ảnh của lớp con đang thuộc: từng ảnh id, `uploaded_at` và URL ký hạn 60 phút, kèm `page`, `pageSize`, `totalCount`; không kèm lớp, người tải lên, id hay họ tên trẻ, hay khóa file trên Storage, vì phụ huynh đã chọn trẻ trước khi xem |
    | Phụ huynh xem phản ánh của con (FR-COMPLAINT-01) | `id`, `content`, `status`, `resolution`, `createdAtUtc`, `resolvedAtUtc`; không kèm người gửi, người xử lý, họ tên trẻ hay lớp |
    | Admin xử lý phản ánh (FR-COMPLAINT-02) | `id`, id và họ tên trẻ, lớp hiện tại của trẻ, họ tên phụ huynh gửi, `content`, `status`, `resolution`, `createdAtUtc`, `resolvedAtUtc`; không kèm điểm danh, sức khỏe, sự cố hay học phí của trẻ |
    | Danh sách người dùng (FR-USER-01) | Họ tên, email, vai trò, `is_active` |

@@ -341,12 +341,12 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 ### FR-MEDIA-02 — Phụ huynh xem ảnh hoạt động
 - **Tác nhân:** Phụ huynh
 - **Mô tả:** Phụ huynh xem ảnh hoạt động của lớp con mình.
-- **Luồng chính:** Phụ huynh xem ảnh hoạt động liên quan tới lớp/nhóm của con mình.
-- **Điều kiện tiên quyết:** Phụ huynh có liên kết với trẻ thuộc lớp/nhóm đang xem.
-- **Kết quả mong đợi:** Phụ huynh thấy ảnh được chia sẻ cho lớp của con mình.
+- **Luồng chính:** Phụ huynh chọn một con của mình và xem ảnh hoạt động của lớp/nhóm con đang thuộc.
+- **Điều kiện tiên quyết:** Phụ huynh có liên kết với trẻ đang xem.
+- **Kết quả mong đợi:** Phụ huynh thấy ảnh được chia sẻ cho lớp của con mình, mới nhất trước, theo trang. Con chưa xếp lớp hoặc lớp chưa có ảnh → danh sách rỗng.
 - **Ưu tiên:** Trung bình
 - **Quy định:** **Chỉ ảnh, không video** — xem `DECISIONS.md` D22.
-- **Phân quyền & phạm vi:** Phụ huynh chỉ **xem** ảnh của lớp mà con mình (liên kết trong `child_guardians`) đang thuộc; lớp khác → 404 (D39 mục 10). Người ngoài phạm vi không xem được ảnh chỉ bằng cách biết đường dẫn file: bucket private, backend kiểm phạm vi rồi cấp URL ký hạn 60 phút (D53, NFR-SEC-19).
+- **Phân quyền & phạm vi:** Phụ huynh chọn con, không chọn lớp: chỉ **xem** ảnh của lớp mà con mình (liên kết trong `child_guardians`) đang thuộc; trẻ không liên kết với mình → 404 (D39 mục 10). Người ngoài phạm vi không xem được ảnh chỉ bằng cách biết đường dẫn file: bucket private, backend kiểm phạm vi rồi cấp URL ký hạn 60 phút (D53, NFR-SEC-19).
 
 ---
 

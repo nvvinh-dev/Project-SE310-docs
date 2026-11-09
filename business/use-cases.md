@@ -539,17 +539,17 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Tác nhân chính:** Phụ huynh
 - **Tác nhân hỗ trợ:** Không có.
 - **Mục tiêu:** Xem ảnh hoạt động lớp học của con mình.
-- **Điều kiện tiên quyết:** Phụ huynh có liên kết với trẻ thuộc lớp đang xem.
+- **Điều kiện tiên quyết:** Phụ huynh có liên kết với trẻ đang xem.
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Phụ huynh (X-403 với vai trò khác).
-- **Phạm vi:** Lớp mà trẻ có liên kết với phụ huynh đang thuộc (BR-SCOPE-01, BR-MEDIA-02). Lớp khác → X-404.
+- **Phạm vi:** Lớp mà trẻ có liên kết với phụ huynh đang thuộc (BR-SCOPE-01, BR-MEDIA-02). Phụ huynh chọn trẻ, không chọn lớp; trẻ không liên kết → X-404.
 - **Luồng chính:**
-  1. Phụ huynh mở phần ảnh hoạt động của lớp con mình.
-  2. Hệ thống kiểm tra lớp được yêu cầu là lớp của con phụ huynh.
-  3. Hệ thống hiển thị các ảnh đã chia sẻ cho lớp đó.
-- **Dữ liệu trả về:** Ảnh của lớp đó và thời điểm tải lên; không kèm thông tin trẻ khác (D45).
-- **Luồng thay thế / ngoại lệ:** Chưa có ảnh → danh sách rỗng.
+  1. Phụ huynh chọn một con của mình và mở phần ảnh hoạt động.
+  2. Hệ thống kiểm tra trẻ có liên kết với phụ huynh.
+  3. Hệ thống hiển thị các ảnh đã chia sẻ cho lớp mà trẻ đang thuộc, mới nhất trước, theo trang.
+- **Dữ liệu trả về:** Ảnh của lớp đó và thời điểm tải lên; không kèm lớp, người tải lên, thông tin trẻ hay khóa file trên Storage (D45).
+- **Luồng thay thế / ngoại lệ:** Trẻ chưa xếp lớp hoặc lớp chưa có ảnh → danh sách rỗng.
 - **Luồng lạm dụng:**
-  - **A1 — Đổi id lớp để xem ảnh lớp khác:** X-404 (D39 mục 10).
+  - **A1 — Đổi sang id trẻ lớp khác, hoặc gửi id lớp vào chỗ id trẻ, để xem ảnh lớp khác:** X-404 (D39 mục 10).
   - **A2 — Mở ảnh trực tiếp bằng đường dẫn Storage, không qua API:** Bị chặn. Bucket đặt private nên biết `file_reference` cũng không mở được file. Muốn xem một ảnh thì phải gọi API; hệ thống kiểm tra vai trò và phạm vi rồi mới cấp một đường dẫn có chữ ký, hết hiệu lực sau 60 phút (D53, NFR-SEC-19).
 - **Hậu điều kiện:** Phụ huynh đã xem ảnh hiện có của lớp con mình.
 - **Mã FR liên quan:** FR-MEDIA-02
