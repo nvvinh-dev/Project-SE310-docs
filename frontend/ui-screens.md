@@ -1409,7 +1409,8 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 - **Mục đích:** Kế toán gửi thông báo nghỉ học tới mọi phụ huynh.
 - **Route:** `/accountant/notifications` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-NOTI-03 · UC-NOTI-02 · AC-NOTI-06, AC-NOTI-07
-- **Hiện trạng:** khung · API chờ (thẻ FR-NOTI-03)
+- **Hiện trạng:** khung · API có: `POST /api/notifications/school-closures` gửi `{ content }`, trả
+  `{ recipientCount }`
 
 **Bố cục**
 
@@ -1424,14 +1425,14 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
-| 1 | Nội dung | Bắt buộc, ≤ 500 ký tự, có đếm ký tự | Chờ |
+| 1 | Nội dung | Bắt buộc, ≤ 500 ký tự sau khi bỏ khoảng trắng hai đầu, không tính tiền tố; có đếm ký tự | `POST /api/notifications/school-closures` |
 | 2 | Xem trước | Câu đầy đủ có tiền tố cố định. Backend mới là nơi ghép tiền tố; frontend chỉ hiện để xem trước | — |
 
 **Hành vi**
 
 1. Gửi → hộp thoại xác nhận "Gửi tới mọi phụ huynh đang hoạt động; thông báo không sửa và không thu
    hồi được" → API.
-2. Thành công → xóa ô nội dung, báo đã gửi.
+2. Thành công (200) → xóa ô nội dung, báo đã gửi kèm số phụ huynh nhận (`recipientCount`).
 3. Không có danh sách thông báo đã gửi; Kế toán không nhận thông báo (FR-NOTI-03).
 
 **Quy tắc liên quan** — D25, D39 mục 6.
