@@ -40,7 +40,7 @@ viết dòng đầu tiên.
 | Lọc / phân trang / sắp xếp | query string | `?classId=..&date=..&page=1` | nhét vào path |
 
 **Phân trang.** Endpoint có phân trang nhận `?page=` (từ 1, mặc định 1) và `?pageSize=` (1–100,
-mặc định do từng endpoint đặt, `api/notifications` là 20); giá trị ngoài miền → 400. `data` trả
+mặc định do từng endpoint đặt, `api/notifications`, `api/complaints` và ảnh hoạt động của phụ huynh FR-MEDIA-02 là 20); giá trị ngoài miền → 400. `data` trả
 `{ items, page, pageSize, totalCount }`, `totalCount` là tổng số bản ghi để frontend tính số trang.
 Danh sách không ghi là có phân trang thì trả toàn bộ, ví dụ lịch sử điểm danh (FR-ATT-02, FR-ATT-03),
 bản ghi đón về trong ngày (FR-PICKUP-02).
@@ -120,7 +120,8 @@ Serilog không ghi được gì, debug sẽ rất khổ (`architecture.md` §8).
 | Lỗi hệ thống | 500 | **không tự trả** — để `GlobalExceptionHandler` |
 
 Tạo mới mà chưa có route xem lại bản ghi vừa tạo (ví dụ giáo viên chia sẻ ảnh hoạt động, FR-MEDIA-01:
-ảnh chỉ xem được ở route của phụ huynh) thì trả `StatusCode(StatusCodes.Status201Created,
+ảnh chỉ xem được ở route của phụ huynh; phụ huynh gửi phản ánh, FR-COMPLAINT-01: phản ánh chỉ xem được
+trong danh sách phản ánh của con) thì trả `StatusCode(StatusCodes.Status201Created,
 ApiResponse<T>.Ok(data))`, không kèm `Location`. Có route xem thì vẫn dùng `CreatedAtAction`.
 
 Hành động nghiệp vụ không tạo ra tài nguyên để người gọi xem lại thì trả 200 như dòng `record-payment`

@@ -232,7 +232,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 
 ## 7. Ma trận Vai trò – Quyền
 
-Chú thích: `–` = **bị cấm** (backend trả 403). *(lớp mình)* = chỉ trẻ thuộc lớp giáo viên chủ nhiệm, ngoài phạm vi trả 404. *(con mình)* = chỉ trẻ có liên kết trong `child_guardians`, ngoài phạm vi trả 404. *(tổng hợp)* = chỉ số liệu tổng hợp, không bản ghi chi tiết.
+Chú thích: `–` = **bị cấm** (backend trả 403). *(lớp mình)* = chỉ trẻ thuộc lớp giáo viên phụ trách (giáo viên chủ nhiệm hoặc giáo viên phụ), ngoài phạm vi trả 404. *(con mình)* = chỉ trẻ có liên kết trong `child_guardians`, ngoài phạm vi trả 404. *(tổng hợp)* = chỉ số liệu tổng hợp, không bản ghi chi tiết.
 
 | Mã FR | Yêu cầu | ROLE-ADMIN | ROLE-TEACHER | ROLE-ACCOUNTING | ROLE-MEDICAL | ROLE-PARENT |
 |---|---|---|---|---|---|---|

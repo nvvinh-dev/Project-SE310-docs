@@ -379,7 +379,7 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 ### `complaints`
 - Khóa chính: `id`
 - Khóa ngoại: `child_id` → `children.id` **not null**; `submitted_by_user_id` → `users.id` **not null**; `handled_by_user_id` → `users.id` **cho phép rỗng** (cả ba `ON DELETE RESTRICT` — D37)
-- Trường: `content` text **not null**; `status` text **not null**; `resolution` text **cho phép rỗng**; `created_at` timestamptz **not null**; `resolved_at` timestamptz **cho phép rỗng**
+- Trường: `content` text **not null**; `status` varchar(20) **not null**; `resolution` text **cho phép rỗng**; `created_at` timestamptz **not null**; `resolved_at` timestamptz **cho phép rỗng**
 - Check: `status IN ('New','InProgress','Resolved')`; `resolution` khác rỗng khi `status = 'Resolved'` (D51)
 - Ý đồ ràng buộc (do ứng dụng thực thi, không phải CHECK ở DB): `submitted_by_user_id` là tài khoản Phụ huynh có liên kết với `child_id`; `handled_by_user_id` là tài khoản Admin.
 - Index: `child_id` (phụ huynh xem phản ánh của con); `status` (Admin lọc phản ánh mới)
@@ -482,7 +482,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 | Người đón thuộc đúng trẻ | NFR-SEC-17, BR-PICKUP-04 | **Bắt buộc** so `registered_pickup_persons.child_id` của người được chọn (người đón hoặc người xác nhận) với `attendances.child_id` trước khi chép họ tên | **Không có** — xem 9.5 |
 | Một người đón chính, một người dự phòng | BR-PICKUP-03, BR-PICKUP-07 | Không cho xóa người chính; chặn người dự phòng khi chưa có người chính hoặc trùng CCCD, trả 409 | UNIQUE (`child_id`, `priority`), CHECK `priority in (1, 2)` |
 | Lịch sử đón không đổi khi thay người đón | BR-PICKUP-07 | Chép họ tên vào `pickups` lúc đón | Không có khóa ngoại từ `pickups` tới `registered_pickup_persons` |
-| Thông tin định danh người đón chỉ phụ huynh và giáo viên lớp đó xem | NFR-SEC-13, NFR-SEC-19, BR-PICKUP-09 | Role check + phạm vi theo `child_guardians` hoặc lớp chủ nhiệm; ảnh qua URL ký 60 phút | — (bucket private ở Storage) |
+| Thông tin định danh người đón chỉ phụ huynh và giáo viên lớp đó xem | NFR-SEC-13, NFR-SEC-19, BR-PICKUP-09 | Role check + phạm vi theo `child_guardians` hoặc lớp giáo viên phụ trách; ảnh qua URL ký 60 phút | — (bucket private ở Storage) |
 | Giá trị liệt kê (status, mood) | NFR-SEC-14, NFR-SEC-26, BR-ATTENDANCE-05, BR-HEALTH-05 | FluentValidation (nơi sinh thông báo lỗi tiếng Việt) | CHECK `attendances.status`, CHECK `quick_health_statuses.mood` (D51) |
 | Miền giá trị số đo | NFR-SEC-26, BR-HEALTH-05 | Validator | CHECK nhiệt độ 30–45, chiều cao 0–200, cân nặng 0–100 (D51) |
 | Số đo có ít nhất một giá trị | BR-HEALTH-05 | Validator | CHECK `height_cm is not null or weight_kg is not null` |

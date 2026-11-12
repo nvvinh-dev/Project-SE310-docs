@@ -553,8 +553,8 @@ Quy ước:
 
 ### AC-MEDIA-02 — Phụ huynh xem ảnh hoạt động của lớp con mình
 - **Cho trước:** Một phụ huynh đã xác thực, có liên kết với một trẻ thuộc Lớp Mầm.
-- **Khi:** Phụ huynh mở phần ảnh hoạt động của Lớp Mầm.
-- **Thì:** Hệ thống hiển thị các ảnh đã chia sẻ cho lớp đó.
+- **Khi:** Phụ huynh chọn trẻ đó và mở phần ảnh hoạt động.
+- **Thì:** Hệ thống hiển thị các ảnh đã chia sẻ cho Lớp Mầm, mới nhất trước.
 - **Truy vết:** FR-MEDIA-02 | BR-MEDIA-02 | UC-MEDIA-02
 
 ### AC-MEDIA-03 — Giáo viên không chia sẻ ảnh cho lớp khác
@@ -565,7 +565,7 @@ Quy ước:
 
 ### AC-MEDIA-04 — Phụ huynh không xem được ảnh lớp khác
 - **Cho trước:** Phụ huynh P chỉ có con thuộc Lớp Mầm; Lớp Chồi có ảnh đã chia sẻ.
-- **Khi:** P gọi thẳng API xem ảnh với id Lớp Chồi.
+- **Khi:** P gọi thẳng API xem ảnh với id một trẻ Lớp Chồi không liên kết với mình, hoặc đặt id Lớp Chồi vào chỗ id trẻ.
 - **Thì:** Hệ thống trả **404**; không trả ảnh hay khóa file nào của Lớp Chồi.
 - **Truy vết:** FR-MEDIA-02 | BR-MEDIA-02, BR-SCOPE-01 | UC-MEDIA-02 (A1) | NFR-SEC-11, NFR-SEC-19
 - **Ghi chú:** Tiêu chí cho việc mở file trực tiếp qua đường dẫn Storage (không qua API) nay ở **AC-SEC-12** (D53 — bucket private, URL ký hạn 60 phút).
@@ -921,7 +921,7 @@ Chỉ đưa vào những NFR kiểm chứng được qua hành vi quan sát đư
 
 ### AC-SEC-12 — Biết đường dẫn file không mở được ảnh
 - **Cho trước:** Giá trị `file_reference` của một ảnh hoạt động, lấy từ database.
-- **Khi:** (a) Ghép đường dẫn công khai của bucket với `file_reference` đó và mở trên trình duyệt; (b) một phụ huynh **không** có con trong lớp đó gọi API xin URL của ảnh.
+- **Khi:** (a) Ghép đường dẫn công khai của bucket với `file_reference` đó và mở trên trình duyệt; (b) một phụ huynh **không** có con trong lớp đó gọi API xem ảnh hoạt động với id một trẻ của lớp đó.
 - **Thì:** (a) bị từ chối vì bucket private; (b) trả 404. Chỉ người trong phạm vi mới nhận được URL ký, và URL đó hết hiệu lực sau 60 phút.
 - **Truy vết:** FR-MEDIA-02 | BR-SCOPE-01, BR-MEDIA-02 | UC-MEDIA-02 (A2) | NFR-SEC-19
 
