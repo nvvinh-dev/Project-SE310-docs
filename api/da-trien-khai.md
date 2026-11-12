@@ -88,7 +88,7 @@ coi là chưa có và kiểm tra code trước.
   ảnh ngay trong danh sách, kiểm phạm vi xong mới ký; trẻ lớp mình chưa có người đón → danh sách
   rỗng; đón về trong ngày lọc theo `attendances.attendance_date`, gộp các lớp phụ trách, không phân
   trang, thiếu `date` → 400.
-- **Phụ huynh quản lý người đón của con.** `GET`/`POST /api/children/{childId}/pickup-persons` và
+- **Phụ huynh quản lý người đón của con.** FR-PICKUP-03: `GET`/`POST /api/children/{childId}/pickup-persons` và
   `GET`/`PUT`/`DELETE .../{id}` trong `PickupController`, chỉ Phụ huynh; danh sách xếp người đón
   chính trước, con mình chưa có người đón → danh sách rỗng, trẻ ngoài phạm vi → 404; `POST` và `PUT`
   nhận multipart: `POST` gửi `priority`, 4 thông tin, `consentConfirmed` và đúng 1 ảnh ở trường

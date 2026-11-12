@@ -148,6 +148,9 @@ Authentication để preflight không bị 401. Rate limit chỉ gắn cho login
 - Quy ước: React Hook Form cho mọi form (D12), TanStack Query cho đọc/ghi (D13); đủ 3 trạng thái
   đang tải / lỗi / rỗng; ảnh xin URL ký qua API và xử lý URL hết hạn (D53). Frontend không bao giờ
   gọi Supabase trực tiếp (D17). Trang login hiện dùng `useState` vì là khung test tay, chưa theo D12.
+- Chỗ đặt code: hook, kiểu và hàm tiện ích dùng từ hai màn hình trở lên đặt ở `src/hooks`, `src/types`,
+  `src/lib`; thứ chỉ một màn hình dùng đặt ở `_lib`/`_types` cạnh trang đó. Trước khi viết hàm định dạng
+  ngày, số, tiền thì tìm trong `src/lib` đã có chưa. File mới quá 400 dòng thì tách component.
 
 ## Tài liệu và quyết định
 

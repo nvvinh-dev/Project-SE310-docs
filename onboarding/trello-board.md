@@ -218,7 +218,7 @@ endpoint khác không cần (D54).
 | [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | Chờ Đức (người đón). API đã có: danh sách con để chọn trẻ `GET /api/children/mine`; thông báo `GET /api/notifications?page=&pageSize=` trả `{ items: [{ id, message, createdAtUtc }], page, pageSize, totalCount }`, mới nhất trước, `pageSize` 1–100 (mặc định 20). Hai khung: người đón chính (bắt buộc) và người dự phòng (tùy chọn, chỉ mở khi đã có người chính). Mỗi khung đủ họ tên, mối liên hệ, SĐT, CCCD, 1 ảnh khuôn mặt, và **ô xác nhận đồng ý** chưa đánh dấu sẵn, dùng đúng câu chữ ở D24; nút Lưu chỉ bật khi đã đánh dấu. Kiểm tra định dạng và ảnh ≤ 5 MB ngay ở FE. Người chính không có nút xóa |
 | [FE][FR-COMPLAINT-01] Phụ huynh gửi và theo dõi phản ánh | Chờ Lead (`[FR-COMPLAINT-01, FR-COMPLAINT-02]`). Chọn con bằng `GET /api/children/mine`; ô nội dung ≤ 2000 ký tự có đếm ký tự, hộp thoại xác nhận trước khi gửi vì gửi xong không sửa, không xóa được. Gửi `POST /api/children/{childId}/complaints` `{ content }`. Danh sách `GET /api/children/{childId}/complaints`, mới nhất trước: trạng thái hiển thị tiếng Việt (`New` → Mới, `InProgress` → Đang xử lý, `Resolved` → Đã xử lý), kèm kết quả khi đã xử lý. Nội dung hiển thị dạng văn bản thuần |
 
-### 🟣 Tiên — Tester + Dashboard + Giao diện Admin (**14 thẻ**)
+### 🟣 Tiên — Tester + Dashboard + Giao diện Admin (**15 thẻ**)
 
 | Thẻ | Ghi chú |
 | :---- | :---- |
@@ -235,6 +235,7 @@ endpoint khác không cần (D54).
 | [FE][FR-CLASS-01] Giao diện xếp trẻ vào lớp + gán giáo viên chủ nhiệm | Chờ Giang (FR-CLASS-01). 3 lớp cố định, không có nút tạo lớp (D39 mục 3). Danh sách trẻ chỉ hiện họ tên, ngày sinh, lớp hiện tại (D45). Xếp sai nhóm tuổi thì hiện nguyên message từ backend |
 | [FE][FR-CLASS-02] Giao diện phân công giáo viên phụ | Chờ Lead (`[FR-CLASS-02]`). Trên màn hình xếp lớp và GVCN: mỗi lớp hiện GVCN và danh sách giáo viên phụ (`assistantTeachers` của `GET /api/classes`). Nút sửa mở hộp chọn nhiều giáo viên (tài khoản vai trò Giáo viên từ `GET /api/users`, bỏ GVCN của lớp), lưu bằng `PUT /api/classes/{id}/assistant-teachers` gửi **toàn bộ** danh sách; bỏ hết thì gửi `[]`. 409 (tài khoản chưa có hồ sơ giáo viên hoặc đang là GVCN) thì hiện nguyên message từ backend. Giáo viên phụ bị vô hiệu hóa sau khi gán vẫn có trong `assistantTeachers`, mà giữ họ trong danh sách gửi lên thì bị 409 với message chung: đánh dấu họ (đối chiếu `isActive` từ `GET /api/users`) để Admin gỡ ra. `PUT .../homeroom-teacher` có thêm 409 khi chọn người đang là giáo viên phụ của lớp; hộp gán GVCN hiện nguyên message |
 | [FE][FR-COMPLAINT-02] Ban giám hiệu xử lý phản ánh + xem thông báo | Chờ Lead (`[FR-COMPLAINT-01, FR-COMPLAINT-02]`). Mục mới trên menu Admin: danh sách `GET /api/complaints?status=&page=&pageSize=`, lọc theo trạng thái (mặc định Mới), mỗi phản ánh hiện họ tên trẻ, lớp, phụ huynh gửi, nội dung, trạng thái tiếng Việt. Nút "Đang xử lý" và "Đã xử lý" (ô kết quả bắt buộc, ≤ 2000 ký tự, hộp thoại xác nhận vì không đổi lại được) gọi `PUT /api/complaints/{id}/handling`. Thêm trang thông báo cho Admin dùng `GET /api/notifications` (FR-NOTI-04). 409 thì tải lại danh sách |
+| **[FE] Chuyển ba hộp thoại Admin sang React Hook Form** | **Không phụ thuộc ai — làm ngay.** `AssignClassModal`, `AssignHomeroomTeacherModal` và `ChangeRoleModal` đang giữ giá trị form bằng `useState`, chưa đúng D12. Chuyển sang React Hook Form như các hộp thoại còn lại của Admin, giữ nguyên giao diện, message lỗi và cách gọi API |
 | [FR-DASH-04] Thống kê doanh thu | Tổng thu **tháng hiện tại** + số hóa đơn chưa thanh toán. Lấy số liệu bằng `ITuitionService.GetRevenueReportAsync()` (FR-TUITION-03, đã có, cùng nguồn với `GET /api/revenue-reports/current`), không tự tính lại. Hiển thị kỳ bằng `year`/`month`, không lấy `periodEndUtc` làm "đến ngày". Không có nút xuất file: xuất Excel/PDF chỉ dành cho Kế toán (FR-TUITION-04) |
 
 ---
@@ -248,8 +249,8 @@ endpoint khác không cần (D54).
 | Giang 🟢 | 18 | 18 | 0 |
 | Tiền 🟡 | 12 | 3 | 9 |
 | Trang 🔴 | 15 | 2 | 13 |
-| Tiên 🟣 | 14 | 4 | 10 |
-| **Tổng** | **95** | **53** | **42** |
+| Tiên 🟣 | 15 | 5 | 10 |
+| **Tổng** | **96** | **54** | **42** |
 
 Lead có 3 thẻ `[Done]`, 2 thẻ chờ `[KT] Migration bảo mật gộp`, 1 thẻ chờ `[FR-CLASS-02]`, 1 thẻ kiểm thử chờ giao diện Admin của Tiên. Đức có 6 thẻ chờ:
 hai thẻ lưu ý sức khỏe chờ cột `children.health_notes` của Giang; FR-HEALTH-01, FR-INCIDENT-01 và

@@ -125,7 +125,7 @@ chưa xong của người kia.
 | `feature/fe-medical` | Tiền | `[FE] Chuyển trang đăng nhập sang React Hook Form`, `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên`, `[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]` |
 | `feature/fe-accounting` | Trang | `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh`, `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]`, `[FE][FR-TUITION-03/04]` |
 | `feature/fe-parent` | Trang | `[FE] Bộ component dùng chung`, `[FE][FR-ATT-02]`, `[FE][FR-MENU-02]`, `[FE][FR-HEALTH-05, FR-INCIDENT-03]`, `[FE][FR-TUITION-05]`, `[FE][FR-MEDIA-02]`, `[FE][FR-PICKUP-03, FR-NOTI-01]`, `[FE][FR-COMPLAINT-01]` |
-| `feature/fe-admin` | Tiên | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]`, `[FE][FR-CLASS-02]`, `[FE][FR-COMPLAINT-02]` |
+| `feature/fe-admin` | Tiên | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]`, `[FE][FR-CLASS-02]`, `[FE][FR-COMPLAINT-02]`, `[FE] Chuyển ba hộp thoại Admin sang React Hook Form` |
 | `feature/dashboard` | Tiên | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` — cả backend lẫn giao diện dashboard |
 
 **Thẻ không cần nhánh:** `[KT] Đặt bucket Storage sang private` (cấu hình trên Supabase, không có
