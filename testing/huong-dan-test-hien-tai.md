@@ -39,9 +39,11 @@ hoàn toàn cho kiểm thử end-to-end.
 | Phụ huynh quản lý người đón (`/api/children/{childId}/pickup-persons` — chỉ Phụ huynh) | ✅ có API, chưa có bài test trong tài liệu này |
 | Phụ huynh xem sự cố của con (`/api/children/{childId}/incidents` — chỉ Phụ huynh) | ✅ có API, chưa có bài test trong tài liệu này |
 | Thực đơn tuần (`/api/weekly-menus` — Kế toán tạo, sửa; Kế toán và Phụ huynh xem) | ✅ có API, chưa có bài test trong tài liệu này |
+| Giáo viên xem lớp mình phụ trách (`GET /api/homeroom-classes` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
 | Giáo viên chia sẻ ảnh hoạt động (`POST /api/classes/{classId}/activity-photos` — chỉ Giáo viên) | ✅ có API, chưa có bài test trong tài liệu này |
+| Phụ huynh xem ảnh hoạt động của lớp con (`GET /api/children/{childId}/activity-photos` — chỉ Phụ huynh) | ✅ có API, chưa có bài test trong tài liệu này |
 | Kế toán phát thông báo nghỉ học (`POST /api/notifications/school-closures` — chỉ Kế toán) | ✅ có API, chưa có bài test trong tài liệu này. Gọi thành công là gửi thông báo thật cho mọi phụ huynh đang hoạt động trên DB dùng chung |
-| Phụ huynh xem ảnh hoạt động, phản ánh… | ⛔ **chưa có API** — không có gì để test |
+| Phản ánh của phụ huynh (`/api/children/{childId}/complaints` — Phụ huynh gửi, xem; `/api/complaints` — Admin xem, xử lý) | ✅ có API, chưa có bài test trong tài liệu này |
 
 **403 (sai vai trò):** đăng nhập bằng một tài khoản không phải Kế toán ở §1.3 (ví dụ Y tế), rồi
 gọi `GET /api/children` kèm token đó → mong đợi `403` +
@@ -114,19 +116,12 @@ nhận ra.
 | Vai trò | Email | Mật khẩu | Ghi chú |
 | :---- | :---- | :---- | :---- |
 | Admin | `admin@nhatre.local` | `Admin@123456` | Tài khoản bootstrap |
-| Giáo viên | `giaovien.test@nhatre.local` | `GiaoVien@123456` | Có hồ sơ giáo viên (`teachers`), là giáo viên chủ nhiệm Lớp Chồi; lớp có trẻ test `PR27 Test Bé A` (sinh 01/08/2022). Đừng bỏ GVCN hay gỡ trẻ này khỏi lớp — API theo lớp của giáo viên cần cả hai |
+| Giáo viên | `giaovien.test@nhatre.local` | `GiaoVien@123456` | Có hồ sơ giáo viên (`teachers`), là giáo viên chủ nhiệm Lớp Chồi và Lớp Lá; Lớp Chồi có trẻ test `PR27 Test Bé A` (sinh 01/08/2022). Đừng bỏ GVCN hay gỡ trẻ này khỏi lớp — API theo lớp của giáo viên cần cả hai |
 | Kế toán | `ketoan.test@nhatre.local` | `KeToan@123456` | |
 | Y tế | `yte.test@nhatre.local` | `YTe@123456` | |
 | Phụ huynh | `phuhuynh.test@nhatre.local` | `PhuHuynh@123456` | Đã liên kết với trẻ test `PR27 Test Bé A` (`child_guardians`), trẻ thuộc lớp của `giaovien.test`: API xem dữ liệu của con dùng trẻ này. Đừng gỡ liên kết này |
 
 ---
-
-**Ghi nhận khi review PR #58 ngày 27/10/2026 và PR #59 ngày 30/10/2026:** tài khoản
-`giaovien.test@nhatre.local` với mật khẩu trong bảng trên trả 401 "Email hoặc mật khẩu không
-đúng.". `GET /api/users` (Admin) cho thấy tài khoản vẫn hoạt động, đúng vai trò `Teacher`,
-nên mật khẩu hiện tại đã khác bảng trên. Không thể dùng kết quả này để kết luận các ca
-"Giáo viên gọi API → 403" đã đạt. Không tự đổi mật khẩu, vai trò hay trạng thái của tài
-khoản dùng chung; Lead xác minh tài khoản rồi cập nhật bảng trên.
 
 ## 2. ⚠️ Bẫy lớn nhất khi test: rate limit
 

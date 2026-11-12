@@ -159,7 +159,8 @@ coi là chưa có và kiểm tra code trước.
   giới hạn và cùng thứ tự với đính ảnh sự cố: validator (400) → kiểm lớp (404, trước khi upload) →
   upload `activities/` → thêm `activity_photos` → ký URL → lưu → thông báo, lỗi trước khi lưu xong
   thì xóa mọi ảnh vừa upload; phạm vi lọc qua `TeacherScope` như FR-ATT-01; các ảnh của một lần cùng
-  `uploaded_at`; 201 trả `[{ id, uploadedAtUtc, url }]` không kèm `Location` vì chưa có route xem —
+  `uploaded_at`; 201 trả `[{ id, uploadedAtUtc, url }]` không kèm `Location` vì giáo viên không có route
+  xem lại ảnh —
   ngoại lệ ghi ở `api-conventions.md` §4; lưu xong gọi `NotifyParentsOfClassAsync` một lần cho cả
   lượt chia sẻ; không ghi `security_events`.
 - **Phụ huynh xem ảnh hoạt động của lớp con.** FR-MEDIA-02, PR #68: `GET
@@ -170,6 +171,12 @@ coi là chưa có và kiểm tra code trước.
   và lọc `child_guardians` theo `sub`, trẻ chưa xếp lớp không khớp ảnh nào; `pageSize` mặc định 20;
   trả `{ items, page, pageSize, totalCount }`, mỗi phần tử `id`, `uploadedAtUtc`, `url` ký 60 phút,
   mới nhất trước rồi id tăng dần; chỉ ký URL cho ảnh của trang đang trả.
+- **Giáo viên xem lớp mình phụ trách.** PR #78, phục vụ màn hình chia sẻ ảnh FR-MEDIA-01: `GET
+  /api/homeroom-classes` trong `MediaController`, chỉ Giáo viên, không tham số; lọc bằng
+  `TeacherScope.ClassIdsInScope` (GVCN hoặc giáo viên phụ), cùng phạm vi với route chia sẻ ảnh;
+  repository chiếu thẳng sang `HomeroomClassResponse` nên chỉ đọc `id`, `name`; trả `[{ id, name }]`
+  xếp theo `min_age_months` như `GET /api/classes`, không phân trang; chưa phụ trách lớp nào → danh
+  sách rỗng; không kèm khoảng tuổi, giáo viên hay trẻ — D45; không ghi `security_events`.
 - **Xem thông báo của chính mình.** FR-NOTI-01, FR-NOTI-02, FR-NOTI-04: `GET
   /api/notifications?page=&pageSize=` trong `NotificationsController`, Phụ huynh, Y tế và Admin
   (Admin chỉ nhận thông báo phản ánh mới); trả `{ items, page, pageSize, totalCount }`, mới nhất
