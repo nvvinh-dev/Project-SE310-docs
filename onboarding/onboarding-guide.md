@@ -657,9 +657,8 @@ Cả nhóm **kết nối vào đúng 1 database Supabase duy nhất**. Không c�
 Hệ quả:
 
 - ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`) khi chưa hỏi Lead. Database
-  hiện có 22 trong 23 bảng của `database-design.md`; còn thiếu `complaints`, thêm qua migration
-  của thẻ `[FR-COMPLAINT-01, FR-COMPLAINT-02]`, migration duy nhất chưa chạy trong danh sách đã
-  duyệt ở `trello-board.md` §7.
+  đã có đủ 23 bảng của `database-design.md`, mọi migration trong danh sách đã duyệt ở
+  `trello-board.md` §7 đều đã chạy.
   Thấy thiếu cột ngoài danh sách đó là dấu hiệu cần bàn lại thiết kế, không phải tự thêm.
 - ⛔ **Tuyệt đối không** chạy `dotnet ef database drop`, không `database update` về migration
   cũ, không xóa bảng bằng tay trên Supabase Studio. Một lệnh sai làm mất dữ liệu của cả 5

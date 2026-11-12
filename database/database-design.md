@@ -379,7 +379,7 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 ### `complaints`
 - Khóa chính: `id`
 - Khóa ngoại: `child_id` → `children.id` **not null**; `submitted_by_user_id` → `users.id` **not null**; `handled_by_user_id` → `users.id` **cho phép rỗng** (cả ba `ON DELETE RESTRICT` — D37)
-- Trường: `content` text **not null**; `status` text **not null**; `resolution` text **cho phép rỗng**; `created_at` timestamptz **not null**; `resolved_at` timestamptz **cho phép rỗng**
+- Trường: `content` text **not null**; `status` varchar(20) **not null**; `resolution` text **cho phép rỗng**; `created_at` timestamptz **not null**; `resolved_at` timestamptz **cho phép rỗng**
 - Check: `status IN ('New','InProgress','Resolved')`; `resolution` khác rỗng khi `status = 'Resolved'` (D51)
 - Ý đồ ràng buộc (do ứng dụng thực thi, không phải CHECK ở DB): `submitted_by_user_id` là tài khoản Phụ huynh có liên kết với `child_id`; `handled_by_user_id` là tài khoản Admin.
 - Index: `child_id` (phụ huynh xem phản ánh của con); `status` (Admin lọc phản ánh mới)

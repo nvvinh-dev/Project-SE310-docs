@@ -306,8 +306,8 @@ xóa mọi ảnh vừa upload; phạm vi lọc qua `TeacherScope` như FR-ATT-01
 các ảnh của một lần cùng `uploaded_at`; 201 trả `[{ id, uploadedAtUtc, url }]` không kèm `Location`
 vì chưa có route xem — ngoại lệ ghi ở `api-conventions.md` §4; lưu xong gọi
 `NotifyParentsOfClassAsync` một lần cho cả lượt chia sẻ; không ghi `security_events`),
-xem thông báo của chính mình (FR-NOTI-01, FR-NOTI-02: `GET /api/notifications?page=&pageSize=`
-trong `NotificationsController`, Phụ huynh và Y tế; trả `{ items, page, pageSize, totalCount }`,
+xem thông báo của chính mình (FR-NOTI-01, FR-NOTI-02, FR-NOTI-04: `GET /api/notifications?page=&pageSize=`
+trong `NotificationsController`, Phụ huynh, Y tế và Admin (Admin chỉ nhận thông báo phản ánh mới); trả `{ items, page, pageSize, totalCount }`,
 mới nhất trước; khuôn phân trang chung ở `api-conventions.md` §2.1),
 Kế toán phát thông báo nghỉ học (FR-NOTI-03, PR #64: `POST /api/notifications/school-closures` trong
 `NotificationsController`, chỉ Kế toán; body `{ content }`, bắt buộc, ≤ 500 ký tự đo sau Trim;
@@ -315,6 +315,26 @@ Kế toán phát thông báo nghỉ học (FR-NOTI-03, PR #64: `POST /api/notifi
 gọi `NotifyActiveParentsAsync`, giờ trả `Task<int>` là số người nhận; trả 200 kèm `{ recipientCount }`,
 không 201 vì là hành động nghiệp vụ — `api-conventions.md` §4; không chống trùng, không ghi
 `security_events`),
+phản ánh của phụ huynh (FR-COMPLAINT-01, FR-COMPLAINT-02, PR #74: module riêng `ComplaintsController` →
+`ComplaintService` → `ComplaintRepository`, controller đặt `[Route("api")]`, `[Authorize]` ở mức class và
+`Roles` ở từng action; bảng `complaints` có CHECK `CK_Complaint_Status`, `CK_Complaint_Resolution`, FK
+`Restrict`, `status` là `varchar(20)`, trạng thái lấy từ `ComplaintStatuses`; phụ huynh `POST`/`GET
+/api/children/{childId}/complaints`, kiểm liên kết bằng `LinkExistsAsync` như FR-TUITION-05, danh sách còn
+lọc `child_guardians` theo `sub` trong câu SQL; trẻ ngoài phạm vi → 404, con mình chưa có phản ánh → danh
+sách rỗng; nội dung bắt buộc, ≤ 2000 ký tự sau Trim, lưu bản đã trim; phản ánh mới luôn `New`, field
+client gửi thêm bị bỏ qua; 201 không kèm `Location` vì chưa có route xem một phản ánh —
+`api-conventions.md` §4; phụ huynh nhận `id`, `content`, `status`, `resolution`, `createdAtUtc`,
+`resolvedAtUtc`, mới nhất trước rồi id tăng dần, không phân trang; Admin `GET
+/api/complaints?status=&page=&pageSize=` (mặc định 20, `status` sai → 400) trả thêm `childId`,
+`childFullName`, `className` (`null` khi chưa xếp lớp), `submittedByFullName`; `PUT
+/api/complaints/{id}/handling` gửi `{ status, resolution }`, `status` chỉ `InProgress`/`Resolved` (`New`
+→ 400), `Resolved` thiếu kết quả hoặc kết quả > 2000 ký tự → 400, `resolution` gửi kèm `InProgress` bị bỏ
+qua, `InProgress` → `InProgress` trả 200, không tồn tại → 404, đã `Resolved` → 409; PUT là một câu
+`ExecuteUpdate ... WHERE status <> 'Resolved'` nên hai Admin xử lý cùng lúc thì người sau nhận 409, không
+ghi đè kết quả; `handled_by_user_id` và `resolved_at` do server đặt; lưu xong mới gọi
+`NotifyActiveAdminsAsync` (phản ánh mới, ghi họ tên phụ huynh và trẻ, không chép nội dung) hoặc
+`NotifyGuardianOfChildAsync` (xử lý xong, chỉ gửi người gửi khi còn hoạt động, còn là Phụ huynh và còn
+liên kết với trẻ); Giáo viên, Kế toán, Y tế → 403; không có `DELETE`, không ghi `security_events`),
 migration bảo mật gộp (cột
 `users.token_version`, bảng `security_events`, CHECK của D51 trên các cột đang có, FK
 `Restrict`), migration người đón, middleware header bảo mật (D55), `INotificationService` dùng
