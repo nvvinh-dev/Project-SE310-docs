@@ -205,7 +205,12 @@ coi là chưa có và kiểm tra code trước.
   /api/dashboard/attendance-statistics` trong `DashboardController`, chỉ Admin; chỉ trả số liệu tổng
   hợp theo lớp, không lộ dữ liệu từng trẻ — AC-DASH-06; điểm danh tính theo tháng hiện tại giờ Việt
   Nam qua `VietnamTime.MonthOf`, không có bộ lọc khoảng ngày — D39 mục 12; số toàn trường là tổng
-  các lớp, tỉ lệ làm tròn 1 chữ số thập phân.
+  các lớp, tỉ lệ làm tròn 1 chữ số thập phân. FR-DASH-04, PR #75: `GET
+  /api/dashboard/revenue-statistics` cùng controller, chỉ Admin; `DashboardService` gọi
+  `ITuitionService.GetRevenueReportAsync()` (FR-TUITION-03), không tự tính lại; trả `year`, `month`,
+  `totalCollected`, `unpaidInvoiceCount`, `generatedAtUtc`, không kèm `periodStartUtc`/`periodEndUtc`;
+  `unpaidInvoiceCount` đếm mọi hóa đơn còn `unpaid` như báo cáo của Kế toán; không có xuất file — D39
+  mục 8.
 - **Migration bảo mật gộp.** Cột `users.token_version`, bảng `security_events`, CHECK của D51 trên
   các cột đang có, FK `Restrict`.
 - **Migration người đón.**
