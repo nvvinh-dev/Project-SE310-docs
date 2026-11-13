@@ -25,7 +25,7 @@ dotnet ef database update --project backend/NhaTre.Infrastructure --startup-proj
 cd frontend
 npm run dev      # http://localhost:3000
 npm run build    # DoD: build sạch
-npm run lint     # không nằm trong DoD; code khung hiện có vẫn còn cảnh báo lint sẵn
+npm run lint     # không nằm trong DoD; hiện đang sạch, file mình sửa không được thêm cảnh báo
 ```
 
 - Secret đặt bằng `dotnet user-secrets` trong `backend/NhaTre.API`:
@@ -35,7 +35,7 @@ npm run lint     # không nằm trong DoD; code khung hiện có vẫn còn cả
   vẫn chạy, chỉ request đụng tới ảnh trả 500. Không đưa các giá trị này vào file nào trong repo.
 - Frontend đọc `NEXT_PUBLIC_API_BASE_URL` từ `frontend/.env.local` (mẫu ở `.env.example`).
   Đổi cổng frontend thì phải thêm origin vào `Cors:AllowedOrigins` trong `appsettings.json`.
-- **Chưa có project test tự động** (`tests/` rỗng). API được kiểm bằng Swagger, Postman hoặc
+- **Chưa có project test tự động** (chưa có thư mục `tests/`). API được kiểm bằng Swagger, Postman hoặc
   `backend/NhaTre.API/NhaTre.API.http`. Tài khoản seed: `admin@nhatre.local` / `Admin@123456`.
 - Postman Collection dùng chung: `docs/testing/NhaTre.postman_collection.json`, chạy cả bộ bằng
   `npx newman run docs/testing/NhaTre.postman_collection.json` khi backend đang chạy. Biến của

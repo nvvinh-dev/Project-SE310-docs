@@ -246,8 +246,8 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | **[FE] Layout + menu điều hướng cho vai trò Admin** | Đã xong. Khung trang và điều hướng: `ui-screens.md` §2.1, §4.1 |
 | [FE][FR-USER-01/02] Giao diện quản lý tài khoản + đổi vai trò | SCR-ADM-02. API đã có |
 | [FE][FR-CLASS-01] Giao diện xếp trẻ vào lớp + gán giáo viên chủ nhiệm | SCR-ADM-03. API đã có |
-| [FE][FR-CLASS-02] Giao diện phân công giáo viên phụ | SCR-ADM-03, thêm phần giáo viên phụ; hành vi theo FR-CLASS-02 và D39 mục 3. Chờ Lead (FR-CLASS-02) |
-| [FE][FR-COMPLAINT-02] Ban giám hiệu xử lý phản ánh + xem thông báo | SCR-ADM-04, SCR-ADM-05; hành vi theo FR-COMPLAINT-02, FR-NOTI-04 và D39 mục 18. Chờ Lead (FR-COMPLAINT-01, FR-COMPLAINT-02) |
+| [FE][FR-CLASS-02] Giao diện phân công giáo viên phụ | SCR-ADM-03, thêm phần giáo viên phụ; hành vi theo FR-CLASS-02 và D39 mục 3. API đã có |
+| [FE][FR-COMPLAINT-02] Ban giám hiệu xử lý phản ánh + xem thông báo | SCR-ADM-04, SCR-ADM-05; hành vi theo FR-COMPLAINT-02, FR-NOTI-04 và D39 mục 18. API đã có |
 | [FR-DASH-01/02] Dashboard tổng quan + thống kê số trẻ | Cần FR-STU-01. Tổng số trẻ + tách theo 3 lớp. Màn hình: SCR-ADM-01 |
 | [FR-DASH-03] Thống kê điểm danh | Chờ Đức xong FR-ATT-01. Tỷ lệ có mặt **theo tháng hiện tại**, tách theo lớp. Nhớ lọc `status = 'Present'` (xem ghi chú `check_in_time` ở D23). Màn hình: SCR-ADM-01 |
 | [FR-DASH-04] Thống kê doanh thu | Tổng thu **tháng hiện tại** + số hóa đơn chưa thanh toán. Lấy số liệu bằng `ITuitionService.GetRevenueReportAsync()` (FR-TUITION-03, đã có, cùng nguồn với `GET /api/revenue-reports/current`), không tự tính lại. Màn hình: SCR-ADM-01 |
@@ -267,17 +267,17 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-ATT-03] Giao diện giáo viên xem lịch sử điểm danh lớp mình | SCR-TCH-02. API đã có |
 | [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | SCR-MED-01. API đã có |
 | [FE][FR-HEALTH-07] Đánh dấu lưu ý sức khỏe trong danh sách lớp của giáo viên | SCR-TCH-01 (đánh dấu trên danh sách điểm danh), SCR-TCH-05. API đã có |
-| [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | SCR-TCH-06. API chia sẻ ảnh đã có; chọn lớp chờ Đức (`[KT] API lớp phụ trách của giáo viên`) |
+| [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | SCR-TCH-06. API đã có: chia sẻ ảnh và chọn lớp (`GET /api/homeroom-classes`) |
 | [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | SCR-MED-03, SCR-MED-04. API đã có |
 | **[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh** | Đã xong. Khung trang và điều hướng: `ui-screens.md` §2.1, §4.1 |
 | **[FE] Bộ component dùng chung: bảng, form, phân trang, hộp thoại xác nhận** | Đã xong. Props và cách dùng: `design-system.md` §5; trong màn hình: `ui-screens.md` §4.2, §4.3 |
 | [FE][FR-MENU-02] Giao diện thực đơn tuần cho phụ huynh (chỉ đọc) | SCR-PAR-07. API đã có |
 | [FE][FR-ATT-02] Phụ huynh xem lịch sử điểm danh | SCR-PAR-02. API đã có |
-| [FE][FR-MEDIA-02] Phụ huynh xem ảnh hoạt động | SCR-PAR-05. Chờ Đức (FR-MEDIA-02) |
+| [FE][FR-MEDIA-02] Phụ huynh xem ảnh hoạt động | SCR-PAR-05. API đã có |
 | [FE][FR-HEALTH-05, FR-INCIDENT-03] Phụ huynh xem sức khỏe + sự cố của con | SCR-PAR-03. API đã có |
 | [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | SCR-PAR-06. API đã có |
 | [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | SCR-PAR-04, SCR-PAR-08. API đã có |
-| [FE][FR-COMPLAINT-01] Phụ huynh gửi và theo dõi phản ánh | SCR-PAR-09; hành vi theo FR-COMPLAINT-01 và D39 mục 18. Chờ Lead (FR-COMPLAINT-01, FR-COMPLAINT-02) |
+| [FE][FR-COMPLAINT-01] Phụ huynh gửi và theo dõi phản ánh | SCR-PAR-09; hành vi theo FR-COMPLAINT-01 và D39 mục 18. API đã có |
 
 ---
 
@@ -305,7 +305,7 @@ khôi phục phiên, bộ component dùng chung), phần còn lại chờ backen
 backend ngay khi có code mới, đừng dồn nhiều tuần. Hết thẻ khởi động mà
 backend chưa có thì làm giao diện với dữ liệu giả rồi nối API sau, đừng để ngồi không.
 
-**2. Kiệt có nhiều thẻ giao diện nhất.** 20 thẻ, phần lớn dồn vào lúc backend Giáo viên, Y tế và
+**2. Kiệt có nhiều thẻ giao diện nhất.** 21 thẻ, phần lớn dồn vào lúc backend Giáo viên, Y tế và
 Phụ huynh xong. Giang review PR của Kiệt sớm để Kiệt không bị kẹt nhiều PR cùng lúc; các API phía
 phụ huynh còn lại (FR-MEDIA-02, FR-HEALTH-05, FR-INCIDENT-03 của Đức) cần vào `develop` sớm vì
 các màn hình phụ huynh của Kiệt chờ chúng.

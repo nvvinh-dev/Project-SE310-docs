@@ -20,11 +20,12 @@ mới bằng `git -C docs pull`.
 | Đường dẫn | Nội dung |
 | :-- | :-- |
 | `DECISIONS.md` | Quyết định kỹ thuật `Dxx` mà code và tài liệu trích dẫn |
+| `CLAUDE.md` | Hướng dẫn cho Claude Code khi làm việc trong repo mã nguồn |
 | `requirements/` | Yêu cầu chức năng (FR), yêu cầu phi chức năng (NFR), tiêu chí nghiệm thu (AC) |
 | `business/` | Quy tắc nghiệp vụ (BR), use case, vai trò và ma trận quyền |
 | `database/` | Thiết kế database và sơ đồ ERD |
 | `architecture/` | Kiến trúc 4 lớp, xử lý lỗi, log, ranh giới lưu ảnh và thanh toán |
-| `api/` | Quy ước viết API: route, status code, DTO, phân quyền; hợp đồng API `openapi.json` và ghi chú đi kèm |
+| `api/` | Quy ước viết API: route, status code, DTO, phân quyền; hợp đồng API `openapi.json` và ghi chú đi kèm; phần đã triển khai `da-trien-khai.md` |
 | `frontend/` | Màn hình (mã `SCR-*`), điều hướng theo vai trò, hành vi từng màn hình; design system; quy ước code và kiến trúc frontend |
 | `onboarding/` | Hướng dẫn cài đặt, quy trình làm việc, cấu trúc board Trello |
 | `testing/` | Chiến lược kiểm thử; Postman Collection dùng chung |
@@ -33,7 +34,6 @@ mới bằng `git -C docs pull`.
 
 - Chỉ nhóm trưởng sửa tài liệu; thành viên chỉ `git -C docs pull`. Thấy tài liệu sai hoặc thiếu
   thông tin để code thì báo nhóm trưởng.
-- Không commit thẳng lên `main`: làm trên một nhánh riêng, mở pull request rồi merge bằng merge
-  commit.
+- Nhóm trưởng commit thẳng lên `main`, không tạo nhánh, không mở pull request.
 - Commit theo Conventional Commits, mô tả bằng tiếng Việt, ví dụ `docs: thêm danh sách yêu cầu`.
 - Không ghi secret (connection string, khóa ký JWT, mật khẩu) vào tài liệu.

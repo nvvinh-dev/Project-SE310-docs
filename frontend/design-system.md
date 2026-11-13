@@ -231,5 +231,5 @@ trong `src/components/`.
 
 - Trang đăng nhập (SCR-AUTH-01) còn dùng màu xám và đen mặc định của Tailwind, chưa dùng token
   §3.1.
-- `normalizeForSearch` đang nằm trong `admin/users/_lib/user-rules.ts`, chưa có bản chung trong
-  `src/lib/` cho các vai trò khác dùng (`frontend-conventions.md` §1).
+- `normalizeForSearch` đã có bản chung ở `src/lib/text.ts`, nhưng `admin/users/_lib/user-rules.ts`
+  còn giữ một bản trùng; bỏ bản trùng khi sửa tới màn hình đó (`frontend-conventions.md` §1).

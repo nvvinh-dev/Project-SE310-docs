@@ -175,35 +175,35 @@ Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò k
 | SCR-AUTH-01 | Đăng nhập | `/login` | FR-AUTH-01, FR-AUTH-02 | Đã làm | Có |
 | SCR-ADM-01 | Tổng quan | `/admin/dashboard` | FR-DASH-01..04 | Một phần | Một phần |
 | SCR-ADM-02 | Tài khoản và vai trò | `/admin/users` | FR-USER-01, FR-USER-02 | Đã làm | Có |
-| SCR-ADM-03 | Lớp và giáo viên | `/admin/classes` | FR-CLASS-01, FR-CLASS-02 | Một phần | Một phần |
-| SCR-ADM-04 | Phản ánh của phụ huynh | `/admin/complaints` | FR-COMPLAINT-02 | Chưa có | Chờ |
-| SCR-ADM-05 | Thông báo | `/admin/notifications` | FR-NOTI-04 | Chưa có | Chờ |
-| SCR-TCH-01 | Điểm danh vào lớp | `/teacher/attendance` | FR-ATT-01, FR-HEALTH-07 | Khung | Có |
-| SCR-TCH-02 | Lịch sử điểm danh lớp | `/teacher/attendance-history` | FR-ATT-03 | Khung | Có |
-| SCR-TCH-03 | Sức khỏe nhanh và sự cố | `/teacher/quick-health` | FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 | Khung | Có |
-| SCR-TCH-04 | Đón về | `/teacher/pickup` | FR-PICKUP-01, FR-PICKUP-02 | Khung | Có |
+| SCR-ADM-03 | Lớp và giáo viên | `/admin/classes` | FR-CLASS-01, FR-CLASS-02 | Một phần | Có |
+| SCR-ADM-04 | Phản ánh của phụ huynh | `/admin/complaints` | FR-COMPLAINT-02 | Chưa có | Có |
+| SCR-ADM-05 | Thông báo | `/admin/notifications` | FR-NOTI-04 | Chưa có | Có |
+| SCR-TCH-01 | Điểm danh vào lớp | `/teacher/attendance` | FR-ATT-01, FR-HEALTH-07 | Đã làm | Có |
+| SCR-TCH-02 | Lịch sử điểm danh lớp | `/teacher/attendance-history` | FR-ATT-03 | Đã làm | Có |
+| SCR-TCH-03 | Sức khỏe nhanh và sự cố | `/teacher/quick-health` | FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 | Đã làm | Có |
+| SCR-TCH-04 | Đón về | `/teacher/pickup` | FR-PICKUP-01, FR-PICKUP-02 | Đã làm | Có |
 | SCR-TCH-05 | Lưu ý sức khỏe của lớp | `/teacher/class-health-notes` | FR-HEALTH-07 | Khung | Có |
-| SCR-TCH-06 | Ảnh hoạt động | `/teacher/class-activities` | FR-MEDIA-01 | Khung | Chờ |
-| SCR-MED-01 | Chiều cao, cân nặng | `/medical/health` | FR-HEALTH-02, FR-HEALTH-03 | Khung | Có |
-| SCR-MED-02 | Lịch sử sức khỏe và sự cố | `/medical/history` | FR-HEALTH-04 | Khung | Có |
-| SCR-MED-03 | Lưu ý sức khỏe | `/medical/health-notes` | FR-HEALTH-06 | Khung | Có |
-| SCR-MED-04 | Thông báo sự cố | `/medical/incidents` | FR-NOTI-02 | Khung | Có |
+| SCR-TCH-06 | Ảnh hoạt động | `/teacher/class-activities` | FR-MEDIA-01 | Khung | Có |
+| SCR-MED-01 | Chiều cao, cân nặng | `/medical/health` | FR-HEALTH-02, FR-HEALTH-03 | Đã làm | Có |
+| SCR-MED-02 | Lịch sử sức khỏe và sự cố | `/medical/history` | FR-HEALTH-04 | Đã làm | Có |
+| SCR-MED-03 | Lưu ý sức khỏe | `/medical/health-notes` | FR-HEALTH-06 | Đã làm | Có |
+| SCR-MED-04 | Thông báo sự cố | `/medical/incidents` | FR-NOTI-02 | Đã làm | Có |
 | SCR-ACC-01 | Tổng quan | `/accountant` | — | Khung | — |
-| SCR-ACC-02 | Quản lý học phí và hóa đơn | `/accountant/tuition` | FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 | Khung | Có |
+| SCR-ACC-02 | Quản lý học phí và hóa đơn | `/accountant/tuition` | FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 | Đã làm | Có |
 | SCR-ACC-03 | Báo cáo doanh thu | `/accountant/revenue` | FR-TUITION-03, FR-TUITION-04 | Khung | Có |
-| SCR-ACC-04 | Hồ sơ trẻ và phụ huynh | `/accountant/students` | FR-STU-01, FR-STU-02 | Khung | Có |
-| SCR-ACC-05 | Hồ sơ giáo viên | `/accountant/teachers` | FR-TEACHER-01 | Khung | Có |
-| SCR-ACC-06 | Quản lý thực đơn tuần | `/accountant/menu` | FR-MENU-01 | Khung | Có |
-| SCR-ACC-07 | Thông báo nghỉ học | `/accountant/notifications` | FR-NOTI-03 | Khung | Chờ |
+| SCR-ACC-04 | Hồ sơ trẻ và phụ huynh | `/accountant/students` | FR-STU-01, FR-STU-02 | Đã làm | Có |
+| SCR-ACC-05 | Hồ sơ giáo viên | `/accountant/teachers` | FR-TEACHER-01 | Đã làm | Có |
+| SCR-ACC-06 | Quản lý thực đơn tuần | `/accountant/menu` | FR-MENU-01 | Đã làm | Có |
+| SCR-ACC-07 | Thông báo nghỉ học | `/accountant/notifications` | FR-NOTI-03 | Đã làm | Có |
 | SCR-PAR-01 | Tổng quan | `/parent` | — | Khung | — |
-| SCR-PAR-02 | Điểm danh của con | `/parent/attendance` | FR-ATT-02 | Khung | Có |
-| SCR-PAR-03 | Sức khỏe và sự cố của con | `/parent/health` | FR-HEALTH-05, FR-INCIDENT-03 | Khung | Một phần |
+| SCR-PAR-02 | Điểm danh của con | `/parent/attendance` | FR-ATT-02 | Đã làm | Có |
+| SCR-PAR-03 | Sức khỏe và sự cố của con | `/parent/health` | FR-HEALTH-05, FR-INCIDENT-03 | Khung | Có |
 | SCR-PAR-04 | Đăng ký người đón | `/parent/pickup` | FR-PICKUP-03 | Khung | Có |
-| SCR-PAR-05 | Ảnh hoạt động | `/parent/activities` | FR-MEDIA-02 | Khung | Chờ |
+| SCR-PAR-05 | Ảnh hoạt động | `/parent/activities` | FR-MEDIA-02 | Khung | Có |
 | SCR-PAR-06 | Học phí và hóa đơn | `/parent/tuition` | FR-TUITION-05 | Khung | Có |
-| SCR-PAR-07 | Thực đơn tuần | `/parent/menu` | FR-MENU-02 | Khung | Có |
+| SCR-PAR-07 | Thực đơn tuần | `/parent/menu` | FR-MENU-02 | Đã làm | Có |
 | SCR-PAR-08 | Thông báo | `/parent/notifications` | FR-NOTI-01 | Khung | Có |
-| SCR-PAR-09 | Phản ánh tới Ban giám hiệu | `/parent/complaints` | FR-COMPLAINT-01 | Chưa có | Chờ |
+| SCR-PAR-09 | Phản ánh tới Ban giám hiệu | `/parent/complaints` | FR-COMPLAINT-01 | Chưa có | Có |
 
 Đối chiếu ngược: mọi FR trong `user-roles.md` §7 có mặt ở ít nhất một màn hình, trừ FR-AUTH-03 (nút
 Đăng xuất của khung trang, §4.1). Hai màn hình chưa ứng với FR nào là SCR-ACC-01 và SCR-PAR-01.
@@ -504,8 +504,8 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
 - **Yêu cầu:** FR-CLASS-01, FR-CLASS-02 · UC-CLASS-01, UC-CLASS-02 · AC-CLASS-01..05
 - **Hiện trạng:** đã làm phần giáo viên chủ nhiệm và xếp lớp; phần giáo viên phụ chưa làm · API
   có: `GET /api/classes`, `PUT /api/classes/{id}/homeroom-teacher`, `GET /api/class-placements`,
-  `PUT /api/class-placements/{childId}`; chờ `PUT /api/classes/{id}/assistant-teachers` và trường
-  `assistantTeachers` của `GET /api/classes` (thẻ FR-CLASS-02). Danh sách giáo viên để chọn lấy từ
+  `PUT /api/class-placements/{childId}`, `PUT /api/classes/{id}/assistant-teachers` và trường
+  `assistantTeachers` của `GET /api/classes`. Danh sách giáo viên để chọn lấy từ
   `GET /api/users`
 
 **Bố cục**
@@ -579,7 +579,7 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
 - **Mục đích:** Ban giám hiệu (Admin) xem phản ánh của phụ huynh, chuyển sang đang xử lý và ghi kết quả.
 - **Route:** `/admin/complaints` · **Vai trò:** Admin
 - **Yêu cầu:** FR-COMPLAINT-02 · UC-COMPLAINT-02 · AC-COMPLAINT-03, AC-COMPLAINT-04
-- **Hiện trạng:** chưa có trang · API chờ (thẻ FR-COMPLAINT-01, FR-COMPLAINT-02):
+- **Hiện trạng:** chưa có trang · API có:
   `GET /api/complaints?status=&page=&pageSize=`, `PUT /api/complaints/{id}/handling`
 
 **Bố cục**
@@ -640,8 +640,8 @@ Phản ánh của phụ huynh
 - **Mục đích:** Ban giám hiệu (Admin) xem thông báo có phản ánh mới của phụ huynh.
 - **Route:** `/admin/notifications` · **Vai trò:** Admin
 - **Yêu cầu:** FR-NOTI-04 · UC-NOTI-01 · AC-COMPLAINT-01
-- **Hiện trạng:** chưa có trang · API chờ: `GET /api/notifications?page=&pageSize=` đã có cho Phụ
-  huynh và Y tế, mở thêm cho Admin ở thẻ FR-COMPLAINT-01, FR-COMPLAINT-02
+- **Hiện trạng:** chưa có trang · API có: `GET /api/notifications?page=&pageSize=` (Phụ huynh, Y tế
+  và Admin dùng chung)
 
 **Bố cục**
 
@@ -688,7 +688,7 @@ không phải sửa gì. Danh sách rỗng → câu ở §2.3.
 - **Route:** `/teacher/attendance` (`/teacher` chuyển tiếp tới đây) · **Vai trò:** Giáo viên
 - **Yêu cầu:** FR-ATT-01, FR-HEALTH-07 · UC-ATT-01, UC-HEALTH-06 · AC-ATT-01, AC-ATT-02,
   AC-ATT-05, AC-ATT-06, AC-ATT-07, AC-ATT-10, AC-HEALTH-16
-- **Hiện trạng:** khung · API có: `GET /api/homeroom-children`,
+- **Hiện trạng:** đã làm · API có: `GET /api/homeroom-children`,
   `GET /api/attendances?date=<hôm nay>`, `POST /api/attendances`
 
 **Bố cục**
@@ -742,7 +742,7 @@ lọc".
 - **Mục đích:** Giáo viên xem lại điểm danh của cả lớp trong một ngày, hoặc của một trẻ qua các ngày; chỉ xem.
 - **Route:** `/teacher/attendance-history` · **Vai trò:** Giáo viên
 - **Yêu cầu:** FR-ATT-03 · UC-ATT-03 · AC-ATT-08, AC-ATT-09
-- **Hiện trạng:** khung · API có: `GET /api/attendances?childId=&date=&classId=`,
+- **Hiện trạng:** đã làm · API có: `GET /api/attendances?childId=&date=&classId=`,
   `GET /api/homeroom-children`
 
 **Bố cục**
@@ -793,7 +793,7 @@ lọc".
 - **Yêu cầu:** FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 · UC-HEALTH-01, UC-INCIDENT-01 ·
   AC-HEALTH-01, AC-HEALTH-05, AC-HEALTH-06, AC-INCIDENT-01, AC-INCIDENT-02, AC-INCIDENT-03,
   AC-INCIDENT-05, AC-INCIDENT-06, AC-NOTI-04
-- **Hiện trạng:** khung · API có: `GET /api/homeroom-children`, `POST /api/quick-health-statuses`,
+- **Hiện trạng:** đã làm · API có: `GET /api/homeroom-children`, `POST /api/quick-health-statuses`,
   `POST /api/incidents`, `POST /api/incidents/{id}/photos`
 
 **Bố cục**
@@ -853,7 +853,7 @@ lọc".
 - **Route:** `/teacher/pickup` · **Vai trò:** Giáo viên
 - **Yêu cầu:** FR-PICKUP-01, FR-PICKUP-02 · UC-PICKUP-01 · AC-PICKUP-01, AC-PICKUP-02,
   AC-PICKUP-04, AC-PICKUP-05, AC-PICKUP-06, AC-PICKUP-09, AC-PICKUP-14, AC-PICKUP-16
-- **Hiện trạng:** khung · API có: `GET /api/homeroom-children`, `GET /api/attendances?date=`,
+- **Hiện trạng:** đã làm · API có: `GET /api/homeroom-children`, `GET /api/attendances?date=`,
   `GET /api/pickups?date=`, `GET /api/homeroom-children/{childId}/pickup-persons`,
   `POST /api/pickups`
 
@@ -954,7 +954,7 @@ lọc".
 - **Mục đích:** Giáo viên chia sẻ ảnh hoạt động của lớp mình phụ trách cho phụ huynh.
 - **Route:** `/teacher/class-activities` · **Vai trò:** Giáo viên
 - **Yêu cầu:** FR-MEDIA-01 · UC-MEDIA-01 · AC-MEDIA-01, AC-MEDIA-03, AC-MEDIA-05
-- **Hiện trạng:** khung · API chờ (thẻ FR-MEDIA-01)
+- **Hiện trạng:** khung · API có: `GET /api/homeroom-classes`, `POST /api/classes/{classId}/activity-photos`
 
 **Bố cục**
 
@@ -999,7 +999,7 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 - **Route:** `/medical/health` (`/medical` chuyển tiếp tới đây) · **Vai trò:** Y tế
 - **Yêu cầu:** FR-HEALTH-02, FR-HEALTH-03 · UC-HEALTH-02 · AC-HEALTH-02, AC-HEALTH-03,
   AC-HEALTH-07, AC-HEALTH-09
-- **Hiện trạng:** khung · API có: `GET /api/school-children`,
+- **Hiện trạng:** đã làm · API có: `GET /api/school-children`,
   `GET`/`POST /api/children/{childId}/growth-measurements`
 
 **Bố cục**
@@ -1036,7 +1036,7 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 - **Mục đích:** Y tế xem sự cố, sức khỏe nhanh và số đo của một trẻ trên cùng một dòng thời gian.
 - **Route:** `/medical/history` · **Vai trò:** Y tế
 - **Yêu cầu:** FR-HEALTH-04 · UC-HEALTH-03 · AC-HEALTH-04, AC-HEALTH-08, AC-HEALTH-18, AC-INCIDENT-04
-- **Hiện trạng:** khung · API có: `GET /api/school-children` (chọn trẻ, lưu ý),
+- **Hiện trạng:** đã làm · API có: `GET /api/school-children` (chọn trẻ, lưu ý),
   `GET /api/school-children/{childId}/health-history` (dòng thời gian), `GET /api/incidents/{id}`
   (ảnh của một sự cố)
 
@@ -1077,7 +1077,7 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 - **Mục đích:** Y tế ghi và cập nhật lưu ý sức khỏe của trẻ theo thông tin phụ huynh cung cấp.
 - **Route:** `/medical/health-notes` · **Vai trò:** Y tế
 - **Yêu cầu:** FR-HEALTH-06 · UC-HEALTH-05 · AC-HEALTH-13, AC-HEALTH-14, AC-HEALTH-15
-- **Hiện trạng:** khung · API có: `GET /api/school-children` (chọn trẻ, lưu ý hiện tại),
+- **Hiện trạng:** đã làm · API có: `GET /api/school-children` (chọn trẻ, lưu ý hiện tại),
   `PUT /api/children/{childId}/health-notes` (ghi lưu ý)
 
 **Bố cục**
@@ -1115,7 +1115,7 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 - **Mục đích:** Y tế xem các thông báo sự cố do giáo viên ghi.
 - **Route:** `/medical/incidents` · **Vai trò:** Y tế
 - **Yêu cầu:** FR-NOTI-02 · UC-NOTI-01 · AC-NOTI-03, AC-NOTI-04, AC-NOTI-05
-- **Hiện trạng:** khung · API có: `GET /api/notifications?page=&pageSize=`
+- **Hiện trạng:** đã làm · API có: `GET /api/notifications?page=&pageSize=`
 
 **Bố cục**
 
@@ -1170,7 +1170,7 @@ sức khỏe vào (AUTH-RULE-07).
 - **Route:** `/accountant/tuition` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 · UC-TUITION-01, UC-TUITION-02,
   UC-TUITION-05 · AC-TUITION-01, AC-TUITION-02, AC-TUITION-06, AC-TUITION-08..16
-- **Hiện trạng:** khung · API có: `GET`, `POST`, `PUT /api/tuition-fees`;
+- **Hiện trạng:** đã làm · API có: `GET`, `POST`, `PUT /api/tuition-fees`;
   `GET /api/invoices?childId=&status=`, `GET /api/invoices/{id}`, `POST /api/invoices`,
   `PUT /api/invoices/{id}`, `POST /api/invoices/{id}/record-payment`; chọn trẻ qua
   `GET /api/children`
@@ -1270,7 +1270,7 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 - **Mục đích:** Kế toán lập, sửa hồ sơ nhập học của trẻ và liên kết hay gỡ liên kết tài khoản phụ huynh với trẻ.
 - **Route:** `/accountant/students` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-STU-01, FR-STU-02 · UC-STU-01, UC-STU-02 · AC-STU-01..06
-- **Hiện trạng:** khung · API có: `GET /api/children`, `GET /api/children/{id}`,
+- **Hiện trạng:** đã làm · API có: `GET /api/children`, `GET /api/children/{id}`,
   `POST /api/children`, `PUT /api/children/{id}`, `GET /api/parent-accounts?search=`,
   `GET /api/children/{childId}/guardians`, `POST /api/children/{childId}/guardians`,
   `DELETE /api/children/{childId}/guardians/{guardianUserId}`
@@ -1318,7 +1318,7 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 - **Mục đích:** Kế toán lập hồ sơ giáo viên cho tài khoản Giáo viên, để Admin gán làm chủ nhiệm được.
 - **Route:** `/accountant/teachers` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-TEACHER-01 · UC-TEACHER-01 · AC-TEACHER-01
-- **Hiện trạng:** khung · API có: `GET /api/teachers`, `GET /api/teachers/{id}`,
+- **Hiện trạng:** đã làm · API có: `GET /api/teachers`, `GET /api/teachers/{id}`,
   `GET /api/teacher-accounts`, `POST /api/teachers`
 
 **Bố cục**
@@ -1354,7 +1354,7 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 - **Mục đích:** Kế toán nhập thực đơn từng ngày của một tuần để phụ huynh xem.
 - **Route:** `/accountant/menu` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-MENU-01 · UC-MENU-01 · AC-MENU-01
-- **Hiện trạng:** khung · API có: `GET /api/weekly-menus?weekStartDate=`, `POST /api/weekly-menus`,
+- **Hiện trạng:** đã làm · API có: `GET /api/weekly-menus?weekStartDate=`, `POST /api/weekly-menus`,
   `PUT /api/weekly-menus/{id}`
 
 **Bố cục**
@@ -1409,7 +1409,7 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 - **Mục đích:** Kế toán gửi thông báo nghỉ học tới mọi phụ huynh.
 - **Route:** `/accountant/notifications` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-NOTI-03 · UC-NOTI-02 · AC-NOTI-06, AC-NOTI-07
-- **Hiện trạng:** khung · API có: `POST /api/notifications/school-closures` gửi `{ content }`, trả
+- **Hiện trạng:** đã làm · API có: `POST /api/notifications/school-closures` gửi `{ content }`, trả
   `{ recipientCount }`
 
 **Bố cục**
@@ -1465,7 +1465,7 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 - **Mục đích:** Phụ huynh xem con có mặt hay vắng ở trường qua các ngày.
 - **Route:** `/parent/attendance` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-ATT-02 · UC-ATT-02 · AC-ATT-03, AC-ATT-04
-- **Hiện trạng:** khung · API có: `GET /api/children/mine`,
+- **Hiện trạng:** đã làm · API có: `GET /api/children/mine`,
   `GET /api/children/{childId}/attendances`
 
 **Bố cục**
@@ -1501,7 +1501,8 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 - **Yêu cầu:** FR-HEALTH-05, FR-INCIDENT-03 · UC-HEALTH-04, UC-INCIDENT-02 · AC-HEALTH-10,
   AC-HEALTH-11, AC-HEALTH-12, AC-INCIDENT-07, AC-INCIDENT-08
 - **Hiện trạng:** khung · API có: `GET /api/children/mine`, `GET /api/children/{childId}/health`
-  (lưu ý, sức khỏe nhanh, số đo; hợp đồng ở `api/parent-health.md`); sự cố chờ (thẻ FR-INCIDENT-03)
+  (lưu ý, sức khỏe nhanh, số đo; hợp đồng ở `api/parent-health.md`); `GET /api/children/{childId}/incidents`,
+  `GET /api/children/{childId}/incidents/{incidentId}` (sự cố và ảnh sự cố)
 
 **Bố cục**
 
@@ -1607,7 +1608,8 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 - **Mục đích:** Phụ huynh xem ảnh hoạt động của lớp con đang học.
 - **Route:** `/parent/activities` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-MEDIA-02 · UC-MEDIA-02 · AC-MEDIA-02, AC-MEDIA-04, AC-SEC-12
-- **Hiện trạng:** khung · API có: `GET /api/children/mine`; ảnh chờ (thẻ FR-MEDIA-02)
+- **Hiện trạng:** khung · API có: `GET /api/children/mine`,
+  `GET /api/children/{childId}/activity-photos?page=&pageSize=`
 
 **Bố cục**
 
@@ -1622,7 +1624,7 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
 | 1 | Chọn con | Danh sách con | `GET /api/children/mine` |
-| 2 | Ảnh theo ngày | Thời điểm tải lên, ảnh qua URL ký 60 phút; bấm ảnh để xem lớn | Chờ |
+| 2 | Ảnh theo ngày | Thời điểm tải lên, ảnh qua URL ký 60 phút; bấm ảnh để xem lớn | `GET /api/children/{childId}/activity-photos` |
 
 **Hành vi**
 
@@ -1667,7 +1669,7 @@ ghi nhận ở SCR-ACC-02 (D21). Con không thuộc mình → 404 (§4.2).
 - **Mục đích:** Phụ huynh xem thực đơn từng ngày trong tuần của trường.
 - **Route:** `/parent/menu` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-MENU-02 · UC-MENU-02 · AC-MENU-02, AC-MENU-03
-- **Hiện trạng:** khung · API có: `GET /api/weekly-menus?weekStartDate=`
+- **Hiện trạng:** đã làm · API có: `GET /api/weekly-menus?weekStartDate=`
 
 **Bố cục**
 
@@ -1734,7 +1736,7 @@ phụ thuộc trẻ nào phụ huynh liên kết.
 - **Mục đích:** Phụ huynh gửi phản ánh về con tới Ban giám hiệu mà không qua giáo viên, rồi theo dõi kết quả xử lý.
 - **Route:** `/parent/complaints` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-COMPLAINT-01 · UC-COMPLAINT-01 · AC-COMPLAINT-01, AC-COMPLAINT-02
-- **Hiện trạng:** chưa có trang · API có: `GET /api/children/mine`; chờ `POST` và
+- **Hiện trạng:** chưa có trang · API có: `GET /api/children/mine`, `POST` và
   `GET /api/children/{childId}/complaints` (thẻ FR-COMPLAINT-01, FR-COMPLAINT-02)
 
 **Bố cục**
