@@ -74,8 +74,10 @@ npm run dev      # rồi kiểm tay theo §3.3
 - Thêm endpoint mới thì thêm request vào collection. Definition of Done của thẻ backend: ít nhất một
   ca thành công, một ca dữ liệu sai, một ca sai vai trò (`onboarding/onboarding-guide.md` §7.1); đụng
   một trẻ hay một lớp cụ thể thì thêm ca ngoài phạm vi trả 404.
-- Hiện collection mới có Auth, hồ sơ trẻ, biểu phí, hóa đơn, thống kê số trẻ của dashboard Admin; các
-  endpoint khác chưa có request. Endpoint không nhận tham số (như dashboard) không có ca dữ liệu sai,
+- Hiện collection có đủ ca cho Auth, hồ sơ trẻ, biểu phí, hóa đơn, thống kê của dashboard Admin. 67
+  endpoint còn lại nằm ở nhóm R: mỗi endpoint một ca không token (401) và một ca sai vai trò (403),
+  endpoint GET thêm một ca đúng vai trò (200, 404 ngoài phạm vi hoặc 400 thiếu tham số); không ca
+  nào ghi DB. Endpoint không nhận tham số (như dashboard) không có ca dữ liệu sai,
   thay bằng ca sai method (405).
 
 ---
@@ -167,5 +169,5 @@ Người làm chạy hết checklist trước khi mở PR; người review chạ
 ## 4. Còn mở
 
 - Có thêm test tự động không, và dùng công cụ gì (cần Lead đồng ý theo D35).
-- Postman Collection chưa có request cho các endpoint ngoài Auth, hồ sơ trẻ, biểu phí, hóa đơn, thống kê
-  số trẻ của dashboard Admin.
+- Các module ở nhóm R của Postman Collection chưa có ca thành công khi ghi dữ liệu và ca dữ liệu sai
+  (400, 409).
