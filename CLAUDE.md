@@ -150,7 +150,8 @@ criteria, database design, trello-board). File nghiệp vụ chỉ Lead cập nh
   commit ở đó, `git push origin HEAD:main`, rồi `git -C <thư mục chính>/docs pull --ff-only` và gỡ
   worktree tạm.
 - Không commit thẳng lên `develop`; làm trên nhánh của module rồi mở PR vào `develop`. Không ai mở
-  PR vào `main`. Mỗi nhánh chỉ một người làm; không sửa file thuộc module của người khác.
+  PR vào `main`: thầy chấm trên `main`, chỉ Lead merge `develop` vào `main` theo mốc ở
+  `onboarding/team-workflow.md` §3.5, và chỉ khi người dùng xác nhận. Mỗi nhánh chỉ một người làm; không sửa file thuộc module của người khác.
 - Commit theo Conventional Commits, mô tả tiếng Việt: `feat(scope): ...`. Không thêm trailer
   `Co-Authored-By` hay bất kỳ dấu vết AI nào trong file lẫn commit.
 - Không thêm package mới khi chưa hỏi Lead (D35).

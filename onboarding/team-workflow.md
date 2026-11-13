@@ -243,6 +243,18 @@ Không ai commit backend trực tiếp lên repo này, trừ Giang trên nhánh 
 - Code của thẻ backend vào `develop` thì thẻ tương ứng trên board chuyển sang **Done**
   (`trello-board.md` §3.4).
 
+### 3.5 Nhánh `main` — bản để chấm
+
+Thầy chấm trên nhánh `main`. Chỉ Lead đưa code vào `main`, bằng cách merge `develop` vào `main`
+(merge commit, không squash) rồi push; không ai mở PR vào `main` và không ai commit thẳng lên đó.
+
+- **Hằng tuần:** 23:59 Chủ nhật (15/11, 22/11, 29/11, 06/12, 13/12/2026), Lead merge `develop` vào
+  `main` nếu `develop` build sạch (backend 0 warning, `npm run build` sạch). PR chưa merge vào
+  `develop` trước giờ đó thì chờ tuần sau.
+- **Bản nộp:** 23:59 Chủ nhật 20/12/2026. Hạn của thẻ cuối cùng là 04/12/2026, hai tuần còn lại để
+  kiểm thử và sửa lỗi. Từ 19/12 chỉ merge PR sửa lỗi vào `develop`, không nhận chức năng mới.
+- Ngày nộp chính thức của môn khác mốc trên thì Lead sửa mốc ở đây và báo trong group.
+
 ---
 
 ## 4. Bước 3 và 4 — Code và commit
