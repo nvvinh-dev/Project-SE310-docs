@@ -1243,8 +1243,8 @@ sức khỏe vào (AUTH-RULE-07).
 - **Mục đích:** Kế toán xem tổng thu và số hóa đơn chưa thanh toán của tháng hiện tại, và xuất ra file.
 - **Route:** `/accountant/revenue` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-TUITION-03, FR-TUITION-04 · UC-TUITION-03 · AC-TUITION-03, AC-TUITION-04
-- **Hiện trạng:** khung · API có: `GET /api/revenue-reports/current`. Xuất Excel/PDF cần thư viện
-  mới, phải hỏi Lead trước (D35)
+- **Hiện trạng:** đã làm, xuất file không dùng thư viện (D35) · API có:
+  `GET /api/revenue-reports/current`
 
 **Bố cục**
 
@@ -1271,6 +1271,10 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 3. "Làm mới" gọi lại API.
 4. Xuất Excel/PDF tạo file từ đúng dữ liệu đang hiển thị, không gọi thêm API. Chỉ màn hình này có
    nút xuất (D39 mục 8).
+5. "Xuất Excel" tải về file `.csv` UTF-16LE có BOM, ngăn cột bằng tab, để Excel mở đúng cột và đúng
+   tiếng Việt ở mọi cài đặt vùng; tổng thu ghi số thô, đơn vị ở nhãn. "Xuất PDF" dựng trang báo cáo
+   trong `iframe` ẩn rồi mở hộp thoại in, người dùng chọn "Lưu dưới dạng PDF". Hai nút khóa khi chưa
+   có dữ liệu; đang tải lại thì vẫn xuất bản đang hiển thị.
 
 **Quy tắc liên quan** — D35, D39 mục 8, 12.
 
