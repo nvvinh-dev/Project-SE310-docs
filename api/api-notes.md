@@ -3,8 +3,8 @@
 ## 0. Về tài liệu này
 
 `api/openapi.json` là hợp đồng API giữa frontend và backend, xuất từ Swagger của backend
-(`/swagger/v1/swagger.json`) theo code trên nhánh `develop` ở commit `e450a85` cộng PR #26 (FR-DASH-03),
-ngày 06/11/2026: OpenAPI 3.0.4, 78 endpoint, 117 schema. File được sinh ra, không sửa tay; cách tạo lại ở §4.
+(`/swagger/v1/swagger.json`) theo code trên nhánh `develop` ở commit `aabf81e`,
+ngày 13/11/2026: OpenAPI 3.0.4, 84 endpoint, 130 schema. File được sinh ra, không sửa tay; cách tạo lại ở §4.
 
 File này bổ sung những gì `openapi.json` không có hoặc ghi chưa đúng: vai trò được gọi từng endpoint,
 status thành công thật, mã lỗi và quy ước chung.
@@ -70,7 +70,7 @@ Một endpoint cụ thể trả những mã nào thì xem `switch` theo `Outcome
 
 Vai trò ghi theo claim `role` (`Admin`, `Teacher`, `Accountant`, `Medical`, `Parent`). "Thành công"
 là status khi thao tác thành công. Nhóm là tag trong `openapi.json`, trùng tên controller. Bảng lấy
-từ code controller và khớp đủ 78 endpoint của `openapi.json`.
+từ code controller và khớp đủ 84 endpoint của `openapi.json`.
 
 | Nhóm | Method | Đường dẫn | Vai trò | Thành công |
 | :---- | :---- | :---- | :---- | :---- |
@@ -95,6 +95,10 @@ từ code controller và khớp đủ 78 endpoint của `openapi.json`.
 | Classes | GET | `/api/classes` | Admin | 200 |
 | Classes | PUT | `/api/classes/{id}/assistant-teachers` | Admin | 200 |
 | Classes | PUT | `/api/classes/{id}/homeroom-teacher` | Admin | 200 |
+| Complaints | GET | `/api/children/{childId}/complaints` | Parent | 200 |
+| Complaints | POST | `/api/children/{childId}/complaints` | Parent | 201 |
+| Complaints | GET | `/api/complaints` | Admin | 200 |
+| Complaints | PUT | `/api/complaints/{id}/handling` | Admin | 200 |
 | Dashboard | GET | `/api/dashboard/attendance-statistics` | Admin | 200 |
 | Dashboard | GET | `/api/dashboard/child-statistics` | Admin | 200 |
 | Health | GET | `/api/children/{childId}/growth-measurements` | Medical | 200 |
@@ -113,11 +117,13 @@ từ code controller và khớp đủ 78 endpoint của `openapi.json`.
 | Incidents | POST | `/api/incidents` | Teacher | 201 |
 | Incidents | GET | `/api/incidents/{id}` | Teacher, Medical | 200 |
 | Incidents | POST | `/api/incidents/{id}/photos` | Teacher | 201 |
+| Media | GET | `/api/children/{childId}/activity-photos` | Parent | 200 |
 | Media | POST | `/api/classes/{classId}/activity-photos` | Teacher | 201 |
+| Media | GET | `/api/homeroom-classes` | Teacher | 200 |
 | Menu | GET | `/api/weekly-menus` | Accountant, Parent | 200 |
 | Menu | POST | `/api/weekly-menus` | Accountant | 201 |
 | Menu | PUT | `/api/weekly-menus/{id}` | Accountant | 200 |
-| Notifications | GET | `/api/notifications` | Parent, Medical | 200 |
+| Notifications | GET | `/api/notifications` | Parent, Medical, Admin | 200 |
 | Notifications | POST | `/api/notifications/school-closures` | Accountant | 200 |
 | Pickup | GET | `/api/children/{childId}/pickup-persons` | Parent | 200 |
 | Pickup | POST | `/api/children/{childId}/pickup-persons` | Parent | 201 |
@@ -177,9 +183,11 @@ và ngày ở §0, cập nhật bảng §3 nếu có endpoint thêm, bớt hay �
 
    ```bash
    curl -s http://localhost:5015/swagger/v1/swagger.json \
-     | python -c "import json,sys; d=json.load(sys.stdin); print(json.dumps(d, ensure_ascii=False, indent=2))" \
+     | python -X utf8 -c "import json,sys; d=json.load(sys.stdin); print(json.dumps(d, ensure_ascii=False, indent=2))" \
      > docs/api/openapi.json
    ```
+
+   Phải có `-X utf8`: trên Windows thiếu cờ này thì chữ tiếng Việt trong file bị hỏng mã hóa.
 
 3. Xem `git -C docs diff api/openapi.json` để biết endpoint nào đổi, rồi commit trong repo tài liệu.
 
