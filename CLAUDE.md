@@ -9,6 +9,9 @@ Backend ASP.NET Core 10 (4 project), frontend Next.js 16 (App Router, React 19, 
 Database PostgreSQL trên Supabase — **cả nhóm dùng chung một database**, không có DB riêng
 từng máy. Code, chú thích, message lỗi và commit đều viết bằng tiếng Việt.
 
+Người dùng trong các phiên làm việc là nhóm trưởng (`@nvvinh-dev`, nhãn Trello `vinh - lead`);
+"Lead" trong tài liệu là nhóm trưởng.
+
 ## Lệnh
 
 Chạy từ thư mục gốc:
@@ -17,8 +20,6 @@ Chạy từ thư mục gốc:
 dotnet build backend/NhaTreManagement.slnx          # DoD: 0 warning
 dotnet run --project backend/NhaTre.API             # http://localhost:5015, Swagger ở /swagger (chỉ Development)
 dotnet run --project backend/NhaTre.API --launch-profile https   # thêm https://localhost:7137; chỉ profile này mới thử được chuyển hướng HTTPS (D56)
-dotnet ef migrations add <Ten> --project backend/NhaTre.Infrastructure --startup-project backend/NhaTre.API
-dotnet ef database update --project backend/NhaTre.Infrastructure --startup-project backend/NhaTre.API
 ```
 
 ```bash
@@ -29,275 +30,143 @@ npm run lint     # không nằm trong DoD; hiện đang sạch, file mình sửa
 ```
 
 - Secret đặt bằng `dotnet user-secrets` trong `backend/NhaTre.API`:
-  `ConnectionStrings:DefaultConnection` và `Jwt:Key`. Thiếu `Jwt:Key` thì app dừng ngay lúc
-  khởi động. Chức năng ảnh cần thêm `Supabase:Url` (`https://<mã-project>.supabase.co`) và
-  `Supabase:ServiceKey`; hai giá trị này đọc lúc gọi hàm, không chặn khởi động: máy thiếu thì app
-  vẫn chạy, chỉ request đụng tới ảnh trả 500. Không đưa các giá trị này vào file nào trong repo.
+  `ConnectionStrings:DefaultConnection` và `Jwt:Key` (thiếu `Jwt:Key` thì app dừng lúc khởi động).
+  Chức năng ảnh cần thêm `Supabase:Url` và `Supabase:ServiceKey`; thiếu thì app vẫn chạy, chỉ
+  request đụng tới ảnh trả 500. Không đưa các giá trị này vào file nào trong repo.
 - Frontend đọc `NEXT_PUBLIC_API_BASE_URL` từ `frontend/.env.local` (mẫu ở `.env.example`).
   Đổi cổng frontend thì phải thêm origin vào `Cors:AllowedOrigins` trong `appsettings.json`.
-- **Chưa có project test tự động** (chưa có thư mục `tests/`). API được kiểm bằng Swagger, Postman hoặc
+- **Chưa có project test tự động.** API được kiểm bằng Swagger, Postman hoặc
   `backend/NhaTre.API/NhaTre.API.http`. Tài khoản seed: `admin@nhatre.local` / `Admin@123456`.
-- Postman Collection dùng chung: `docs/testing/NhaTre.postman_collection.json`, chạy cả bộ bằng
-  `npx newman run docs/testing/NhaTre.postman_collection.json` khi backend đang chạy. Biến của
-  collection có 4 tài khoản test tạo thẳng trong DB dùng chung (`giaovien.test@`, `ketoan.test@`,
-  `yte.test@`, `phuhuynh.test@` + `nhatre.local`, mật khẩu cùng khuôn Admin, ví dụ
-  `KeToan@123456`); không vô hiệu hóa, đổi vai trò hay đặt lại mật khẩu của chúng. Nhóm W của
-  collection ghi dữ liệu thật (trẻ `[TEST] Bé Postman`, hóa đơn của trẻ đó, biểu phí nếu trường
-  chưa có) và dùng lại bản ghi đã có; nhóm F đăng xuất tài khoản Phụ huynh test. Thêm endpoint
-  mới thì thêm request vào collection.
-- `POST /api/auth/login` giới hạn 5 lần/phút theo IP. Mỗi lần gọi (kể cả sai mật khẩu) tốn một
-  lượt; gặp 429 khi test thì chờ hết phút.
+- Postman Collection dùng chung: `docs/testing/NhaTre.postman_collection.json`, chạy bằng
+  `npx newman run <file>` khi backend đang chạy. Biến của collection có 4 tài khoản test trong DB
+  dùng chung (`giaovien.test@`, `ketoan.test@`, `yte.test@`, `phuhuynh.test@` + `nhatre.local`, mật
+  khẩu cùng khuôn Admin, ví dụ `KeToan@123456`); không vô hiệu hóa, đổi vai trò hay đặt lại mật
+  khẩu của chúng. Nhóm W ghi dữ liệu thật (trẻ `[TEST] Bé Postman`), nhóm F đăng xuất tài khoản
+  Phụ huynh test. Thêm endpoint mới thì thêm request vào collection.
+- `POST /api/auth/login` giới hạn 5 lần/phút theo IP, kể cả lần sai mật khẩu; gặp 429 thì chờ hết
+  phút.
 - `dotnet run` kết nối thẳng vào DB dùng chung. App không tự chạy migration, chỉ seed Admin khi
-  bảng `users` trống.
+  bảng `users` trống. Chạy thử: ưu tiên ca không ghi dữ liệu (GET, 400/401/403/404); ca tạo dữ
+  liệu thì hỏi trước, dữ liệu test đặt tên dễ nhận ra.
 
-## Kiến trúc backend
+## Backend
 
-Chiều phụ thuộc: `Domain ← Application ← Infrastructure`, `API → Application + Infrastructure`.
-Application khai báo interface (`IAuthRepository`, `ITokenService`, `IPasswordHasher`),
-Infrastructure hiện thực. **Chỉ Repository ở Infrastructure được gọi `AppDbContext`** (ngoại lệ
-duy nhất: `ActiveUserMiddleware`). Repository viết theo từng tính năng, chỉ khai báo đúng method
-cần dùng — không làm generic repository hay unit-of-work (D35). Phạm vi giáo viên (lớp mình là GVCN
-hoặc giáo viên phụ, D40 mục 2) chỉ lấy từ `Persistence/TeacherScope.cs`: extension `internal` trên
-`AppDbContext`, chỉ Repository gọi; `ClassIdsInScope(teacherUserId)` trả truy vấn chưa chạy, lọc bằng
-`scope.Contains(x.ClassId)` thành `class_id IN (subquery)`; `FindTeacherIdAsync` lấy hồ sơ `teachers`
-của `sub` làm người ghi nhận (D44 mục 2), không lấy GVCN của lớp. Module mới lọc theo lớp của giáo
-viên thì dùng lại hai hàm này, không tự so `homeroom_teacher_id`.
+**Không sửa `backend/` trong repo này.** Backend (trừ dashboard của Giang trên `feature/dashboard`)
+chỉ vào `develop` qua commit `chore: cập nhật backend` do Lead push thẳng; cần sửa thì báo Lead.
+`UserSecretsId` trong `NhaTre.API.csproj` là của riêng repo này, không đổi.
 
-**Thêm một module** — chép đúng khuôn của Auth:
+Cần đọc hay review code backend thì đọc `docs/api/backend-notes.md` trước: chiều phụ thuộc 4 lớp,
+khuôn thêm module, `ApiResponse<T>`, status code, xác thực JWT và `ActiveUserMiddleware`, thứ tự
+pipeline, quy ước EF Core, RLS, ảnh qua `IFileStorageService`, `TeacherScope`, ba dịch vụ dùng
+chung. Ba điều frontend cũng phải biết:
 
-1. DTO dạng `record` ở `NhaTre.Application/DTOs/{Module}/`, không dùng Entity làm DTO.
-2. Validator FluentValidation ở `NhaTre.Application/Validators/{Module}/`, message tiếng Việt.
-   Validator chỉ kiểm tra hình dạng dữ liệu; kiểm tra trạng thái nghiệp vụ nằm ở Service.
-3. Interface repository/service ở `NhaTre.Application/Interfaces/`, service ở
-   `NhaTre.Application/Services/`, repository ở `NhaTre.Infrastructure/Persistence/Repositories/`.
-4. Controller ở `NhaTre.API/Controllers/`, gọi validator **tường minh** (không có auto-validation),
-   rồi gọi Service, rồi dịch kết quả sang status code.
-5. Đăng ký DI trong `Program.cs` đủ 3 dòng: repository, service, `IValidator<TRequest>`. Thiếu
-   validator thì lỗi lúc gọi endpoint, không phải lúc build.
+- Mọi response là `ApiResponse<T>` `{ success, data, message, errors }`, kể cả lỗi (D38).
+- Đúng vai trò nhưng bản ghi ngoài phạm vi (không phải con mình, lớp mình) trả **404, không phải
+  403**. 400 = dữ liệu tự nó sai; 409 = xung đột trạng thái nghiệp vụ.
+- Claim `role` là hằng số tiếng Anh (`Admin`, `Teacher`, `Accountant`, `Medical`, `Parent`); giá trị
+  liệt kê lưu chuỗi tiếng Anh, frontend hiển thị tiếng Việt; `DateTime` luôn là UTC, tên trường
+  kết thúc bằng `Utc`.
 
-Thư mục `NhaTre.Application/common/` viết thường nhưng namespace là `NhaTre.Application.Common`.
+Sau mỗi commit `chore: cập nhật backend`:
 
-**Khuôn response.** Mọi response là `ApiResponse<T>` `{ success, data, message, errors }`, kể cả
-lỗi (D38). `Program.cs` đã bọc tập trung: 400 do model binding (`InvalidModelStateResponseFactory`),
-401/403 (`JwtBearerEvents`), 404/405/415 (`SuppressMapClientErrors` + `UseStatusCodePages`), 429
-(`AddRateLimiter.OnRejected`), 500 (`GlobalExceptionHandler`). Controller không tự viết lại các
-trường hợp này và không bắt `Exception` chung chung.
+- Có migration mới: sinh script SQL, Lead duyệt, chạy lên Supabase project `Project-SE310` ngay
+  khi code vào `develop`; bảng mới thì bật RLS ngay (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`)
+  rồi kiểm cảnh báo bảo mật của Supabase (mức ERROR phải về 0; INFO "RLS enabled no policy" là chủ
+  ý). Không tự tạo migration; không `dotnet ef database drop`, không `database update` về migration
+  cũ — DB dùng chung, một lệnh sai mất dữ liệu cả nhóm.
+- Tạo lại `docs/api/openapi.json` và cập nhật `docs/api/api-notes.md` theo §4 của file đó; cập
+  nhật `docs/api/da-trien-khai.md`.
 
-**Status code** (chi tiết ở `docs/api/api-conventions.md` §4):
-- 400 = dữ liệu tự nó sai (validator). 409 = hợp lệ nhưng xung đột trạng thái trong DB (Service,
-  gần như mọi vi phạm BR-*). 201 dùng `CreatedAtAction`.
-- Đúng vai trò nhưng bản ghi ngoài phạm vi (không phải con mình, không phải lớp mình) trả **404,
-  không phải 403**. `[Authorize(Roles = ...)]` không chặn được việc này; Service phải tự kiểm tra
-  quan hệ sở hữu cho mọi endpoint mà Parent/Teacher đụng vào một trẻ/lớp cụ thể.
-- Message tiếng Việt, không lộ tên bảng/cột/class hay nội dung exception (NFR-SEC-03).
+## Frontend
 
-**Xác thực** (D20):
-- JWT HS256 hạn 10 giờ, claim `sub` (Guid của user) và `role`. `MapInboundClaims = false` nên đọc
-  bằng `User.FindFirst(JwtRegisteredClaimNames.Sub)` và `User.FindFirst("role")`. Thêm claim mới
-  phải sửa đồng bộ `TokenService` và mọi nơi đọc.
-- Claim `role` là hằng số tiếng Anh trong `NhaTre.Domain.Constants.Roles`, ánh xạ từ `role_id`
-  1–5 qua `Roles.FromRoleId`, chiều ngược lại qua `Roles.ToRoleId` (`Roles.IsValid` cho
-  validator). Không gõ số `role_id` tay. Không dùng `roles.name` (tiếng Việt) làm claim.
-- Mọi action phải có `[Authorize(Roles = Roles.X)]` bằng hằng số; public duy nhất là login.
-- `ActiveUserMiddleware` đọc lại `is_active` và `role_id` ở **mỗi** request đã đăng nhập, lệch với
-  token thì trả 401. Query thêm này là chủ ý — không "tối ưu" bỏ đi.
-- Email (`login_identifier`) chuẩn hóa `Trim().ToLowerInvariant()` ở tầng Application, cả trước
-  khi lưu lẫn trước khi so sánh.
+Đầy đủ ở `docs/frontend/frontend-architecture.md`.
 
-**Thứ tự pipeline** trong `Program.cs`: `SecurityHeadersMiddleware` → ExceptionHandler →
-StatusCodePages → HttpsRedirection → CORS → RateLimiter → Authentication → `ActiveUserMiddleware` →
-Authorization. `SecurityHeadersMiddleware` (D55) đứng đầu và gắn header trong `Response.OnStarting`,
-vì `UseExceptionHandler` xóa header trước khi ghi lỗi 500. CORS phải đứng trước
-Authentication để preflight không bị 401. Rate limit chỉ gắn cho login (`[EnableRateLimiting("LoginPolicy")]`).
-
-**EF Core / dữ liệu:**
-- Tên bảng/cột `snake_case` nhờ `UseSnakeCaseNamingConvention()`; entity vẫn viết PascalCase.
-- Cấu hình Fluent API đặt ở `Persistence/Configurations/*Configuration.cs`, tự nạp bằng
-  `ApplyConfigurationsFromAssembly`.
-- Khóa ngoại kiểu "người ghi nhận" (`recorded_by_...`) dùng `DeleteBehavior.Restrict` (D37).
-- Không xóa cứng dữ liệu nghiệp vụ. Xóa tài khoản = `users.is_active = false`. Cả hệ thống chỉ có
-  hai endpoint `DELETE` (phụ huynh xóa người đón dự phòng, Kế toán gỡ liên kết phụ huynh–trẻ).
-- Giá trị liệt kê lưu chuỗi tiếng Anh, định nghĩa một chỗ trong `NhaTre.Domain.Constants`
-  (`Roles`, `HealthMoods`, ...), frontend hiển thị tiếng Việt. Không gõ chuỗi tay ở Service/Controller.
-- `DateTime` trả ra luôn là UTC, tên trường kết thúc bằng `Utc`. JSON camelCase mặc định.
-- Mọi bảng trong schema `public` bật RLS, không có policy: chặn Data API của Supabase (vai trò
-  `anon`, `authenticated`; Data API cũng không mở schema nào). Backend kết nối bằng `postgres`
-  (BYPASSRLS) nên không bị ảnh hưởng. Migration tạo bảng mới thì bật RLS cho bảng đó ngay sau khi
-  chạy (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`), rồi kiểm cảnh báo bảo mật của Supabase: mức
-  ERROR phải về 0, mức INFO "RLS enabled no policy" là chủ ý.
-
-**Ảnh** (D22, D53): mọi thao tác đi qua `IFileStorageService` (Application), hiện thực
-`SupabaseFileStorageService` (Infrastructure) gọi REST API của Supabase Storage bằng typed
-`HttpClient`, không dùng SDK. Bucket `photos` private, ba thư mục là hằng số `StorageFolders`.
-- `UploadAsync(stream, StorageFolders.X, ImageContentTypes.X)` tự sinh tên file và trả khóa dạng
-  `incidents/<guid>.jpg` để lưu vào `file_reference` / `face_photo_reference`; database không lưu
-  URL. Số lượng, dung lượng, Content-Type và phần mở rộng kiểm ở tầng Api trước khi gọi
-  (D39 mục 5, D44 mục 5).
-- `GetSignedUrlAsync` cấp URL ký hạn 60 phút; chỉ gọi sau khi đã kiểm phạm vi (ngoài phạm vi → 404).
-- `DeleteAsync` xóa file cũ khi thay ảnh, thay người hoặc xóa người đón dự phòng (D24); file không
-  còn trên Storage thì không lỗi.
-- Lỗi từ Storage hoặc thiếu `Supabase:*` ném exception, `GlobalExceptionHandler` trả 500.
-
-## Kiến trúc frontend
-
-Tóm tắt; đầy đủ ở `docs/frontend/frontend-architecture.md`.
-
-- `src/lib/axios.ts` export `apiClient` — Axios instance duy nhất. Token giữ trong biến in-memory
-  (`setAuthToken`), localStorage chỉ để khôi phục phiên lúc tải lại trang. Interceptor tự đính
-  `Bearer`; gặp 401 (trừ request login) thì xóa token và chuyển về `/login`.
+- `src/lib/axios.ts` export `apiClient`, Axios instance duy nhất; interceptor tự đính `Bearer`, gặp
+  401 (trừ request login) thì xóa token và chuyển về `/login`.
 - Đọc lỗi luôn qua `toApiError(err)` → `ApiError { message, errors, status }`, hiển thị `message`
   tiếng Việt từ backend, không if/else theo từng status.
-- `src/context/AuthContext.tsx`: `useAuth()` trả `user`, `token`, `login`, `logout`; khôi phục phiên
-  bằng `GET /api/auth/me` và tự xóa phiên ở máy đúng lúc `expiresAtUtc`. Chỉ nút Đăng xuất gọi
-  `logout()` (gọi `POST /api/auth/logout` rồi xóa phiên); timer hết hạn không gọi API, vì gọi sẽ
-  đăng xuất mọi máy khác và ghi `logout` giả vào `security_events` (D48). `src/app/providers.tsx`
-  gắn `QueryClientProvider` và `AuthProvider`.
-- Route chia theo nhóm vai trò: `(auth)`, `(admin)`, `(teacher)`, `(accountant)`, `(medical)`,
-  `(parent)`. URL có tiền tố vai trò (onboarding §4.0.1): `(teacher)/teacher/attendance/page.tsx` →
-  `/teacher/attendance`; tiền tố là claim `role` viết thường, trang đầu của vai trò là `/<vai-trò>`.
-  Chuyển hướng theo vai trò chỉ nằm ở `src/app/page.tsx` (chờ `isLoading` xong mới chuyển); login
-  xong và layout gặp sai vai trò chỉ `router.replace("/")`.
-  Alias `@/*` → `src/*`. `src/types/auth.ts` phản chiếu `ApiResponse<T>` của backend.
-- Quy ước: React Hook Form cho mọi form (D12), TanStack Query cho đọc/ghi (D13); đủ 3 trạng thái
-  đang tải / lỗi / rỗng; ảnh xin URL ký qua API và xử lý URL hết hạn (D53). Frontend không bao giờ
-  gọi Supabase trực tiếp (D17).
-- Một font Be Vietnam Pro qua `next/font/google`, icon SVG viết thẳng, không nạp gì từ CDN (D11).
-  `app/layout.tsx` và `app/globals.css` là file khung chung, sửa phải được Lead đồng ý.
+- `src/context/AuthContext.tsx`: `useAuth()` trả `user`, `token`, `login`, `logout`. Chỉ nút Đăng
+  xuất gọi `logout()`; timer hết hạn chỉ xóa phiên ở máy, không gọi API (D48).
+- Route chia theo nhóm vai trò `(auth)`, `(admin)`, `(teacher)`, `(accountant)`, `(medical)`,
+  `(parent)`; URL có tiền tố là claim `role` viết thường (`/teacher/attendance`). Chuyển hướng theo
+  vai trò chỉ nằm ở `src/app/page.tsx`; nơi khác chỉ `router.replace("/")`. Alias `@/*` → `src/*`.
+- React Hook Form cho mọi form (D12), TanStack Query cho đọc/ghi (D13); đủ 3 trạng thái đang tải /
+  lỗi / rỗng; ảnh xin URL ký qua API và xử lý URL hết hạn (D53). Frontend không gọi Supabase trực
+  tiếp (D17). Không nạp gì từ CDN (D11).
+- `app/layout.tsx` và `app/globals.css` là file khung chung, sửa phải được Lead đồng ý.
 
-## Tài liệu và quyết định
+## Tài liệu
 
-`docs/` là **một repo git riêng, private**: `nvvinh-dev/Project-SE310-docs`, nhánh `main`, clone
-lồng vào thư mục `docs/` của dự án (repo mã nguồn bỏ qua `docs/` qua `.gitignore`). `DECISIONS.md`
-nằm trong đó: `docs/DECISIONS.md`. Chú thích dạng `D20`, `D38`, `D39 mục 1` trong code trỏ tới mục
-`## Dxx — ...` của file này.
+`docs/` là **repo git riêng, private** (`nvvinh-dev/Project-SE310-docs`, nhánh `main`), clone lồng
+vào thư mục `docs/`; repo mã nguồn bỏ qua nó. Chú thích `D20`, `D39 mục 1` trong code trỏ tới mục
+`## Dxx` của `docs/DECISIONS.md`.
 
-- `docs/api/api-conventions.md` — Controller mẫu, route, status code, checklist PR. Đọc trước khi
-  viết Controller.
-- `docs/api/openapi.json` — hợp đồng API xuất từ Swagger của backend trên `develop` (sinh ra, không
-  sửa tay). `docs/api/api-notes.md` bổ sung vai trò và status thành công của từng endpoint, mã lỗi
-  chung, những gì `openapi.json` ghi chưa đúng, và cách tạo lại file.
-- `docs/api/parent-health.md` — hợp đồng FR-HEALTH-05 đã merge: route phụ huynh, JSON và mã lỗi.
-- `docs/business/user-roles.md` §7 — ma trận vai trò–quyền, dùng để quyết định `[Authorize]`.
-- `docs/business/business-rules.md` (mã BR-*), `docs/requirements/functional-requirements.md`
-  (mã FR-*), `docs/database/database-design.md` (thiết kế bảng).
-- `docs/onboarding/onboarding-guide.md` §8.1 — bảng nào thuộc thành viên nào.
-- `docs/frontend/ui-screens.md` — mã màn hình `SCR-*`, điều hướng theo vai trò, bố cục, API, trạng
-  thái và hành vi từng màn hình. Đọc trước khi làm một màn hình; đổi hành vi màn hình thì sửa file
-  này trước rồi mới sửa code. Thẻ `[FE]` trên Trello chỉ ghi mã SCR và phụ thuộc.
-- `docs/frontend/design-system.md` — token màu, tông trạng thái, chữ, khoảng cách, component dùng
-  chung và props, responsive, truy cập. Đọc trước khi dựng giao diện một màn hình.
-- `docs/frontend/frontend-conventions.md` — thư mục một màn hình, đặt tên, query key và làm mới sau
-  khi ghi, phân trang, form, lỗi, ngày giờ, từ ngữ trên giao diện, danh sách cấm. Module mẫu là SCR-ADM-02
-  (`src/app/(admin)/admin/users/`).
-- `docs/frontend/frontend-architecture.md` — công nghệ và phiên bản, thư mục, routing và
-  `RoleGuard`, render và lấy dữ liệu, state, xác thực, biến môi trường, cách chạy.
-- `docs/testing/testing-strategy.md` — các loại kiểm thử, gắn ca kiểm với mã AC, dữ liệu test trên
-  DB dùng chung, Postman cho backend, dữ liệu giả và checklist kiểm tay một màn hình cho frontend.
-
-**Làm việc gì thì đọc file nào.** Không đọc hết tài liệu; mỗi việc đọc đúng các file dưới (đường dẫn
-tính từ `docs/`):
+**Làm việc gì thì đọc file nào.** Không đọc hết tài liệu; mỗi việc đọc đúng các file dưới (đường
+dẫn tính từ `docs/`):
 
 | Việc | Đọc |
 | :---- | :---- |
 | Code một màn hình | Mục SCR của màn hình và §4 trong `frontend/ui-screens.md`; `frontend/design-system.md`; `frontend/frontend-conventions.md`; `frontend/frontend-architecture.md` khi đụng routing, phiên đăng nhập hay cách gọi API; FR, BR, AC ghi ở dòng "Yêu cầu" của màn hình; schema của endpoint trong `api/openapi.json`, vai trò và chỗ Swagger ghi chưa đúng ở `api/api-notes.md`; module mẫu `src/app/(admin)/admin/users/` |
 | Thêm hay sửa component dùng chung | `frontend/design-system.md` §1, §5; `frontend/frontend-conventions.md`; các component đang có trong `src/components/` |
-| Code một API | `api/api-conventions.md`; FR, BR, UC, AC của thẻ; `business/user-roles.md` §7; `database/database-design.md`; các mục D được trích; khuôn module Auth (mục "Kiến trúc backend") |
-| Đổi bảng hay viết migration | `database/database-design.md`; BR liên quan; D51; quy tắc migration ở mục "Backend và tài liệu nghiệp vụ" |
+| Đọc, review hay gọi một API | `api/backend-notes.md`; `api/api-conventions.md`; tìm mã FR hoặc tên controller trong `api/da-trien-khai.md` bằng Grep; `business/user-roles.md` §7 |
+| Đổi bảng hay viết migration | `database/database-design.md`; BR liên quan; D51; mục "Backend" ở trên |
 | Kiểm thử một màn hình trước khi mở PR | `testing/testing-strategy.md` §0.2, §0.3, §3; mục SCR trong `frontend/ui-screens.md` |
-| Review PR frontend | Mục SCR trong `frontend/ui-screens.md`; `frontend/design-system.md`; `frontend/frontend-conventions.md` §8, §9; checklist và cách review ở `testing/testing-strategy.md` §3.3, §3.4; Definition of Done thẻ frontend ở `onboarding/trello-board.md` §3.3 |
-| Review PR backend | Checklist PR trong `api/api-conventions.md`; BR và AC của thẻ; `business/user-roles.md` §7 |
+| Review PR frontend | Mục SCR trong `frontend/ui-screens.md`; `frontend/design-system.md`; `frontend/frontend-conventions.md` §8, §9; `testing/testing-strategy.md` §3.3, §3.4; Definition of Done ở `onboarding/trello-board.md` §3.3 |
+| Review PR backend | Checklist PR trong `api/api-conventions.md` §10; BR và AC của thẻ; `business/user-roles.md` §7 |
 | Đổi hành vi một màn hình hay một quy tắc | Sửa D, BR, FR liên quan trước, rồi `frontend/ui-screens.md`, rồi mới sửa code |
-| Chạy thử API | `testing/testing-strategy.md` §0.3, §2; `testing/NhaTre.postman_collection.json`; mục "Lệnh" ở trên |
+| Chạy thử API | `testing/testing-strategy.md` §0.3, §2; `testing/NhaTre.postman_collection.json` |
+| Nhánh, thẻ, vòng đời thẻ | `onboarding/team-workflow.md` §3.1, §7, §9; `onboarding/trello-board.md` |
 
-**Khi tài liệu mâu thuẫn**, tài liệu đứng trước trong danh sách dưới đúng, tài liệu đứng sau phải sửa
-theo:
+**Khi tài liệu mâu thuẫn**, tài liệu đứng trước đúng, tài liệu đứng sau phải sửa theo:
 
-1. `DECISIONS.md` (D) — quyết định hiện hành.
+1. `DECISIONS.md` (D).
 2. `business/business-rules.md` (BR) và ma trận quyền `business/user-roles.md` §7.
 3. `requirements/functional-requirements.md` (FR), rồi `business/use-cases.md` (UC), rồi
    `requirements/acceptance-criteria.md` (AC).
-4. Tài liệu thiết kế: `database/database-design.md`, `api/api-conventions.md`,
-   `architecture/architecture.md`.
-5. Tài liệu frontend: `frontend/ui-screens.md` về hành vi màn hình; `frontend/design-system.md` về
-   hình thức; `frontend/frontend-conventions.md` và `frontend/frontend-architecture.md` về cách viết
-   code.
+4. `database/database-design.md`, `api/api-conventions.md`, `architecture/architecture.md`.
+5. `frontend/ui-screens.md` về hành vi màn hình; `frontend/design-system.md` về hình thức;
+   `frontend/frontend-conventions.md` và `frontend/frontend-architecture.md` về cách viết code.
 6. Mô tả thẻ Trello, chú thích trong code, code hiện có.
 
-Gặp mâu thuẫn thì báo Lead (`onboarding/team-workflow.md` §10), không tự chọn một bên rồi code theo.
+Gặp mâu thuẫn thì báo Lead, không tự chọn một bên rồi code theo.
 
-Tài liệu mô tả **thiết kế đích**; không phải mọi thứ tài liệu nhắc tới đã có trong code (ví dụ CHECK của
-D51 trên các cột chưa thêm). Phần đã có trên `develop`, kèm route, mã lỗi và quyết định triển khai của
-từng tính năng, ghi ở `docs/api/da-trien-khai.md`: trước khi sửa hay gọi một module thì tìm mã FR hoặc
-tên controller trong file đó (dùng Grep, không đọc cả file). Code thêm hay đổi API vào `develop` thì cập
-nhật file đó, không ghi chi tiết từng FR vào đây. Thanh toán không có cổng hay luồng thanh toán của phụ
-huynh: chỉ Kế toán ghi nhận tiền mặt/chuyển khoản (D21). Kiểm tra code trước khi coi là đã có.
+Tài liệu mô tả **thiết kế đích**; không phải mọi thứ tài liệu nhắc tới đã có trong code. Phần đã
+có trên `develop` ghi ở `api/da-trien-khai.md`. Kiểm tra code trước khi coi là đã có. Thanh toán
+không có cổng thanh toán: chỉ Kế toán ghi nhận tiền mặt/chuyển khoản (D21).
 
-Ba dịch vụ dùng chung, module khác chỉ gọi qua interface: `INotificationService` (D39 mục 6, không tự
-ghi `notifications`), `ISecurityEventService` (D50, gọi sau khi đã commit, không gọi trong transaction)
-và `IFileStorageService` (mục **Ảnh** ở trên).
-
-Tài liệu liên kết chéo rất dày theo mã FR/BR/UC/AC: một thay đổi nghiệp vụ thường phải sửa đồng
-bộ nhiều file (FR, BR, use case, user-roles, acceptance criteria, database design, trello-board).
+Một thay đổi nghiệp vụ thường phải sửa đồng bộ nhiều file (FR, BR, use case, user-roles, acceptance
+criteria, database design, trello-board). File nghiệp vụ chỉ Lead cập nhật.
 
 ## Quy tắc repo
 
 - Repo `nvvinh-dev/Project-SE310` **chỉ chứa mã nguồn**. Không bao giờ `git add` vào repo này (kể
   cả `-f`): `docs/`, `*.docx`, `.postman/`, `postman/`, `.codegraph/`, `.claude/`, `CLAUDE.md`.
-- Nội dung file này nằm ở `docs/CLAUDE.md` trong repo tài liệu (repo này không đưa thầy đọc).
-  `CLAUDE.md` ở gốc dự án chỉ có một dòng `@docs/CLAUDE.md` và bị bỏ qua qua `.git/info/exclude`.
-  Sửa hướng dẫn thì sửa `docs/CLAUDE.md`, commit trong repo tài liệu.
+  README chỉ nói về phần mềm.
+- File này nằm ở `docs/CLAUDE.md`; `CLAUDE.md` ở gốc dự án chỉ có dòng `@docs/CLAUDE.md` và bị bỏ
+  qua qua `.git/info/exclude`. Sửa hướng dẫn thì sửa `docs/CLAUDE.md`.
 - Sửa tài liệu thì commit thẳng lên `main` của repo tài liệu, không tạo nhánh, không mở PR; chỉ
-  push khi người dùng đồng ý. Phiên làm việc chạy trong `git worktree` không ghi được vào `docs/`
-  của thư mục chính, nên làm qua một worktree tạm của repo tài liệu:
-  `git -C <thư mục chính>/docs worktree add --detach <thư mục tạm> origin/main`, sửa và commit ở
-  đó, `git push origin HEAD:main`, rồi `git -C <thư mục chính>/docs pull --ff-only` và gỡ worktree
-  tạm. Thành viên nhận bản mới bằng `git -C docs pull`, không gửi file qua chat nữa.
-- Không commit thẳng lên `develop`; làm trên `feature/<module>` rồi mở PR vào `develop`. Không ai
-  mở PR vào `main`. Bảng ghép thẻ Trello vào nhánh ở `docs/onboarding/team-workflow.md` §3.1;
-  mỗi nhánh chỉ một người làm.
-- Người review do `.github/CODEOWNERS` quyết: file ở gốc → `@nvvinh-dev`; `backend/` →
-  `@nvvinh-dev` hoặc `@broccoli2609` (Đức); `frontend/` → `@QuangGiang06` (Giang) hoặc
-  `@Ender-Via` (Kiệt). Không ai tự duyệt PR của mình. "Lead" trong tài liệu là nhóm trưởng.
-- Backend (trừ dashboard) chỉ vào repo này qua commit `chore: cập nhật backend` của Lead (mục
-  "Backend và tài liệu nghiệp vụ").
+  push khi người dùng đồng ý. Phiên chạy trong `git worktree` không ghi được vào `docs/` của thư
+  mục chính: `git -C <thư mục chính>/docs worktree add --detach <thư mục tạm> origin/main`, sửa và
+  commit ở đó, `git push origin HEAD:main`, rồi `git -C <thư mục chính>/docs pull --ff-only` và gỡ
+  worktree tạm.
+- Không commit thẳng lên `develop`; làm trên nhánh của module rồi mở PR vào `develop`. Không ai mở
+  PR vào `main`. Mỗi nhánh chỉ một người làm; không sửa file thuộc module của người khác.
 - Commit theo Conventional Commits, mô tả tiếng Việt: `feat(scope): ...`. Không thêm trailer
   `Co-Authored-By` hay bất kỳ dấu vết AI nào trong file lẫn commit.
 - Không thêm package mới khi chưa hỏi Lead (D35).
-- Không tạo migration khi chưa hỏi Lead; không `dotnet ef database drop`, không `database update`
-  về migration cũ — DB dùng chung, một lệnh sai mất dữ liệu cả nhóm.
-- Không sửa file thuộc module của người khác; đụng `Program.cs` thì chỉ thêm dòng DI của module mình.
-
-## Backend và tài liệu nghiệp vụ
-
-- Backend (trừ dashboard) do Lead cập nhật vào `develop` bằng commit `chore: cập nhật backend`,
-  không qua PR. Không sửa backend trực tiếp trong phiên làm việc khác; cần sửa thì báo Lead.
-- Lần cập nhật có migration mới: sinh script SQL, Lead duyệt, rồi chạy lên database của repo này
-  (Supabase project `Project-SE310`) ngay khi code vào `develop`. Không `database update` về
-  migration cũ. Bảng mới tạo ra thì bật RLS ngay sau khi chạy (quy tắc RLS ở mục "Kiến trúc
-  backend" → EF Core / dữ liệu).
-- Sau mỗi commit `chore: cập nhật backend`, tạo lại `docs/api/openapi.json` và cập nhật
-  `docs/api/api-notes.md` theo §4 của file đó.
-- `UserSecretsId` trong `backend/NhaTre.API/NhaTre.API.csproj` là của riêng repo này; không đổi.
-- File nghiệp vụ (FR, BR, UC, AC, database, API, `DECISIONS.md`) chỉ Lead cập nhật.
-- README chỉ nói về phần mềm.
 
 ## Trello và GitHub
 
-Người dùng trong các phiên làm việc là nhóm trưởng (`@nvvinh-dev`, nhãn Trello `vinh - lead`).
-
 - Board Trello: `ari:cloud:trello::board/workspace/6aa3d2ce9e49c234b450c061/6ab686b61dd3681ff85c4992`.
   Cột: Backlog, Chờ quyết định, Đang làm, Chờ Review (PR), Done. Thẻ code có checklist
-  **Definition of Done**. Vòng đời thẻ theo `team-workflow.md` §7 và §9.
+  **Definition of Done**.
 - `gh` đã đăng nhập bằng `nvvinh-dev`. Nếu không có trong PATH, gọi qua Bash bằng
   `"/c/Program Files/GitHub CLI/gh.exe"`. Không dùng `--jq` trong PowerShell 5.1 (hỏng dấu nháy).
 - Repo chỉ cho merge commit: `gh pr merge <n> --merge`. Không squash, không rebase, không xóa
-  nhánh sau khi merge (nhánh module dùng suốt module).
-- `develop` cần approve của code owner, không ai tự approve PR của mình. PR backend của lead do
-  `@broccoli2609` approve; PR sửa `frontend/` cần `@QuangGiang06` hoặc `@Ender-Via` approve.
-  Commit `chore: cập nhật backend` không qua PR: lead push thẳng lên `develop` (quyền admin bỏ qua bảo vệ
-  nhánh). PR sửa file ở gốc repo chỉ có lead là code owner nên merge bằng `--admin`,
-  và chỉ khi người dùng xác nhận.
+  nhánh sau khi merge.
+- `develop` cần approve của code owner (`.github/CODEOWNERS`), không ai tự approve PR của mình:
+  `frontend/` → `@QuangGiang06` (Giang) hoặc `@Ender-Via` (Kiệt); `backend/` → `@nvvinh-dev` hoặc
+  `@broccoli2609` (Đức); file ở gốc repo → chỉ lead, nên merge bằng `--admin`, và chỉ khi người
+  dùng xác nhận.
 - Review PR của thành viên thì làm trong `git worktree` riêng, không checkout trên thư mục chính
   (người dùng có thể đang làm dở thẻ ở đó). Tài liệu vẫn đọc từ `docs/` của thư mục chính.
-- Chạy thử trên DB dùng chung: ưu tiên ca không ghi dữ liệu (GET, 400/401/403/404). Ca tạo dữ
-  liệu thì hỏi trước; dữ liệu test đặt tên dễ nhận ra.

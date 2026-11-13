@@ -25,7 +25,7 @@ mới bằng `git -C docs pull`.
 | `business/` | Quy tắc nghiệp vụ (BR), use case, vai trò và ma trận quyền |
 | `database/` | Thiết kế database và sơ đồ ERD |
 | `architecture/` | Kiến trúc 4 lớp, xử lý lỗi, log, ranh giới lưu ảnh và thanh toán |
-| `api/` | Quy ước viết API: route, status code, DTO, phân quyền; hợp đồng API `openapi.json` và ghi chú đi kèm; phần đã triển khai `da-trien-khai.md` |
+| `api/` | Quy ước viết API: route, status code, DTO, phân quyền; hợp đồng API `openapi.json` và ghi chú đi kèm; phần đã triển khai `da-trien-khai.md`; ghi chú kiến trúc backend `backend-notes.md` |
 | `frontend/` | Màn hình (mã `SCR-*`), điều hướng theo vai trò, hành vi từng màn hình; design system; quy ước code và kiến trúc frontend |
 | `onboarding/` | Hướng dẫn cài đặt, quy trình làm việc, cấu trúc board Trello |
 | `testing/` | Chiến lược kiểm thử; Postman Collection dùng chung |
