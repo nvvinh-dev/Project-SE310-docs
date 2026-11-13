@@ -168,42 +168,43 @@ Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò k
 
 ## 3. Bảng tổng hợp
 
-"Khung" là trang chỉ có component `UnderConstruction`; "Chưa có" là chưa có trang.
+Trạng thái code và API của từng màn hình ghi ở dòng "Hiện trạng" của mục màn hình đó, không lặp lại ở
+bảng này.
 
-| Mã | Màn hình | Route | FR | Code | API |
-| :---- | :---- | :---- | :---- | :---- | :---- |
-| SCR-AUTH-01 | Đăng nhập | `/login` | FR-AUTH-01, FR-AUTH-02 | Đã làm | Có |
-| SCR-ADM-01 | Tổng quan | `/admin/dashboard` | FR-DASH-01..04 | Một phần | Một phần |
-| SCR-ADM-02 | Tài khoản và vai trò | `/admin/users` | FR-USER-01, FR-USER-02 | Đã làm | Có |
-| SCR-ADM-03 | Lớp và giáo viên | `/admin/classes` | FR-CLASS-01, FR-CLASS-02 | Một phần | Có |
-| SCR-ADM-04 | Phản ánh của phụ huynh | `/admin/complaints` | FR-COMPLAINT-02 | Chưa có | Có |
-| SCR-ADM-05 | Thông báo | `/admin/notifications` | FR-NOTI-04 | Chưa có | Có |
-| SCR-TCH-01 | Điểm danh vào lớp | `/teacher/attendance` | FR-ATT-01, FR-HEALTH-07 | Đã làm | Có |
-| SCR-TCH-02 | Lịch sử điểm danh lớp | `/teacher/attendance-history` | FR-ATT-03 | Đã làm | Có |
-| SCR-TCH-03 | Sức khỏe nhanh và sự cố | `/teacher/quick-health` | FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 | Đã làm | Có |
-| SCR-TCH-04 | Đón về | `/teacher/pickup` | FR-PICKUP-01, FR-PICKUP-02 | Đã làm | Có |
-| SCR-TCH-05 | Lưu ý sức khỏe của lớp | `/teacher/class-health-notes` | FR-HEALTH-07 | Khung | Có |
-| SCR-TCH-06 | Ảnh hoạt động | `/teacher/class-activities` | FR-MEDIA-01 | Khung | Có |
-| SCR-MED-01 | Chiều cao, cân nặng | `/medical/health` | FR-HEALTH-02, FR-HEALTH-03 | Đã làm | Có |
-| SCR-MED-02 | Lịch sử sức khỏe và sự cố | `/medical/history` | FR-HEALTH-04 | Đã làm | Có |
-| SCR-MED-03 | Lưu ý sức khỏe | `/medical/health-notes` | FR-HEALTH-06 | Đã làm | Có |
-| SCR-MED-04 | Thông báo sự cố | `/medical/incidents` | FR-NOTI-02 | Đã làm | Có |
-| SCR-ACC-01 | Tổng quan | `/accountant` | — | Khung | — |
-| SCR-ACC-02 | Quản lý học phí và hóa đơn | `/accountant/tuition` | FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 | Đã làm | Có |
-| SCR-ACC-03 | Báo cáo doanh thu | `/accountant/revenue` | FR-TUITION-03, FR-TUITION-04 | Khung | Có |
-| SCR-ACC-04 | Hồ sơ trẻ và phụ huynh | `/accountant/students` | FR-STU-01, FR-STU-02 | Đã làm | Có |
-| SCR-ACC-05 | Hồ sơ giáo viên | `/accountant/teachers` | FR-TEACHER-01 | Đã làm | Có |
-| SCR-ACC-06 | Quản lý thực đơn tuần | `/accountant/menu` | FR-MENU-01 | Đã làm | Có |
-| SCR-ACC-07 | Thông báo nghỉ học | `/accountant/notifications` | FR-NOTI-03 | Đã làm | Có |
-| SCR-PAR-01 | Tổng quan | `/parent` | — | Khung | — |
-| SCR-PAR-02 | Điểm danh của con | `/parent/attendance` | FR-ATT-02 | Đã làm | Có |
-| SCR-PAR-03 | Sức khỏe và sự cố của con | `/parent/health` | FR-HEALTH-05, FR-INCIDENT-03 | Khung | Có |
-| SCR-PAR-04 | Đăng ký người đón | `/parent/pickup` | FR-PICKUP-03 | Khung | Có |
-| SCR-PAR-05 | Ảnh hoạt động | `/parent/activities` | FR-MEDIA-02 | Khung | Có |
-| SCR-PAR-06 | Học phí và hóa đơn | `/parent/tuition` | FR-TUITION-05 | Khung | Có |
-| SCR-PAR-07 | Thực đơn tuần | `/parent/menu` | FR-MENU-02 | Đã làm | Có |
-| SCR-PAR-08 | Thông báo | `/parent/notifications` | FR-NOTI-01 | Khung | Có |
-| SCR-PAR-09 | Phản ánh tới Ban giám hiệu | `/parent/complaints` | FR-COMPLAINT-01 | Chưa có | Có |
+| Mã | Màn hình | Route | FR |
+| :---- | :---- | :---- | :---- |
+| SCR-AUTH-01 | Đăng nhập | `/login` | FR-AUTH-01, FR-AUTH-02 |
+| SCR-ADM-01 | Tổng quan | `/admin/dashboard` | FR-DASH-01..04 |
+| SCR-ADM-02 | Tài khoản và vai trò | `/admin/users` | FR-USER-01, FR-USER-02 |
+| SCR-ADM-03 | Lớp và giáo viên | `/admin/classes` | FR-CLASS-01, FR-CLASS-02 |
+| SCR-ADM-04 | Phản ánh của phụ huynh | `/admin/complaints` | FR-COMPLAINT-02 |
+| SCR-ADM-05 | Thông báo | `/admin/notifications` | FR-NOTI-04 |
+| SCR-TCH-01 | Điểm danh vào lớp | `/teacher/attendance` | FR-ATT-01, FR-HEALTH-07 |
+| SCR-TCH-02 | Lịch sử điểm danh lớp | `/teacher/attendance-history` | FR-ATT-03 |
+| SCR-TCH-03 | Sức khỏe nhanh và sự cố | `/teacher/quick-health` | FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 |
+| SCR-TCH-04 | Đón về | `/teacher/pickup` | FR-PICKUP-01, FR-PICKUP-02 |
+| SCR-TCH-05 | Lưu ý sức khỏe của lớp | `/teacher/class-health-notes` | FR-HEALTH-07 |
+| SCR-TCH-06 | Ảnh hoạt động | `/teacher/class-activities` | FR-MEDIA-01 |
+| SCR-MED-01 | Chiều cao, cân nặng | `/medical/health` | FR-HEALTH-02, FR-HEALTH-03 |
+| SCR-MED-02 | Lịch sử sức khỏe và sự cố | `/medical/history` | FR-HEALTH-04 |
+| SCR-MED-03 | Lưu ý sức khỏe | `/medical/health-notes` | FR-HEALTH-06 |
+| SCR-MED-04 | Thông báo sự cố | `/medical/incidents` | FR-NOTI-02 |
+| SCR-ACC-01 | Tổng quan | `/accountant` | — |
+| SCR-ACC-02 | Quản lý học phí và hóa đơn | `/accountant/tuition` | FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 |
+| SCR-ACC-03 | Báo cáo doanh thu | `/accountant/revenue` | FR-TUITION-03, FR-TUITION-04 |
+| SCR-ACC-04 | Hồ sơ trẻ và phụ huynh | `/accountant/students` | FR-STU-01, FR-STU-02 |
+| SCR-ACC-05 | Hồ sơ giáo viên | `/accountant/teachers` | FR-TEACHER-01 |
+| SCR-ACC-06 | Quản lý thực đơn tuần | `/accountant/menu` | FR-MENU-01 |
+| SCR-ACC-07 | Thông báo nghỉ học | `/accountant/notifications` | FR-NOTI-03 |
+| SCR-PAR-01 | Tổng quan | `/parent` | — |
+| SCR-PAR-02 | Điểm danh của con | `/parent/attendance` | FR-ATT-02 |
+| SCR-PAR-03 | Sức khỏe và sự cố của con | `/parent/health` | FR-HEALTH-05, FR-INCIDENT-03 |
+| SCR-PAR-04 | Đăng ký người đón | `/parent/pickup` | FR-PICKUP-03 |
+| SCR-PAR-05 | Ảnh hoạt động | `/parent/activities` | FR-MEDIA-02 |
+| SCR-PAR-06 | Học phí và hóa đơn | `/parent/tuition` | FR-TUITION-05 |
+| SCR-PAR-07 | Thực đơn tuần | `/parent/menu` | FR-MENU-02 |
+| SCR-PAR-08 | Thông báo | `/parent/notifications` | FR-NOTI-01 |
+| SCR-PAR-09 | Phản ánh tới Ban giám hiệu | `/parent/complaints` | FR-COMPLAINT-01 |
 
 Đối chiếu ngược: mọi FR trong `user-roles.md` §7 có mặt ở ít nhất một màn hình, trừ FR-AUTH-03 (nút
 Đăng xuất của khung trang, §4.1). Hai màn hình chưa ứng với FR nào là SCR-ACC-01 và SCR-PAR-01.
@@ -960,8 +961,9 @@ lọc".
 
 ```text
 Chia sẻ ảnh hoạt động cho lớp
-[1] ( Chọn ảnh )   tối đa 5 ảnh một lần, mỗi ảnh ≤ 5 MB, JPEG/PNG
-[2] [ảnh ✕] [ảnh ✕] [ảnh ✕]
+[1] Lớp [ Chồi ▾ ]
+[2] ( Chọn ảnh )   tối đa 5 ảnh một lần, mỗi ảnh ≤ 5 MB, JPEG/PNG
+[3] [ảnh ✕] [ảnh ✕] [ảnh ✕]
                                                            ( Chia sẻ )
 ```
 
@@ -969,16 +971,23 @@ Chia sẻ ảnh hoạt động cho lớp
 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
-| 1 | Chọn ảnh | `accept="image/jpeg,image/png"`, chọn được nhiều ảnh | — |
-| 2 | Xem trước | Ảnh đã chọn, bỏ được từng ảnh | — |
+| 1 | Chọn lớp | `id`, `name` các lớp mình phụ trách (chủ nhiệm hoặc giáo viên phụ), theo thứ tự API trả; chỉ có một lớp thì chọn sẵn | `GET /api/homeroom-classes` |
+| 2 | Chọn ảnh | `accept="image/jpeg,image/png"`, chọn được nhiều ảnh | — |
+| 3 | Xem trước | Ảnh đã chọn, bỏ được từng ảnh | — |
+
+**Trạng thái** — rỗng (chưa phụ trách lớp nào): câu rỗng của mọi màn hình `TCH` ở §2.3, ẩn vùng 2
+và 3.
 
 **Hành vi**
 
-1. Kiểm tra phía client theo §4.4 trước khi bật nút Chia sẻ.
-2. Chia sẻ → API chờ. Không có ô chọn lớp: backend lấy lớp từ tài khoản đang đăng nhập (D44).
-   Giáo viên phụ trách nhiều lớp thì chưa chốt (§11 mục 6).
-   Thành công → xóa ảnh đã chọn, báo đã chia sẻ; phụ huynh của các trẻ trong lớp nhận thông báo.
-3. Không có thư viện ảnh đã chia sẻ: giáo viên chỉ có quyền Tạo (`user-roles.md` §7).
+1. Kiểm tra phía client theo §4.4 trước khi bật nút Chia sẻ; chưa chọn lớp hoặc chưa có ảnh thì nút
+   tắt.
+2. Chia sẻ → `POST /api/classes/{classId}/activity-photos`, multipart, các ảnh ở trường `photos`.
+   201 → xóa ảnh đã chọn, giữ lớp đang chọn, báo đã chia sẻ; phụ huynh của các trẻ trong lớp nhận
+   thông báo. 400 → hiện message của backend, giữ ảnh đã chọn. 404 (lớp không còn thuộc phạm vi)
+   → hiện message và tải lại danh sách lớp. 413 → báo ảnh vượt dung lượng cho phép.
+3. Không có thư viện ảnh đã chia sẻ: giáo viên chỉ có quyền Tạo (`user-roles.md` §7), response 201
+   không dùng để hiện lại ảnh.
 
 **Quy tắc liên quan** — BR-MEDIA-*; D22, D39 mục 5, 6.
 
@@ -1617,6 +1626,7 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 [1] Con [ Nguyễn Văn A ▾ ]   Ảnh của lớp con đang học
 [2] 16/10/2026   [ảnh] [ảnh] [ảnh]
     15/10/2026   [ảnh]
+[3] ‹ 1 2 3 ›
 ```
 
 **Vùng**
@@ -1624,12 +1634,17 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
 | 1 | Chọn con | Danh sách con | `GET /api/children/mine` |
-| 2 | Ảnh theo ngày | Thời điểm tải lên, ảnh qua URL ký 60 phút; bấm ảnh để xem lớn | `GET /api/children/{childId}/activity-photos` |
+| 2 | Ảnh theo ngày | `items`: `id`, `uploadedAtUtc`, `url` ký 60 phút; mới nhất trước, gom theo ngày của `uploadedAtUtc` theo giờ Việt Nam; bấm ảnh để xem lớn | `GET /api/children/{childId}/activity-photos?page=&pageSize=` |
+| 3 | Phân trang | `page`, `pageSize` (mặc định 20), `totalCount` | như trên |
+
+**Trạng thái** — rỗng: "Chưa có ảnh hoạt động nào." Con chưa được xếp lớp cũng nhận trang rỗng và
+hiện cùng câu này.
 
 **Hành vi**
 
-- Chỉ ảnh của lớp hiện tại của con đang chọn. Con chưa được xếp lớp thì hiện gì: chốt theo API.
-- URL ảnh không lưu lâu dài; ảnh tải lỗi thì xin URL mới (D53).
+- Chỉ ảnh của lớp hiện tại của con đang chọn; phụ huynh không chọn lớp. Đổi con thì về trang 1.
+- URL ảnh không lưu lâu dài; ảnh tải lỗi (URL hết hạn) thì gọi lại API của trang đang xem để nhận
+  URL mới (D53).
 
 **Quy tắc liên quan** — BR-MEDIA-*; D22, D39 mục 10, D53.
 
@@ -1801,8 +1816,3 @@ Các điểm Lead cần chốt. Chốt xong thì sửa màn hình liên quan ở
    `GET /api/users`, không biết tài khoản nào đã có hồ sơ giáo viên; chọn nhầm thì backend mới báo
    lỗi. Chốt có cần API trả riêng giáo viên đã có hồ sơ không.
 5. **Xuất Excel/PDF (SCR-ACC-03)** cần thư viện mới: chọn thư viện và Lead duyệt (D35).
-6. **Ảnh hoạt động khi giáo viên phụ trách nhiều lớp.** SCR-TCH-06 không có ô chọn lớp, backend lấy
-   lớp từ tài khoản đang đăng nhập. Giáo viên chủ nhiệm nhiều lớp, hoặc chủ nhiệm một lớp và làm
-   giáo viên phụ lớp khác (FR-CLASS-02), thì backend không biết chia sẻ cho lớp nào; FR-MEDIA-01
-   lại cho client gửi id lớp. Cần ô chọn lớp và một API trả các lớp giáo viên phụ trách; chốt
-   trước thẻ FR-MEDIA-01.

@@ -214,7 +214,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [Test] Kịch bản người dùng — Kế toán/Văn phòng | Chạy song song khi Giang xong từng module và Lead xong giao diện Kế toán. Gồm: liên kết/gỡ liên kết phụ huynh rồi kiểm tra phụ huynh thấy/mất dữ liệu con ngay; Kế toán bấm ghi nhận hai lần cho cùng hóa đơn (chỉ 1 thanh toán), rồi phụ huynh thấy hóa đơn đã thanh toán; phát thông báo nghỉ học |
 | [Test] Kịch bản người dùng — Admin | AC-USER-01 … AC-USER-08, AC-CLASS-01 … AC-CLASS-04, AC-DASH-01 … AC-DASH-06. Chờ Giang (FR-USER, FR-CLASS, giao diện Admin, dashboard). Gồm: tạo, vô hiệu hóa, đặt lại mật khẩu tài khoản; đổi vai trò; Admin tự vô hiệu hóa hay tự đổi vai trò → **409**; xếp trẻ sai nhóm tuổi bị từ chối; dashboard chỉ có số liệu tổng hợp |
 
-### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, giao diện Admin, dashboard (**27 thẻ**)
+### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, giao diện Admin, dashboard (**28 thẻ**)
 
 #### Backend
 
@@ -248,12 +248,13 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-CLASS-01] Giao diện xếp trẻ vào lớp + gán giáo viên chủ nhiệm | SCR-ADM-03. API đã có |
 | [FE][FR-CLASS-02] Giao diện phân công giáo viên phụ | SCR-ADM-03, thêm phần giáo viên phụ; hành vi theo FR-CLASS-02 và D39 mục 3. API đã có |
 | [FE][FR-COMPLAINT-02] Ban giám hiệu xử lý phản ánh + xem thông báo | SCR-ADM-04, SCR-ADM-05; hành vi theo FR-COMPLAINT-02, FR-NOTI-04 và D39 mục 18. API đã có |
+| [FE] Bỏ bản trùng normalizeForSearch ở màn hình tài khoản | SCR-ADM-02. Xóa bản trong `admin/users/_lib/user-rules.ts`, import từ `src/lib/text.ts` |
 | [FR-DASH-01/02] Dashboard tổng quan + thống kê số trẻ | Cần FR-STU-01. Tổng số trẻ + tách theo 3 lớp. Màn hình: SCR-ADM-01 |
 | [FR-DASH-03] Thống kê điểm danh | Chờ Đức xong FR-ATT-01. Tỷ lệ có mặt **theo tháng hiện tại**, tách theo lớp. Nhớ lọc `status = 'Present'` (xem ghi chú `check_in_time` ở D23). Màn hình: SCR-ADM-01 |
 | [FR-DASH-04] Thống kê doanh thu | Tổng thu **tháng hiện tại** + số hóa đơn chưa thanh toán. Lấy số liệu bằng `ITuitionService.GetRevenueReportAsync()` (FR-TUITION-03, đã có, cùng nguồn với `GET /api/revenue-reports/current`), không tự tính lại. Màn hình: SCR-ADM-01 |
 | [Test] Kịch bản người dùng — Giáo viên | Chạy song song khi Đức xong từng module và Kiệt xong giao diện Giáo viên (D31). Với đón trả: khớp người chính, khớp người dự phòng, không khớp nhưng gọi xác nhận được, không ai xác nhận (không có bản ghi), trẻ chưa có người đón chính (409) |
 
-### 🟡 Kiệt — Giao diện Giáo viên + Y tế + Phụ huynh (**21 thẻ**)
+### 🟡 Kiệt — Giao diện Giáo viên + Y tế + Phụ huynh (**24 thẻ**)
 
 | Thẻ | Phụ thuộc |
 | :---- | :---- |
@@ -266,7 +267,8 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-HEALTH-04] Giao diện xem lịch sử sức khỏe/sự cố | SCR-MED-02. API đã có |
 | [FE][FR-ATT-03] Giao diện giáo viên xem lịch sử điểm danh lớp mình | SCR-TCH-02. API đã có |
 | [FE][FR-HEALTH-02/03] Giao diện Y tế theo dõi chiều cao/cân nặng | SCR-MED-01. API đã có |
-| [FE][FR-HEALTH-07] Đánh dấu lưu ý sức khỏe trong danh sách lớp của giáo viên | SCR-TCH-01 (đánh dấu trên danh sách điểm danh), SCR-TCH-05. API đã có |
+| [FE][FR-HEALTH-07] Đánh dấu lưu ý sức khỏe trong danh sách lớp của giáo viên | SCR-TCH-01 (đánh dấu trên danh sách điểm danh). API đã có |
+| [FE][FR-HEALTH-07] Màn hình lưu ý sức khỏe của lớp | SCR-TCH-05, tách từ thẻ trên. API đã có |
 | [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | SCR-TCH-06. API đã có: chia sẻ ảnh và chọn lớp (`GET /api/homeroom-classes`) |
 | [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | SCR-MED-03, SCR-MED-04. API đã có |
 | **[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh** | Đã xong. Khung trang và điều hướng: `ui-screens.md` §2.1, §4.1 |
@@ -278,6 +280,8 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | SCR-PAR-06. API đã có |
 | [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | SCR-PAR-04, SCR-PAR-08. API đã có |
 | [FE][FR-COMPLAINT-01] Phụ huynh gửi và theo dõi phản ánh | SCR-PAR-09; hành vi theo FR-COMPLAINT-01 và D39 mục 18. API đã có |
+| [FE] Trang đăng nhập dùng token màu của design system | SCR-AUTH-01. Đổi màu `gray`, `black` mặc định sang token (`design-system.md` §3.1, §8) |
+| [FE] Gom component trùng giữa các vai trò vào src/components | `AttendanceStatusBadge`, `IncidentPhotosModal` (`frontend-conventions.md` §1). Chờ PR `[FE][FR-HEALTH-05, FR-INCIDENT-03]` merge |
 
 ---
 
@@ -287,33 +291,34 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | :---- | ----: | ----: | ----: |
 | Lead 🔴 | 25 | 11 | 14 |
 | Đức 🔵 | 27 | 23 | 4 |
-| Giang 🟢 | 27 | 18 | 9 |
-| Kiệt 🟡 | 21 | 0 | 21 |
-| **Tổng** | **100** | **52** | **48** |
+| Giang 🟢 | 28 | 18 | 10 |
+| Kiệt 🟡 | 24 | 0 | 24 |
+| **Tổng** | **104** | **52** | **52** |
 
 Thẻ cập nhật backend sang Done khi code vào `develop` (§3.4). Việc làm trên repo này tập trung ở
-giao diện và kiểm thử: Kiệt 21 thẻ giao diện; Lead 5 thẻ dựng dự án, 6 thẻ giao diện Kế
-toán, thẻ bucket Storage và 2 thẻ kiểm thử; Giang 5 thẻ giao diện Admin, 3 thẻ dashboard và 1 thẻ kiểm thử; Đức 4
+giao diện và kiểm thử: Kiệt 24 thẻ giao diện; Lead 5 thẻ dựng dự án, 6 thẻ giao diện Kế
+toán, thẻ bucket Storage và 2 thẻ kiểm thử; Giang 6 thẻ giao diện Admin, 3 thẻ dashboard và 1 thẻ kiểm thử; Đức 4
 thẻ kiểm thử.
 
 ---
 
 ## 6. Ba vấn đề về tiến độ cần chú ý
 
-**1. Giao diện chờ backend.** Kiệt có 5 thẻ làm được ngay (hai layout, trang đăng nhập,
-khôi phục phiên, bộ component dùng chung), phần còn lại chờ backend đã vào repo này. Lead cập nhật
-backend ngay khi có code mới, đừng dồn nhiều tuần. Hết thẻ khởi động mà
-backend chưa có thì làm giao diện với dữ liệu giả rồi nối API sau, đừng để ngồi không.
+Hiện trạng ngày 13/11/2026.
 
-**2. Kiệt có nhiều thẻ giao diện nhất.** 21 thẻ, phần lớn dồn vào lúc backend Giáo viên, Y tế và
-Phụ huynh xong. Giang review PR của Kiệt sớm để Kiệt không bị kẹt nhiều PR cùng lúc; các API phía
-phụ huynh còn lại (FR-MEDIA-02, FR-HEALTH-05, FR-INCIDENT-03 của Đức) cần vào `develop` sớm vì
-các màn hình phụ huynh của Kiệt chờ chúng.
+**1. PR chờ review chặn thẻ cùng nhánh.** Commit mới trên một nhánh đang có PR mở sẽ lẫn vào PR
+đó (`team-workflow.md` §3.1), nên PR chưa được duyệt thì các thẻ còn lại của nhánh phải chờ. Nhánh
+`feature/fe-parent` còn bốn thẻ phụ huynh của Kiệt sau PR `[FE][FR-HEALTH-05, FR-INCIDENT-03]`;
+nhánh `feature/fe-admin` còn `[FE][FR-COMPLAINT-02]` sau PR `[FE][FR-CLASS-02]`.
 
-**3. Bucket Storage phải đặt trước khi chức năng ảnh vào `develop`.** `[KT] Đặt bucket Storage
-sang private` là cấu hình trên Supabase của repo này. Chưa làm thẻ này thì `IFileStorageService`
-vào `develop` rồi vẫn không chạy được, kéo theo FR-INCIDENT-02, FR-MEDIA-01 và FR-PICKUP-03. Thứ
-tự các thẻ `[KT]` backend còn lại theo ghi chú của từng thẻ ở mục 4.
+**2. Kiệt giữ phần lớn thẻ giao diện còn lại.** Thứ tự làm trên `feature/fe-parent`:
+`[FE][FR-TUITION-05]`, `[FE][FR-PICKUP-03, FR-NOTI-01]`, `[FE][FR-MEDIA-02]`,
+`[FE][FR-COMPLAINT-01]`. `[FE][FR-MEDIA-01]` và `[FE][FR-HEALTH-07] Màn hình lưu ý sức khỏe của lớp`
+nằm ở `feature/fe-teacher`, không bị PR nào chặn, làm song song được. API của mọi thẻ này đã có.
+
+**3. Năm thẻ kịch bản người dùng chạy cuối kỳ.** Mỗi thẻ `[Test] Kịch bản người dùng` chỉ bắt đầu
+được khi giao diện của vai trò đó đã vào `develop`; giao diện Phụ huynh xong muộn nhất nên thẻ Y tế /
+Phụ huynh chạy sau cùng.
 
 ---
 
@@ -324,15 +329,7 @@ Cách một thẻ đi qua các cột trong một vòng làm việc, kèm lệnh 
 - **Giới hạn việc đang làm:** mỗi người tối đa **2 thẻ** ở cột "Đang làm".
 - **Thẻ chỉ được kéo sang "Chờ Review"** khi đã đủ checklist Definition of Done ở
   `onboarding-guide.md` §7.1.
-- **Thứ tự ưu tiên theo số người đang chờ:**
-  1. `[KT] Đặt bucket Storage private` (Lead) — chức năng ảnh cần nó
-  2. `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh` và `[FE] Bộ component dùng
-     chung` (Kiệt) — giao diện Kế toán của Lead chờ
-  3. `[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế` (Kiệt) — mọi màn hình Giáo viên,
-     Y tế chờ
-  4. `[FE] Layout + menu điều hướng cho vai trò Admin` (Giang) — dashboard và màn hình Admin chờ
-  5. Cập nhật backend của FR-ATT-01, FR-STU-02 và FR-TUITION-03 sớm — giao diện và dashboard chờ
-     nhiều nhất
+- **Thứ tự ưu tiên:** review PR đang mở trước, rồi tới thẻ đang bị nhiều thẻ khác chờ nhất (mục 6).
 - **Migration trên DB dùng chung phải được Lead duyệt trước khi chạy** (guide §6). Migration đến
   qua commit cập nhật backend; Lead chạy lên database của repo này ngay khi code vào `develop`. Hiện có
   **chín** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
