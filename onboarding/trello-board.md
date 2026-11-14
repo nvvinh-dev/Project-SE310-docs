@@ -133,7 +133,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 
 ## 4. Thẻ theo người
 
-### 🔴 Lead — Dựng dự án, xác thực, bảo mật nền, giao diện Kế toán, Postman, thanh toán chuyển khoản (**32 thẻ**)
+### 🔴 Lead — Dựng dự án, xác thực, bảo mật nền, giao diện Kế toán, Postman (**26 thẻ**)
 
 #### Dựng dự án
 
@@ -162,20 +162,6 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [KT] Mở phạm vi giáo viên cho giáo viên phụ | AC-CLASS-06 | Chờ `[FR-CLASS-02]`. "Lớp mình" thành lớp mình là GVCN **hoặc** giáo viên phụ (D40 mục 2), ở mọi truy vấn phạm vi của `AttendanceRepository`, `PickupRepository`, `HealthRepository`, `IncidentRepository`, `MediaRepository` (`FindHomeroomClassAsync` của FR-MEDIA-01). Gom điều kiện vào một biểu thức dùng chung ở Infrastructure thay vì sửa từng chỗ. Route giữ nguyên tên (`homeroom-children`, ...), không thêm message lỗi, ngoài phạm vi vẫn **404**. Bản ghi lưu người ghi nhận là giáo viên đã tạo: 5 chỗ ở Service đang lấy người ghi nhận từ GVCN của lớp (`child.Class!.HomeroomTeacherId!.Value` trong `AttendanceService`, `HealthService`, `IncidentService`, `PickupService`; `homeroomClass.HomeroomTeacherId!.Value` trong `MediaService`) phải đổi sang hồ sơ `teachers` của `sub`; nếu không, bản ghi của giáo viên phụ mang tên GVCN (sai AC-CLASS-06 (a)) và lớp có giáo viên phụ mà chưa có GVCN trả 500 |
 | **[FR-COMPLAINT-01, FR-COMPLAINT-02] API phản ánh + migration `complaints`** | AC-COMPLAINT-01, AC-COMPLAINT-02, AC-COMPLAINT-03, AC-COMPLAINT-04 | **Chặn `[FE][FR-COMPLAINT-01]` của Kiệt và `[FE][FR-COMPLAINT-02]` của Giang.** Migration: bảng `complaints` (`child_id`, `submitted_by_user_id`, `handled_by_user_id`, `content`, `status`, `resolution`, `created_at`, `resolved_at`), CHECK `status` và kết quả khi `Resolved` (D51), FK `Restrict`, index `child_id`, `status`; bật RLS ngay sau khi chạy; hằng số `ComplaintStatuses`. Phụ huynh: `POST`/`GET /api/children/{childId}/complaints`, lọc `child_guardians` theo `sub`, ngoài phạm vi → **404**. Admin: `GET /api/complaints?status=&page=&pageSize=` (khuôn phân trang §2.1), `PUT /api/complaints/{id}/handling` gửi `{ status, resolution }`; `Resolved` thiếu kết quả → **400**, đã `Resolved` → **409**. Thông báo qua `INotificationService`: phản ánh mới → mọi Admin đang hoạt động, xử lý xong → phụ huynh đã gửi; `GET /api/notifications` mở thêm cho Admin (FR-NOTI-04, AC-NOTI-05). Giáo viên, Kế toán, Y tế gọi → **403** (D39 mục 18) |
 
-#### Thanh toán chuyển khoản (D21, D57)
-
-Năm thẻ backend làm theo thứ tự; hạn chung 04/12/2026.
-
-| Thẻ | AC liên quan | Ghi chú |
-| :---- | :---- | :---- |
-| **[KT] Migration thanh toán chuyển khoản** | AC-SEC-11 | **Chặn bốn thẻ dưới.** Một migration: (1) `invoices.payment_code` varchar(10): thêm cột cho phép rỗng, sinh mã cho hóa đơn đã có, rồi đặt NOT NULL + UNIQUE + CHECK định dạng; (2) bảng `bank_transactions` đủ cột, CHECK và FK `Restrict` theo `database-design.md` §4; (3) `payments.recorded_by_user_id` cho phép rỗng, thêm `bank_transaction_id` (FK `Restrict`, UNIQUE) và hai CHECK của D51. Hằng số `BankTransactionStatuses`, `UnmatchedReasons`. Sinh mã ở Domain hoặc Application, một hàm dùng chung cho tạo hóa đơn và migration. Lead duyệt script rồi chạy; bật RLS cho `bank_transactions` ngay; kiểm cảnh báo bảo mật Supabase |
-| [FR-TUITION-07] API thông tin chuyển khoản + mã thanh toán | AC-TUITION-17, AC-TUITION-18, AC-TUITION-19 | Tạo hóa đơn sinh `payment_code`, DTO không nhận mã; `InvoiceResponse` của Kế toán thêm `paymentCode`. `GET /api/children/{childId}/invoices/{invoiceId}/payment-instruction`, chỉ Phụ huynh, phạm vi như FR-TUITION-05; hóa đơn `paid` → **409**. Cấu hình `PaymentAccount` trong `appsettings.json` với số tài khoản **giả**; `qrImageUrl` dựng theo mẫu `https://img.vietqr.io/image/{BankBin}-{AccountNumber}-compact2.png?amount=…&addInfo=…&accountName=…`, mã hóa tham số URL (D21 mục 1, D45) |
-| [FR-TUITION-08] Webhook giao dịch ngân hàng + tự đối soát | AC-TUITION-20, AC-TUITION-21, AC-TUITION-22, AC-TUITION-23, AC-SEC-15 | `POST /api/bank-webhooks/transactions`, `[AllowAnonymous]`; bộ lọc kiểm `X-Signature` (HMAC-SHA256 hex của nguyên body, bật `EnableBuffering`, so bằng `FixedTimeEquals`) trước action. Khóa `BankWebhook:SecretKey` ≥ 32 byte trong user-secrets, thiếu khóa thì app dừng lúc khởi động như `Jwt:Key`. Thêm `WebhookPolicy` 60/phút theo IP (D54). Thứ tự xử lý, chuẩn hóa nội dung, các lý do không khớp và câu UPDATE có điều kiện `amount =` theo D21 mục 2. Trùng `transaction_id` (kể cả bắt lỗi UNIQUE khi gửi đồng thời) → 200. Sau commit ghi `invoice_marked_paid`, `actor_user_id` rỗng, `detail` `bank_auto` |
-| [FR-TUITION-09] API đối soát giao dịch | AC-TUITION-24, AC-TUITION-25, AC-TUITION-26 | Chỉ Kế toán. `GET /api/bank-transactions?status=` (mới nhất trước, DTO theo D45); `POST /api/bank-transactions/{id}/match` gửi `{ invoiceId }`; `POST /api/bank-transactions/{id}/dismiss` gửi `{ note }` (bắt buộc, ≤ 500). Gán: UPDATE có điều kiện trên giao dịch (`Unmatched`) và hóa đơn (`unpaid`, cùng số tiền) + tạo `payments` trong một transaction; lệch số tiền, đã xử lý, đã `paid` → **409**. `invoice_marked_paid` với `detail` `bank_matched` (D21 mục 3) |
-| [KT][D57] Ngân hàng giả lập | AC-TUITION-27, AC-SEC-04 | `POST /api/mock-bank/transfers` gửi `{ amount, content }`, chỉ Phụ huynh. Chỉ đăng ký controller khi `IsDevelopment()` **và** `MockBank:Enabled`; ngoài ra 404. Sinh `transactionId`, ký body bằng `BankWebhook:SecretKey`, gọi `MockBank:WebhookUrl` qua `HttpClient` (không gọi thẳng service đối soát); webhook không trả 2xx → **502**. Trả biên lai, không trả kết quả đối soát |
-| [FE][FR-TUITION-09] Giao diện đối soát chuyển khoản | AC-TUITION-24..26 | SCR-ACC-08, trên `feature/fe-accounting`. Chờ `[FR-TUITION-09]`; dựng với dữ liệu giả trước. Thêm cột mã thanh toán và câu nhắc kiểm tra đối soát trước khi ghi nhận chuyển khoản tay ở SCR-ACC-02 |
-| [Test] Postman nhóm thanh toán chuyển khoản | AC-TUITION-17..27 | Chờ ba thẻ API. Pre-request script tính HMAC bằng `CryptoJS` có sẵn trong Postman; khóa webhook để ở biến môi trường cục bộ, **không** lưu vào collection dùng chung. Phủ AC-TUITION-17..27; nhóm ghi dữ liệu dùng trẻ `[TEST] Bé Postman` |
-
 #### Giao diện Kế toán và kiểm thử
 
 | Thẻ | Phụ thuộc |
@@ -186,10 +172,11 @@ Năm thẻ backend làm theo thứ tự; hạn chung 04/12/2026.
 | [FE][FR-NOTI-03] Kế toán phát thông báo nghỉ học | SCR-ACC-07. API đã có |
 | [FE][FR-MENU-01] Giao diện thực đơn tuần cho Kế toán (tạo/sửa) | SCR-ACC-06. API đã có |
 | [FE][FR-TUITION-03/04] Kế toán xem + xuất báo cáo doanh thu | SCR-ACC-03. API đã có. Thư viện xuất Excel/PDF là package mới, hỏi Lead trước (D35) |
+| [FE][FR-TUITION-09] Giao diện đối soát chuyển khoản | SCR-ACC-08, trên `feature/fe-accounting`. **Hạn 02/12.** Chờ `[FR-TUITION-09]` của Giang (27/11); dựng với dữ liệu giả trước. Cột mã thanh toán ở SCR-ACC-02 chờ `[FR-TUITION-07]` (22/11). Thêm câu nhắc kiểm tra đối soát trước khi ghi nhận chuyển khoản tay ở SCR-ACC-02 |
 | **[Test] Dựng Postman Collection dùng chung** | **Làm ngay, không phụ thuộc ai.** Bắt đầu từ 2 request Auth đã chạy được |
 | [Test] Kịch bản người dùng — Y tế / Phụ huynh | Chạy song song khi Đức và Giang xong từng module. Nhớ test cả 3 luồng phụ huynh xem trẻ khác → phải ra **404**. Với lưu ý sức khỏe: Kế toán không thấy, giáo viên lớp khác ra **404**, chỉ Y tế sửa được; tạo sự cố thì Y tế đang hoạt động nhận thông báo, Y tế bị vô hiệu hóa thì không |
 
-### 🔵 Đức — Backend Giáo viên + Y tế, kiểm thử (**27 thẻ**)
+### 🔵 Đức — Backend Giáo viên + Y tế, webhook thanh toán, kiểm thử (**30 thẻ**)
 
 #### Backend
 
@@ -218,6 +205,8 @@ Năm thẻ backend làm theo thứ tự; hạn chung 04/12/2026.
 | [FR-MEDIA-01] Chia sẻ ảnh hoạt động theo lớp | AC-MEDIA-01 | `POST /api/classes/{classId}/activity-photos`, multipart 1–5 ảnh ở trường `photos`, chỉ Giáo viên. Chỉ ảnh, không video (D22), cùng giới hạn upload với ảnh sự cố. Lớp ngoài phạm vi → **404**, kiểm trước khi upload. 201 trả từng ảnh `id`, `uploadedAtUtc`, `url` ký 60 phút, không kèm `Location` (api-conventions §4, D45). Lưu xong gửi một thông báo cho phụ huynh của lớp (D39 mục 6). Phạm vi giáo viên phụ làm ở `[KT] Mở phạm vi giáo viên cho giáo viên phụ` |
 | **[KT] API lớp phụ trách của giáo viên** | AC-MEDIA-01 | Chờ `[KT] Mở phạm vi giáo viên cho giáo viên phụ`. **Chặn `[FE][FR-MEDIA-01]` của Kiệt** (màn hình cần `classId`). `GET /api/homeroom-classes`, chỉ Giáo viên, vai trò khác → **403**. Trả các lớp mình phụ trách (GVCN hoặc giáo viên phụ, D40 mục 2) bằng biểu thức phạm vi chung của thẻ KT, không viết lại điều kiện: `[{ id, name }]`, xếp theo khoảng tuổi như `GET /api/classes`, không phân trang; chưa phụ trách lớp nào → danh sách rỗng. Không kèm khoảng tuổi, giáo viên hay trẻ (D45). Không ghi `security_events` |
 | [FR-MEDIA-02] API phụ huynh xem ảnh hoạt động | AC-MEDIA-02, AC-MEDIA-04, AC-SEC-12 | Route theo con: `GET /api/children/{childId}/activity-photos?page=&pageSize=`, chỉ Phụ huynh. Lọc **chỉ con mình** qua `child_guardians`, trả ảnh của lớp con đang thuộc; trẻ không liên kết hoặc id lớp đặt vào chỗ id trẻ → **404**, con chưa xếp lớp → trang rỗng (D39 mục 10). Phân trang khuôn api-conventions §2.1 (mặc định 20, tối đa 100), mới nhất trước. **Không trả `file_reference` thô** — trả URL ký hạn 60 phút sau khi kiểm phạm vi, chỉ cho ảnh của trang đang xem (D53, D45) |
+| [FR-TUITION-08] Webhook + kiểm chữ ký HMAC | AC-TUITION-22; chạy lại AC-TUITION-20 đầu-cuối | **Hạn 26/11. Bắt đầu ngay, không chờ migration:** chốt với Giang chữ ký `ITuitionService.ReconcileBankTransactionAsync(...)` trước 17/11, viết controller và bộ lọc với service giả, nối bản thật khi thẻ logic của Giang xong (24/11). **Chặn `[KT][D57] Ngân hàng giả lập`.** `POST /api/bank-webhooks/transactions`, `[AllowAnonymous]`; bộ lọc kiểm `X-Signature` (HMAC-SHA256 hex của nguyên body, bật `EnableBuffering`, so bằng `FixedTimeEquals`) trước action, sai → **401**; body sai → **400**. Khóa `BankWebhook:SecretKey` ≥ 32 byte trong user-secrets, thiếu khóa thì app dừng lúc khởi động. Thêm `WebhookPolicy` 60/phút theo IP (D54). Response 200 chỉ báo đã nhận (D45). Không đụng `TuitionRepository` (module của Giang) |
+| [KT][D57] Ngân hàng giả lập | AC-TUITION-27, AC-SEC-04 | **Hạn 28/11.** Sau thẻ webhook của chính Đức; phần ký và gọi HTTP viết được ngay. **Chặn SCR-PAR-10 của `[FE][FR-TUITION-07]` (Kiệt).** `POST /api/mock-bank/transfers` gửi `{ amount, content }`, chỉ Phụ huynh. Chỉ đăng ký khi `IsDevelopment()` **và** `MockBank:Enabled`; ngoài ra 404. Sinh `transactionId`, ký body bằng `BankWebhook:SecretKey`, gọi `MockBank:WebhookUrl` qua `HttpClient` (không gọi thẳng service đối soát); webhook không trả 2xx → **502**. Trả biên lai, không trả kết quả đối soát |
 
 #### Kiểm thử
 
@@ -226,9 +215,10 @@ Năm thẻ backend làm theo thứ tự; hạn chung 04/12/2026.
 | **[Test] Kiểm thử 5 tiêu chí phi chức năng** | **Làm được sớm.** AC-NFR-01 tới AC-NFR-05 — test được ngay trên phần Auth hiện có |
 | **[Test] Kiểm thử tiêu chí bảo mật** | AC-AUTH-08 và AC-SEC-11..15. Gồm: dùng lại token sau khi đăng xuất phải ra 401; ghi thẳng DB giá trị sai phải bị CHECK chặn; ghép link ảnh không mở được; hai header bảo mật; 429 khi vượt giới hạn đăng nhập; `security_events` có đủ 8 loại sự kiện |
 | [Test] Kịch bản người dùng — Kế toán/Văn phòng | Chạy song song khi Giang xong từng module và Lead xong giao diện Kế toán. Gồm: liên kết/gỡ liên kết phụ huynh rồi kiểm tra phụ huynh thấy/mất dữ liệu con ngay; Kế toán bấm ghi nhận hai lần cho cùng hóa đơn (chỉ 1 thanh toán), rồi phụ huynh thấy hóa đơn đã thanh toán; phát thông báo nghỉ học |
+| [Test] Postman nhóm thanh toán chuyển khoản | **Hạn 03/12.** AC-TUITION-17..27. Thêm request theo từng API khi vào `develop`: `[FR-TUITION-07]` (22/11), webhook (26/11), `[FR-TUITION-09]` (27/11), ngân hàng giả lập (28/11). Pre-request script tính HMAC bằng `CryptoJS` có sẵn trong Postman; khóa webhook để ở biến môi trường cục bộ, **không** lưu vào collection dùng chung. Nhóm ghi dữ liệu dùng trẻ `[TEST] Bé Postman` |
 | [Test] Kịch bản người dùng — Admin | AC-USER-01 … AC-USER-08, AC-CLASS-01 … AC-CLASS-04, AC-DASH-01 … AC-DASH-06. Chờ Giang (FR-USER, FR-CLASS, giao diện Admin, dashboard). Gồm: tạo, vô hiệu hóa, đặt lại mật khẩu tài khoản; đổi vai trò; Admin tự vô hiệu hóa hay tự đổi vai trò → **409**; xếp trẻ sai nhóm tuổi bị từ chối; dashboard chỉ có số liệu tổng hợp |
 
-### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, giao diện Admin, dashboard (**28 thẻ**)
+### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, thanh toán chuyển khoản, giao diện Admin, dashboard (**33 thẻ**)
 
 #### Backend
 
@@ -252,6 +242,10 @@ Năm thẻ backend làm theo thứ tự; hạn chung 04/12/2026.
 | [FR-MENU-01, FR-MENU-02] Thực đơn tuần: quản lý + API phụ huynh xem | AC-MENU-01, AC-MENU-02, AC-MENU-03 | Unique (`weekly_menu_id`,`day_of_week`). Chỉ Kế toán tạo/sửa; phụ huynh **chỉ đọc**, không lọc theo trẻ vì thực đơn là dữ liệu toàn trường |
 | [FR-NOTI-01, FR-NOTI-02] API thông báo | AC-NOTI-01, AC-NOTI-02, AC-NOTI-03, AC-NOTI-04, AC-NOTI-05 | Chỉ in-app, không cột `is_read` (D25). Thông báo do `INotificationService` ghi (thẻ `[KT]` cùng nhánh, D39 mục 6). Phụ huynh và Y tế dùng chung API xem thông báo của chính mình; vai trò khác → **403**. Sự cố gửi thêm cho mọi tài khoản Y tế `is_active = true`, nội dung không ghi lớp; sức khỏe nhanh thì không gửi Y tế |
 | [FR-NOTI-03] API phát thông báo nghỉ học | AC-NOTI-06, AC-NOTI-07 | `POST /api/notifications/school-closures`, chỉ Kế toán, body `{ content }`; 200 trả `{ recipientCount }` (api-conventions §4, D45). Nội dung bắt buộc, ≤ 500 ký tự đo sau Trim. Tạo một thông báo cho mỗi tài khoản vai trò Phụ huynh `is_active = true`, `message` = tiền tố "Nhà trường thông báo nghỉ học: " + nội dung (D25), ghi qua `INotificationService`. Không có API sửa hay thu hồi |
+| **[KT] Migration thanh toán chuyển khoản** | AC-SEC-11 | **Hạn 19/11 — làm đầu tiên, chặn mọi thẻ thanh toán chuyển khoản.** Gửi script cho Lead duyệt trước 18/11. Một migration: (1) `invoices.payment_code` varchar(10): thêm cột cho phép rỗng, sinh mã cho hóa đơn đã có, rồi đặt NOT NULL + UNIQUE + CHECK định dạng; (2) bảng `bank_transactions` đủ cột, CHECK và FK `Restrict` theo `database-design.md` §4; (3) `payments.recorded_by_user_id` cho phép rỗng, thêm `bank_transaction_id` (FK `Restrict`, UNIQUE) và hai CHECK của D51. Hằng số `BankTransactionStatuses`, `UnmatchedReasons`. Sinh mã bằng một hàm dùng chung cho tạo hóa đơn và migration. Lead chạy lên DB dùng chung, bật RLS cho `bank_transactions` và kiểm cảnh báo bảo mật Supabase |
+| [FR-TUITION-07] API thông tin chuyển khoản + mã thanh toán | AC-TUITION-17, AC-TUITION-18, AC-TUITION-19 | **Hạn 22/11.** Sau migration. **Chặn `[FE][FR-TUITION-07]` của Kiệt.** Tạo hóa đơn sinh `payment_code`, DTO không nhận mã; `InvoiceResponse` thêm `paymentCode`. `GET /api/children/{childId}/invoices/{invoiceId}/payment-instruction`, chỉ Phụ huynh, phạm vi như FR-TUITION-05; hóa đơn `paid` → **409**. Cấu hình `PaymentAccount` trong `appsettings.json` với số tài khoản **giả**; `qrImageUrl` theo mẫu `https://img.vietqr.io/image/{BankBin}-{AccountNumber}-compact2.png?amount=…&addInfo=…&accountName=…`, mã hóa tham số URL (D21 mục 1, D45) |
+| [FR-TUITION-08] Logic tự đối soát giao dịch ngân hàng | AC-TUITION-20, AC-TUITION-21, AC-TUITION-23, AC-SEC-15 | **Hạn 24/11.** Sau migration. **Chặn `[FR-TUITION-08] Webhook + kiểm chữ ký HMAC` của Đức.** Chốt với Đức chữ ký hàm `ITuitionService.ReconcileBankTransactionAsync(...)` (đầu vào `transactionId`, `accountNumber`, `amount`, `content`, `transactionAtUtc`) **trước 17/11**. Không biết gì về HTTP hay chữ ký: kiểm tài khoản nhận, trùng `transaction_id` (kể cả bắt lỗi UNIQUE khi gửi đồng thời), chuẩn hóa nội dung, các lý do không khớp và câu UPDATE có điều kiện `amount =` theo D21 mục 2; lưu `bank_transactions` + `payments` trong một transaction. Sau commit ghi `invoice_marked_paid`, `actor_user_id` rỗng, `detail` `bank_auto` |
+| [FR-TUITION-09] API đối soát giao dịch | AC-TUITION-24, AC-TUITION-25, AC-TUITION-26 | **Hạn 27/11.** Sau thẻ logic tự đối soát (cùng khuôn UPDATE có điều kiện). **Chặn `[FE][FR-TUITION-09]` của Lead.** Chỉ Kế toán. `GET /api/bank-transactions?status=` (mới nhất trước, DTO theo D45); `POST /api/bank-transactions/{id}/match` gửi `{ invoiceId }`; `POST /api/bank-transactions/{id}/dismiss` gửi `{ note }` (bắt buộc, ≤ 500). Gán: UPDATE có điều kiện trên giao dịch (`Unmatched`) và hóa đơn (`unpaid`, cùng số tiền) + tạo `payments` trong một transaction; lệch số tiền, đã xử lý, đã `paid` → **409**. `invoice_marked_paid` với `detail` `bank_matched` (D21 mục 3) |
 
 #### Giao diện Admin, dashboard, kiểm thử
 
@@ -262,13 +256,14 @@ Năm thẻ backend làm theo thứ tự; hạn chung 04/12/2026.
 | [FE][FR-CLASS-01] Giao diện xếp trẻ vào lớp + gán giáo viên chủ nhiệm | SCR-ADM-03. API đã có |
 | [FE][FR-CLASS-02] Giao diện phân công giáo viên phụ | SCR-ADM-03, thêm phần giáo viên phụ; hành vi theo FR-CLASS-02 và D39 mục 3. API đã có |
 | [FE][FR-COMPLAINT-02] Ban giám hiệu xử lý phản ánh + xem thông báo | SCR-ADM-04, SCR-ADM-05; hành vi theo FR-COMPLAINT-02, FR-NOTI-04 và D39 mục 18. API đã có |
+| [FE] Trang đăng nhập dùng token màu của design system | SCR-AUTH-01. **Hạn 29/11**, chuyển từ Kiệt ngày 14/11; làm sau các thẻ backend thanh toán. Đổi màu `gray`, `black` mặc định sang token (`design-system.md` §3.1, §8), không đổi hành vi. Nhánh `feature/fe-admin` |
 | [FE] Bỏ bản trùng normalizeForSearch ở màn hình tài khoản | SCR-ADM-02. Xóa bản trong `admin/users/_lib/user-rules.ts`, import từ `src/lib/text.ts` |
 | [FR-DASH-01/02] Dashboard tổng quan + thống kê số trẻ | Cần FR-STU-01. Tổng số trẻ + tách theo 3 lớp. Màn hình: SCR-ADM-01 |
 | [FR-DASH-03] Thống kê điểm danh | Chờ Đức xong FR-ATT-01. Tỷ lệ có mặt **theo tháng hiện tại**, tách theo lớp. Nhớ lọc `status = 'Present'` (xem ghi chú `check_in_time` ở D23). Màn hình: SCR-ADM-01 |
 | [FR-DASH-04] Thống kê doanh thu | Tổng thu **tháng hiện tại** + số hóa đơn chưa thanh toán. Lấy số liệu bằng `ITuitionService.GetRevenueReportAsync()` (FR-TUITION-03, đã có, cùng nguồn với `GET /api/revenue-reports/current`), không tự tính lại. Màn hình: SCR-ADM-01 |
 | [Test] Kịch bản người dùng — Giáo viên | Chạy song song khi Đức xong từng module và Kiệt xong giao diện Giáo viên (D31). Với đón trả: khớp người chính, khớp người dự phòng, không khớp nhưng gọi xác nhận được, không ai xác nhận (không có bản ghi), trẻ chưa có người đón chính (409) |
 
-### 🟡 Kiệt — Giao diện Giáo viên + Y tế + Phụ huynh (**25 thẻ**)
+### 🟡 Kiệt — Giao diện Giáo viên + Y tế + Phụ huynh (**24 thẻ**)
 
 | Thẻ | Phụ thuộc |
 | :---- | :---- |
@@ -294,9 +289,8 @@ Năm thẻ backend làm theo thứ tự; hạn chung 04/12/2026.
 | [FE][FR-TUITION-05] Phụ huynh xem hóa đơn | SCR-PAR-06. API đã có |
 | [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | SCR-PAR-04, SCR-PAR-08. API đã có |
 | [FE][FR-COMPLAINT-01] Phụ huynh gửi và theo dõi phản ánh | SCR-PAR-09; hành vi theo FR-COMPLAINT-01 và D39 mục 18. API đã có |
-| [FE][FR-TUITION-07] Thông tin chuyển khoản + Ngân hàng giả lập | SCR-PAR-06 (hộp thoại chuyển khoản), SCR-PAR-10. Chờ `[FE][FR-TUITION-05]` merge, `[FR-TUITION-07]` và `[KT][D57]` của Lead. Thêm `img.vietqr.io` vào `remotePatterns` của `next.config.ts` (D11, D17) và `NEXT_PUBLIC_MOCK_BANK_ENABLED` vào `.env.example`. Hạn 04/12/2026 |
-| [FE] Trang đăng nhập dùng token màu của design system | SCR-AUTH-01. Đổi màu `gray`, `black` mặc định sang token (`design-system.md` §3.1, §8) |
-| [FE] Gom component trùng giữa các vai trò vào src/components | `AttendanceStatusBadge`, `IncidentPhotosModal` (`frontend-conventions.md` §1). Chờ PR `[FE][FR-HEALTH-05, FR-INCIDENT-03]` merge |
+| [FE][FR-TUITION-07] Thông tin chuyển khoản + Ngân hàng giả lập | SCR-PAR-06 (hộp thoại chuyển khoản), SCR-PAR-10. **Hạn 02/12**; làm sau hai thẻ đang quá hạn. SCR-PAR-06 chờ `[FR-TUITION-07]` của Giang (22/11); SCR-PAR-10 chờ `[KT][D57]` của Đức (28/11); dựng với dữ liệu giả trước. Thêm `img.vietqr.io` vào `remotePatterns` của `next.config.ts` (D11, D17) và `NEXT_PUBLIC_MOCK_BANK_ENABLED` vào `.env.example` |
+| [FE] Gom component trùng giữa các vai trò vào src/components | `AttendanceStatusBadge`, `IncidentPhotosModal` (`frontend-conventions.md` §1). Chờ PR `[FE][FR-HEALTH-05, FR-INCIDENT-03]` merge. **Hạn lùi tới 10/12**: chỉ làm khi mọi thẻ chức năng của Kiệt đã xong, không kịp thì bỏ |
 
 ---
 
@@ -304,16 +298,23 @@ Năm thẻ backend làm theo thứ tự; hạn chung 04/12/2026.
 
 | Người | Số thẻ | Cập nhật backend | Làm trên repo này |
 | :---- | ----: | ----: | ----: |
-| Lead 🔴 | 32 | 16 | 16 |
-| Đức 🔵 | 27 | 23 | 4 |
-| Giang 🟢 | 28 | 18 | 10 |
-| Kiệt 🟡 | 25 | 0 | 25 |
-| **Tổng** | **112** | **57** | **55** |
+| Lead 🔴 | 26 | 11 | 15 |
+| Đức 🔵 | 30 | 25 | 5 |
+| Giang 🟢 | 33 | 22 | 11 |
+| Kiệt 🟡 | 24 | 0 | 24 |
+| **Tổng** | **113** | **58** | **55** |
 
 Thẻ cập nhật backend sang Done khi code vào `develop` (§3.4). Việc làm trên repo này tập trung ở
-giao diện và kiểm thử: Kiệt 25 thẻ giao diện; Lead 5 thẻ dựng dự án, 7 thẻ giao diện Kế
-toán, thẻ bucket Storage và 3 thẻ kiểm thử; Giang 6 thẻ giao diện Admin, 3 thẻ dashboard và 1 thẻ kiểm thử; Đức 4
+giao diện và kiểm thử: Kiệt 24 thẻ giao diện; Lead 5 thẻ dựng dự án, 7 thẻ giao diện Kế
+toán, thẻ bucket Storage và 2 thẻ kiểm thử; Giang 7 thẻ giao diện, 3 thẻ dashboard và 1 thẻ kiểm thử; Đức 5
 thẻ kiểm thử.
+
+**Thứ tự thẻ thanh toán chuyển khoản** (chia lại ngày 14/11, hạn xếp để người sau không phải chờ):
+migration (Giang, 19/11) → API thông tin chuyển khoản (Giang, 22/11) → logic tự đối soát (Giang,
+24/11) → webhook (Đức, 26/11, làm song song từ đầu với service giả) → API đối soát (Giang, 27/11) →
+ngân hàng giả lập (Đức, 28/11) → giao diện SCR-ACC-08 (Lead) và SCR-PAR-06/10 (Kiệt), 02/12 →
+Postman (Đức, 03/12). Mỗi thẻ backend xong thì Lead đưa vào `develop` trong một ngày để người sau
+dùng được API thật.
 
 ---
 
