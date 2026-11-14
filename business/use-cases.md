@@ -582,12 +582,13 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Kiểm tra dữ liệu:** Trẻ tồn tại; số tiền dương; mô tả bắt buộc. **Trạng thái không nhận từ client** — hóa đơn mới luôn `unpaid` (BR-TUITION-09).
 - **Luồng chính:**
   1. Kế toán tạo hoặc cập nhật hóa đơn cho một trẻ. Khi tạo, số tiền và mô tả lấy mặc định từ biểu phí; Kế toán ghi kỳ thu vào mô tả (D39 mục 4).
-  2. Hệ thống lưu hóa đơn ở trạng thái `unpaid` (với hóa đơn mới).
-  3. Hệ thống sinh thông báo cho phụ huynh của đúng trẻ đó, cả khi tạo lẫn khi sửa hóa đơn (D39 mục 6), để phụ huynh xem (UC-TUITION-04) và nộp tiền cho nhà trường; Kế toán ghi nhận khoản đã nộp ở UC-TUITION-05. Sửa hóa đơn sang trẻ khác thì phụ huynh trẻ cũ được báo không cần thanh toán hóa đơn đó.
+  2. Hệ thống lưu hóa đơn ở trạng thái `unpaid` và sinh mã thanh toán (với hóa đơn mới — D21 mục 1).
+  3. Hệ thống sinh thông báo cho phụ huynh của đúng trẻ đó, cả khi tạo lẫn khi sửa hóa đơn (D39 mục 6), để phụ huynh xem (UC-TUITION-04) và nộp tiền mặt hoặc chuyển khoản theo mã (UC-TUITION-06); khoản đã nộp được ghi nhận ở UC-TUITION-05, UC-TUITION-07 hoặc UC-TUITION-08. Sửa hóa đơn sang trẻ khác thì phụ huynh trẻ cũ được báo không cần thanh toán hóa đơn đó.
 - **Luồng thay thế / ngoại lệ:** Không có thao tác xóa (D40 mục 1).
 - **Luồng lạm dụng:**
   - **A1 — Gửi `status = paid` khi tạo hóa đơn:** Bị bỏ qua, hóa đơn vẫn `unpaid` (BR-TUITION-09).
-  - **A2 — Đánh dấu `paid` mà không có thanh toán:** Hệ thống không có chức năng này; `paid` chỉ đạt được qua luồng thanh toán.
+  - **A2 — Đánh dấu `paid` mà không có thanh toán:** Hệ thống không có chức năng này; `paid` chỉ đạt được qua ba đường thanh toán của D21.
+  - **A4 — Gửi `paymentCode` khi tạo hay sửa hóa đơn:** Bị bỏ qua; mã do server sinh và không đổi (D44).
   - **A3 — Sửa số tiền, mô tả hay trẻ của hóa đơn đã `paid`:** X-409; hóa đơn giữ nguyên (BR-TUITION-12), kể cả khi hóa đơn được ghi nhận thanh toán đúng lúc đang sửa (D44 mục 4).
 - **Hậu điều kiện:** Tồn tại một hóa đơn cho trẻ.
 - **Mã FR liên quan:** FR-TUITION-02
@@ -626,7 +627,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 ### UC-TUITION-05 — Ghi nhận thanh toán
 - **Tác nhân chính:** Kế toán / Văn phòng
 - **Tác nhân hỗ trợ:** Phụ huynh (nộp tiền mặt hoặc chuyển khoản cho nhà trường, ngoài hệ thống).
-- **Mục tiêu:** Chuyển hóa đơn sang đã thanh toán khi phụ huynh đã nộp tiền. Đây là cách duy nhất để hóa đơn sang `paid`; phụ huynh không thanh toán trong hệ thống.
+- **Mục tiêu:** Chuyển hóa đơn sang đã thanh toán khi phụ huynh đã nộp tiền mặt, hoặc chuyển khoản không qua tài khoản được hệ thống theo dõi (đường 1 của D21).
 - **Điều kiện tiên quyết:** Tồn tại một hóa đơn `unpaid` (UC-TUITION-02); phụ huynh đã nộp đủ số tiền của hóa đơn.
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Kế toán (X-403 với vai trò khác, kể cả Phụ huynh).
 - **Kiểm tra dữ liệu:** Hình thức là `Cash` hoặc `BankTransfer`; chuyển khoản phải có mã giao dịch (≤ 100 ký tự). **Số tiền, trạng thái, thời điểm, người ghi nhận không nhận từ client** (D21, BR-TUITION-11).
@@ -645,6 +646,73 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   - **A3 — Muốn hủy một ghi nhận nhầm:** Không làm được trong hệ thống; ghi nhận không sửa, không xóa (BR-TUITION-13).
 - **Hậu điều kiện:** Hóa đơn ở trạng thái `paid` với đúng một bản ghi thanh toán, ghi hình thức và người ghi nhận là Kế toán; phụ huynh thấy trạng thái mới ở UC-TUITION-04.
 - **Mã FR liên quan:** FR-TUITION-06
+
+### UC-TUITION-06 — Xem thông tin chuyển khoản
+- **Tác nhân chính:** Phụ huynh
+- **Tác nhân hỗ trợ:** Ngân hàng của phụ huynh (chuyển khoản, ngoài hệ thống).
+- **Mục tiêu:** Có đủ thông tin để chuyển khoản học phí đúng số tiền, đúng nội dung, để hệ thống tự đối soát.
+- **Điều kiện tiên quyết:** Phụ huynh có liên kết với trẻ của hóa đơn; hóa đơn đang `unpaid`.
+- **Xác thực / Phân quyền:** Bắt buộc / chỉ Phụ huynh (X-403 với vai trò khác).
+- **Phạm vi:** Hóa đơn của trẻ có liên kết với phụ huynh (BR-TUITION-04). Hóa đơn khác, hoặc hóa đơn không thuộc trẻ trên URL → X-404.
+- **Luồng chính:**
+  1. Phụ huynh chọn một hóa đơn chưa thanh toán của con và yêu cầu xem thông tin chuyển khoản.
+  2. Hệ thống trả tên ngân hàng, số tài khoản, chủ tài khoản của trường, số tiền hóa đơn, nội dung chuyển khoản (mã thanh toán) và URL ảnh QR (D21 mục 1).
+  3. Phụ huynh chuyển khoản bằng app ngân hàng của mình; giao dịch đến hệ thống ở UC-TUITION-07.
+- **Luồng thay thế / ngoại lệ:**
+  - **E1 — Hóa đơn đã `paid`:** X-409; giao diện tải lại danh sách hóa đơn.
+  - **E2 — Ảnh QR không tải được:** Giao diện vẫn hiện thông tin dạng chữ.
+- **Dữ liệu trả về:** Như trên; không kèm id hay họ tên trẻ, không kèm thanh toán hay giao dịch ngân hàng (D45).
+- **Luồng lạm dụng:**
+  - **A1 — Đổi id hóa đơn hay id trẻ trên URL:** X-404 (D39 mục 10).
+- **Hậu điều kiện:** Không đổi dữ liệu.
+- **Mã FR liên quan:** FR-TUITION-07
+
+### UC-TUITION-07 — Tự động đối soát giao dịch ngân hàng
+- **Tác nhân chính:** Ngân hàng (hệ thống ngoài; trong đồ án là Ngân hàng giả lập — D57)
+- **Tác nhân hỗ trợ:** Phụ huynh (người chuyển khoản).
+- **Mục tiêu:** Tự chuyển hóa đơn sang đã thanh toán khi tiền đã vào tài khoản của trường với đúng mã và đúng số tiền.
+- **Điều kiện tiên quyết:** Có một giao dịch tiền vào tài khoản của trường.
+- **Xác thực / Phân quyền:** Không dùng JWT; bắt buộc chữ ký HMAC hợp lệ (X-401 nếu thiếu hoặc sai — D21 mục 2).
+- **Kiểm tra dữ liệu:** Đủ trường; số tiền dương; chuỗi không quá dài; thời điểm giao dịch không ở tương lai quá 5 phút; tài khoản nhận là tài khoản của trường. Sai → X-400, không lưu gì.
+- **Luồng chính:**
+  1. Ngân hàng gửi giao dịch kèm chữ ký.
+  2. Hệ thống kiểm chữ ký, dữ liệu và tài khoản nhận.
+  3. Hệ thống lưu giao dịch, tìm mã thanh toán trong nội dung.
+  4. Nội dung chứa đúng một mã của hóa đơn `unpaid` có cùng số tiền: hệ thống chuyển hóa đơn sang `paid` và tạo bản ghi thanh toán (`BankTransfer`, không có người ghi nhận, thời điểm là lúc tiền vào tài khoản) trong cùng một transaction; giao dịch `Matched`. Sau commit ghi `invoice_marked_paid` với `detail` `bank_auto` (D50).
+  5. Hệ thống trả 200 chỉ báo đã nhận.
+- **Luồng thay thế / ngoại lệ:**
+  - **E1 — Không có mã, có nhiều mã, lệch số tiền, hoặc hóa đơn đã `paid`:** Giao dịch lưu ở `Unmatched` với lý do tương ứng; hóa đơn không đổi; Kế toán xử lý ở UC-TUITION-08.
+  - **E2 — Ngân hàng gửi lại cùng giao dịch:** 200, không xử lý lại, không tạo thêm thanh toán.
+- **Luồng lạm dụng:**
+  - **A1 — Gửi giao dịch giả không có chữ ký, hoặc sửa body sau khi ký:** X-401, không lưu gì.
+  - **A2 — Dội request vào webhook:** Quá 60 yêu cầu/phút theo IP → 429 (D54).
+  - **A3 — Hai lần gửi cùng giao dịch đến cùng lúc:** UNIQUE trên mã giao dịch; chỉ một lần được xử lý.
+- **Hậu điều kiện:** Giao dịch được lưu đúng một lần; nếu khớp, hóa đơn ở `paid` với đúng một bản ghi thanh toán nối với giao dịch.
+- **Mã FR liên quan:** FR-TUITION-08
+
+### UC-TUITION-08 — Đối soát giao dịch chưa khớp
+- **Tác nhân chính:** Kế toán / Văn phòng
+- **Tác nhân hỗ trợ:** Không có.
+- **Mục tiêu:** Xử lý mọi giao dịch ngân hàng không tự khớp, để tiền vào tài khoản luôn có lời giải thích.
+- **Điều kiện tiên quyết:** Có giao dịch `Unmatched` (UC-TUITION-07).
+- **Xác thực / Phân quyền:** Bắt buộc / chỉ Kế toán (X-403 với vai trò khác).
+- **Kiểm tra dữ liệu:** Gán: hóa đơn tồn tại. Đánh dấu: ghi chú bắt buộc, ≤ 500 ký tự. **Người và thời điểm xử lý không nhận từ client.**
+- **Luồng chính:**
+  1. Kế toán xem danh sách giao dịch, lọc `Unmatched`.
+  2. Kế toán mở một giao dịch, xem nội dung, số tiền, thời điểm và lý do không khớp.
+  3. Kế toán chọn một trong hai:
+     - **Gán** vào một hóa đơn `unpaid` có cùng số tiền; xem lại và xác nhận. Hệ thống chuyển hóa đơn sang `paid`, tạo bản ghi thanh toán (`BankTransfer`, người ghi nhận là Kế toán, thời điểm là lúc tiền vào tài khoản) và chuyển giao dịch sang `Matched` trong cùng một transaction; ghi `invoice_marked_paid` với `detail` `bank_matched`.
+     - **Đánh dấu đã xử lý ngoài hệ thống** kèm ghi chú (ví dụ đã hoàn lại tiền chuyển thừa); xem lại và xác nhận. Giao dịch sang `Dismissed`.
+- **Luồng thay thế / ngoại lệ:**
+  - **E1 — Giao dịch đã `Matched` hoặc `Dismissed`:** X-409.
+  - **E2 — Hóa đơn đã `paid`, hoặc số tiền khác số tiền giao dịch:** X-409; không đổi gì.
+  - **E3 — Giao dịch hoặc hóa đơn không tồn tại:** X-404.
+  - **E4 — Thiếu ghi chú khi đánh dấu:** X-400.
+- **Luồng lạm dụng:**
+  - **A1 — Hai Kế toán xử lý cùng giao dịch, hoặc gán hai giao dịch vào cùng hóa đơn cùng lúc:** Chỉ một yêu cầu thành công, yêu cầu còn lại X-409 (D44 mục 4).
+  - **A2 — Muốn đổi lại giao dịch đã xử lý:** Không làm được; không hoàn tác (BR-TUITION-16).
+- **Hậu điều kiện:** Giao dịch ở `Matched` hoặc `Dismissed`, lưu người và thời điểm xử lý.
+- **Mã FR liên quan:** FR-TUITION-09
 
 ---
 
@@ -830,6 +898,9 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 | UC-TUITION-03 | Lập báo cáo doanh thu | Kế toán / Văn phòng | Tổng hợp | Trung bình | FR-TUITION-03, FR-TUITION-04 |
 | UC-TUITION-04 | Xem hóa đơn học phí | Phụ huynh | Con mình | Cao | FR-TUITION-05 |
 | UC-TUITION-05 | Ghi nhận thanh toán | Kế toán / Văn phòng | Mọi hóa đơn | Cao | FR-TUITION-06 |
+| UC-TUITION-06 | Xem thông tin chuyển khoản | Phụ huynh | Con mình, hóa đơn `unpaid` | Trung bình | FR-TUITION-07 |
+| UC-TUITION-07 | Tự động đối soát giao dịch ngân hàng | Ngân hàng (hệ thống ngoài) | Tài khoản của trường | Trung bình | FR-TUITION-08 |
+| UC-TUITION-08 | Đối soát giao dịch chưa khớp | Kế toán / Văn phòng | Mọi giao dịch ngân hàng | Trung bình | FR-TUITION-09 |
 | UC-MENU-01 | Quản lý thực đơn tuần | Kế toán / Văn phòng | Toàn trường | Thấp | FR-MENU-01 |
 | UC-MENU-02 | Xem thực đơn tuần | Phụ huynh | Toàn trường | Thấp | FR-MENU-02 |
 | UC-NOTI-01 | Nhận thông báo | Phụ huynh, Y tế, Admin / Ban giám hiệu | Thông báo của mình | Trung bình | FR-NOTI-01, FR-NOTI-02, FR-NOTI-04 |
@@ -846,8 +917,9 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 |---|---|
 | Admin / Ban giám hiệu | UC-AUTH-01, UC-AUTH-02, UC-USER-01, UC-USER-02, UC-CLASS-01, UC-CLASS-02, UC-NOTI-01, UC-COMPLAINT-02, UC-DASH-01 |
 | Giáo viên | UC-AUTH-01, UC-AUTH-02, UC-ATT-01, UC-ATT-03, UC-PICKUP-01, UC-HEALTH-01, UC-HEALTH-06, UC-INCIDENT-01, UC-MEDIA-01 |
-| Kế toán / Văn phòng | UC-AUTH-01, UC-AUTH-02, UC-STU-01, UC-STU-02, UC-TEACHER-01, UC-TUITION-01, UC-TUITION-02, UC-TUITION-03, UC-TUITION-05, UC-MENU-01, UC-NOTI-02 |
+| Kế toán / Văn phòng | UC-AUTH-01, UC-AUTH-02, UC-STU-01, UC-STU-02, UC-TEACHER-01, UC-TUITION-01, UC-TUITION-02, UC-TUITION-03, UC-TUITION-05, UC-TUITION-08, UC-MENU-01, UC-NOTI-02 |
 | Y tế | UC-AUTH-01, UC-AUTH-02, UC-HEALTH-02, UC-HEALTH-03, UC-HEALTH-05, UC-NOTI-01 |
-| Phụ huynh | UC-AUTH-01, UC-AUTH-02, UC-ATT-02, UC-HEALTH-04, UC-INCIDENT-02, UC-PICKUP-02, UC-MEDIA-02, UC-TUITION-04, UC-MENU-02, UC-NOTI-01, UC-COMPLAINT-01 |
+| Phụ huynh | UC-AUTH-01, UC-AUTH-02, UC-ATT-02, UC-HEALTH-04, UC-INCIDENT-02, UC-PICKUP-02, UC-MEDIA-02, UC-TUITION-04, UC-TUITION-06, UC-MENU-02, UC-NOTI-01, UC-COMPLAINT-01 |
+| Ngân hàng (hệ thống ngoài) | UC-TUITION-07 |
 
 Mọi ô không có trong ma trận này → X-403 (`user-roles.md` §7).

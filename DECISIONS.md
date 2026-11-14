@@ -101,7 +101,8 @@ Một mức phí chung cho toàn trường, không phân theo lớp, nhóm tuổ
 Khi tạo hóa đơn, số tiền và mô tả lấy mặc định từ biểu phí rồi **chép vào hóa đơn**
 (`invoices.amount`, `invoices.description`). Kế toán ghi kỳ thu vào mô tả, ví dụ "Học
 phí tháng 10/2026", và sửa được số tiền, mô tả khi hóa đơn còn `unpaid` (BR-TUITION-12).
-Sửa biểu phí sau đó không làm đổi hóa đơn đã lập. Hóa đơn không có cột kỳ riêng.
+Sửa biểu phí sau đó không làm đổi hóa đơn đã lập. Hóa đơn không có cột kỳ riêng. Mỗi hóa
+đơn có mã thanh toán do server sinh, dùng làm nội dung chuyển khoản (D21 mục 1).
 
 **Reason:** Hóa đơn đã thanh toán phải giữ đúng nội dung phụ huynh đã nộp tiền theo.
 Đọc mô tả qua `tuition_fee_id` thì mọi hóa đơn trùng một mô tả (chỉ có một mức phí),
@@ -210,7 +211,7 @@ liệu hữu ích nhất. Ảnh cho Y tế thấy vết thương, vết phát ba
 tả hết. Lịch sử không phân trang, nên URL ký chỉ được cấp khi Y tế mở một sự cố, không
 cấp cho mọi ảnh của trẻ mỗi lần xem lịch sử.
 
-### 10. Phạm vi phụ huynh xem dữ liệu (FR-ATT-02, FR-MEDIA-02, FR-TUITION-05, FR-HEALTH-05, FR-INCIDENT-03)
+### 10. Phạm vi phụ huynh xem dữ liệu (FR-ATT-02, FR-MEDIA-02, FR-TUITION-05, FR-TUITION-07, FR-HEALTH-05, FR-INCIDENT-03)
 
 Giới hạn **chỉ con mình** cho các luồng điểm danh, ảnh hoạt động, hóa đơn, sức khỏe và sự
 cố, lọc qua bảng `child_guardians`. Truy cập dữ liệu trẻ khác trả về **404**, không
@@ -507,6 +508,10 @@ không có cách đo hay không có hạ tầng kiểm chứng thì không ràng
 trực tiếp database, không query thẳng PostgreSQL, không gọi SDK của Supabase
 Storage, và không có đường nào đi vòng qua backend để lấy dữ liệu.
 
+**Ngoại lệ duy nhất:** trình duyệt tải ảnh mã QR từ `img.vietqr.io` theo `qrImageUrl` do
+backend trả về (D21 mục 1). Frontend không tự dựng URL đó và không gửi dữ liệu nào khác
+tới dịch vụ ngoài.
+
 ---
 
 # 4. Công nghệ Backend
@@ -588,6 +593,9 @@ Khi cấu hình `AddSecurityRequirement`, cần đúng ba điểm sau:
 Cả app dùng một font, Be Vietnam Pro, nạp bằng `next/font/google` (tải về lúc build).
 Icon là SVG viết thẳng trong code. Không nạp font, icon hay thư viện giao diện nào từ
 CDN lúc chạy (D35).
+
+**Ngoại lệ duy nhất:** ảnh mã QR chuyển khoản tải lúc chạy từ `img.vietqr.io`, theo URL
+backend trả về (D21 mục 1). Đây là ảnh dữ liệu, không phải font, icon hay thư viện.
 
 ---
 
@@ -790,11 +798,15 @@ Danh sách áp dụng: các khóa ngoại "người ghi nhận" (`RecordedByTeac
 `attendances.child_id`, `pickups.attendance_id`,
 `invoices.child_id`, `payments.invoice_id`, `incident_photos.incident_id`,
 `incidents.child_id`, `child_guardians.*`, `registered_pickup_persons.child_id`,
-`registered_pickup_persons.consent_confirmed_by_user_id`, `payments.recorded_by_user_id`,
+`registered_pickup_persons.consent_confirmed_by_user_id`,
 `menu_entries.weekly_menu_id`, `notifications.recipient_user_id`,
 `teachers.user_id`, `quick_health_statuses.child_id`,
 `growth_measurements.child_id`, `activity_photos.class_id`,
 `security_events.actor_user_id`, `security_events.target_user_id`.
+
+Khóa ngoại cho phép rỗng của thanh toán cũng dùng `Restrict`: `payments.recorded_by_user_id`
+(rỗng khi tự động đối soát — D21), `payments.bank_transaction_id`,
+`bank_transactions.invoice_id`, `bank_transactions.resolved_by_user_id`.
 
 **Ngoại lệ:** `classes.homeroom_teacher_id` cho phép rỗng và dùng `SetNull` — xóa
 hồ sơ giáo viên không được kéo xóa lớp.
@@ -820,13 +832,21 @@ Tài khoản dùng `is_active = false` thay vì xóa cứng (D39 mục 7); `Rest
 | `growth_measurements` | `weight_kg IS NULL OR (weight_kg > 0 AND weight_kg <= 100)` |
 | `growth_measurements` | ít nhất một trong `height_cm` / `weight_kg` khác rỗng |
 | `invoices` | `status IN ('unpaid','paid')` |
-| `tuition_fees`, `invoices`, `payments` | `amount > 0` |
+| `invoices` | `payment_code ~ '^HP[A-HJ-NP-Z2-9]{8}$'` (D21 mục 1) |
+| `tuition_fees`, `invoices`, `payments`, `bank_transactions` | `amount > 0` |
 | `classes` | `min_age_months <= max_age_months` |
 | `security_events` | `event_type` trong danh sách 8 giá trị của D50 |
 | `pickups` | `pickup_method IN ('Primary','Backup','PhoneConfirmed')` |
 | `pickups` | `confirmed_by_name` khác rỗng khi và chỉ khi `pickup_method = 'PhoneConfirmed'` |
 | `registered_pickup_persons` | `priority IN (1, 2)` |
 | `payments` | `payment_method IN ('Cash','BankTransfer')` |
+| `payments` | `recorded_by_user_id IS NOT NULL OR bank_transaction_id IS NOT NULL` (D21) |
+| `payments` | `bank_transaction_id IS NULL OR payment_method = 'BankTransfer'` |
+| `bank_transactions` | `status IN ('Matched','Unmatched','Dismissed')` |
+| `bank_transactions` | `unmatched_reason IS NULL OR unmatched_reason IN ('NoInvoiceCode','AmbiguousInvoiceCode','AmountMismatch','InvoiceAlreadyPaid')` |
+| `bank_transactions` | `status <> 'Unmatched' OR unmatched_reason IS NOT NULL` |
+| `bank_transactions` | `(status = 'Matched') = (invoice_id IS NOT NULL)` |
+| `bank_transactions` | `status <> 'Dismissed' OR (resolution_note IS NOT NULL AND resolved_by_user_id IS NOT NULL)` |
 | `complaints` | `status IN ('New','InProgress','Resolved')` |
 | `complaints` | `resolution` khác rỗng khi `status = 'Resolved'` |
 
@@ -835,7 +855,8 @@ mới trả được thông báo lỗi tiếng Việt theo `ApiResponse<T>`. CHE
 những đường ghi dữ liệu không đi qua validator (seed, script sửa dữ liệu, migration).
 
 Danh sách giá trị hợp lệ định nghĩa một chỗ trong code (`HealthMoods`,
-`AttendanceStatuses`, `PickupMethods`, `PaymentMethods`, `ComplaintStatuses`). Thêm một giá trị mới phải kèm migration.
+`AttendanceStatuses`, `PickupMethods`, `PaymentMethods`, `BankTransactionStatuses`,
+`UnmatchedReasons`, `ComplaintStatuses`). Thêm một giá trị mới phải kèm migration.
 
 Miền giá trị số đo là **giới hạn an toàn** chống dữ liệu nhập nhầm, không phải
 ngưỡng y tế — hệ thống không cảnh báo theo chuẩn tăng trưởng.
@@ -921,34 +942,158 @@ vừa thay đổi (trẻ chuyển lớp).
 
 ## D21 — Luồng thanh toán
 
-**Decision:** Phụ huynh nộp học phí trực tiếp cho nhà trường bằng tiền mặt hoặc
-chuyển khoản; hệ thống không xử lý giao dịch thanh toán. Hóa đơn chuyển sang `paid`
-qua **một đường duy nhất**: Kế toán ghi nhận khoản phụ huynh đã nộp (FR-TUITION-06),
-hệ thống ghi một bản ghi vào `payments` rồi chuyển `invoices.status` sang `paid`.
-Phụ huynh chỉ xem hóa đơn và trạng thái của nó (FR-TUITION-05). Hệ thống không tích
-hợp cổng thanh toán hay dịch vụ thanh toán bên ngoài nào.
+**Decision:** Hệ thống không giữ tiền và không tích hợp cổng thanh toán thẻ hay ví điện
+tử. Phụ huynh nộp học phí cho nhà trường bằng tiền mặt, hoặc chuyển khoản vào tài khoản
+ngân hàng của trường theo **mã thanh toán** của hóa đơn. Hóa đơn chuyển sang `paid` qua
+đúng **ba đường**; đường nào cũng tạo một bản ghi `payments` rồi chuyển `invoices.status`
+sang `paid`:
 
-| Hình thức | `payment_method` | `external_reference` |
-| :---- | :---- | :---- |
-| Tiền mặt | `Cash` | rỗng |
-| Chuyển khoản | `BankTransfer` | mã giao dịch ngân hàng, bắt buộc, ≤ 100 ký tự |
+| Đường | Ai xác nhận | `payment_method` | `external_reference` | `recorded_by_user_id` | `bank_transaction_id` |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| 1. Kế toán ghi nhận (FR-TUITION-06) | Kế toán | `Cash` hoặc `BankTransfer` | rỗng với `Cash`; mã giao dịch Kế toán nhập với `BankTransfer` | `sub` của Kế toán | rỗng |
+| 2. Tự động đối soát (FR-TUITION-08) | Ngân hàng, qua webhook có chữ ký | `BankTransfer` | mã giao dịch ngân hàng | **rỗng** | giao dịch đã khớp |
+| 3. Kế toán gán giao dịch chưa khớp (FR-TUITION-09) | Kế toán | `BankTransfer` | mã giao dịch ngân hàng | `sub` của Kế toán | giao dịch được gán |
 
-Quy tắc ghi nhận:
+Phụ huynh không có nút "đã thanh toán". Không khoản thu nào thiếu bằng chứng: hoặc có một
+Kế toán chịu trách nhiệm (`recorded_by_user_id`), hoặc có một giao dịch ngân hàng đã lưu
+(`bank_transaction_id`); database chặn trường hợp thiếu cả hai (D51).
 
-- Chỉ hóa đơn `unpaid`; hóa đơn `paid` → 409; hóa đơn không tồn tại → 404.
-- Thu **đủ** số tiền hóa đơn, không thu một phần: `payments.amount` lấy từ
-  `invoices.amount` ngay trong câu chuyển `paid` (D44 mục 4), không nhận từ client.
-- `payments.paid_at` là giờ server; `payments.recorded_by_user_id` là `sub` của Kế
-  toán.
-- Cập nhật có điều kiện và tạo `payments` trong cùng một transaction (D44 mục 4):
-  hai yêu cầu ghi nhận cùng lúc cho một hóa đơn chỉ tạo một bản ghi thanh toán.
-- Ghi `security_events` loại `invoice_marked_paid` (D50).
-- Không hoàn tác: ghi nhận nhầm không sửa, không xóa được trong hệ thống. Giao diện
-  của Kế toán phải có bước xác nhận lại hóa đơn, số tiền và hình thức trước khi
-  lưu.
+### 1. Chuyển khoản theo mã thanh toán (FR-TUITION-07)
 
-Hằng số `PaymentMethods` (`Cash`, `BankTransfer`) khai báo ở `NhaTre.Domain.Constants`;
-database chặn thêm bằng CHECK (D51).
+- Mỗi hóa đơn có `payment_code` do server sinh lúc tạo: `HP` + 8 ký tự lấy từ bảng 32 ký
+  tự gồm `A–Z` trừ `I`, `O` và `2–9` (không có `0`, `1`, `I`, `O` để khỏi đọc nhầm). Mã
+  duy nhất, không đổi khi sửa hóa đơn, không nhận từ client.
+- Nội dung chuyển khoản là đúng `payment_code`, không dấu cách, vì nhiều ngân hàng bỏ dấu
+  và ký tự đặc biệt trong nội dung.
+- Phụ huynh xem thông tin chuyển khoản của hóa đơn `unpaid` thuộc con mình: tên ngân
+  hàng, số tài khoản, chủ tài khoản, số tiền, nội dung và ảnh mã QR. Route
+  `GET /api/children/{childId}/invoices/{invoiceId}/payment-instruction`, chỉ Phụ huynh;
+  phạm vi như D39 mục 10; hóa đơn đã `paid` → 409.
+- Tài khoản nhận đọc từ cấu hình `PaymentAccount` (`BankBin`, `BankName`,
+  `AccountNumber`, `AccountName`). Đây không phải secret, nằm trong `appsettings.json`.
+  Trong đồ án là tài khoản giả (D57).
+- Ảnh QR theo chuẩn VietQR, lấy từ dịch vụ ảnh `img.vietqr.io`. Backend dựng URL ảnh
+  (`qrImageUrl`), frontend chỉ hiển thị; đây là ngoại lệ của D11 và D17. URL chỉ chứa mã
+  ngân hàng, số tài khoản và tên chủ tài khoản của trường, số tiền và mã thanh toán;
+  không chứa tên trẻ hay dữ liệu phụ huynh. Ảnh không tải được thì giao diện vẫn hiện
+  đủ thông tin dạng chữ.
+
+### 2. Webhook giao dịch ngân hàng (FR-TUITION-08)
+
+`POST /api/bank-webhooks/transactions` không dùng JWT. Ngân hàng (hoặc dịch vụ theo dõi
+tài khoản) xác thực bằng header `X-Signature`: HMAC-SHA256, dạng hex, của nguyên body,
+khóa là `BankWebhook:SecretKey` (≥ 32 byte, user-secrets — D46). Body gồm
+`transactionId` (≤ 100 ký tự), `accountNumber`, `amount`, `content` (≤ 500 ký tự),
+`transactionAtUtc`.
+
+Thứ tự xử lý:
+
+1. Thiếu hoặc sai chữ ký → 401, không lưu gì, ghi cảnh báo bằng Serilog. So chữ ký bằng
+   `CryptographicOperations.FixedTimeEquals`.
+2. Body sai (thiếu trường, `amount ≤ 0`, chuỗi quá dài, `transactionAtUtc` muộn hơn giờ
+   server quá 5 phút) → 400.
+3. `accountNumber` khác tài khoản của trường → 400, không lưu.
+4. `transactionId` đã có → 200, không xử lý lại: ngân hàng có thể gửi lại một giao dịch
+   nhiều lần. UNIQUE trên `bank_transactions.transaction_id` chặn cả hai lần gửi đến cùng
+   lúc; lần thua nhận 200 như lần gửi lại.
+5. Lưu `bank_transactions` rồi đối soát, trong **cùng một transaction**:
+   - Chuẩn hóa `content` (chữ hoa; bỏ khoảng trắng, dấu chấm, gạch ngang) rồi tìm các
+     chuỗi `HP` + 8 ký tự của bảng mã. Không mã nào trùng `payment_code` của một hóa đơn
+     → `Unmatched` với lý do `NoInvoiceCode`; trùng từ hai hóa đơn trở lên →
+     `AmbiguousInvoiceCode`.
+   - Trùng đúng một hóa đơn: `UPDATE invoices SET status = 'paid' WHERE id = … AND
+     status = 'unpaid' AND amount = <số tiền giao dịch> RETURNING amount`. Có dòng → tạo
+     `payments` theo đường 2, giao dịch `Matched`. Không dòng nào → đọc lại hóa đơn để ghi
+     lý do: đã `paid` → `InvoiceAlreadyPaid`, số tiền khác → `AmountMismatch`.
+   - Chuyển thiếu hay chuyển thừa không gạch nợ một phần: thu đủ như đường 1.
+6. Có `payments` thì commit xong mới ghi `invoice_marked_paid` (D50).
+
+Response 200 theo `ApiResponse<T>` chỉ báo đã nhận; không trả hóa đơn hay kết quả đối
+soát (D45). Endpoint có giới hạn tần suất riêng (D54).
+
+`payments.paid_at` của đường 2 và 3 là `transaction_at` của ngân hàng, tức lúc tiền vào
+tài khoản, không phải lúc đối soát; doanh thu theo tháng (D39 mục 12) tính theo thời
+điểm này.
+
+### 3. Đối soát thủ công (FR-TUITION-09)
+
+Kế toán xem giao dịch ngân hàng, lọc theo trạng thái. Với giao dịch `Unmatched`, Kế toán:
+
+- **Gán vào một hóa đơn:** hóa đơn phải `unpaid` và có số tiền bằng số tiền giao dịch;
+  khác → 409. Cập nhật có điều kiện giao dịch (`WHERE status = 'Unmatched'`) và hóa đơn
+  (`WHERE status = 'unpaid' AND amount = …`), rồi tạo `payments` theo đường 3, trong cùng
+  một transaction; không cập nhật được dòng nào → 409.
+- **Đánh dấu đã xử lý ngoài hệ thống** (`Dismissed`), kèm ghi chú bắt buộc ≤ 500 ký tự:
+  chuyển nhầm, chuyển thừa hay thiếu đã hoàn lại, không phải học phí. Hệ thống không
+  hoàn tiền.
+
+Cả hai lưu `resolved_by_user_id` (`sub`) và `resolved_at` (giờ server) và không hoàn tác
+được. Giao dịch `Matched` hay `Dismissed` không đổi trạng thái nữa (→ 409).
+
+### 4. Quy tắc chung
+
+- Chỉ hóa đơn `unpaid`; hóa đơn không tồn tại → 404. Thu **đủ** số tiền hóa đơn, không
+  thu một phần: `payments.amount` lấy bằng `RETURNING amount` của chính câu chuyển `paid`
+  (D44 mục 4), không nhận từ client.
+- Đường 1: `payments.paid_at` là giờ server, `recorded_by_user_id` là `sub` của Kế toán.
+- Cả ba đường dùng cập nhật có điều kiện `WHERE status = 'unpaid'` và tạo `payments` trong
+  cùng một transaction, nên hai đường chạy cùng lúc cho một hóa đơn chỉ một đường thành
+  công. Kế toán ghi nhận tiền mặt rồi chuyển khoản của cùng hóa đơn mới tới thì giao
+  dịch thành `Unmatched`/`InvoiceAlreadyPaid`, Kế toán xử lý ở FR-TUITION-09.
+- Ghi `security_events` loại `invoice_marked_paid` cho cả ba đường (D50).
+- Không hoàn tác: ghi nhận nhầm không sửa, không xóa được trong hệ thống. Giao diện của
+  Kế toán phải có bước xác nhận lại trước khi ghi nhận (đường 1) và trước khi gán hay
+  đánh dấu giao dịch (đường 3).
+- Đường 1 giữ cho tiền mặt và cho chuyển khoản không đi qua tài khoản được theo dõi. Giao
+  diện nhắc Kế toán xem danh sách giao dịch chưa khớp trước khi ghi nhận chuyển khoản tay.
+
+Hằng số `PaymentMethods` (`Cash`, `BankTransfer`), `BankTransactionStatuses` (`Matched`,
+`Unmatched`, `Dismissed`) và `UnmatchedReasons` (`NoInvoiceCode`, `AmbiguousInvoiceCode`,
+`AmountMismatch`, `InvoiceAlreadyPaid`) khai báo ở `NhaTre.Domain.Constants`; database
+chặn thêm bằng CHECK (D51).
+
+**Reason:** Trường học ở Việt Nam thu học phí chủ yếu bằng chuyển khoản ghi mã trong nội
+dung, rồi đối soát với sao kê; các dịch vụ theo dõi tài khoản gửi webhook có chữ ký để tự
+gạch nợ. Cách này không cần giữ tiền hay số thẻ, và nguồn xác nhận là ngân hàng chứ không
+phải lời khai của phụ huynh. `recorded_by_user_id` của đường 2 để rỗng thay vì tạo một tài
+khoản "Hệ thống": tài khoản đó hoặc đăng nhập được, hoặc phải là ngoại lệ ở mọi chỗ xử lý
+`users` và vai trò; trong khi bằng chứng thật của khoản thu tự động là giao dịch ngân hàng,
+đã nối bằng `bank_transaction_id`.
+
+---
+
+## D57 — Ngân hàng giả lập
+
+**Decision:** Đồ án không nối với ngân hàng thật. Module "Ngân hàng giả lập" đóng vai app
+ngân hàng của phụ huynh kiêm dịch vụ theo dõi tài khoản của trường:
+
+- Màn hình `/parent/mock-bank` (SCR-PAR-10), chỉ Phụ huynh, mở từ thông tin chuyển khoản ở
+  SCR-PAR-06 với số tiền và nội dung điền sẵn. Phụ huynh sửa được số tiền và nội dung (để
+  thử chuyển sai), không đổi được tài khoản nhận: luôn là tài khoản của trường
+  (`PaymentAccount`).
+- `POST /api/mock-bank/transfers` với `{ amount, content }`, chỉ Phụ huynh. Server sinh
+  `transactionId` (`MOCK` + thời điểm + chuỗi ngẫu nhiên), lấy `transactionAtUtc` là giờ
+  server, ký body bằng cùng `BankWebhook:SecretKey` rồi gửi HTTP POST tới
+  `MockBank:WebhookUrl`, chính là webhook ở D21 mục 2. Trả biên lai `{ transactionId,
+  amount, content, transactionAtUtc }`, không trả kết quả đối soát vì ngân hàng không
+  biết hóa đơn. Webhook không trả 2xx → 502, coi như giao dịch chưa xảy ra.
+- Module không có bảng riêng và không đọc `invoices`; nó chỉ đi vào hệ thống qua webhook,
+  như ngân hàng thật. Thay bằng ngân hàng thật thì bỏ module này, webhook giữ nguyên.
+- Chỉ đăng ký khi môi trường là Development **và** `MockBank:Enabled = true`; ngoài ra
+  endpoint không tồn tại (404) — D46 mục 2. Frontend chỉ hiện lối vào khi
+  `NEXT_PUBLIC_MOCK_BANK_ENABLED=true`.
+- Mọi màn hình liên quan hiện nhãn "Môi trường giả lập — không có giao dịch tiền thật".
+  Mã QR là VietQR thật nên app ngân hàng thật đọc được: số tài khoản trong cấu hình phải
+  là số giả, không phải tài khoản có thật của ai, và nhãn nhắc không quét bằng app ngân
+  hàng thật.
+
+**Giới hạn đã biết:** phụ huynh dùng ngân hàng giả lập là tự tạo được "tiền vào" mà không
+có tiền thật; đó là bản chất của giả lập, nên module bị khóa ngoài Development. Ranh giới
+tin cậy thật của hệ thống là chữ ký webhook.
+
+**Reason:** Demo được cả luồng chuyển khoản → webhook → tự gạch nợ và các ca lệch (sai nội
+dung, sai số tiền, trả trùng, webhook gửi lại) mà không cần tài khoản ngân hàng hay dịch vụ
+trả phí, và không có nút "chọn kết quả" vốn không tồn tại ở hệ thống thật.
 
 ---
 
@@ -1040,7 +1185,8 @@ chính trẻ đó.
 - **Lịch đo chiều cao/cân nặng:** không có lịch cố định, không nhắc hạn. Y tế đo
   lúc nào thì ghi lúc đó: thời điểm đo là giờ server lúc ghi, không nhập bù số đo
   của ngày trước (D44 mục 2).
-- **Hóa đơn:** không có hạn thanh toán, không có chính sách hoàn tiền.
+- **Hóa đơn:** không có hạn thanh toán, không có chính sách hoàn tiền; chuyển khoản
+  thừa, thiếu hay nhầm được xử lý ngoài hệ thống (D21 mục 3).
   `invoices.status` chỉ có hai giá trị `unpaid` / `paid`.
 
 ---
@@ -1130,10 +1276,12 @@ qua.
 | `quick_health_statuses.recorded_at`, `growth_measurements.measured_at` | giờ server |
 | Danh sách "con mình" | `child_guardians` theo `sub` |
 | `invoices.status` khi tạo | luôn `unpaid` |
-| `invoices.status` → `paid` | chỉ qua Kế toán ghi nhận thanh toán (D21) |
+| `invoices.payment_code` | server sinh lúc tạo hóa đơn, không đổi (D21 mục 1) |
+| `invoices.status` → `paid` | chỉ qua ba đường của D21 |
 | `payments.amount` | `invoices.amount` |
-| `payments.paid_at` | giờ server |
-| `payments.recorded_by_user_id` | `sub` |
+| `payments.paid_at` | giờ server (đường 1); `transaction_at` của giao dịch ngân hàng đã xác thực chữ ký (đường 2, 3) |
+| `payments.recorded_by_user_id` | `sub` (đường 1, 3); rỗng (đường 2) |
+| `bank_transactions.*` | body webhook đã xác thực chữ ký (D21 mục 2); `received_at`, `status`, `unmatched_reason`, `invoice_id` do server đặt; `resolved_by_user_id`, `resolved_at` là `sub` và giờ server |
 | `attendances.attendance_date`, `check_in_time` | ngày hiện tại theo giờ Việt Nam và giờ server (D23) |
 | `notifications.recipient_user_id`, `message` | backend sinh theo 6 sự kiện của D39 mục 6; riêng thông báo nghỉ học, backend ghép tiền tố cố định với nội dung Kế toán nhập |
 | `complaints.status`, `submitted_by_user_id`, `handled_by_user_id`, `created_at`, `resolved_at` | server đặt: phản ánh mới luôn `New`; người gửi và người xử lý lấy từ `sub`; thời điểm là giờ server (D39 mục 18) |
@@ -1152,8 +1300,11 @@ xếp lớp phải khớp khoảng tuổi.
 
 ### 4. Chuyển trạng thái chỉ theo đường hợp lệ
 
-- Hóa đơn: `unpaid → paid` chỉ qua Kế toán ghi nhận thanh toán (D21); không có
-  chiều ngược lại; ghi nhận thanh toán cho hóa đơn đã `paid` → **409**.
+- Hóa đơn: `unpaid → paid` chỉ qua ba đường của D21; không có chiều ngược lại; ghi
+  nhận thanh toán hay gán giao dịch cho hóa đơn đã `paid` → **409**. Đường 2 và 3 thêm
+  điều kiện `amount = <số tiền giao dịch>` vào câu cập nhật.
+- Giao dịch ngân hàng: chỉ `Unmatched → Matched` hoặc `Unmatched → Dismissed`, bằng câu
+  UPDATE có điều kiện `WHERE status = 'Unmatched'`; không cập nhật được dòng nào → 409.
 - Hóa đơn đã `paid` bị **khóa**: mọi yêu cầu sửa (số tiền, mô tả, trẻ) → **409**. Chỉ
   hóa đơn `unpaid` mới sửa được. Sửa hóa đơn lưu bằng một câu UPDATE có điều kiện
   `WHERE id = … AND status = 'unpaid'`, không đọc hóa đơn, sửa rồi `SaveChanges`;
@@ -1209,6 +1360,10 @@ chữ ký nội dung file.
    | Kế toán xem hồ sơ giáo viên (FR-TEACHER-01) | Id hồ sơ, id tài khoản, họ tên, email và thời điểm lập hồ sơ, kể cả hồ sơ của tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò; không kèm vai trò hay trạng thái tài khoản |
    | Phụ huynh chọn con (danh sách con của mình) | Id và họ tên của các trẻ có liên kết với chính mình; không kèm ngày sinh, lớp, `health_notes`. Đây là danh sách mà các màn hình phụ huynh dùng để chọn trẻ, nên phải có id để gửi `childId` |
    | Phụ huynh xem hóa đơn (FR-TUITION-05) | `id`, `amount`, `description` (ghi kỳ thu — D39 mục 4), `status`, `issued_at` của hóa đơn thuộc con mình; không kèm id, họ tên trẻ hay biểu phí, vì phụ huynh đã chọn trẻ trước khi xem. Id là mã giao diện gửi lại khi xem một hóa đơn |
+   | Phụ huynh xem thông tin chuyển khoản (FR-TUITION-07) | `bankName`, `accountNumber`, `accountName`, `amount`, `transferContent` (mã thanh toán), `qrImageUrl` của một hóa đơn `unpaid` thuộc con mình; không kèm id hay họ tên trẻ, không kèm thanh toán hay giao dịch ngân hàng nào |
+   | Webhook ngân hàng (FR-TUITION-08) | Chỉ báo đã nhận; không trả hóa đơn, trạng thái đối soát hay lý do không khớp |
+   | Ngân hàng giả lập (D57) | Biên lai: `transactionId`, `amount`, `content`, `transactionAtUtc`; không trả kết quả đối soát |
+   | Kế toán đối soát giao dịch (FR-TUITION-09) | Mỗi giao dịch: `id`, `transactionId`, `amount`, `content`, `transactionAtUtc`, `status`, `unmatchedReason`, `resolutionNote`, `resolvedAtUtc`; với giao dịch đã khớp thêm id, mã thanh toán, mô tả và họ tên trẻ của hóa đơn. Không kèm số tài khoản nhận (luôn là của trường) hay thông tin phụ huynh |
    | Phụ huynh xem sức khỏe của con (FR-HEALTH-05) | JSON gồm `healthNotes`; `quickHealthStatuses` với `id`, `recordedAtUtc`, `mood`, `temperatureCelsius`, `notes`; `growthMeasurements` với `id`, `measuredAtUtc`, `heightCm`, `weightKg`. Không kèm id/họ tên trẻ, lớp, người ghi nhận, `type` hay sự cố. `healthNotes` rỗng/whitespace → `null`; nhiệt độ hoặc từng số đo có thể `null`. Chi tiết và ví dụ: [API sức khỏe phụ huynh](api/parent-health.md) |
    | Phụ huynh xem sự cố của con (FR-INCIDENT-03) | Danh sách: `id`, `occurred_at`, `description` và số ảnh của sự cố thuộc con mình, không kèm URL. Một sự cố: `id`, `occurred_at`, `description` và từng ảnh (id, URL ký hạn 60 phút). Không kèm id, họ tên trẻ, lớp, người ghi nhận hay khóa file trên Storage, vì phụ huynh đã chọn trẻ trước khi xem |
    | Phụ huynh xem ảnh hoạt động (FR-MEDIA-02) | Một trang ảnh của lớp con đang thuộc: từng ảnh id, `uploaded_at` và URL ký hạn 60 phút, kèm `page`, `pageSize`, `totalCount`; không kèm lớp, người tải lên, id hay họ tên trẻ, hay khóa file trên Storage, vì phụ huynh đã chọn trẻ trước khi xem |
@@ -1226,7 +1381,8 @@ chữ ký nội dung file.
 
 ### 1. Secret
 
-- Connection string, `Jwt:Key` (≥ 32 byte) và Supabase service key **không** nằm
+- Connection string, `Jwt:Key` (≥ 32 byte), Supabase service key và
+  `BankWebhook:SecretKey` (≥ 32 byte, D21 mục 2) **không** nằm
   trong source code, file `appsettings*.json` được commit, bundle frontend hay log.
   Môi trường phát triển dùng user-secrets; môi trường khác dùng biến môi trường.
   **Code chứa cách đọc secret, không chứa bản thân secret.**
@@ -1241,7 +1397,10 @@ chữ ký nội dung file.
 - Không có đăng ký tài khoản công khai, không có quên mật khẩu tự động (D20).
 - Không có endpoint xóa ngoài ngoại lệ ở D40 mục 1.
 - Không phơi bày endpoint debug/test/seed/internal ở môi trường khác Development;
-  chỉ tồn tại endpoint phục vụ FR đã duyệt.
+  chỉ tồn tại endpoint phục vụ FR đã duyệt. Ngân hàng giả lập (D57) chỉ đăng ký ở
+  Development khi bật cờ.
+- Ngoài đăng nhập, webhook ngân hàng là endpoint duy nhất không đòi JWT; nó xác thực
+  bằng chữ ký HMAC và có giới hạn tần suất riêng (D21 mục 2, D54).
 - Bucket Storage private (D53).
 
 ### 3. Fail Securely
@@ -1267,7 +1426,7 @@ dữ liệu của trẻ và tài chính. Hệ thống **không** có audit log t
 | `id` | uuid PK | |
 | `occurred_at` | timestamptz NOT NULL DEFAULT now() | giờ server |
 | `event_type` | text NOT NULL | CHECK trong danh sách 8 giá trị dưới đây |
-| `actor_user_id` | uuid → `users.id`, cho phép rỗng | ai thực hiện; rỗng khi đăng nhập thất bại |
+| `actor_user_id` | uuid → `users.id`, cho phép rỗng | ai thực hiện; rỗng khi đăng nhập thất bại hoặc hóa đơn được tự động đối soát |
 | `target_user_id` | uuid → `users.id`, cho phép rỗng | bị tác động |
 | `target_reference` | text, cho phép rỗng | mã hóa đơn, id trẻ (với liên kết phụ huynh–trẻ), hoặc `login_identifier` đã nhập khi đăng nhập sai |
 | `ip_address` | text, cho phép rỗng | |
@@ -1291,6 +1450,11 @@ vết.
 trò mới (`Admin`, `Teacher`, `Accountant`, `Medical` hoặc `Parent`): `users` chỉ giữ vai
 trò hiện tại, nên đây là chỗ duy nhất tra được ai đã nâng một tài khoản lên Admin.
 
+`invoice_marked_paid` có `target_reference` là id hóa đơn, `target_user_id` rỗng.
+Theo ba đường của D21: Kế toán ghi nhận có `actor_user_id` là Kế toán, `detail` rỗng; tự
+động đối soát có `actor_user_id` rỗng, `detail` là `bank_auto`; Kế toán gán giao dịch có
+`actor_user_id` là Kế toán, `detail` là `bank_matched`.
+
 `login_succeeded` và `logout` có `actor_user_id` và `target_user_id` cùng là người
 dùng đó. `login_failed` có `actor_user_id` rỗng, `target_reference` là
 `login_identifier` đã nhập (sau khi chuẩn hóa chữ thường), và `target_user_id` là tài
@@ -1311,7 +1475,9 @@ phải một kiểm soát truy cập.
 - Bằng chứng không bị mất: khóa ngoại "người ghi nhận" dùng `RESTRICT` (D37); tài
   khoản chỉ vô hiệu hóa (D39 mục 7); bản ghi đón lưu họ tên người đón tại thời
   điểm đón, nên thay hay xóa người đón đã đăng ký không làm mất lịch sử (D24).
-- Thanh toán lưu `paid_at`, người ghi nhận và mã giao dịch với chuyển khoản (D21).
+- Thanh toán lưu `paid_at`, người ghi nhận hoặc giao dịch ngân hàng làm bằng chứng,
+  và mã giao dịch với chuyển khoản (D21). Giao dịch ngân hàng lưu cả bản không khớp,
+  cùng người và thời điểm đối soát thủ công.
 - Serilog ghi sự kiện ứng dụng (D8), không chứa dữ liệu nhạy cảm.
 
 **Giới hạn đã biết:** hệ thống không truy vết được ai tạo hay sửa biểu phí, thực
@@ -1321,15 +1487,17 @@ phải một kiểm soát truy cập.
 
 ## D54 — Giới hạn tần suất
 
-**Decision:** Một policy duy nhất trong `AddRateLimiter`:
+**Decision:** Hai policy trong `AddRateLimiter`:
 
 | Policy | Ngưỡng | Phân vùng theo | Áp cho |
 | :---- | :---- | :---- | :---- |
 | `LoginPolicy` | 5 / phút | IP | `/api/auth/login` |
+| `WebhookPolicy` | 60 / phút | IP | `/api/bank-webhooks/transactions` |
 
-Đăng nhập là endpoint duy nhất có thể gọi khi chưa xác thực, nên cũng là endpoint
-duy nhất mà người lạ dội request vào được. Mọi endpoint khác đều đòi token hợp lệ,
-và tài khoản lạm dụng thì Admin vô hiệu hóa được (FR-USER-01).
+Đăng nhập và webhook ngân hàng (D21 mục 2) là hai endpoint gọi được khi chưa có JWT,
+nên cũng là hai endpoint mà người lạ dội request vào được. Webhook còn đòi chữ ký HMAC;
+giới hạn tần suất chặn việc dội request để dò chữ ký hay làm đầy log. Mọi endpoint khác
+đều đòi token hợp lệ, và tài khoản lạm dụng thì Admin vô hiệu hóa được (FR-USER-01).
 
 Response 429 đi qua `OnRejected` nên theo khuôn `ApiResponse<T>` (D38).
 
@@ -1380,9 +1548,10 @@ Hệ thống không bật HSTS.
 - **Audit log tổng quát.** `security_events` phủ nhóm sự kiện về tài khoản, quyền
   hạn và tiền (D50).
 - **Bảng lưu token.** Không token nào được lưu trong database.
-- **Thanh toán trực tuyến.** Phụ huynh nộp học phí trực tiếp cho nhà trường; hệ thống
-  chỉ ghi nhận khoản đã thu qua Kế toán (D21), nên không có cổng thanh toán, không có
-  luồng thanh toán của phụ huynh và không có đối soát với ngân hàng.
+- **Cổng thanh toán thẻ hay ví và việc giữ tiền.** Phụ huynh nộp tiền mặt hoặc chuyển
+  khoản thẳng vào tài khoản của trường; hệ thống chỉ đối soát giao dịch ngân hàng và ghi
+  nhận khoản đã thu (D21). Không hoàn tiền, không thu một phần, không nối ngân hàng thật
+  (D57).
 
 ---
 

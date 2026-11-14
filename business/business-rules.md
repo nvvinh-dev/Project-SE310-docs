@@ -12,7 +12,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ## 1. BR-AUTH — Xác thực & Truy cập
 
 ### BR-AUTH-01 — Bắt buộc xác thực
-- **Quy tắc:** Mọi vai trò phải được xác thực trước khi truy cập bất kỳ chức năng riêng của vai trò nào. Chỉ chức năng đăng nhập không yêu cầu xác thực.
+- **Quy tắc:** Mọi vai trò phải được xác thực trước khi truy cập bất kỳ chức năng riêng của vai trò nào. Chỉ chức năng đăng nhập không yêu cầu xác thực. Riêng webhook nhận giao dịch ngân hàng không gắn với người dùng nào: nó được xác thực bằng chữ ký của ngân hàng thay vì tài khoản đăng nhập (BR-TUITION-15, D21 mục 2).
 - **Áp dụng cho:** Tất cả vai trò.
 
 ### BR-AUTH-02 — Giới hạn truy cập theo vai trò
@@ -24,7 +24,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Tất cả vai trò.
 
 ### BR-AUTH-04 — Người thực hiện là người đang đăng nhập
-- **Quy tắc:** Người ghi nhận/người tải lên của một bản ghi (điểm danh, đón về, sức khỏe nhanh, số đo, sự cố, ảnh hoạt động), người ghi nhận thanh toán (Kế toán), người xác nhận đồng ý khi đăng ký người đón và "con mình" của phụ huynh luôn được xác định từ tài khoản đang đăng nhập. Không ai được ghi nhận thay, hay khai báo mình là người khác.
+- **Quy tắc:** Người ghi nhận/người tải lên của một bản ghi (điểm danh, đón về, sức khỏe nhanh, số đo, sự cố, ảnh hoạt động), người ghi nhận thanh toán và người đối soát giao dịch ngân hàng (Kế toán), người xác nhận đồng ý khi đăng ký người đón và "con mình" của phụ huynh luôn được xác định từ tài khoản đang đăng nhập. Không ai được ghi nhận thay, hay khai báo mình là người khác. Khoản thu được tự động đối soát không có người ghi nhận; bằng chứng của nó là giao dịch ngân hàng (BR-TUITION-15).
 - **Áp dụng cho:** Giáo viên, Y tế, Phụ huynh, Kế toán / Văn phòng.
 
 ### BR-AUTH-05 — Giới hạn số lần thử đăng nhập
@@ -321,9 +321,9 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Quy tắc:** Kế toán chỉ ghi nhận thanh toán được cho một hóa đơn đã tồn tại và chưa thanh toán.
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
-### BR-TUITION-06 — Ghi nhận thanh toán cập nhật trạng thái hóa đơn
-- **Quy tắc:** Khi Kế toán ghi nhận thanh toán, trạng thái hóa đơn tương ứng chuyển sang đã thanh toán, và phụ huynh của trẻ thấy trạng thái mới khi xem hóa đơn. Phụ huynh không thanh toán trong hệ thống; họ nộp tiền mặt hoặc chuyển khoản cho nhà trường.
-- **Áp dụng cho:** Kế toán / Văn phòng (người ghi nhận); Phụ huynh (người xem).
+### BR-TUITION-06 — Thanh toán cập nhật trạng thái hóa đơn
+- **Quy tắc:** Khi một khoản thu được ghi nhận — Kế toán ghi nhận, giao dịch ngân hàng tự khớp, hoặc Kế toán gán giao dịch — trạng thái hóa đơn tương ứng chuyển sang đã thanh toán, và phụ huynh của trẻ thấy trạng thái mới khi xem hóa đơn. Phụ huynh không tự đánh dấu đã thanh toán; họ nộp tiền mặt cho nhà trường hoặc chuyển khoản vào tài khoản của trường (D21).
+- **Áp dụng cho:** Kế toán / Văn phòng (người ghi nhận, người đối soát); Phụ huynh (người xem).
 
 ### BR-TUITION-07 — Kế toán lập báo cáo doanh thu
 - **Quy tắc:** Chỉ Kế toán / Văn phòng lập báo cáo doanh thu.
@@ -338,11 +338,11 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
 ### BR-TUITION-10 — Hóa đơn chỉ chuyển `unpaid → paid` qua thanh toán, một lần
-- **Quy tắc:** Hóa đơn chỉ sang `paid` khi Kế toán ghi nhận thanh toán (BR-TUITION-13). Không có chiều ngược lại `paid → unpaid` (không có hoàn tiền). Yêu cầu ghi nhận thanh toán cho một hóa đơn đã `paid` bị từ chối (**409**) và không tạo thêm bản ghi thanh toán — kể cả khi hai yêu cầu đến cùng lúc.
-- **Áp dụng cho:** Kế toán / Văn phòng.
+- **Quy tắc:** Hóa đơn chỉ sang `paid` qua một trong ba đường: Kế toán ghi nhận thanh toán (BR-TUITION-13), giao dịch ngân hàng tự khớp (BR-TUITION-15), Kế toán gán giao dịch chưa khớp (BR-TUITION-16). Không có chiều ngược lại `paid → unpaid` (không có hoàn tiền). Yêu cầu ghi nhận hay gán giao dịch cho một hóa đơn đã `paid` bị từ chối (**409**) và không tạo thêm bản ghi thanh toán — kể cả khi hai đường đến cùng lúc. Giao dịch ngân hàng tới sau cho hóa đơn đã `paid` được lưu ở trạng thái chưa khớp.
+- **Áp dụng cho:** Kế toán / Văn phòng; hệ thống (tự động đối soát).
 
 ### BR-TUITION-11 — Số tiền thanh toán do hệ thống xác định
-- **Quy tắc:** Số tiền, thời điểm thanh toán và người ghi nhận do hệ thống lấy từ hóa đơn, thời gian hiện tại và tài khoản đang đăng nhập; Kế toán không tự nhập hay gửi số tiền.
+- **Quy tắc:** Số tiền, thời điểm thanh toán và người ghi nhận do hệ thống lấy từ hóa đơn, thời gian hiện tại và tài khoản đang đăng nhập; Kế toán không tự nhập hay gửi số tiền. Với khoản thu qua giao dịch ngân hàng, thời điểm thanh toán là lúc tiền vào tài khoản theo ngân hàng, và số tiền giao dịch phải bằng đúng số tiền hóa đơn.
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
 ### BR-TUITION-12 — Hóa đơn đã thanh toán không sửa được
@@ -350,7 +350,19 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
 ### BR-TUITION-13 — Kế toán ghi nhận thanh toán
-- **Quy tắc:** Khi phụ huynh nộp tiền mặt hoặc chuyển khoản, Kế toán ghi nhận thanh toán cho hóa đơn `unpaid`: chọn hình thức tiền mặt hoặc chuyển khoản, nhập mã giao dịch nếu là chuyển khoản. Thu đủ số tiền hóa đơn, không thu một phần. Ghi nhận đã lưu không sửa, không xóa được.
+- **Quy tắc:** Khi phụ huynh nộp tiền mặt, hoặc chuyển khoản không qua tài khoản được hệ thống theo dõi, Kế toán ghi nhận thanh toán cho hóa đơn `unpaid`: chọn hình thức tiền mặt hoặc chuyển khoản, nhập mã giao dịch nếu là chuyển khoản. Thu đủ số tiền hóa đơn, không thu một phần. Ghi nhận đã lưu không sửa, không xóa được.
+- **Áp dụng cho:** Kế toán / Văn phòng.
+
+### BR-TUITION-14 — Chuyển khoản theo mã thanh toán
+- **Quy tắc:** Mỗi hóa đơn có một mã thanh toán do hệ thống sinh, duy nhất và không đổi. Phụ huynh xem được thông tin chuyển khoản (tài khoản của trường, số tiền, nội dung là mã thanh toán, mã QR) của hóa đơn chưa thanh toán thuộc con mình; hóa đơn đã thanh toán không còn thông tin chuyển khoản.
+- **Áp dụng cho:** Phụ huynh.
+
+### BR-TUITION-15 — Tự động đối soát giao dịch ngân hàng
+- **Quy tắc:** Hệ thống chỉ nhận giao dịch ngân hàng có chữ ký hợp lệ và vào đúng tài khoản của trường; mỗi giao dịch chỉ được xử lý một lần dù ngân hàng gửi lại. Giao dịch có nội dung chứa đúng một mã thanh toán của hóa đơn chưa thanh toán và số tiền bằng số tiền hóa đơn thì hóa đơn tự chuyển sang đã thanh toán; mọi trường hợp khác (thiếu mã, nhiều mã, lệch số tiền, hóa đơn đã thanh toán) lưu ở trạng thái chưa khớp, không đụng tới hóa đơn. Không gạch nợ một phần.
+- **Áp dụng cho:** Hệ thống (webhook ngân hàng); Kế toán / Văn phòng (người xem kết quả).
+
+### BR-TUITION-16 — Kế toán đối soát giao dịch chưa khớp
+- **Quy tắc:** Chỉ Kế toán / Văn phòng xem giao dịch ngân hàng và xử lý giao dịch chưa khớp: gán vào một hóa đơn chưa thanh toán có cùng số tiền, hoặc đánh dấu đã xử lý ngoài hệ thống kèm ghi chú (hoàn tiền, chuyển nhầm, không phải học phí). Mỗi giao dịch xử lý một lần, không hoàn tác; người và thời điểm xử lý được lưu lại.
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
 ---

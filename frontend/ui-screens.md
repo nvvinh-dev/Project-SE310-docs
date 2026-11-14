@@ -123,14 +123,15 @@ Có phiên? ── không ──▶ /login (SCR-AUTH-01) ── đăng nhập th
 | `Admin` | Quản trị viên | Cổng Quản Trị | chuyển tới `/admin/dashboard` | SCR-ADM-01 Tổng quan · SCR-ADM-02 Tài khoản và vai trò · SCR-ADM-03 Lớp và giáo viên · SCR-ADM-04 Phản ánh của phụ huynh · SCR-ADM-05 Thông báo |
 | `Teacher` | Giáo viên | Cổng Giáo Viên | chuyển tới `/teacher/attendance` | SCR-TCH-01 Điểm danh vào lớp · SCR-TCH-02 Lịch sử điểm danh lớp · SCR-TCH-03 Sức khỏe nhanh và sự cố · SCR-TCH-04 Đón về · SCR-TCH-05 Lưu ý sức khỏe của lớp · SCR-TCH-06 Ảnh hoạt động |
 | `Medical` | Nhân viên Y tế | Cổng Y Tế | chuyển tới `/medical/health` | SCR-MED-01 Chiều cao, cân nặng · SCR-MED-02 Lịch sử sức khỏe và sự cố · SCR-MED-03 Lưu ý sức khỏe · SCR-MED-04 Thông báo sự cố |
-| `Accountant` | Kế toán | Cổng Kế Toán | SCR-ACC-01 Tổng quan | SCR-ACC-02 Quản lý học phí và hóa đơn · SCR-ACC-03 Báo cáo doanh thu · SCR-ACC-04 Hồ sơ trẻ và phụ huynh · SCR-ACC-05 Hồ sơ giáo viên · SCR-ACC-06 Quản lý thực đơn tuần · SCR-ACC-07 Thông báo nghỉ học |
+| `Accountant` | Kế toán | Cổng Kế Toán | SCR-ACC-01 Tổng quan | SCR-ACC-02 Quản lý học phí và hóa đơn · SCR-ACC-03 Báo cáo doanh thu · SCR-ACC-04 Hồ sơ trẻ và phụ huynh · SCR-ACC-05 Hồ sơ giáo viên · SCR-ACC-06 Quản lý thực đơn tuần · SCR-ACC-07 Thông báo nghỉ học · SCR-ACC-08 Đối soát chuyển khoản |
 | `Parent` | Phụ huynh | Cổng Phụ Huynh | SCR-PAR-01 Tổng quan | SCR-PAR-02 Điểm danh của con · SCR-PAR-03 Sức khỏe và sự cố của con · SCR-PAR-04 Đăng ký người đón · SCR-PAR-05 Ảnh hoạt động · SCR-PAR-06 Học phí và hóa đơn · SCR-PAR-07 Thực đơn tuần · SCR-PAR-08 Thông báo · SCR-PAR-09 Phản ánh tới Ban giám hiệu |
 
 Menu, nhãn và tên cổng khai báo trong `src/app/(<nhóm>)/layout.tsx`. Nhãn vai trò lấy từ
 `ROLE_VIETNAMESE_LABELS` trong `src/components/DashboardLayout.tsx`.
 
 SCR-ACC-01 và SCR-PAR-01 không có trên menu: rời trang là không quay lại được, trừ khi gõ URL hoặc
-đăng nhập lại (§11 mục 1).
+đăng nhập lại (§11 mục 1). SCR-PAR-10 (Ngân hàng giả lập) cố ý không có trên menu: nó là công cụ
+demo, mở từ SCR-PAR-06 (D57).
 
 ### 2.3 Thứ tự dữ liệu giữa các màn hình
 
@@ -148,7 +149,8 @@ có, và màn hình phải hiện gì khi bước đó chưa làm:
 | Mọi màn hình `PAR` cần chọn con | Kế toán liên kết phụ huynh với trẻ (SCR-ACC-04) | Rỗng: "Tài khoản chưa được liên kết với trẻ nào. Liên hệ văn phòng nhà trường." |
 | SCR-TCH-04 giao trẻ | Trẻ được điểm danh Có mặt hôm nay (SCR-TCH-01); phụ huynh đã đăng ký người đón chính (SCR-PAR-04) | Không có nút giao trẻ, kèm lý do (§7, SCR-TCH-04) |
 | SCR-ACC-02 lập hóa đơn | Đã có biểu phí (cùng màn hình) | Nút lập hóa đơn bị khóa, nhắc tạo biểu phí trước |
-| SCR-PAR-06 thấy "Đã thanh toán" | Kế toán ghi nhận thanh toán (SCR-ACC-02) | Hóa đơn vẫn "Chưa thanh toán" |
+| SCR-PAR-06 thấy "Đã thanh toán" | Kế toán ghi nhận thanh toán (SCR-ACC-02), giao dịch chuyển khoản tự khớp (qua SCR-PAR-10 khi demo), hoặc Kế toán gán giao dịch (SCR-ACC-08) | Hóa đơn vẫn "Chưa thanh toán" |
+| SCR-ACC-08 có giao dịch | Có chuyển khoản vào tài khoản của trường (SCR-PAR-10 khi demo) | Rỗng: "Không có giao dịch nào cần đối soát." |
 
 Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò khác:
 
@@ -163,6 +165,8 @@ Dữ liệu một màn hình ghi ra cũng hiện ở màn hình của vai trò k
 | SCR-PAR-09 phản ánh mới | Thông báo ở SCR-ADM-05; SCR-ADM-04 |
 | SCR-ADM-04 phản ánh đã xử lý xong | Thông báo ở SCR-PAR-08, chỉ cho phụ huynh đã gửi; SCR-PAR-09 |
 | SCR-ACC-02 hóa đơn và thanh toán | SCR-ACC-03, SCR-ADM-01 (doanh thu) |
+| SCR-PAR-10 chuyển khoản | SCR-ACC-08 (giao dịch); SCR-PAR-06, SCR-ACC-02 khi tự khớp |
+| SCR-ACC-08 gán giao dịch | SCR-PAR-06, SCR-ACC-02, SCR-ACC-03, SCR-ADM-01 |
 
 ---
 
@@ -196,18 +200,21 @@ bảng này.
 | SCR-ACC-05 | Hồ sơ giáo viên | `/accountant/teachers` | FR-TEACHER-01 |
 | SCR-ACC-06 | Quản lý thực đơn tuần | `/accountant/menu` | FR-MENU-01 |
 | SCR-ACC-07 | Thông báo nghỉ học | `/accountant/notifications` | FR-NOTI-03 |
+| SCR-ACC-08 | Đối soát chuyển khoản | `/accountant/bank-transactions` | FR-TUITION-09 |
 | SCR-PAR-01 | Tổng quan | `/parent` | — |
 | SCR-PAR-02 | Điểm danh của con | `/parent/attendance` | FR-ATT-02 |
 | SCR-PAR-03 | Sức khỏe và sự cố của con | `/parent/health` | FR-HEALTH-05, FR-INCIDENT-03 |
 | SCR-PAR-04 | Đăng ký người đón | `/parent/pickup` | FR-PICKUP-03 |
 | SCR-PAR-05 | Ảnh hoạt động | `/parent/activities` | FR-MEDIA-02 |
-| SCR-PAR-06 | Học phí và hóa đơn | `/parent/tuition` | FR-TUITION-05 |
+| SCR-PAR-06 | Học phí và hóa đơn | `/parent/tuition` | FR-TUITION-05, FR-TUITION-07 |
 | SCR-PAR-07 | Thực đơn tuần | `/parent/menu` | FR-MENU-02 |
 | SCR-PAR-08 | Thông báo | `/parent/notifications` | FR-NOTI-01 |
 | SCR-PAR-09 | Phản ánh tới Ban giám hiệu | `/parent/complaints` | FR-COMPLAINT-01 |
+| SCR-PAR-10 | Ngân hàng giả lập | `/parent/mock-bank` | — (công cụ demo, D57) |
 
 Đối chiếu ngược: mọi FR trong `user-roles.md` §7 có mặt ở ít nhất một màn hình, trừ FR-AUTH-03 (nút
-Đăng xuất của khung trang, §4.1). Hai màn hình chưa ứng với FR nào là SCR-ACC-01 và SCR-PAR-01.
+Đăng xuất của khung trang, §4.1) và FR-TUITION-08 (webhook không có giao diện; demo qua SCR-PAR-10).
+Ba màn hình chưa ứng với FR nào là SCR-ACC-01, SCR-PAR-01 và SCR-PAR-10.
 
 ---
 
@@ -265,6 +272,7 @@ theo từng mã. Mỗi mã có cách hiển thị riêng:
 | 404 | Bản ghi không tồn tại hoặc ngoài phạm vi (không phải con mình, không thuộc lớp mình). Hiện message của backend và tải lại danh sách; không ghi "không có quyền" |
 | 409 | Vi phạm nghiệp vụ, thường do người khác vừa đổi dữ liệu. Hiện message rồi tải lại dữ liệu liên quan |
 | 429 | Chỉ gặp ở SCR-AUTH-01 |
+| 502 | Chỉ gặp ở SCR-PAR-10: webhook không nhận giao dịch. Hiện message của backend |
 | 500 | Message chung của backend |
 
 Thao tác ghi thành công thì hiện một dải thông báo `role="status"` phía trên nội dung, tự ẩn sau 6
@@ -287,7 +295,7 @@ giây.
 - Ô chọn giá trị liệt kê (vai trò, tâm trạng, hình thức thanh toán) bắt đầu rỗng, không chọn sẵn.
 - Đang gửi thì khóa nút gửi. Chỉ đóng hộp thoại hay xóa form khi gửi thành công.
 - Thao tác không hoàn tác được thì luôn đi qua `ConfirmDialog`, nêu rõ đối tượng và hậu quả: ghi
-  nhận thanh toán, phát thông báo nghỉ học, gỡ liên kết phụ huynh, vô hiệu hóa tài khoản, đổi vai
+  nhận thanh toán, gán hay đánh dấu giao dịch ngân hàng, chuyển khoản ở ngân hàng giả lập, phát thông báo nghỉ học, gỡ liên kết phụ huynh, vô hiệu hóa tài khoản, đổi vai
   trò, đặt lại mật khẩu, xóa người đón dự phòng, điểm danh vắng, gửi phản ánh, ghi kết quả xử lý
   phản ánh.
 - Hai ngoại lệ, vì lặp lại cho cả lớp mỗi ngày (NFR-USE-04): điểm danh "Có mặt" bấm một lần là ghi
@@ -310,6 +318,8 @@ trong frontend; hiện mới có bảng nhãn vai trò.
 | Cách đón | `Primary` → Người đón chính · `Backup` → Người dự phòng · `PhoneConfirmed` → Người khác, đã gọi xác nhận | File này |
 | Hóa đơn | `unpaid` → Chưa thanh toán · `paid` → Đã thanh toán | `InvoiceStatuses` |
 | Hình thức thanh toán | `Cash` → Tiền mặt · `BankTransfer` → Chuyển khoản | D21 |
+| Giao dịch ngân hàng | `Matched` → Đã khớp · `Unmatched` → Chưa khớp · `Dismissed` → Đã xử lý ngoài | D21 mục 3 |
+| Lý do chưa khớp | `NoInvoiceCode` → Không có mã thanh toán · `AmbiguousInvoiceCode` → Có nhiều mã thanh toán · `AmountMismatch` → Lệch số tiền · `InvoiceAlreadyPaid` → Hóa đơn đã thanh toán | D21 mục 2 |
 | Phản ánh | `New` → Mới · `InProgress` → Đang xử lý · `Resolved` → Đã xử lý | `ComplaintStatuses` |
 
 **Ngày giờ.** Trường kết thúc bằng `Utc` (`checkInTimeUtc`, `createdAtUtc`, `issuedAtUtc`...) đổi
@@ -1178,7 +1188,7 @@ sức khỏe vào (AUTH-RULE-07).
 - **Mục đích:** Kế toán đặt biểu phí chung, lập và sửa hóa đơn cho từng trẻ, và ghi nhận khi phụ huynh đã nộp tiền.
 - **Route:** `/accountant/tuition` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 · UC-TUITION-01, UC-TUITION-02,
-  UC-TUITION-05 · AC-TUITION-01, AC-TUITION-02, AC-TUITION-06, AC-TUITION-08..16
+  UC-TUITION-05 · AC-TUITION-01, AC-TUITION-02, AC-TUITION-06, AC-TUITION-08..17
 - **Hiện trạng:** đã làm · API có: `GET`, `POST`, `PUT /api/tuition-fees`;
   `GET /api/invoices?childId=&status=`, `GET /api/invoices/{id}`, `POST /api/invoices`,
   `PUT /api/invoices/{id}`, `POST /api/invoices/{id}/record-payment`; chọn trẻ qua
@@ -1205,7 +1215,7 @@ sức khỏe vào (AUTH-RULE-07).
 | :---- | :---- | :---- | :---- |
 | 1 | Biểu phí | Một mức chung toàn trường: `description`, `amount`. Chưa có → nút "Tạo biểu phí"; đã có → chỉ có "Sửa" | `GET`, `POST`, `PUT /api/tuition-fees` |
 | 2 | Bộ lọc | Trẻ, trạng thái; gửi lên server dưới dạng `childId`, `status` | — |
-| 3 | Danh sách hóa đơn | `issuedAtUtc` (ngày giờ lập theo giờ Việt Nam), `childFullName`, `description`, `amount`, `status` | `GET /api/invoices` |
+| 3 | Danh sách hóa đơn | `issuedAtUtc` (ngày giờ lập theo giờ Việt Nam), `childFullName`, `description`, `amount`, `status`, `paymentCode` (mã thanh toán, chờ backend thêm vào response) | `GET /api/invoices` |
 | 4, 5 | Ghi nhận đã thu | Hình thức, mã giao dịch; bước xác nhận lại | `POST /api/invoices/{id}/record-payment` |
 
 **Hành vi**
@@ -1229,6 +1239,9 @@ sức khỏe vào (AUTH-RULE-07).
    2. Hộp thoại xác nhận lại trẻ, mô tả, số tiền hóa đơn, hình thức và mã giao dịch, kèm câu "Ghi
       nhận không sửa và không hủy được."
 
+   Chọn Chuyển khoản thì bước 1 nhắc: "Nếu phụ huynh chuyển vào tài khoản của trường, giao dịch sẽ
+   tự khớp hoặc nằm ở Đối soát chuyển khoản (SCR-ACC-08); kiểm tra ở đó trước để không ghi trùng."
+
    Gửi `{ paymentMethod, externalReference }`: `paymentMethod` là `Cash` hoặc `BankTransfer` (nhãn
    ở §4.4); tiền mặt gửi `externalReference: null`, gửi kèm mã thì backend trả 400. Không gửi số
    tiền: server lấy số tiền của hóa đơn, thu đủ, không thu một phần. Hóa đơn không tồn tại → 404.
@@ -1236,7 +1249,7 @@ sức khỏe vào (AUTH-RULE-07).
    → hóa đơn chuyển "Đã thanh toán" và mất hai nút.
 5. Không xóa biểu phí, không xóa hóa đơn (D40 mục 1).
 
-**Quy tắc liên quan** — BR-TUITION-09, BR-TUITION-11, BR-TUITION-12; D21, D39 mục 4, 6; D44 mục 4.
+**Quy tắc liên quan** — BR-TUITION-09, BR-TUITION-11, BR-TUITION-12, BR-TUITION-14; D21, D39 mục 4, 6; D44 mục 4.
 
 ### SCR-ACC-03 — Báo cáo doanh thu
 
@@ -1450,6 +1463,61 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 
 **Quy tắc liên quan** — D25, D39 mục 6.
 
+### SCR-ACC-08 — Đối soát chuyển khoản
+
+- **Mục đích:** Kế toán xem giao dịch ngân hàng vào tài khoản của trường và xử lý giao dịch chưa tự khớp với hóa đơn.
+- **Route:** `/accountant/bank-transactions` · **Vai trò:** Kế toán
+- **Yêu cầu:** FR-TUITION-09 · UC-TUITION-08 · AC-TUITION-24..26
+- **Hiện trạng:** chưa làm · API chờ: `GET /api/bank-transactions?status=`,
+  `POST /api/bank-transactions/{id}/match` gửi `{ invoiceId }`,
+  `POST /api/bank-transactions/{id}/dismiss` gửi `{ note }`; chọn hóa đơn qua
+  `GET /api/invoices?status=unpaid`
+
+**Bố cục**
+
+```text
+[1] Giao dịch  [ Chưa khớp | Đã khớp | Đã xử lý ngoài | Tất cả ▾ ]
+[2] Thời điểm        | Mã giao dịch      | Số tiền     | Nội dung              | Trạng thái | Lý do / Hóa đơn            | Thao tác
+    14/11/2026 09:12 | MOCK2026111409... | 1.000.000 ₫ | HPK7M2Q9XA            | Chưa khớp  | Lệch số tiền               | Gán · Đánh dấu
+    14/11/2026 08:40 | MOCK2026111408... | 1.500.000 ₫ | hoc phi be An         | Chưa khớp  | Không có mã thanh toán     | Gán · Đánh dấu
+    13/11/2026 16:05 | MOCK2026111316... | 1.500.000 ₫ | HPQ3X8MZ2C            | Đã khớp    | Học phí tháng 11 · Trần B  | —
+──── Hộp thoại "Gán vào hóa đơn" ────
+[3] Giao dịch: 1.500.000 ₫ · "hoc phi be An" · 14/11/2026 08:40
+    Hóa đơn chưa thanh toán cùng số tiền: [ Nguyễn Văn An · Học phí tháng 11/2026 · HPK7M2Q9XA ▾ ]
+──── Bước xác nhận ────
+[4] Gán giao dịch MOCK... (1.500.000 ₫) vào hóa đơn "Học phí tháng 11/2026" của Nguyễn Văn An.
+    Hóa đơn sẽ chuyển "Đã thanh toán". Không hoàn tác được.          ( Quay lại ) ( Gán )
+──── Hộp thoại "Đánh dấu đã xử lý ngoài hệ thống" ────
+[5] Ghi chú (bắt buộc)  [ Đã hoàn lại 500.000 đ chuyển thừa cho phụ huynh      ]   36/500
+    Giao dịch sẽ không gán được vào hóa đơn nào nữa.             ( Hủy ) ( Đánh dấu )
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Bộ lọc trạng thái | Mặc định "Chưa khớp"; gửi `status` lên server | — |
+| 2 | Danh sách giao dịch | `transactionAtUtc`, `transactionId`, `amount`, `content`, `status`, `unmatchedReason` hoặc hóa đơn đã khớp (mô tả, họ tên trẻ), `resolutionNote`; mới nhất trước | `GET /api/bank-transactions` |
+| 3, 4 | Gán vào hóa đơn | Danh sách hóa đơn `unpaid` lọc phía client theo **đúng số tiền giao dịch**; hiện họ tên trẻ, mô tả, mã thanh toán | `GET /api/invoices?status=unpaid`, `POST .../{id}/match` |
+| 5 | Đánh dấu | Ghi chú bắt buộc, ≤ 500 ký tự sau khi bỏ khoảng trắng hai đầu | `POST .../{id}/dismiss` |
+
+**Trạng thái** — rỗng với bộ lọc "Chưa khớp": "Không có giao dịch nào cần đối soát." Rỗng ở hộp thoại
+gán: "Không có hóa đơn chưa thanh toán nào có số tiền <số tiền>. Nếu đây là tiền chuyển thừa hay
+thiếu, hãy hoàn lại cho phụ huynh rồi đánh dấu đã xử lý."
+
+**Hành vi**
+
+1. Chỉ giao dịch "Chưa khớp" có nút "Gán" và "Đánh dấu"; giao dịch khác không có thao tác.
+2. **Gán:** chọn hóa đơn (không chọn sẵn) → bước xác nhận → gửi `{ invoiceId }`. Thành công → dải
+   thông báo, tải lại danh sách giao dịch và danh sách hóa đơn. 409 (giao dịch vừa được xử lý, hóa
+   đơn vừa được thanh toán, hoặc hóa đơn vừa bị sửa số tiền) → message của backend, tải lại.
+3. **Đánh dấu:** kiểm tra phía client "Vui lòng nhập ghi chú", "Ghi chú không được vượt quá 500 ký
+   tự" → hộp thoại xác nhận → gửi `{ note }`. 409 → như trên.
+4. Không gửi người hay thời điểm xử lý; backend lấy từ phiên (D44).
+5. Không có thao tác hoàn tác, sửa hay xóa giao dịch (BR-TUITION-16).
+
+**Quy tắc liên quan** — BR-TUITION-15, BR-TUITION-16; D21 mục 2, 3; D44 mục 4.
+
 ---
 
 ## 10. Phụ huynh
@@ -1654,20 +1722,32 @@ hiện cùng câu này.
 
 ### SCR-PAR-06 — Học phí và hóa đơn
 
-- **Mục đích:** Phụ huynh xem hóa đơn học phí của con và biết hóa đơn nào đã nộp, chưa nộp.
+- **Mục đích:** Phụ huynh xem hóa đơn học phí của con, biết hóa đơn nào đã nộp, và lấy thông tin chuyển khoản cho hóa đơn chưa nộp.
 - **Route:** `/parent/tuition` · **Vai trò:** Phụ huynh
-- **Yêu cầu:** FR-TUITION-05 · UC-TUITION-04 · AC-TUITION-05, AC-TUITION-06, AC-TUITION-07
-- **Hiện trạng:** khung · API có: `GET /api/children/mine`, `GET /api/children/{childId}/invoices`
+- **Yêu cầu:** FR-TUITION-05, FR-TUITION-07 · UC-TUITION-04, UC-TUITION-06 · AC-TUITION-05..07,
+  AC-TUITION-18, AC-TUITION-19
+- **Hiện trạng:** khung trên `develop` (bản xem hóa đơn nằm ở `feature/fe-parent`, chưa merge) · API
+  có: `GET /api/children/mine`, `GET /api/children/{childId}/invoices`; chờ:
+  `GET /api/children/{childId}/invoices/{invoiceId}/payment-instruction`
 
 **Bố cục**
 
 ```text
 [1] Con [ Nguyễn Văn A ▾ ]
-[2] Ngày lập    | Mô tả                  | Số tiền      | Trạng thái
-    01/10/2026  | Học phí tháng 10/2026  | 1.500.000 ₫  | Chưa thanh toán
-    01/09/2026  | Học phí tháng 9/2026   | 1.500.000 ₫  | Đã thanh toán
-[3] Phụ huynh nộp học phí bằng tiền mặt hoặc chuyển khoản trực tiếp cho nhà trường;
-    văn phòng sẽ cập nhật trạng thái sau khi nhận tiền.
+[2] Ngày lập    | Mô tả                  | Số tiền      | Trạng thái      |
+    01/10/2026  | Học phí tháng 10/2026  | 1.500.000 ₫  | Chưa thanh toán | ( Chuyển khoản )
+    01/09/2026  | Học phí tháng 9/2026   | 1.500.000 ₫  | Đã thanh toán   |
+──── Hộp thoại "Chuyển khoản học phí" ────
+[3] ⚠ Môi trường giả lập — không có giao dịch tiền thật. Không quét mã bằng app ngân hàng thật.
+[4] ┌──────────┐  Ngân hàng      Ngân hàng Demo
+    │  ảnh QR  │  Số tài khoản   0000 1234 5678          ( Sao chép )
+    │          │  Chủ tài khoản  TRUONG MAM NON DEMO
+    └──────────┘  Số tiền        1.500.000 ₫             ( Sao chép )
+                  Nội dung       HPK7M2Q9XA              ( Sao chép )
+[5] Ghi đúng nội dung để hệ thống tự xác nhận. Sai nội dung hoặc sai số tiền thì văn phòng sẽ đối
+    soát và liên hệ lại.
+[6] ( Mở Ngân hàng giả lập )                      ( Đã chuyển — kiểm tra lại trạng thái )
+[7] Có thể nộp tiền mặt trực tiếp tại văn phòng nhà trường.
 ```
 
 **Vùng**
@@ -1675,13 +1755,33 @@ hiện cùng câu này.
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
 | 1 | Chọn con | Danh sách con | `GET /api/children/mine` |
-| 2 | Hóa đơn | Ngày lập (`issuedAtUtc`), mô tả (ghi kỳ thu), số tiền (`amount`), trạng thái bằng tiếng Việt (§4.4); mới lập trước, không phân trang. Con chưa có hóa đơn → danh sách rỗng | `GET /api/children/{childId}/invoices` |
-| 3 | Hướng dẫn nộp tiền | Văn bản cố định | — |
+| 2 | Hóa đơn | Ngày lập (`issuedAtUtc`), mô tả (ghi kỳ thu), số tiền (`amount`), trạng thái bằng tiếng Việt (§4.4); mới lập trước, không phân trang. Con chưa có hóa đơn → danh sách rỗng. Nút "Chuyển khoản" chỉ ở hóa đơn "Chưa thanh toán" | `GET /api/children/{childId}/invoices` |
+| 3 | Nhãn giả lập | Văn bản cố định (D57); luôn hiện | — |
+| 4 | Thông tin chuyển khoản | `bankName`, `accountNumber`, `accountName`, `amount`, `transferContent`, ảnh từ `qrImageUrl` | `GET .../invoices/{invoiceId}/payment-instruction` |
+| 5 | Hướng dẫn | Văn bản cố định | — |
+| 6 | Thao tác | "Mở Ngân hàng giả lập" chỉ hiện khi `NEXT_PUBLIC_MOCK_BANK_ENABLED=true`; "Kiểm tra lại trạng thái" tải lại vùng 2 | — |
+| 7 | Tiền mặt | Văn bản cố định | — |
 
-**Hành vi** — chỉ xem. Không có nút thanh toán: phụ huynh nộp tiền trực tiếp cho nhà trường, Kế toán
-ghi nhận ở SCR-ACC-02 (D21). Con không thuộc mình → 404 (§4.2).
+**Trạng thái** — hộp thoại có trạng thái đang tải và lỗi riêng (§4.2). Ảnh QR tải lỗi thì ẩn khung
+ảnh, giữ nguyên thông tin dạng chữ; không gọi lại API vì URL không hết hạn.
 
-**Quy tắc liên quan** — BR-SCOPE-01; D21, D39 mục 10.
+**Hành vi**
+
+1. Bấm "Chuyển khoản" → gọi API thông tin chuyển khoản. 409 (hóa đơn vừa được thanh toán) → hiện
+   message, đóng hộp thoại, tải lại vùng 2. 404 → như §4.2.
+2. Ảnh QR hiển thị bằng `next/image` với `unoptimized` và `remotePatterns` chỉ cho host
+   `img.vietqr.io` trong `next.config.ts`; frontend không tự dựng URL ảnh (ngoại lệ D11, D17).
+   Văn bản thay thế: "Mã QR chuyển khoản <số tiền> nội dung <mã>".
+3. Ba nút sao chép dùng Clipboard API; sao chép số tiền thì chép số không dấu chấm (`1500000`).
+   Chép xong đổi nhãn nút thành "Đã chép" trong 2 giây.
+4. "Mở Ngân hàng giả lập" mở SCR-PAR-10 ở tab mới với `?amount=<amount>&content=<transferContent>`;
+   không đưa id hóa đơn, id hay tên trẻ vào URL.
+5. Không có nút "Tôi đã thanh toán": hóa đơn chỉ đổi trạng thái khi ngân hàng báo tiền vào hoặc Kế
+   toán ghi nhận (D21). "Kiểm tra lại trạng thái" đóng hộp thoại và tải lại vùng 2; không tự gọi lặp
+   (polling).
+6. Con không thuộc mình → 404 (§4.2).
+
+**Quy tắc liên quan** — BR-SCOPE-01, BR-TUITION-14; D11, D17, D21 mục 1, D39 mục 10, D57.
 
 ### SCR-PAR-07 — Thực đơn tuần
 
@@ -1799,6 +1899,46 @@ phụ thuộc trẻ nào phụ huynh liên kết.
    kết quả ở vùng 3.
 
 **Quy tắc liên quan** — BR-COMPLAINT-01, BR-COMPLAINT-03, BR-SCOPE-01; D39 mục 10, 18; D44, D45.
+
+### SCR-PAR-10 — Ngân hàng giả lập
+
+- **Mục đích:** Công cụ demo đóng vai app ngân hàng của phụ huynh: chuyển khoản vào tài khoản của trường để hệ thống nhận giao dịch qua webhook.
+- **Route:** `/parent/mock-bank` · **Vai trò:** Phụ huynh · chỉ khi `NEXT_PUBLIC_MOCK_BANK_ENABLED=true`
+- **Yêu cầu:** D57 · UC-TUITION-07 · AC-TUITION-27
+- **Hiện trạng:** chưa làm · API chờ: `POST /api/mock-bank/transfers` gửi `{ amount, content }`
+
+**Bố cục**
+
+```text
+[1] NGÂN HÀNG GIẢ LẬP — Môi trường demo, không có giao dịch tiền thật
+[2] Chuyển đến   Tài khoản của trường
+    Số tiền      [ 1500000        ] ₫
+    Nội dung     [ HPK7M2Q9XA      ]   10/100
+                                                    ( Chuyển khoản )
+──── Sau khi chuyển ────
+[3] Biên lai: MOCK20261114091233A7F2 · 1.500.000 ₫ · "HPK7M2Q9XA" · 14/11/2026 09:12
+    Quay lại "Học phí và hóa đơn" và bấm kiểm tra lại trạng thái.
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Nhãn | Văn bản cố định, nổi bật | — |
+| 2 | Form chuyển khoản | `amount`, `content` điền sẵn từ query `amount`, `content` (SCR-PAR-06), sửa được; tài khoản nhận là nhãn cố định, backend tự điền số tài khoản của trường | `POST /api/mock-bank/transfers` |
+| 3 | Biên lai | `transactionId`, `amount`, `content`, `transactionAtUtc` | — |
+
+**Hành vi**
+
+1. Kiểm tra phía client: số tiền là số nguyên dương, tối đa 10 chữ số; nội dung bắt buộc, ≤ 100 ký
+   tự. Không chặn nội dung "sai mã": thử chuyển sai là mục đích của màn hình.
+2. Chuyển khoản → hộp thoại xác nhận số tiền và nội dung → gửi. Thành công → hiện biên lai, xóa
+   form. Biên lai **không** nói hóa đơn đã thanh toán chưa: ngân hàng không biết hóa đơn (D57).
+3. 502 (webhook không nhận) → message của backend; coi như chưa chuyển. 404 (backend không bật ngân
+   hàng giả lập) → "Ngân hàng giả lập đang tắt."
+4. Màn hình không có trên menu; vào từ SCR-PAR-06.
+
+**Quy tắc liên quan** — D21 mục 2, D46 mục 2, D57.
 
 ---
 

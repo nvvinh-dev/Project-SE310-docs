@@ -613,7 +613,7 @@ Quy ước:
 ### AC-TUITION-06 — Phụ huynh thấy hóa đơn đã thanh toán sau khi Kế toán ghi nhận
 - **Cho trước:** Hóa đơn H ở trạng thái `unpaid` của trẻ có liên kết với phụ huynh P.
 - **Khi:** Kế toán ghi nhận thanh toán H bằng tiền mặt; sau đó P xem hóa đơn H.
-- **Thì:** P thấy H ở trạng thái `paid`. Giao diện hóa đơn của phụ huynh không có nút hay chức năng thanh toán.
+- **Thì:** P thấy H ở trạng thái `paid`. Giao diện hóa đơn của phụ huynh không có nút hay chức năng tự đánh dấu đã thanh toán.
 - **Truy vết:** FR-TUITION-05, FR-TUITION-06 | BR-TUITION-06 | UC-TUITION-04, UC-TUITION-05
 
 ### AC-TUITION-07 — Phụ huynh không xem được hóa đơn của trẻ khác
@@ -675,6 +675,72 @@ Quy ước:
 - **Khi:** P, rồi Admin, gọi thẳng API ghi nhận thanh toán cho H.
 - **Thì:** Cả hai trả **403**; H vẫn `unpaid`.
 - **Truy vết:** FR-TUITION-06 | BR-TUITION-13 | UC-TUITION-05 | NFR-SEC-10
+
+### AC-TUITION-17 — Hóa đơn mới có mã thanh toán do server sinh
+- **Cho trước:** Một người dùng Kế toán đã xác thực.
+- **Khi:** Kế toán tạo hai hóa đơn, request thứ nhất gửi kèm `paymentCode = "HPAAAAAAAA"`; rồi sửa số tiền và mô tả của hóa đơn thứ hai.
+- **Thì:** Mỗi hóa đơn có một mã dạng `HP` + 8 ký tự không chứa `0`, `1`, `I`, `O`; hai mã khác nhau; mã client gửi bị bỏ qua; mã của hóa đơn thứ hai không đổi sau khi sửa.
+- **Truy vết:** FR-TUITION-02, FR-TUITION-07 | BR-TUITION-14 | UC-TUITION-02 (A4) | NFR-SEC-15
+
+### AC-TUITION-18 — Phụ huynh xem thông tin chuyển khoản của hóa đơn chưa thanh toán
+- **Cho trước:** Phụ huynh P liên kết với trẻ A; A có hóa đơn H1 `unpaid` 1.500.000 đ và H2 `paid`.
+- **Khi:** P xem thông tin chuyển khoản của H1, rồi của H2.
+- **Thì:** H1 trả tên ngân hàng, số tài khoản và chủ tài khoản của trường, số tiền 1.500.000 đ, nội dung đúng bằng mã thanh toán của H1, và `qrImageUrl` thuộc `img.vietqr.io` có cùng số tiền và nội dung; không kèm id hay họ tên trẻ. H2 trả **409**.
+- **Truy vết:** FR-TUITION-07 | BR-TUITION-14 | UC-TUITION-06 (E1)
+
+### AC-TUITION-19 — Không xem được thông tin chuyển khoản ngoài phạm vi
+- **Cho trước:** Phụ huynh P chỉ liên kết với trẻ A; trẻ B có hóa đơn H `unpaid`; một tài khoản Kế toán.
+- **Khi:** P gọi API thông tin chuyển khoản của H, với `childId` là B, rồi với `childId` là A; Kế toán gọi cùng API.
+- **Thì:** Hai yêu cầu của P trả **404**; yêu cầu của Kế toán trả **403**.
+- **Truy vết:** FR-TUITION-07 | BR-TUITION-04, BR-SCOPE-01 | UC-TUITION-06 (A1) | NFR-SEC-11
+
+### AC-TUITION-20 — Giao dịch đúng mã, đúng số tiền tự gạch nợ
+- **Cho trước:** Hóa đơn H `unpaid` 1.500.000 đ, mã `HPK7M2Q9XA`.
+- **Khi:** Webhook nhận giao dịch có chữ ký hợp lệ vào tài khoản của trường, 1.500.000 đ, nội dung `"Nguyen Van B ck hp k7m2 q9xa"`.
+- **Thì:** Trả 200. H sang `paid` với đúng một bản ghi thanh toán: 1.500.000 đ, `BankTransfer`, mã giao dịch bằng `transactionId`, thời điểm bằng thời điểm giao dịch, không có người ghi nhận, nối với giao dịch. Giao dịch ở `Matched`. `security_events` có một dòng `invoice_marked_paid` với `actor_user_id` rỗng và `detail` `bank_auto`.
+- **Truy vết:** FR-TUITION-08 | BR-TUITION-10, BR-TUITION-15 | UC-TUITION-07 | NFR-SEC-24
+
+### AC-TUITION-21 — Giao dịch không khớp được lưu, hóa đơn không đổi
+- **Cho trước:** Hóa đơn H1 `unpaid` 1.500.000 đ; hóa đơn H2 đã `paid`.
+- **Khi:** Webhook nhận bốn giao dịch hợp lệ: (a) nội dung không có mã; (b) mã của H1 nhưng 1.000.000 đ; (c) mã của H2 với đúng số tiền của H2; (d) nội dung chứa mã của cả H1 và một hóa đơn khác.
+- **Thì:** Cả bốn trả 200 và được lưu ở `Unmatched` với lý do lần lượt `NoInvoiceCode`, `AmountMismatch`, `InvoiceAlreadyPaid`, `AmbiguousInvoiceCode`. H1 vẫn `unpaid`; không có bản ghi thanh toán mới.
+- **Truy vết:** FR-TUITION-08 | BR-TUITION-15 | UC-TUITION-07 (E1)
+
+### AC-TUITION-22 — Webhook từ chối chữ ký sai và tài khoản lạ
+- **Cho trước:** Hóa đơn H `unpaid`.
+- **Khi:** Gửi giao dịch đúng mã và số tiền của H (a) không có `X-Signature`; (b) ký đúng rồi sửa số tiền trong body; (c) ký đúng nhưng `accountNumber` không phải của trường.
+- **Thì:** (a), (b) trả **401**; (c) trả **400**. Không giao dịch nào được lưu; H vẫn `unpaid`.
+- **Truy vết:** FR-TUITION-08 | BR-AUTH-01, BR-TUITION-15 | UC-TUITION-07 (A1) | NFR-SEC-14
+
+### AC-TUITION-23 — Gửi lại cùng giao dịch không tạo thêm thanh toán
+- **Cho trước:** Hóa đơn H `unpaid`; một giao dịch hợp lệ khớp H.
+- **Khi:** Gửi giao dịch đó ba lần, trong đó hai lần cùng lúc.
+- **Thì:** Cả ba trả 200; chỉ có một dòng giao dịch, một bản ghi thanh toán và một dòng `invoice_marked_paid`.
+- **Truy vết:** FR-TUITION-08 | BR-TUITION-10, BR-TUITION-15 | UC-TUITION-07 (E2, A3) | NFR-SEC-16
+
+### AC-TUITION-24 — Kế toán gán giao dịch chưa khớp vào hóa đơn
+- **Cho trước:** Giao dịch G `Unmatched`/`NoInvoiceCode` 1.500.000 đ; hóa đơn H1 `unpaid` 1.500.000 đ, H2 `unpaid` 2.000.000 đ; Kế toán K đã xác thực.
+- **Khi:** K gán G vào H2, rồi gán G vào H1, rồi gán G vào H1 lần nữa.
+- **Thì:** Lần 1 trả **409** (lệch số tiền), không đổi gì. Lần 2 thành công: H1 `paid` với một bản ghi thanh toán `BankTransfer` nối với G, người ghi nhận K, thời điểm là thời điểm giao dịch; G `Matched`, lưu K và thời điểm xử lý; `security_events` có dòng `invoice_marked_paid` với người thực hiện K, `detail` `bank_matched`. Lần 3 trả **409**.
+- **Truy vết:** FR-TUITION-09 | BR-TUITION-10, BR-TUITION-16 | UC-TUITION-08 (E1, E2)
+
+### AC-TUITION-25 — Kế toán đánh dấu giao dịch đã xử lý ngoài hệ thống
+- **Cho trước:** Giao dịch G `Unmatched`/`AmountMismatch`; Kế toán K đã xác thực.
+- **Khi:** K đánh dấu G không kèm ghi chú; rồi kèm ghi chú "Đã hoàn lại 500.000 đ chuyển thừa"; rồi gán G vào một hóa đơn.
+- **Thì:** Lần 1 trả **400**. Lần 2 thành công: G `Dismissed`, lưu ghi chú, K và thời điểm xử lý; không hóa đơn nào đổi. Lần 3 trả **409**.
+- **Truy vết:** FR-TUITION-09 | BR-TUITION-16 | UC-TUITION-08 (E1, E4, A2)
+
+### AC-TUITION-26 — Chỉ Kế toán xem và đối soát giao dịch ngân hàng
+- **Cho trước:** Giao dịch G `Unmatched`; tài khoản Phụ huynh, Admin, Y tế.
+- **Khi:** Từng tài khoản gọi API danh sách giao dịch, gán G và đánh dấu G.
+- **Thì:** Mọi yêu cầu trả **403**; G vẫn `Unmatched`.
+- **Truy vết:** FR-TUITION-09 | BR-TUITION-16 | UC-TUITION-08 | NFR-SEC-10
+
+### AC-TUITION-27 — Ngân hàng giả lập chuyển khoản qua webhook
+- **Cho trước:** Backend chạy ở Development với `MockBank:Enabled = true`; phụ huynh P có hóa đơn H `unpaid` 1.500.000 đ.
+- **Khi:** P mở Ngân hàng giả lập từ thông tin chuyển khoản của H và chuyển khoản với số tiền, nội dung điền sẵn; rồi chuyển khoản lần nữa với nội dung "hoc phi".
+- **Thì:** Lần 1 trả biên lai, không kèm kết quả đối soát; H sang `paid` qua webhook như AC-TUITION-20. Lần 2 tạo một giao dịch `Unmatched`/`NoInvoiceCode`. Chạy backend ở môi trường khác Development, hoặc tắt cờ, thì `POST /api/mock-bank/transfers` trả **404**.
+- **Truy vết:** FR-TUITION-08 | BR-TUITION-15 | UC-TUITION-07 | NFR-SEC-22
 
 ---
 
@@ -874,7 +940,7 @@ Chỉ đưa vào những NFR kiểm chứng được qua hành vi quan sát đư
 ### AC-SEC-04 — Không phơi bày endpoint thừa ngoài Development
 - **Cho trước:** Backend chạy ở môi trường khác Development.
 - **Khi:** Truy cập `/swagger` và rà danh sách endpoint được đăng ký.
-- **Thì:** `/swagger` không truy cập được; không có endpoint debug/test/seed nào.
+- **Thì:** `/swagger` không truy cập được; không có endpoint debug/test/seed nào; `POST /api/mock-bank/transfers` trả 404 (D57).
 - **Truy vết:** — | — | — | NFR-SEC-22
 
 ### AC-SEC-05 — Không có secret trong repository
@@ -915,7 +981,7 @@ Chỉ đưa vào những NFR kiểm chứng được qua hành vi quan sát đư
 
 ### AC-SEC-11 — Database chặn giá trị sai kể cả khi không qua validator
 - **Cho trước:** Kết nối trực tiếp tới database (không qua API).
-- **Khi:** Chạy `INSERT`/`UPDATE` đặt `attendances.status = 'Late'`, `quick_health_statuses.mood = 'Sad'`, `temperature_celsius = 999`, hoặc `growth_measurements.weight_kg = -5`.
+- **Khi:** Chạy `INSERT`/`UPDATE` đặt `attendances.status = 'Late'`, `quick_health_statuses.mood = 'Sad'`, `temperature_celsius = 999`, `growth_measurements.weight_kg = -5`, hoặc thêm `payments` có cả `recorded_by_user_id` lẫn `bank_transaction_id` rỗng.
 - **Thì:** Database từ chối từng lệnh vì vi phạm ràng buộc CHECK.
 - **Truy vết:** — | BR-ATTENDANCE-05, BR-HEALTH-05 | — | NFR-SEC-26
 
@@ -939,6 +1005,6 @@ Chỉ đưa vào những NFR kiểm chứng được qua hành vi quan sát đư
 
 ### AC-SEC-15 — Sự kiện về tài khoản, liên kết phụ huynh và tiền được ghi lại
 - **Cho trước:** Database trống bảng `security_events`.
-- **Khi:** Thực hiện lần lượt: đăng nhập sai, đăng nhập đúng, đăng xuất, Admin đổi vai trò một user, Admin vô hiệu hóa một tài khoản, Kế toán ghi nhận thanh toán cho một hóa đơn, Kế toán liên kết một phụ huynh với một trẻ rồi gỡ liên kết đó.
-- **Thì:** Mỗi thao tác sinh đúng một dòng trong `security_events` với `event_type` tương ứng, kèm thời điểm, và kèm người thực hiện với mọi thao tác trừ đăng nhập sai. Không dòng nào chứa mật khẩu hay token. Không có endpoint nào sửa hay xóa được các dòng này.
-- **Truy vết:** FR-AUTH-01, FR-AUTH-03, FR-USER-01, FR-USER-02, FR-TUITION-06, FR-STU-02 | BR-AUTH-07 | UC-AUTH-01, UC-AUTH-02, UC-USER-01, UC-USER-02, UC-TUITION-05, UC-STU-02 | NFR-SEC-24
+- **Khi:** Thực hiện lần lượt: đăng nhập sai, đăng nhập đúng, đăng xuất, Admin đổi vai trò một user, Admin vô hiệu hóa một tài khoản, Kế toán ghi nhận thanh toán cho một hóa đơn, Kế toán liên kết một phụ huynh với một trẻ rồi gỡ liên kết đó, webhook tự gạch nợ một hóa đơn.
+- **Thì:** Mỗi thao tác sinh đúng một dòng trong `security_events` với `event_type` tương ứng, kèm thời điểm, và kèm người thực hiện với mọi thao tác trừ đăng nhập sai và tự gạch nợ. Không dòng nào chứa mật khẩu hay token. Không có endpoint nào sửa hay xóa được các dòng này.
+- **Truy vết:** FR-AUTH-01, FR-AUTH-03, FR-USER-01, FR-USER-02, FR-TUITION-06, FR-TUITION-08, FR-STU-02 | BR-AUTH-07 | UC-AUTH-01, UC-AUTH-02, UC-USER-01, UC-USER-02, UC-TUITION-05, UC-TUITION-07, UC-STU-02 | NFR-SEC-24

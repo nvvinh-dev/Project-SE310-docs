@@ -94,6 +94,8 @@ thích; không đưa các mã này lên giao diện.
   | :---- | :---- | :---- |
   | `attendances` | `homeroom-children` khi lỗi | 404 nghĩa là trẻ vừa bị chuyển khỏi lớp (SCR-TCH-01) |
   | `invoices`, ghi nhận thanh toán | `revenue-reports` | Tổng thu và số hóa đơn chưa thanh toán ở SCR-ACC-03 đổi theo |
+  | Gán giao dịch ngân hàng (SCR-ACC-08) | `bank-transactions`, `invoices`, `revenue-reports` | Giao dịch đổi trạng thái, hóa đơn sang đã thanh toán, tổng thu đổi theo |
+  | Đánh dấu giao dịch ngân hàng (SCR-ACC-08) | `bank-transactions` | Giao dịch rời bộ lọc "Chưa khớp" |
   | `invoices` (lập, sửa) | `children`, `tuition-fees` khi lỗi | 404 "Không tìm thấy trẻ." nghĩa là danh sách trẻ đã cũ; 409 chưa có biểu phí nghĩa là biểu phí đang hiện đã cũ (SCR-ACC-02) |
 
   Màn hình khác đọc cùng tài nguyên (ví dụ SCR-TCH-02, SCR-TCH-04 đọc `attendances`) tự được làm mới

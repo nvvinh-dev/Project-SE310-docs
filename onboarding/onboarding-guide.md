@@ -278,7 +278,8 @@ Stack đã chốt, không thay thế:
 **Font, icon, màu (D11):** cả app dùng một font là Be Vietnam Pro, nạp bằng `next/font/google`
 trong `app/layout.tsx` (font được tải về lúc build, không phải package mới). Icon là SVG viết thẳng
 trong `src/components/`. **Không nạp gì từ CDN** — không `<link>` tới Google Fonts, Material
-Symbols hay thư viện nào khác — để app không phụ thuộc host ngoài lúc chạy. Màu dùng chung khai
+Symbols hay thư viện nào khác — để app không phụ thuộc host ngoài lúc chạy. Ngoại lệ duy nhất là
+ảnh QR chuyển khoản lấy từ `img.vietqr.io` theo URL backend trả về (D21 mục 1). Màu dùng chung khai
 báo một chỗ trong `@theme` của `app/globals.css`, chỉ thêm token khi đã có chỗ dùng.
 `app/layout.tsx` và `app/globals.css` là file khung chung của mọi vai trò: muốn sửa thì hỏi Lead
 trước và ghi trong mô tả PR là Lead đã đồng ý.
@@ -849,7 +850,7 @@ module tương ứng:
 | **D23** — Trạng thái điểm danh | Đúng 3 giá trị: `Present`, `AbsentExcused`, `AbsentUnexcused`. Chỉ điểm danh cho hôm nay, ngày và giờ do server đặt | `attendances` | Đức |
 | **D24** — Dữ liệu người đón trẻ | **1 người đón chính + tối đa 1 người dự phòng**, mỗi người đủ họ tên, mối liên hệ, SĐT, CCCD, ảnh khuôn mặt. Không khớp thì giáo viên gọi xác minh theo thứ tự ưu tiên | `pickups`, `registered_pickup_persons` | Đức |
 | **D22** — Nơi lưu ảnh | **Supabase Storage**, chỉ ảnh, **không video** | `incident_photos`, `activity_photos`, `registered_pickup_persons.face_photo_reference` | Đức |
-| **D21** — Thanh toán | Chỉ **Kế toán ghi nhận** tiền mặt/chuyển khoản phụ huynh đã nộp. Phụ huynh không thanh toán trong hệ thống; không tích hợp cổng thanh toán | `payments` | Giang |
+| **D21** — Thanh toán | Ba đường sang `paid`: **Kế toán ghi nhận** tiền mặt/chuyển khoản; **webhook ngân hàng** tự khớp chuyển khoản theo mã thanh toán; **Kế toán gán** giao dịch chưa khớp. Không cổng thanh toán thẻ/ví; ngân hàng giả lập chỉ ở Development (D57) | `payments`, `bank_transactions`, `invoices.payment_code` | Giang (đường 1), Lead (đường 2, 3) |
 | **D25** — Thông báo | Chỉ **in-app**, không email, không SMS, không cột `is_read` | `notifications` | Giang |
 
 Năm điểm dễ làm sai, đọc kỹ trước khi code:
@@ -870,8 +871,10 @@ Năm điểm dễ làm sai, đọc kỹ trước khi code:
   bản ghi `payments` trong cùng một transaction (`architecture.md` §11), nếu không Kế toán bấm
   hai lần sẽ tạo hai bản ghi thanh toán cho cùng một hóa đơn. Số tiền ghi vào `payments` lấy
   bằng `RETURNING amount` của chính câu cập nhật đó, không lấy từ lần đọc hóa đơn trước, vì
-  hóa đơn có thể được sửa số tiền ở giữa (D44 mục 4). Giao diện phụ huynh chỉ hiển thị
-  hóa đơn và trạng thái, không có nút thanh toán.
+  hóa đơn có thể được sửa số tiền ở giữa (D44 mục 4). Webhook và gán giao dịch dùng cùng khuôn,
+  thêm điều kiện `amount = <số tiền giao dịch>`. Webhook không có JWT: kiểm chữ ký HMAC trên
+  nguyên body trước mọi thứ khác. Giao diện phụ huynh hiện thông tin chuyển khoản nhưng không có
+  nút "đã thanh toán".
 - **D25** — `message` là câu tiếng Việt hoàn chỉnh do backend sinh sẵn; frontend chỉ hiển thị,
   không ghép chuỗi.
 
@@ -884,7 +887,7 @@ Năm điểm dễ làm sai, đọc kỹ trước khi code:
 | `DECISIONS.md` | Mọi quyết định kỹ thuật của hệ thống — đặc biệt **D20/D48** (xác thực), **D35** (không tự thêm công nghệ), **D37** (delete behavior của khóa ngoại), **D38** (khuôn response), **D43/D44** (phân quyền và dữ liệu từ client) |
 | `docs/api/api-conventions.md` | **Quy ước viết API — bắt buộc đọc trước khi viết Controller đầu tiên** |
 | `docs/api/openapi.json`, `docs/api/api-notes.md` | Hợp đồng API xuất từ Swagger: đường dẫn, tham số, schema request và response; ghi chú kèm vai trò, status thành công, mã lỗi của từng endpoint |
-| `docs/database/database-design.md` | Toàn bộ 23 bảng, traceability về Business Rules |
+| `docs/database/database-design.md` | Toàn bộ 24 bảng (database hiện có 23, chờ migration `bank_transactions`), traceability về Business Rules |
 | `docs/architecture/architecture.md` | Kiến trúc 4 lớp, error handling, logging, ranh giới media/payment |
 | `docs/business/business-rules.md` | Nghiệp vụ chi tiết từng module |
 | `docs/business/user-roles.md` | Ma trận vai trò – quyền, dùng để quyết định `[Authorize(Roles = ...)]` |

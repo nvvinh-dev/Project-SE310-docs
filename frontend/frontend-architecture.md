@@ -32,7 +32,8 @@ xác thực, biến môi trường và cách chạy. Nội dung lấy theo code 
 | Node.js | 20.9 trở lên | Next.js 16 không chạy trên bản cũ hơn |
 
 Font Be Vietnam Pro nạp qua `next/font/google`; biểu tượng là SVG viết thẳng trong `Icons.tsx`;
-không nạp gì từ CDN (D11). Không thêm package khi chưa hỏi Lead (D35): dự án không có thư viện UI,
+không nạp gì từ CDN (D11); ngoại lệ duy nhất là ảnh QR chuyển khoản từ `img.vietqr.io` theo URL
+backend trả về (D21 mục 1). Không thêm package khi chưa hỏi Lead (D35): dự án không có thư viện UI,
 thư viện ngày giờ, store toàn cục hay thư viện test.
 
 ---
@@ -93,7 +94,8 @@ hai vai trò trở lên mới đưa lên `src/components/`, `src/lib/`, `src/typ
   `UnderConstruction` không cần.
 - Dữ liệu chỉ lấy ở trình duyệt, qua `apiClient` bọc trong TanStack Query. Không lấy dữ liệu trong
   Server Component, không có Route Handler (`route.ts`) hay Server Action, không nói chuyện thẳng
-  với PostgreSQL hay Supabase (D17).
+  với PostgreSQL hay Supabase (D17). Ngoại lệ duy nhất: thẻ ảnh QR tải từ `img.vietqr.io` theo
+  `qrImageUrl` của API, khai báo host này trong `remotePatterns` của `next.config.ts`.
 - Next.js dựng sẵn khung trang tĩnh lúc build (`○ (Static)` trong kết quả `npm run build`); dữ liệu
   điền vào sau khi trang chạy ở trình duyệt.
 
