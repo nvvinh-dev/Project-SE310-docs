@@ -44,7 +44,7 @@ Mức C (Confidentiality — ai được xem), I (Integrity — ai được sử
 | ASSET-04 | Điểm danh & đón trả | `attendances`, `pickups`, `registered_pickup_persons` (số điện thoại, số CCCD, ảnh khuôn mặt người đón) | **Cao** | **Cao** | **Cao** | Quyết định ai được đưa trẻ ra khỏi trường; dùng gấp giờ đưa/đón. Số CCCD và ảnh khuôn mặt là dữ liệu định danh của người ngoài nhà trường. |
 | ASSET-05 | Sức khỏe & sự cố | `children.health_notes`, `quick_health_statuses`, `growth_measurements`, `incidents` | **Cao** | Cao | TB | Dữ liệu sức khỏe trẻ em. Lưu ý dị ứng, bệnh nền bị sửa sai hoặc xóa mất thì giáo viên chăm sóc trẻ dựa trên thông tin sai. |
 | ASSET-06 | Ảnh trẻ | `incident_photos`, `activity_photos`, file trong Supabase Storage | **Cao** | TB | Thấp | Hình ảnh trẻ em lộ ra ngoài không thu hồi được. |
-| ASSET-07 | Học phí, hóa đơn, thanh toán | `tuition_fees`, `invoices`, `payments` | TB | **Cao** | TB | Dữ liệu tài chính; sai trạng thái là sai doanh thu. |
+| ASSET-07 | Học phí, hóa đơn, thanh toán, giao dịch ngân hàng | `tuition_fees`, `invoices`, `payments`, `bank_transactions` | TB | **Cao** | TB | Dữ liệu tài chính; sai trạng thái là sai doanh thu. Giao dịch giả qua webhook là đường gạch nợ không cần đăng nhập. |
 | ASSET-08 | Thông báo | `notifications` | TB | TB | Thấp | Nội dung nhắc tới sự cố, sức khỏe hoặc hóa đơn của trẻ cụ thể. |
 | ASSET-09 | Secret | `Jwt:Key`, connection string, Supabase service key | **Cao** | Cao | — | Lộ `Jwt:Key` là tự ký được token của bất kỳ vai trò nào. |
 | ASSET-10 | Số liệu tổng hợp | Dashboard, báo cáo doanh thu | TB | Cao | Thấp | Căn cứ ra quyết định của Ban giám hiệu. |
@@ -54,8 +54,8 @@ Mức C (Confidentiality — ai được xem), I (Integrity — ai được sử
 
 ```text
 [Browser: Next.js] ──TB-1 (KHÔNG tin cậy)──► [ASP.NET Core API] ──TB-2──► [PostgreSQL / Supabase]
-                                                     │
-                                                     └──────TB-3──────► [Supabase Storage]
+                                                     ▲     │
+[Ngân hàng] ──TB-4 (chỉ tin khi chữ ký đúng)─────────┘     └──────TB-3──────► [Supabase Storage]
 ```
 
 | Ranh giới | Bên kia ranh giới được tin tới đâu | Hệ quả thiết kế |
@@ -63,6 +63,7 @@ Mức C (Confidentiality — ai được xem), I (Integrity — ai được sử
 | TB-1 Browser → API | **Không tin.** Body, query, id trên route, header, `Content-Type`, tên file đều sửa được bằng DevTools hoặc Postman. | API là nơi **duy nhất** enforce authentication, authorization, kiểm tra phạm vi và validation. Ẩn nút ở frontend chỉ là trải nghiệm, không phải kiểm soát truy cập. |
 | TB-2 API → Database | Database chỉ nhận dữ liệu đã qua kiểm tra ở API. Frontend không có đường vào database. | Ràng buộc database (FK, UNIQUE, CHECK, RESTRICT) là lớp phòng thủ **bổ sung**, không thay thế kiểm tra ở API. |
 | TB-3 API → Storage | Chỉ backend giữ service key. | Bucket private; frontend không gọi SDK Storage. Mỗi lượt xem ảnh đi qua API: backend kiểm tra phạm vi rồi cấp URL ký hạn 60 phút. |
+| TB-4 Ngân hàng → API (webhook) | Tin nội dung giao dịch **chỉ khi** chữ ký HMAC đúng với khóa chung; ai cũng gọi được endpoint. | Không JWT; sai chữ ký → 401, không lưu gì; chỉ nhận giao dịch vào tài khoản của trường; mỗi mã giao dịch xử lý một lần; giới hạn tần suất riêng (D21 mục 2, D54). Trong đồ án, bên gửi là Ngân hàng giả lập chạy trong chính backend (D57). |
 
 ### 2.4 Yêu cầu bảo mật chi tiết
 
@@ -87,7 +88,7 @@ Yêu cầu viết theo dạng **Ai — được hoặc không được — làm 
 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
-| NFR-SEC-11 | **Phụ huynh** chỉ được xem lịch sử điểm danh, xem lưu ý sức khỏe, bản ghi sức khỏe nhanh và số đo tăng trưởng, xem sự cố và ảnh sự cố, xem ảnh hoạt động, xem và thanh toán hóa đơn, quản lý người đón — **của trẻ có liên kết với mình trong `child_guardians`**; chỉ xem thông báo có người nhận là chính mình. Ngoài phạm vi → 404. Thực đơn tuần là ngoại lệ duy nhất, xem được không qua phạm vi này. | Cao |
+| NFR-SEC-11 | **Phụ huynh** chỉ được xem lịch sử điểm danh, xem lưu ý sức khỏe, bản ghi sức khỏe nhanh và số đo tăng trưởng, xem sự cố và ảnh sự cố, xem ảnh hoạt động, xem hóa đơn và thông tin chuyển khoản, quản lý người đón — **của trẻ có liên kết với mình trong `child_guardians`**; chỉ xem thông báo có người nhận là chính mình. Ngoài phạm vi → 404. Thực đơn tuần là ngoại lệ duy nhất, xem được không qua phạm vi này. | Cao |
 | NFR-SEC-12 | **Giáo viên** chỉ được ghi điểm danh và xem lịch sử điểm danh, ghi đón về và xem thông tin người đón, ghi sức khỏe nhanh, xem lưu ý sức khỏe, ghi sự cố và đính ảnh sự cố, chia sẻ ảnh hoạt động — **cho trẻ và lớp mà mình phụ trách**: giáo viên chủ nhiệm (`classes.homeroom_teacher_id`) hoặc giáo viên phụ (`class_teachers`). Phạm vi tính từ database, không từ `classId` client gửi. Ngoài phạm vi → 404. | Cao |
 | NFR-SEC-13 | Không vai trò nào xem chéo dữ liệu ngoài ma trận: **Admin** chỉ nhận số liệu tổng hợp (ngoài họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01), và phản ánh của phụ huynh (FR-COMPLAINT-02)), không nhận bản ghi chi tiết trẻ/điểm danh/sức khỏe/học phí; **Kế toán** không truy cập điểm danh, sức khỏe, sự cố, kể cả lưu ý sức khỏe trong hồ sơ trẻ (API hồ sơ trẻ không trả `health_notes`); **Y tế** không truy cập điểm danh, phân lớp; **Admin, Kế toán, Y tế** không truy cập số điện thoại, số CCCD, ảnh khuôn mặt của người đón; **Giáo viên, Kế toán, Y tế** không truy cập phản ánh của phụ huynh. → 403. | Cao |
 
@@ -96,14 +97,14 @@ Yêu cầu viết theo dạng **Ai — được hoặc không được — làm 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
 | NFR-SEC-14 | Backend coi mọi dữ liệu client gửi là không tin cậy và tự validate: trường bắt buộc; giá trị liệt kê (trạng thái điểm danh, `mood`, vai trò); tài khoản có họ tên ≤ 100 ký tự, email ≤ 254 ký tự, mật khẩu 8–128 ký tự; ít nhất một trong chiều cao/cân nặng; lưu ý sức khỏe, ghi chú sức khỏe nhanh và mô tả sự cố tối đa 1000 ký tự; thời điểm xảy ra sự cố ghi rõ múi giờ và không ở tương lai; người đón có đủ họ tên, mối liên hệ, số điện thoại 10 chữ số, số CCCD 12 chữ số, đúng 1 ảnh khuôn mặt và xác nhận đồng ý cung cấp thông tin; trẻ xếp lớp đúng khoảng tuổi; ảnh upload ≤ 5 ảnh mỗi lần, ≤ 5 MB mỗi ảnh, chỉ JPEG/PNG, kiểm tra **trước** khi tới Storage. Sai → 400, chỉ báo tên trường sai. Truy vấn database qua EF Core có tham số hóa, không ghép chuỗi SQL từ input. | Cao |
-| NFR-SEC-26 | Database là **lớp phòng thủ cuối**, độc lập với validator: CHECK cho `attendances.status`, `quick_health_statuses.mood`, `pickups.pickup_method`, `registered_pickup_persons.priority`, miền giá trị của `temperature_celsius`, `height_cm`, `weight_kg`; `ON DELETE RESTRICT` khai báo tường minh cho **mọi** khóa ngoại bắt buộc. Lớp này không thay thế FluentValidation — validator vẫn là nơi sinh thông báo lỗi tiếng Việt theo `ApiResponse<T>`. | Trung bình |
+| NFR-SEC-26 | Database là **lớp phòng thủ cuối**, độc lập với validator: CHECK cho `attendances.status`, `quick_health_statuses.mood`, `pickups.pickup_method`, `registered_pickup_persons.priority`, miền giá trị của `temperature_celsius`, `height_cm`, `weight_kg`, trạng thái giao dịch ngân hàng, và việc mỗi thanh toán có người ghi nhận hoặc giao dịch ngân hàng làm bằng chứng; `ON DELETE RESTRICT` khai báo tường minh cho **mọi** khóa ngoại bắt buộc. Lớp này không thay thế FluentValidation — validator vẫn là nơi sinh thông báo lỗi tiếng Việt theo `ApiResponse<T>`. | Trung bình |
 
 #### SEC-5 — Toàn vẹn dữ liệu (không tin giá trị client tự quyết)
 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
-| NFR-SEC-15 | Server **không nhận từ client** các giá trị hệ thống phải tự xác định: danh tính và vai trò người gọi; người ghi nhận và người tải lên; ngày và giờ điểm danh; trạng thái hóa đơn; số tiền, thời điểm và người ghi nhận thanh toán; người nhận và nội dung thông báo; họ tên người đón lưu trong bản ghi đón khi người đến đón khớp người đã đăng ký; thời điểm và người xác nhận đồng ý cung cấp thông tin người đón. Request gửi kèm thì giá trị đó bị bỏ qua. | Cao |
-| NFR-SEC-16 | Trạng thái chỉ chuyển theo đường hợp lệ và thao tác lặp không tạo dữ liệu trùng: hóa đơn chỉ `unpaid → paid` khi Kế toán ghi nhận thanh toán; ghi nhận cho hóa đơn đã `paid` → 409; hai yêu cầu ghi nhận đồng thời cho cùng hóa đơn chỉ tạo **một** bản ghi thanh toán; hóa đơn đã `paid` không sửa được (409); mỗi trẻ một bản điểm danh mỗi ngày; mỗi bản điểm danh một lần đón về; mỗi trẻ một người đón chính và tối đa một người dự phòng, người đón chính không xóa được. | Cao |
+| NFR-SEC-15 | Server **không nhận từ client** các giá trị hệ thống phải tự xác định: danh tính và vai trò người gọi; người ghi nhận và người tải lên; ngày và giờ điểm danh; trạng thái và mã thanh toán của hóa đơn; số tiền, thời điểm và người ghi nhận thanh toán; người và thời điểm đối soát giao dịch ngân hàng; người nhận và nội dung thông báo; họ tên người đón lưu trong bản ghi đón khi người đến đón khớp người đã đăng ký; thời điểm và người xác nhận đồng ý cung cấp thông tin người đón. Request gửi kèm thì giá trị đó bị bỏ qua. | Cao |
+| NFR-SEC-16 | Trạng thái chỉ chuyển theo đường hợp lệ và thao tác lặp không tạo dữ liệu trùng: hóa đơn chỉ `unpaid → paid` qua ba đường của D21 (Kế toán ghi nhận, giao dịch ngân hàng tự khớp, Kế toán gán giao dịch); ghi nhận hay gán cho hóa đơn đã `paid` → 409; hai đường đồng thời cho cùng hóa đơn chỉ tạo **một** bản ghi thanh toán; mỗi giao dịch ngân hàng được xử lý một lần dù gửi lại; hóa đơn đã `paid` không sửa được (409); mỗi trẻ một bản điểm danh mỗi ngày; mỗi bản điểm danh một lần đón về; mỗi trẻ một người đón chính và tối đa một người dự phòng, người đón chính không xóa được. | Cao |
 | NFR-SEC-17 | Tham chiếu chéo phải nhất quán và được kiểm tra ở backend: người đón — hoặc người xác nhận qua điện thoại — chọn khi ghi đón về phải là người đã đăng ký **của đúng trẻ đó**. Người đến đón không khớp người đã đăng ký thì chỉ ghi nhận được khi người đón chính hoặc dự phòng xác nhận qua điện thoại; không ai xác nhận thì không tạo bản ghi. Trẻ chưa có người đón chính → 409. | Cao |
 
 #### SEC-6 — Bảo vệ dữ liệu nhạy cảm
@@ -137,13 +138,13 @@ Yêu cầu viết theo dạng **Ai — được hoặc không được — làm 
 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
-| NFR-SEC-23 | Giới hạn tần suất áp cho endpoint đăng nhập: 5 lần/phút trên mỗi IP. Kèm giới hạn số lượng và dung lượng ảnh mỗi lần upload; thao tác lặp nghiệp vụ (điểm danh, đón về, thanh toán) không tạo dữ liệu trùng. Response 429 theo khuôn `ApiResponse<T>`. Hệ thống không chống DDoS ở tầng hạ tầng. | Trung bình |
+| NFR-SEC-23 | Giới hạn tần suất áp cho endpoint đăng nhập: 5 lần/phút trên mỗi IP; webhook ngân hàng: 60 lần/phút trên mỗi IP. Kèm giới hạn số lượng và dung lượng ảnh mỗi lần upload; thao tác lặp nghiệp vụ (điểm danh, đón về, thanh toán) không tạo dữ liệu trùng. Response 429 theo khuôn `ApiResponse<T>`. Hệ thống không chống DDoS ở tầng hạ tầng. | Trung bình |
 
 #### SEC-11 — Khả năng truy vết
 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
-| NFR-SEC-24 | Bản ghi điểm danh, đón về, sức khỏe nhanh, số đo tăng trưởng, sự cố, ảnh hoạt động và thanh toán phải lưu người ghi nhận lấy từ phiên đăng nhập; vô hiệu hóa tài khoản không làm mất bản ghi hay thông tin người ghi nhận. Tám sự kiện về tài khoản, liên kết phụ huynh–trẻ và tài chính được ghi vào bảng `security_events`: `login_succeeded`, `login_failed`, `logout`, `role_changed`, `account_activation_changed`, `password_reset_by_admin`, `invoice_marked_paid`, `guardian_link_changed`. Bảng này **chỉ ghi**, không sửa, không xóa, không có endpoint đọc. Hệ thống **không** có audit log tổng quát: việc tạo và sửa biểu phí, thực đơn, hồ sơ trẻ, hồ sơ giáo viên không được ghi vết. | Cao |
+| NFR-SEC-24 | Bản ghi điểm danh, đón về, sức khỏe nhanh, số đo tăng trưởng, sự cố, ảnh hoạt động và thanh toán phải lưu người ghi nhận lấy từ phiên đăng nhập (thanh toán tự động đối soát thay người ghi nhận bằng giao dịch ngân hàng đã lưu); vô hiệu hóa tài khoản không làm mất bản ghi hay thông tin người ghi nhận. Tám sự kiện về tài khoản, liên kết phụ huynh–trẻ và tài chính được ghi vào bảng `security_events`: `login_succeeded`, `login_failed`, `logout`, `role_changed`, `account_activation_changed`, `password_reset_by_admin`, `invoice_marked_paid`, `guardian_link_changed`. Bảng này **chỉ ghi**, không sửa, không xóa, không có endpoint đọc. Hệ thống **không** có audit log tổng quát: việc tạo và sửa biểu phí, thực đơn, hồ sơ trẻ, hồ sơ giáo viên không được ghi vết. | Cao |
 
 ### 2.5 Rủi ro đã tính tới và biện pháp kiểm soát
 
@@ -159,6 +160,8 @@ Yêu cầu viết theo dạng **Ai — được hoặc không được — làm 
 | Sửa body request: gửi `status: "paid"`, `amount`, hoặc mã người ghi nhận của đồng nghiệp | Tự đánh dấu đã trả tiền; ghi nhận thay người khác | Server tự quyết các giá trị này (NFR-SEC-15) |
 | Chọn người đón đã đăng ký của **trẻ khác** để hợp thức hóa người đang đón | Giao trẻ cho người không được phụ huynh của trẻ đó ủy quyền | Kiểm tra người đón và người xác nhận thuộc đúng trẻ; không khớp thì chặn (NFR-SEC-17) |
 | Bấm thanh toán nhiều lần hoặc gửi hai request đồng thời | Hai bản ghi thanh toán, doanh thu sai | 409 cho hóa đơn đã `paid`; cập nhật có điều kiện trong cùng transaction (NFR-SEC-16) |
+| Gửi giao dịch ngân hàng giả hoặc sửa số tiền trong webhook | Hóa đơn bị gạch nợ khi không có tiền | Chữ ký HMAC trên nguyên body, so bằng thời gian hằng; sai → 401, không lưu gì (D21 mục 2) |
+| Phát lại một webhook hợp lệ | Một khoản tiền gạch nợ hai lần | UNIQUE mã giao dịch; gửi lại trả 200 và không xử lý lại (D21 mục 2) |
 | Gửi input bất thường: trạng thái hoặc `mood` ngoài danh sách, file không phải ảnh, file quá lớn | Dữ liệu rác, file không mong muốn, đầy Storage | FluentValidation, giới hạn upload, CHECK ở database (NFR-SEC-14, 26) |
 | API trả thừa dữ liệu (password hash, cả entity, chi tiết lỗi model) | Lộ thông tin nhạy cảm và cấu trúc nội bộ | DTO tối thiểu, khuôn `ApiResponse<T>` (NFR-SEC-03, 18) |
 | Mở ảnh trẻ trực tiếp bằng đường dẫn Storage | Lộ ảnh trẻ em ra ngoài | Bucket private; backend kiểm phạm vi rồi cấp URL ký hạn 60 phút (NFR-SEC-19) |
@@ -181,7 +184,7 @@ Sáu điểm sau là giới hạn có chủ đích, cần biết khi vận hành
 - Hệ thống không truy vết được ai tạo hay sửa biểu phí, thực đơn, hồ sơ trẻ (kể cả lưu ý sức khỏe) và hồ sơ giáo viên.
 - Hệ thống không phải kênh xử lý khẩn cấp. Thông báo chỉ hiện trong ứng dụng và không có trạng thái đã đọc, nên không bảo đảm phụ huynh hay Y tế biết kịp; khi trẻ bị dị ứng cấp, ngộ độc hay tai nạn, nhà trường sơ cứu, gọi cấp cứu và gọi điện cho phụ huynh theo quy trình riêng (D39 mục 15).
 - Xác minh người đón dựa vào mắt giáo viên (so khuôn mặt, số CCCD) và cuộc gọi mà hệ thống không kiểm được. Nếu tài khoản phụ huynh bị chiếm, người chiếm có thể đăng ký chính mình làm người đón; hệ thống không báo cho phụ huynh khi người đón bị thay.
-- Ghi nhận thanh toán dựa vào xác nhận của Kế toán. Hệ thống lưu người ghi nhận và ghi `security_events`, nhưng không đối soát với ngân hàng; một ghi nhận nhầm không sửa, không xóa được trong hệ thống.
+- Ghi nhận tiền mặt dựa vào xác nhận của Kế toán; chuyển khoản dựa vào webhook có chữ ký. Ai giữ được `BankWebhook:SecretKey` thì tạo được giao dịch giả, nên khóa là secret ngang `Jwt:Key`. Trong đồ án, Ngân hàng giả lập cho phụ huynh tự tạo "tiền vào" (D57). Một ghi nhận hay đối soát nhầm không sửa, không xóa được trong hệ thống.
 
 ---
 

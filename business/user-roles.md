@@ -17,7 +17,7 @@ ngoài phạm vi → **404**; sai vai trò → **403** (D43).
 |---|---|---|---|
 | ROLE-ADMIN | Admin / Ban giám hiệu | Quản lý người dùng, phân quyền, phân lớp theo độ tuổi, và xem dashboard/thống kê toàn trường. | Tài khoản người dùng, 3 lớp, số liệu **tổng hợp** toàn trường. |
 | ROLE-TEACHER | Giáo viên | Điểm danh hằng ngày và điểm danh lúc đón về, ghi nhận tình trạng sức khỏe nhanh và sự cố, xem lưu ý sức khỏe của trẻ, chia sẻ ảnh hoạt động. | Chỉ trẻ thuộc **lớp mình phụ trách** (chủ nhiệm hoặc giáo viên phụ). |
-| ROLE-ACCOUNTING | Kế toán / Văn phòng | Quản lý học phí, hóa đơn, thực đơn tuần, hồ sơ nhập học của trẻ, liên kết phụ huynh với trẻ, hồ sơ nhân sự giáo viên, và báo cáo doanh thu; ghi nhận thanh toán tiền mặt/chuyển khoản; phát thông báo nghỉ học. | Dữ liệu của các module mình quản lý; không có dữ liệu điểm danh/sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ. |
+| ROLE-ACCOUNTING | Kế toán / Văn phòng | Quản lý học phí, hóa đơn, thực đơn tuần, hồ sơ nhập học của trẻ, liên kết phụ huynh với trẻ, hồ sơ nhân sự giáo viên, và báo cáo doanh thu; ghi nhận thanh toán tiền mặt/chuyển khoản và đối soát giao dịch ngân hàng chưa khớp; phát thông báo nghỉ học. | Dữ liệu của các module mình quản lý; không có dữ liệu điểm danh/sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ. |
 | ROLE-MEDICAL | Y tế | Theo dõi chiều cao và cân nặng của trẻ, ghi lưu ý sức khỏe (dị ứng, bệnh nền), nhận thông báo sự cố, xem lại lịch sử sức khỏe/sự cố trong phạm vi đã quy định. | Dữ liệu sức khỏe/sự cố của trẻ toàn trường và thông báo gửi cho chính mình; không có điểm danh/phân lớp. |
 | ROLE-PARENT | Phụ huynh | Xem điểm danh, sức khỏe, sự cố, ảnh hoạt động, thông báo và hóa đơn của con mình, xem thực đơn tuần; quản lý người được đăng ký đón trẻ. | Chỉ trẻ có liên kết với mình (`child_guardians`) và thông báo gửi cho chính mình. |
 
@@ -121,11 +121,12 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Liên kết tài khoản phụ huynh với trẻ khi làm hồ sơ nhập học.
 - Lập và xem hồ sơ giáo viên.
 - Lập báo cáo doanh thu.
-- Ghi nhận thanh toán khi phụ huynh nộp tiền mặt hoặc chuyển khoản.
+- Ghi nhận thanh toán khi phụ huynh nộp tiền mặt, hoặc chuyển khoản không qua tài khoản được hệ thống theo dõi.
+- Đối soát giao dịch ngân hàng chưa tự khớp với hóa đơn.
 - Phát thông báo nghỉ học tới toàn bộ phụ huynh.
 - Hỗ trợ xuất file Excel/PDF.
 
-**Nhóm chức năng được phép:** Hồ sơ nhập học của trẻ (gồm liên kết phụ huynh–trẻ), Quản lý Nhân sự Giáo viên, Học phí & Hóa đơn (gồm ghi nhận thanh toán), Quản lý Thực đơn tuần, Thông báo (chỉ phát thông báo nghỉ học).
+**Nhóm chức năng được phép:** Hồ sơ nhập học của trẻ (gồm liên kết phụ huynh–trẻ), Quản lý Nhân sự Giáo viên, Học phí & Hóa đơn (gồm ghi nhận thanh toán và đối soát giao dịch ngân hàng), Quản lý Thực đơn tuần, Thông báo (chỉ phát thông báo nghỉ học).
 
 **Hành động được phép:**
 
@@ -135,16 +136,17 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-STU-02 | Kế toán liên kết phụ huynh với trẻ | Tạo / Xem / Gỡ | Chỉ chọn tài khoản vai trò Phụ huynh đang hoạt động; khi chọn chỉ nhận id, họ tên, email (D45). **Ngoại lệ Xóa:** gỡ liên kết (D40 mục 1). Không tạo hay sửa tài khoản (D39 mục 16). |
 | FR-TEACHER-01 | Quản lý hồ sơ giáo viên | Tạo / Xem | Schema `teachers` hiện có (liên kết 1:1 với `users`). Chỉ lập hồ sơ cho tài khoản vai trò Giáo viên đang hoạt động chưa có hồ sơ; khi chọn chỉ nhận id, họ tên, email (D45). Không sửa, không xóa (D40 mục 1). |
 | FR-TUITION-01 | Quản lý biểu phí học | Quản lý | Một mức phí chung toàn trường (D39 mục 4). |
-| FR-TUITION-02 | Quản lý hóa đơn | Quản lý | Hóa đơn mới luôn ở `unpaid` do server đặt (BR-TUITION-09). Không tự đổi sang `paid`; `paid` chỉ đạt được qua ghi nhận thanh toán (FR-TUITION-06, D21). Chỉ sửa hóa đơn `unpaid`; hóa đơn `paid` bị khóa → 409 (BR-TUITION-12). |
+| FR-TUITION-02 | Quản lý hóa đơn | Quản lý | Hóa đơn mới luôn ở `unpaid` do server đặt (BR-TUITION-09). Không tự đổi sang `paid`; `paid` chỉ đạt được qua ba đường thanh toán của D21 (FR-TUITION-06, FR-TUITION-08, FR-TUITION-09). Mã thanh toán do server sinh, không sửa được. Chỉ sửa hóa đơn `unpaid`; hóa đơn `paid` bị khóa → 409 (BR-TUITION-12). |
 | FR-TUITION-03 | Báo cáo doanh thu | Tạo / Xem | "Sinh" báo cáo theo tháng hiện tại: tổng thu trong tháng + số hóa đơn chưa thanh toán (D39 mục 12). |
 | FR-TUITION-04 | Xuất báo cáo (Excel/PDF) | Tạo | Chỉ báo cáo doanh thu hỗ trợ xuất Excel/PDF (D39 mục 8). |
 | FR-MENU-01 | Quản lý thực đơn tuần | Quản lý | Kế toán là vai trò duy nhất tạo và sửa, và xem được thực đơn của mọi tuần; phụ huynh xem được ở dạng chỉ đọc (FR-MENU-02). Sửa là gửi lại đủ các ngày của tuần, ngày không gửi bị gỡ khỏi thực đơn (D39 mục 13). Không có thao tác xóa (D40 mục 1). |
 | FR-TUITION-06 | Kế toán ghi nhận thanh toán | Tạo | Hóa đơn `unpaid`; hình thức `Cash` hoặc `BankTransfer` (chuyển khoản có mã giao dịch). Số tiền = số tiền hóa đơn, thời điểm và người ghi nhận do server đặt; không sửa, không xóa sau khi ghi (D21). |
+| FR-TUITION-09 | Kế toán đối soát giao dịch ngân hàng | Xem / Sửa | Xem mọi giao dịch ngân hàng của tài khoản trường. Chỉ giao dịch `Unmatched`: gán vào hóa đơn `unpaid` cùng số tiền, hoặc đánh dấu đã xử lý ngoài hệ thống kèm ghi chú. Không hoàn tác, không xóa giao dịch (D21 mục 3). |
 | FR-NOTI-03 | Kế toán phát thông báo nghỉ học | Tạo | Nội dung ≤ 500 ký tự; gửi mọi tài khoản Phụ huynh đang hoạt động; không sửa, không thu hồi (D39 mục 6). Kế toán không nhận thông báo. |
 
 **Vai trò này KHÔNG được phép:**
 - Xem bản ghi điểm danh, đón về, sức khỏe, sự cố hay ảnh, kể cả để phục vụ tính phí; xem hay sửa lưu ý sức khỏe trong hồ sơ trẻ; xem thông tin người đón (D40 mục 3, BR-PICKUP-09).
-- Đánh dấu hóa đơn `paid` mà không ghi nhận thanh toán; ghi nhận thu một phần; sửa hay xóa thanh toán đã ghi; sửa hóa đơn đã `paid` (D21, BR-TUITION-12).
+- Đánh dấu hóa đơn `paid` mà không ghi nhận thanh toán; ghi nhận thu một phần; gán giao dịch lệch số tiền; sửa hay xóa thanh toán hoặc giao dịch ngân hàng đã lưu; đổi lại giao dịch đã khớp hay đã đánh dấu; sửa hóa đơn đã `paid` (D21, BR-TUITION-12, BR-TUITION-16).
 - Xóa hồ sơ trẻ, hồ sơ giáo viên, hóa đơn, biểu phí, thực đơn; sửa hồ sơ giáo viên (D40 mục 1).
 - Tạo hay sửa tài khoản người dùng (kể cả tài khoản Phụ huynh), đổi vai trò, phân lớp, xem dashboard của Admin.
 - Xem danh sách thông báo (Kế toán không nhận thông báo); xem phản ánh của phụ huynh (BR-COMPLAINT-03).
@@ -187,7 +189,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 
 ## 6. Vai trò: Phụ huynh (ROLE-PARENT)
 
-**Mô tả:** Vai trò phụ huynh/người giám hộ, xem thông tin về chính con mình, và quản lý những ai được phép đón trẻ. Phụ huynh nộp học phí cho nhà trường bằng tiền mặt hoặc chuyển khoản; hệ thống không có chức năng thanh toán cho phụ huynh.
+**Mô tả:** Vai trò phụ huynh/người giám hộ, xem thông tin về chính con mình, và quản lý những ai được phép đón trẻ. Phụ huynh nộp học phí cho nhà trường bằng tiền mặt, hoặc chuyển khoản vào tài khoản của trường theo thông tin chuyển khoản hệ thống cung cấp; hệ thống không giữ tiền và phụ huynh không tự đánh dấu đã thanh toán (D21).
 
 **Trách nhiệm chính:**
 - Xem lịch sử điểm danh của con.
@@ -196,11 +198,12 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Xem ảnh hoạt động của lớp con mình.
 - Nhận thông báo.
 - Xem hóa đơn học phí và trạng thái thanh toán.
+- Xem thông tin chuyển khoản (tài khoản của trường, số tiền, nội dung, mã QR) của hóa đơn chưa thanh toán.
 - Đăng ký người đón chính và người dự phòng của con, kèm đủ thông tin để giáo viên xác minh.
 - Xem thực đơn tuần của nhà trường.
 - Gửi phản ánh về con tới Ban giám hiệu và theo dõi kết quả.
 
-**Nhóm chức năng được phép:** Lịch sử điểm danh (của con mình), Theo dõi Sức khỏe (chỉ xem, của con mình), Sự cố và ảnh sự cố (chỉ xem, của con mình), Người đón đã đăng ký, Ảnh hoạt động (chỉ xem), Thông báo, Học phí & Hóa đơn (chỉ xem), Thực đơn tuần (chỉ xem).
+**Nhóm chức năng được phép:** Lịch sử điểm danh (của con mình), Theo dõi Sức khỏe (chỉ xem, của con mình), Sự cố và ảnh sự cố (chỉ xem, của con mình), Người đón đã đăng ký, Ảnh hoạt động (chỉ xem), Thông báo, Học phí & Hóa đơn (chỉ xem, gồm thông tin chuyển khoản), Thực đơn tuần (chỉ xem). Ở môi trường Development, phụ huynh còn dùng được Ngân hàng giả lập (D57) — công cụ demo, không phải chức năng của hệ thống.
 
 **Phạm vi dữ liệu (D39 mục 10):** chỉ **trẻ có liên kết với phụ huynh trong `child_guardians`**; ảnh hoạt động của lớp các trẻ đó; thông báo có người nhận là chính mình. Dữ liệu của trẻ khác → **404** (không phải 403, để không xác nhận bản ghi tồn tại). Việc tạo liên kết phụ huynh–trẻ không thuộc vai trò này. Ngoại lệ duy nhất là thực đơn tuần: nó áp dụng chung cho toàn trường nên không gắn với trẻ nào và không đi qua phạm vi "con mình".
 
@@ -215,6 +218,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-MEDIA-02 | Xem ảnh hoạt động | Xem | Ảnh của lớp mà con mình đang thuộc (D39 mục 10). Chỉ ảnh, không video (D22). |
 | FR-NOTI-01 | Phụ huynh nhận thông báo | Xem | Chỉ thông báo gửi cho chính mình; in-app, 5 sự kiện kích hoạt (D25 + D39 mục 6). |
 | FR-TUITION-05 | Phụ huynh xem hóa đơn | Xem | Hóa đơn của con mình (D39 mục 10), kèm trạng thái `unpaid`/`paid`. |
+| FR-TUITION-07 | Phụ huynh xem thông tin chuyển khoản | Xem | Hóa đơn `unpaid` của con mình; hóa đơn `paid` → 409 (D21 mục 1). |
 | FR-MENU-02 | Phụ huynh xem thực đơn tuần | Xem | Thực đơn của toàn trường, chỉ đọc; không lọc theo trẻ hay theo lớp (BR-MENU-02). |
 | FR-COMPLAINT-01 | Phụ huynh gửi và theo dõi phản ánh | Tạo / Xem | Con mình (D39 mục 10, 18). Nội dung ≤ 2000 ký tự; gửi xong không sửa, không xóa; xem trạng thái và kết quả, không thấy người xử lý. |
 
@@ -222,7 +226,8 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Xem hay thao tác dữ liệu của trẻ không liên kết với mình, kể cả khi đổi id trên URL (D39 mục 10).
 - Tự tạo liên kết với một trẻ.
 - Xóa người đón chính, thêm người đón thứ ba, hay thêm người dự phòng khi chưa có người đón chính (D24, D40 mục 1).
-- Thanh toán hay đánh dấu hóa đơn đã thanh toán; chỉ Kế toán ghi nhận thanh toán (FR-TUITION-06, BR-TUITION-13).
+- Tự đánh dấu hóa đơn đã thanh toán; hóa đơn chỉ sang đã thanh toán khi Kế toán ghi nhận hoặc giao dịch ngân hàng khớp (D21, BR-TUITION-10).
+- Xem giao dịch ngân hàng hay kết quả đối soát (thuộc Kế toán — FR-TUITION-09).
 - Tạo, sửa hay xóa bản ghi sức khỏe, số đo tăng trưởng, lưu ý sức khỏe, sự cố hay ảnh sự cố (chỉ được xem — BR-HEALTH-06, BR-INCIDENT-06).
 - Xem lịch sử sức khỏe/sự cố của trẻ không liên kết với mình (thuộc Y tế — FR-HEALTH-04).
 - Tạo, sửa hay xóa thực đơn tuần (chỉ được xem — BR-MENU-02).
@@ -270,6 +275,9 @@ Chú thích: `–` = **bị cấm** (backend trả 403). *(lớp mình)* = chỉ
 | FR-TUITION-04 | Xuất báo cáo (Excel/PDF) | – | – | Tạo | – | – |
 | FR-TUITION-05 | Phụ huynh xem hóa đơn | – | – | – | – | Xem (con mình) |
 | FR-TUITION-06 | Kế toán ghi nhận thanh toán | – | – | Tạo (hóa đơn `unpaid`) | – | – |
+| FR-TUITION-07 | Phụ huynh xem thông tin chuyển khoản | – | – | – | – | Xem (con mình, hóa đơn `unpaid`) |
+| FR-TUITION-08 | Tự động đối soát giao dịch ngân hàng | – | – | – | – | – |
+| FR-TUITION-09 | Kế toán đối soát giao dịch ngân hàng | – | – | Xem / Sửa (giao dịch `Unmatched`) | – | – |
 | FR-MENU-01 | Quản lý thực đơn tuần | – | – | Quản lý | – | – |
 | FR-MENU-02 | Phụ huynh xem thực đơn tuần | – | – | – | – | Xem (toàn trường) |
 | FR-NOTI-01 | Phụ huynh nhận thông báo | – | – | – | – | Xem (của chính mình) |
@@ -283,7 +291,9 @@ Chú thích: `–` = **bị cấm** (backend trả 403). *(lớp mình)* = chỉ
 | FR-COMPLAINT-01 | Phụ huynh gửi và theo dõi phản ánh | – | – | – | – | Tạo / Xem (con mình) |
 | FR-COMPLAINT-02 | Ban giám hiệu xử lý phản ánh | Xem / Sửa | – | – | – | – |
 
-**Không vai trò nào được:** đổi hóa đơn sang `paid` mà không tạo bản ghi thanh toán; sửa hay xóa bản ghi thanh toán đã có.
+**Không vai trò nào được:** đổi hóa đơn sang `paid` mà không tạo bản ghi thanh toán; sửa hay xóa bản ghi thanh toán hay giao dịch ngân hàng đã có.
+
+FR-TUITION-08 không gắn với vai trò nào: webhook do ngân hàng gọi, xác thực bằng chữ ký HMAC thay vì JWT (D21 mục 2). Ngân hàng giả lập (D57) là công cụ demo chỉ có ở Development, dùng tài khoản Phụ huynh, nên không có dòng trong ma trận.
 
 ---
 

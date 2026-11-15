@@ -21,10 +21,10 @@ Hệ thống là một **monolith phân lớp**, không phải hệ phân tán: 
 |---|---|
 | **Frontend (Next.js/React/TypeScript)** | Dựng giao diện cho 5 vai trò, nhận dữ liệu nhập, gọi REST API của backend, quản lý state phía client/server, không bao giờ truy cập database. |
 | **Backend API (ASP.NET Core Web API)** | Xác thực/phân quyền request, validate dữ liệu vào, thực thi quy tắc nghiệp vụ, là thành phần **duy nhất** nói chuyện với database, trả về JSON. |
-| **Database (PostgreSQL / Supabase)** | Lưu trữ 23 bảng định nghĩa trong `docs/database/database-design.md`; chỉ được truy cập qua EF Core từ backend. |
+| **Database (PostgreSQL / Supabase)** | Lưu trữ 24 bảng định nghĩa trong `docs/database/database-design.md`; chỉ được truy cập qua EF Core từ backend. |
 | **Tích hợp bên ngoài (lưu trữ)** | Cô lập sau một interface phía backend: lưu ảnh dùng Supabase Storage (`DECISIONS.md` D22), interface giữ nguyên để sau này thay nhà cung cấp mà không phải đụng vào logic nghiệp vụ. Hệ thống không tích hợp dịch vụ thanh toán bên ngoài nào (D21). |
 
-Không microservice, không message broker, không CQRS/event sourcing, không EAV. Một solution backend duy nhất với các tầng nội bộ rõ ràng (§2) là đủ cho phạm vi trong `docs/business/use-cases.md` (36 use case) và giữ hệ thống dễ giải thích, dễ demo.
+Không microservice, không message broker, không CQRS/event sourcing, không EAV. Một solution backend duy nhất với các tầng nội bộ rõ ràng (§2) là đủ cho phạm vi trong `docs/business/use-cases.md` (39 use case) và giữ hệ thống dễ giải thích, dễ demo.
 
 ---
 
@@ -135,14 +135,14 @@ Component React
 
 **Chấm dứt phiên.** Hệ thống không lưu token trong database, nên việc thu hồi được làm qua một số phiên bản trên bản ghi người dùng: `users.token_version`. Token mang theo số phiên bản lúc được phát hành; middleware so số đó với giá trị hiện tại trong database ở mỗi request, trong cùng truy vấn đã đọc `is_active` và `role_id` — không thêm một lượt gọi database nào. Bốn thao tác làm tăng số phiên bản và do đó vô hiệu hóa **mọi** token đang phát hành của người đó: chính người dùng đăng xuất, Admin đặt lại mật khẩu, Admin đổi vai trò, Admin vô hiệu hóa tài khoản (D48). Không vai trò nào có chức năng "ép đăng xuất người khác" riêng.
 
-**Chống dò mật khẩu.** Giới hạn tần suất theo địa chỉ IP đặt ở rìa request: tối đa 5 lần thử đăng nhập mỗi phút trên mỗi IP (D54). Đăng nhập là endpoint duy nhất gọi được khi chưa xác thực, nên cũng là endpoint duy nhất cần lớp này. Hệ thống cố ý không khóa tài khoản sau nhiều lần sai, vì khóa theo tài khoản cho phép người ngoài vô hiệu hóa tài khoản của nhân sự chỉ bằng cách biết email.
+**Chống dò mật khẩu.** Giới hạn tần suất theo địa chỉ IP đặt ở rìa request: tối đa 5 lần thử đăng nhập mỗi phút trên mỗi IP (D54). Đăng nhập là endpoint duy nhất gọi được khi chưa xác thực bằng JWT, ngoài webhook ngân hàng (xác thực bằng chữ ký, có policy giới hạn riêng — D54). Hệ thống cố ý không khóa tài khoản sau nhiều lần sai, vì khóa theo tài khoản cho phép người ngoài vô hiệu hóa tài khoản của nhân sự chỉ bằng cách biết email.
 
 ---
 
 ## 6. Truy cập Database
 
 - **Backend là thành phần duy nhất kết nối tới PostgreSQL/Supabase.** Frontend không bao giờ nhận connection string hay service/anon key của Supabase cho phép truy cập bảng trực tiếp.
-- **`DbContext` của EF Core** (ở Infrastructure) là điểm truy cập database duy nhất của toàn bộ backend. Nó phơi bày `DbSet<T>` cho từng entity, khớp 23 bảng trong `docs/database/database-design.md`, và đóng gói mọi truy vấn/lệnh mà Service tầng Application dùng.
+- **`DbContext` của EF Core** (ở Infrastructure) là điểm truy cập database duy nhất của toàn bộ backend. Nó phơi bày `DbSet<T>` cho từng entity, khớp 24 bảng trong `docs/database/database-design.md`, và đóng gói mọi truy vấn/lệnh mà Service tầng Application dùng.
 - **Database là lớp phòng thủ cuối, không phải lớp duy nhất.** Ràng buộc CHECK cho các trường có miền giá trị cố định, UNIQUE cho các quy tắc "một bản ghi mỗi trẻ mỗi ngày", và `ON DELETE RESTRICT` khai báo tường minh cho mọi khóa ngoại bắt buộc (D51, D37) tồn tại song song với FluentValidation chứ không thay thế nó — validator vẫn là nơi sinh thông báo lỗi tiếng Việt theo `ApiResponse<T>`.
 - Thiết kế database hiện có được tôn trọng nguyên vẹn: tài liệu kiến trúc này không thêm bảng, cột hay ràng buộc nào. (Xem §15 cho một ghi chú thiết kế phát sinh trong giai đoạn này — không phải mâu thuẫn.)
 
@@ -150,7 +150,7 @@ Component React
 
 ## 7. Ranh giới API
 
-- **Endpoint REST** là cách duy nhất frontend chạm tới chức năng backend — mỗi nhóm chức năng một Controller (Auth, Attendance, Pickup, Health, Incidents, Media, Tuition, Menu, Notifications, Users/Classes/Teachers, Dashboard), khớp với các module đã xác lập trong `docs/requirements/functional-requirements.md`.
+- **Endpoint REST** là cách duy nhất frontend chạm tới chức năng backend — mỗi nhóm chức năng một Controller (Auth, Attendance, Pickup, Health, Incidents, Media, Tuition, Menu, Notifications, Users/Classes/Teachers, Dashboard, BankWebhooks và BankTransactions cho thanh toán chuyển khoản; MockBank chỉ ở Development), khớp với các module đã xác lập trong `docs/requirements/functional-requirements.md`.
 - **AuthController** (`POST /api/auth/login`, `GET /api/auth/me`) đã được triển khai — xem `DECISIONS.md` D20 cho chiến lược xác thực đầy đủ.
 - **DTO** (request và response) tách biệt với entity Domain và với schema database. Nhiệm vụ của chúng là chỉ phơi bày đúng những gì một vai trò/hành động cần (ví dụ màn hình hóa đơn của phụ huynh không bao giờ trả về dữ liệu của trẻ khác) và cách ly hợp đồng API khỏi các thay đổi schema nội bộ.
 - **Danh mục endpoint đầy đủ, route chính xác và danh sách trường của DTO** nằm ở `docs/api/api-conventions.md`. Tài liệu này chỉ cố định ranh giới và trách nhiệm, không liệt kê danh mục.
@@ -192,12 +192,16 @@ Component React
 
 ## 11. Thanh toán
 
-Hệ thống không xử lý giao dịch thanh toán và không tích hợp cổng thanh toán nào (`DECISIONS.md` D21). Phụ huynh nộp học phí cho nhà trường bằng tiền mặt hoặc chuyển khoản; Kế toán ghi nhận khoản đã nộp (FR-TUITION-06), và đó là đường duy nhất để hóa đơn chuyển sang `paid`. Vì không có nhà cung cấp bên ngoài, thanh toán không có interface tích hợp riêng: `PaymentService` ở tầng Application ghi `payments` qua repository như mọi module khác.
+Hệ thống không giữ tiền và không tích hợp cổng thanh toán thẻ hay ví (`DECISIONS.md` D21). Phụ huynh nộp tiền mặt, hoặc chuyển khoản vào tài khoản của trường với nội dung là mã thanh toán của hóa đơn. Hóa đơn sang `paid` qua ba đường: Kế toán ghi nhận (FR-TUITION-06), webhook ngân hàng tự đối soát (FR-TUITION-08), Kế toán gán giao dịch chưa khớp (FR-TUITION-09).
 
-- Logic học phí/hóa đơn (`BR-TUITION-01` tới `BR-TUITION-13`) — biểu phí, tạo hóa đơn, ghi nhận thanh toán, chuyển trạng thái `unpaid`/`paid` — nằm ở tầng Application và hai bảng `invoices`/`payments`.
-- Ghi nhận dùng cập nhật có điều kiện `WHERE status = 'unpaid'` và tạo bản ghi `payments` trong cùng một transaction, nên hai yêu cầu ghi nhận cùng lúc cho một hóa đơn chỉ tạo một bản ghi; hóa đơn đã `paid` → 409. Số tiền ghi vào `payments` lấy bằng `RETURNING amount` của chính câu cập nhật đó, nên một lần sửa hóa đơn chen vào giữa không làm số tiền đã thu lệch với hóa đơn (D21, D44 mục 4).
-- `payments.payment_method` là `Cash` hoặc `BankTransfer`; `payments.external_reference` lưu mã giao dịch ngân hàng khi chuyển khoản. Hệ thống không đối soát mã này với ngân hàng.
-- Giao diện phụ huynh chỉ hiển thị hóa đơn và trạng thái của nó; không có chức năng thanh toán.
+- **Webhook ngân hàng** (`POST /api/bank-webhooks/transactions`) là một controller không dùng JWT. Bộ lọc kiểm chữ ký HMAC-SHA256 trên nguyên body (đọc body có bật buffering) trước khi tới action; sai chữ ký thì dừng ở đó. Logic đối soát nằm ở tầng Application, ghi `bank_transactions`, `invoices`, `payments` trong một transaction qua repository như module khác. Đây là ranh giới tin cậy TB-4 (`non-functional-requirements.md`).
+- **Ngân hàng giả lập** (D57) là module riêng ở tầng Api/Infrastructure, chỉ đăng ký ở Development khi bật cờ: nó ký body bằng cùng khóa rồi gọi webhook qua `HttpClient`, không gọi thẳng service đối soát, để luồng demo đi đúng đường của ngân hàng thật. Bỏ module này thì webhook không đổi.
+- **Ảnh QR** do backend dựng URL `img.vietqr.io` từ cấu hình `PaymentAccount` và hóa đơn; frontend chỉ hiển thị ảnh (ngoại lệ D11, D17).
+
+- Logic học phí/hóa đơn (`BR-TUITION-01` tới `BR-TUITION-16`) — biểu phí, tạo hóa đơn, ghi nhận thanh toán, đối soát giao dịch, chuyển trạng thái `unpaid`/`paid` — nằm ở tầng Application và ba bảng `invoices`/`payments`/`bank_transactions`.
+- Cả ba đường dùng cập nhật có điều kiện `WHERE status = 'unpaid'` và tạo bản ghi `payments` trong cùng một transaction, nên hai đường chạy cùng lúc cho một hóa đơn chỉ tạo một bản ghi; hóa đơn đã `paid` → 409 (giao dịch ngân hàng tới sau thì lưu `Unmatched`). Số tiền ghi vào `payments` lấy bằng `RETURNING amount` của chính câu cập nhật đó, nên một lần sửa hóa đơn chen vào giữa không làm số tiền đã thu lệch với hóa đơn (D21, D44 mục 4).
+- `payments.payment_method` là `Cash` hoặc `BankTransfer`; `payments.external_reference` lưu mã giao dịch ngân hàng khi chuyển khoản. Mã do Kế toán nhập ở đường 1 không được đối soát; ở đường 2, 3 nó là `transaction_id` của giao dịch đã lưu.
+- Giao diện phụ huynh hiển thị hóa đơn, trạng thái và thông tin chuyển khoản; không có nút tự đánh dấu đã thanh toán.
 
 ---
 
@@ -217,7 +221,7 @@ Hệ thống không xử lý giao dịch thanh toán và không tích hợp cổ
 - **Bảo mật API:** response lỗi nhất quán và an toàn (§8); không chi tiết nội bộ nào tới được client.
 - **Cân nhắc khi upload file:** validate loại file và dung lượng trước khi đưa cho `IFileStorageService`; không bao giờ tin hay dùng lại tên file do client gửi làm tên lưu trữ; không bao giờ cho phép file đã upload được thực thi.
 - **Quản lý secret:** chỉ qua môi trường (§12); không secret nào xuất hiện trong file được Git theo dõi.
-- **Giới hạn tần suất:** một policy duy nhất, gắn cho endpoint đăng nhập — 5 lần/phút theo IP (D54). Response 429 vẫn theo khuôn `ApiResponse<T>` như mọi status khác. Mọi endpoint khác đều đòi token hợp lệ nên không mở cho người lạ; hệ thống không chống DDoS ở tầng hạ tầng.
+- **Giới hạn tần suất:** hai policy — đăng nhập 5 lần/phút theo IP, webhook ngân hàng 60 lần/phút theo IP (D54). Response 429 vẫn theo khuôn `ApiResponse<T>` như mọi status khác. Mọi endpoint khác đều đòi token hợp lệ nên không mở cho người lạ; hệ thống không chống DDoS ở tầng hạ tầng.
 - **Header bảo mật:** một middleware gắn `X-Content-Type-Options: nosniff` và `X-Frame-Options: DENY` cho mọi response của API (D55). Hệ thống không khai báo Content-Security-Policy và không bật HSTS; `UseHttpsRedirection` vẫn bật (D56).
 - **Truy vết sự kiện nhạy cảm:** tám sự kiện về tài khoản, liên kết phụ huynh–trẻ và tài chính được ghi vào bảng `security_events` qua một service dùng chung (D50). Ghi thất bại thì log lại và đi tiếp, **không** chặn nghiệp vụ — một sự cố ghi vết không được phép làm hỏng việc điểm danh hay thanh toán.
 - **Cô lập bề mặt tấn công:** Swagger UI chỉ bật ở Development; không có endpoint debug/test/seed ở môi trường khác; CORS chỉ mở cho đúng origin của frontend; không có đăng ký công khai hay quên mật khẩu tự động; bảng `security_events` không có endpoint đọc.
@@ -242,7 +246,7 @@ Không load balancer, không đa vùng, không nền tảng điều phối conta
 
 **Vì sao hình dạng này phù hợp dự án:**
 
-- Monolith phân lớp dễ xây, dễ hiểu, dễ debug và dễ trình bày hơn hẳn mọi phương án phân tán đối với một nhóm sinh viên nhỏ — và không có gì trong yêu cầu (36 use case, quy mô một nhà trẻ, NFR-SCALE-01) đòi hỏi hơn thế.
+- Monolith phân lớp dễ xây, dễ hiểu, dễ debug và dễ trình bày hơn hẳn mọi phương án phân tán đối với một nhóm sinh viên nhỏ — và không có gì trong yêu cầu (39 use case, quy mô một nhà trẻ, NFR-SCALE-01) đòi hỏi hơn thế.
 - Bỏ qua tầng repository tổng quát chồng lên EF Core giúp giảm code lặp mà không mất khả năng test — Service vẫn test được với `DbContext` dạng in-memory/test.
 - Chỉ cô lập phần tích hợp thật sự dễ thay đổi (lưu trữ file) sau interface — thay vì bọc mọi thứ vào interface "cho linh hoạt" — giữ codebase đơn giản mà vẫn bảo vệ đúng vùng phụ thuộc vào nhà cung cấp bên ngoài.
 
@@ -252,11 +256,11 @@ Không load balancer, không đa vùng, không nền tảng điều phối conta
 - Phân quyền theo vai trò ở mức Controller, độc lập với cơ chế xác thực.
 - Lưu trữ file cô lập sau interface có mục đích cụ thể; không thứ gì khác bị trừu tượng hóa "phòng khi cần".
 - Middleware xử lý exception toàn cục là nơi duy nhất biến lỗi chưa xử lý thành response an toàn.
-- Xác thực: JWT do backend phát hành (D20). Khuôn response: một `ApiResponse<T>` duy nhất (D38). Lưu ảnh: Supabase Storage (D22). Thanh toán: Kế toán ghi nhận tiền mặt/chuyển khoản, không có cổng thanh toán (D21). Thông báo: chỉ in-app (D25).
+- Xác thực: JWT do backend phát hành (D20). Khuôn response: một `ApiResponse<T>` duy nhất (D38). Lưu ảnh: Supabase Storage (D22). Thanh toán: tiền mặt do Kế toán ghi nhận, chuyển khoản theo mã được đối soát qua webhook có chữ ký, không có cổng thanh toán thẻ/ví (D21); ngân hàng giả lập chỉ ở Development (D57). Thông báo: chỉ in-app (D25).
 - Thu hồi phiên bằng `users.token_version` thay vì lưu token trong database (D48).
 - Ghi vết bằng bảng `security_events` cho tám sự kiện tài khoản/liên kết phụ huynh/tài chính, không dựng audit log tổng quát (D50).
 - Bucket Storage private, mỗi lượt xem ảnh đi qua API và nhận URL ký hạn 60 phút (D53).
-- Giới hạn tần suất chỉ cho endpoint đăng nhập (D54); middleware gắn hai header bảo mật (D55); không bật HSTS (D56).
+- Giới hạn tần suất cho endpoint đăng nhập và webhook ngân hàng (D54); middleware gắn hai header bảo mật (D55); không bật HSTS (D56).
 
 **Các hạng mục mô tả định tính, không chốt con số hay nhà cung cấp (D41):**
 - Nền tảng hosting, quy trình triển khai và CI/CD.

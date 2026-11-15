@@ -57,7 +57,9 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 | FR-TUITION-02, BR-TUITION-02, BR-TUITION-03, BR-TUITION-09 | Bảng `invoices`; khóa ngoại tới `children`, khóa ngoại cho phép rỗng tới `tuition_fees`; CHECK trạng thái. |
 | FR-TUITION-03/04, BR-TUITION-07, BR-TUITION-08 | Tính toán theo yêu cầu từ `invoices` + `payments` (không lưu bảng báo cáo). |
 | FR-TUITION-05, BR-TUITION-04 | Truy vấn trên `invoices` lọc theo trẻ mà phụ huynh liên kết. |
-| FR-TUITION-06, BR-TUITION-05, 06, 10, 11, 13 | Bảng `payments`; khóa ngoại tới `invoices` và `users` (Kế toán ghi nhận); `payment_method` phân biệt tiền mặt với chuyển khoản (D21); `invoices.status` chuyển sang `paid` khi Kế toán ghi nhận thanh toán. |
+| FR-TUITION-06, BR-TUITION-05, 06, 10, 11, 13 | Bảng `payments`; khóa ngoại tới `invoices` và `users` (Kế toán ghi nhận); `payment_method` phân biệt tiền mặt với chuyển khoản (D21); `invoices.status` chuyển sang `paid` khi có thanh toán. |
+| FR-TUITION-07, BR-TUITION-14 | Cột `invoices.payment_code` (UNIQUE, CHECK định dạng); tài khoản nhận lấy từ cấu hình, không lưu ở database (D21 mục 1). |
+| FR-TUITION-08, FR-TUITION-09, BR-TUITION-15, 16 | Bảng `bank_transactions`; `payments.bank_transaction_id` nối khoản thu với giao dịch làm bằng chứng; `payments.recorded_by_user_id` cho phép rỗng với khoản tự đối soát (D21 mục 2, 3). |
 | BR-TUITION-12 | Không có cột riêng: backend từ chối sửa hóa đơn có `status = 'paid'` (D44 mục 4). |
 | FR-MENU-01, FR-MENU-02, BR-MENU-01, BR-MENU-02 | Bảng `weekly_menus` + `menu_entries`. |
 | FR-NOTI-01, FR-NOTI-02, FR-NOTI-03, FR-NOTI-04, BR-NOTIFICATION-01, BR-NOTIFICATION-02, BR-NOTIFICATION-03 | Bảng `notifications`; khóa ngoại tới `users` (người nhận là Phụ huynh, Y tế với thông báo sự cố, hoặc Admin với thông báo phản ánh mới; do tầng ứng dụng thực thi). |
@@ -185,18 +187,26 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 ### Invoice
 - **Mục đích:** Hóa đơn học phí của một trẻ cụ thể.
 - **Khóa:** id
-- **Thuộc tính:** số tiền, thời điểm phát hành, trạng thái (`unpaid`/`paid`)
-- **Quan hệ:** nhiều Invoice → một Child; nhiều Invoice → 0..1 TuitionFee; một Invoice → nhiều Payment
-- **Quy tắc nghiệp vụ:** BR-TUITION-02, BR-TUITION-03, BR-TUITION-05, BR-TUITION-06, BR-TUITION-09, BR-TUITION-10
+- **Thuộc tính:** số tiền, thời điểm phát hành, trạng thái (`unpaid`/`paid`), mã thanh toán
+- **Quan hệ:** nhiều Invoice → một Child; nhiều Invoice → 0..1 TuitionFee; một Invoice → nhiều Payment; một Invoice → nhiều BankTransaction đã khớp (thường một; các giao dịch tới sau khi đã `paid` không nối vào hóa đơn)
+- **Quy tắc nghiệp vụ:** BR-TUITION-02, BR-TUITION-03, BR-TUITION-05, BR-TUITION-06, BR-TUITION-09, BR-TUITION-10, BR-TUITION-14
 - **Đã chốt:** chỉ hai trạng thái (D40 mục 4)
 
 ### Payment
 - **Mục đích:** Một lần thanh toán cho một hóa đơn.
 - **Khóa:** id
 - **Thuộc tính:** số tiền, thời điểm thanh toán, hình thức (tiền mặt / chuyển khoản), mã giao dịch (chỉ với chuyển khoản)
-- **Quan hệ:** nhiều Payment → một Invoice; nhiều Payment → một User (Kế toán ghi nhận)
-- **Quy tắc nghiệp vụ:** BR-TUITION-05, BR-TUITION-06, BR-TUITION-10, BR-TUITION-11, BR-TUITION-13
-- **Đã chốt:** một đường duy nhất — Kế toán ghi nhận khoản phụ huynh đã nộp; không cổng thanh toán (D21)
+- **Quan hệ:** nhiều Payment → một Invoice; nhiều Payment → 0..1 User (Kế toán ghi nhận); một Payment → 0..1 BankTransaction
+- **Quy tắc nghiệp vụ:** BR-TUITION-05, BR-TUITION-06, BR-TUITION-10, BR-TUITION-11, BR-TUITION-13, BR-TUITION-15, BR-TUITION-16
+- **Đã chốt:** ba đường — Kế toán ghi nhận, giao dịch ngân hàng tự khớp, Kế toán gán giao dịch; mỗi thanh toán có người ghi nhận hoặc giao dịch ngân hàng làm bằng chứng; không cổng thanh toán thẻ/ví (D21)
+
+### BankTransaction
+- **Mục đích:** Một giao dịch tiền vào tài khoản của trường, do ngân hàng báo qua webhook.
+- **Khóa:** id; mã giao dịch của ngân hàng duy nhất
+- **Thuộc tính:** mã giao dịch, tài khoản nhận, số tiền, nội dung, thời điểm giao dịch, thời điểm nhận, trạng thái đối soát (`Matched`/`Unmatched`/`Dismissed`), lý do không khớp, ghi chú xử lý, người và thời điểm xử lý thủ công
+- **Quan hệ:** nhiều BankTransaction → 0..1 Invoice (khi `Matched`); một BankTransaction → 0..1 Payment; nhiều BankTransaction → 0..1 User (Kế toán xử lý)
+- **Quy tắc nghiệp vụ:** BR-TUITION-15, BR-TUITION-16
+- **Đã chốt:** chỉ ghi, chỉ chuyển `Unmatched → Matched/Dismissed` một lần; không xóa (D21 mục 2, 3)
 
 ### WeeklyMenu / MenuEntry
 - **Mục đích:** Thực đơn tuần của nhà trường.
@@ -344,18 +354,27 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 ### `invoices`
 - Khóa chính: `id`
 - Khóa ngoại: `child_id` → `children.id` **not null**; `tuition_fee_id` → `tuition_fees.id` **cho phép rỗng**
-- Trường: `amount` numeric(12,2) **not null**; `description` text **not null**; `issued_at` timestamptz **not null**; `status` text **not null**
-- Check: `amount > 0`; `status in ('unpaid', 'paid')` — đúng hai giá trị đã chốt (D40 mục 4)
-- Index: `child_id`, `status`
+- Trường: `amount` numeric(12,2) **not null**; `description` text **not null**; `issued_at` timestamptz **not null**; `status` text **not null**; `payment_code` varchar(10) **not null**, **unique**
+- Check: `amount > 0`; `status in ('unpaid', 'paid')` — đúng hai giá trị đã chốt (D40 mục 4); `payment_code ~ '^HP[A-HJ-NP-Z2-9]{8}$'` (D21 mục 1)
+- Index: `child_id`, `status`; unique `payment_code`
+- **Ghi chú (D21 mục 1):** `payment_code` do server sinh lúc tạo, không đổi khi sửa. Migration thêm cột sinh mã cho hóa đơn đã có rồi mới đặt NOT NULL.
 - **Ghi chú (D39 mục 4):** `amount` và `description` chép từ biểu phí lúc tạo; Kế toán ghi kỳ thu vào `description` (ví dụ "Học phí tháng 10/2026"). Sửa `tuition_fees` không làm đổi hóa đơn đã lập. Không có cột kỳ riêng.
 
 ### `payments`
 - Khóa chính: `id`
-- Khóa ngoại: `invoice_id` → `invoices.id` **not null**; `recorded_by_user_id` → `users.id` **not null** (`ON DELETE RESTRICT` — D37)
+- Khóa ngoại: `invoice_id` → `invoices.id` **not null**; `recorded_by_user_id` → `users.id` **cho phép rỗng**; `bank_transaction_id` → `bank_transactions.id` **cho phép rỗng**, **unique** (cả ba `ON DELETE RESTRICT` — D37)
 - Trường: `amount` numeric(12,2) **not null**; `paid_at` timestamptz **not null**; `payment_method` varchar(20) **not null**; `external_reference` varchar(100) **cho phép rỗng**
-- Check: `amount > 0`; `payment_method in ('Cash','BankTransfer')` (D51)
-- Index: `invoice_id`
-- **Ghi chú (D21):** `payment_method` khai báo hằng số ở `NhaTre.Domain.Constants.PaymentMethods`; cả hai giá trị đều do Kế toán ghi nhận. `external_reference` là mã giao dịch ngân hàng, bắt buộc với `BankTransfer` (validator kiểm tra), rỗng với `Cash`. `amount`, `paid_at`, `recorded_by_user_id` do server đặt. Bản ghi thanh toán không sửa, không xóa.
+- Check: `amount > 0`; `payment_method in ('Cash','BankTransfer')`; `recorded_by_user_id is not null or bank_transaction_id is not null`; `bank_transaction_id is null or payment_method = 'BankTransfer'` (D51)
+- Index: `invoice_id`; unique `bank_transaction_id`
+- **Ghi chú (D21):** `payment_method` khai báo hằng số ở `NhaTre.Domain.Constants.PaymentMethods`. `external_reference` là mã giao dịch ngân hàng, bắt buộc với `BankTransfer` (validator kiểm tra ở đường 1; đường 2, 3 chép `transaction_id`), rỗng với `Cash`. Ba đường của D21: Kế toán ghi nhận (`recorded_by_user_id` có, `bank_transaction_id` rỗng), tự đối soát (`recorded_by_user_id` rỗng, `bank_transaction_id` có), Kế toán gán giao dịch (cả hai có). `amount`, `paid_at`, `recorded_by_user_id` do server đặt; `paid_at` của đường 2, 3 là `bank_transactions.transaction_at`. Bản ghi thanh toán không sửa, không xóa. Migration chuyển `recorded_by_user_id` sang cho phép rỗng không đổi dữ liệu cũ: mọi dòng hiện có đều có người ghi nhận.
+
+### `bank_transactions`
+- Khóa chính: `id`
+- Khóa ngoại: `invoice_id` → `invoices.id` **cho phép rỗng**; `resolved_by_user_id` → `users.id` **cho phép rỗng** (cả hai `ON DELETE RESTRICT` — D37)
+- Trường: `transaction_id` varchar(100) **not null**, **unique**; `account_number` varchar(30) **not null**; `amount` numeric(12,2) **not null**; `content` varchar(500) **not null**; `transaction_at` timestamptz **not null**; `received_at` timestamptz **not null default now()**; `status` varchar(20) **not null**; `unmatched_reason` varchar(30) **cho phép rỗng**; `resolution_note` varchar(500) **cho phép rỗng**; `resolved_at` timestamptz **cho phép rỗng**
+- Check: `amount > 0`; `status in ('Matched','Unmatched','Dismissed')`; `unmatched_reason is null or unmatched_reason in ('NoInvoiceCode','AmbiguousInvoiceCode','AmountMismatch','InvoiceAlreadyPaid')`; `status <> 'Unmatched' or unmatched_reason is not null`; `(status = 'Matched') = (invoice_id is not null)`; `status <> 'Dismissed' or (resolution_note is not null and resolved_by_user_id is not null)` (D51)
+- Index: unique `transaction_id`; `status`; `invoice_id`
+- **Ghi chú (D21 mục 2, 3):** dòng được tạo bởi webhook đã xác thực chữ ký; `transaction_id`, `account_number`, `amount`, `content`, `transaction_at` lấy từ body webhook, các cột còn lại do server đặt. `unmatched_reason` giữ lý do ban đầu kể cả khi Kế toán gán sau đó. `resolved_by_user_id`, `resolved_at` chỉ có khi Kế toán xử lý thủ công (gán hoặc đánh dấu). Không sửa nội dung giao dịch, không xóa dòng. Bảng mới bật RLS ngay khi chạy migration, không thêm policy, như các bảng khác.
 
 ### `weekly_menus`
 - Khóa chính: `id`
@@ -415,13 +434,16 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 | Child ↔ Hóa đơn học phí | `invoices.child_id` (một-nhiều) | Đã xác nhận. |
 | Biểu phí ↔ Hóa đơn | `invoices.tuition_fee_id` (nhiều-một, cho phép rỗng) | |
 | Hóa đơn ↔ Thanh toán | `payments.invoice_id` (một-nhiều) | Đã xác nhận. |
-| Thanh toán ↔ Người ghi nhận | `payments.recorded_by_user_id` → `users.id` (nhiều-một) | Kế toán ghi nhận thanh toán (D21). |
+| Thanh toán ↔ Người ghi nhận | `payments.recorded_by_user_id` → `users.id` (nhiều-một, cho phép rỗng) | Kế toán ghi nhận thanh toán hoặc gán giao dịch; rỗng khi tự đối soát (D21). |
+| Thanh toán ↔ Giao dịch ngân hàng | `payments.bank_transaction_id` → `bank_transactions.id` (một-một, cho phép rỗng) | Bằng chứng của khoản thu qua chuyển khoản được theo dõi (D21). |
+| Giao dịch ngân hàng ↔ Hóa đơn | `bank_transactions.invoice_id` → `invoices.id` (nhiều-một, cho phép rỗng) | Có khi và chỉ khi giao dịch `Matched`. |
+| Giao dịch ngân hàng ↔ Kế toán xử lý | `bank_transactions.resolved_by_user_id` → `users.id` (nhiều-một, cho phép rỗng) | Có khi Kế toán gán hoặc đánh dấu (D21 mục 3). |
 | Thực đơn tuần | `weekly_menus` + `menu_entries` (một-nhiều) | Cấu trúc tối thiểu. |
 | Phụ huynh ↔ Trẻ | `child_guardians` (nhiều-nhiều) | Thuộc tính loại quan hệ cố ý không mô hình hóa (D24). Nguồn cho phạm vi phụ huynh (D39 mục 10). |
 | Thông báo ↔ Người nhận | `notifications.recipient_user_id` → `users.id` (nhiều-một) | Người nhận là Phụ huynh, Y tế với thông báo sự cố, hoặc Admin với thông báo phản ánh mới (D39 mục 6); do tầng ứng dụng thực thi. |
 | Phản ánh ↔ Trẻ | `complaints.child_id` → `children.id` (nhiều-một) | Phạm vi phụ huynh qua `child_guardians` (D39 mục 18). |
 | Phản ánh ↔ Người gửi, người xử lý | `complaints.submitted_by_user_id`, `complaints.handled_by_user_id` → `users.id` (nhiều-một) | Người gửi là Phụ huynh, người xử lý là Admin; do tầng ứng dụng thực thi. |
-| Sự kiện bảo mật ↔ User | `security_events.actor_user_id`, `security_events.target_user_id` → `users.id` (nhiều-một, cả hai cho phép rỗng) | D50. Cho phép rỗng vì đăng nhập thất bại chưa xác định được người thực hiện. |
+| Sự kiện bảo mật ↔ User | `security_events.actor_user_id`, `security_events.target_user_id` → `users.id` (nhiều-một, cả hai cho phép rỗng) | D50. Cho phép rỗng vì đăng nhập thất bại chưa xác định được người thực hiện, và hóa đơn tự đối soát không có người thực hiện. |
 
 ---
 
@@ -441,19 +463,19 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 6. **Quan hệ truy cập của phụ huynh đủ và không bị siết sai tầng** — đã xác nhận: giới hạn chỉ-con-mình (D39 mục 10) được thực thi bằng bộ lọc qua `child_guardians` ở backend; không cần CHECK/ràng buộc DB riêng cho ảnh hay hóa đơn.
 7. **Phạm vi của giáo viên không bị mở rộng quá những gì đã xác nhận** — đã xác nhận: khóa ngoại người-ghi-nhận-là-giáo-viên chỉ tồn tại ở những module mà Quy tắc Nghiệp vụ nêu đích danh giáo viên là người ghi nhận duy nhất; phạm vi lớp lấy từ `classes.homeroom_teacher_id`.
 8. **Quyền truy cập của Admin không được giả định vượt tài liệu** — đã xác nhận: không bảng nào cho Admin quyền truy cập mức dòng vượt quá việc quản lý `users`/`classes`; dữ liệu dashboard được tính toán (D40 mục 3).
-9. **Schema giữ được mức đơn giản hợp lý** — 23 bảng, không dùng pattern nâng cao; bảng nào cũng phục vụ trực tiếp một nhóm yêu cầu, không có lớp trừu tượng khi chưa có nhu cầu thực tế (D35). Bảng thứ 21 (`security_events`) chỉ có 8 cột và một danh sách sự kiện đóng.
+9. **Schema giữ được mức đơn giản hợp lý** — 24 bảng, không dùng pattern nâng cao; bảng nào cũng phục vụ trực tiếp một nhóm yêu cầu, không có lớp trừu tượng khi chưa có nhu cầu thực tế (D35). Bảng thứ 21 (`security_events`) chỉ có 8 cột và một danh sách sự kiện đóng.
 10. **Tương thích PostgreSQL** — mọi kiểu (`uuid`, `timestamptz`, `numeric`, `smallint`, `text`, `date`, `varchar`) và cấu trúc (CHECK, khóa duy nhất/khóa chính tổ hợp) đều là gốc của PostgreSQL.
-11. **Toàn vẹn tham chiếu** — mọi khóa ngoại đều được nêu rõ có cho phép rỗng hay không. **Mọi** khóa ngoại bắt buộc khai báo `ON DELETE RESTRICT` tường minh (D37). Ngoại lệ duy nhất: `classes.homeroom_teacher_id` cho phép rỗng và dùng `SetNull`.
+11. **Toàn vẹn tham chiếu** — mọi khóa ngoại đều được nêu rõ có cho phép rỗng hay không. **Mọi** khóa ngoại bắt buộc khai báo `ON DELETE RESTRICT` tường minh (D37), và các khóa ngoại cho phép rỗng của thanh toán cũng vậy. Ngoại lệ duy nhất: `classes.homeroom_teacher_id` cho phép rỗng và dùng `SetNull`.
 12. **Quyết định cho phép rỗng / không cho phép rỗng đều có căn cứ từ yêu cầu** — ví dụ `children.class_id` cho phép rỗng vì việc nhập học có thể diễn ra trước khi phân lớp (BR-CLASS-02); `pickups.confirmed_by_name` chỉ có giá trị khi cách đón là `PhoneConfirmed` (D39 mục 11).
 
 ---
 
 ## 8. Tóm tắt thiết kế
 
-- **Số bảng:** 23 (`roles`, `users`, `teachers`, `children`, `child_guardians`, `classes`, `class_teachers`, `attendances`, `pickups`, `registered_pickup_persons`, `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`, `tuition_fees`, `invoices`, `payments`, `weekly_menus`, `menu_entries`, `notifications`, `complaints`, `security_events`).
-- **Thực thể chính:** User/Role, Teacher, Child, Class, Attendance/Pickup, Sức khỏe (QuickHealthStatus, GrowthMeasurement), Incident, ActivityPhoto, Học phí (TuitionFee, Invoice, Payment), WeeklyMenu, Notification, Complaint.
-- **Quan hệ chính:** User↔Role, User↔Teacher (1:1), Child↔Class, Teacher↔Class (chủ nhiệm), Child↔ChildGuardian↔User(Phụ huynh), Child↔Attendance↔Pickup, Child↔RegisteredPickupPerson, Child↔QuickHealthStatus/GrowthMeasurement/Incident, Incident↔IncidentPhoto, Class↔ActivityPhoto, Child↔Invoice↔Payment, TuitionFee↔Invoice, WeeklyMenu↔MenuEntry, User(Phụ huynh, Y tế)↔Notification.
-- **Ràng buộc được hỗ trợ rõ ràng:** mọi user bắt buộc có vai trò (không default); email duy nhất; quan hệ 1:1 User–Teacher; mỗi trẻ một bản điểm danh mỗi ngày; mỗi bản điểm danh một lần đón về; mỗi trẻ tối đa một người đón chính và một người dự phòng; liên kết phụ huynh–trẻ không trùng; ảnh sự cố là tùy chọn; trạng thái hóa đơn giới hạn ở paid/unpaid; kiểm tra số tiền dương cho phí/hóa đơn/thanh toán; ít nhất một trong hai giá trị chiều cao/cân nặng mỗi lần đo; CHECK cho trạng thái điểm danh, `mood`, cách đón, thứ tự ưu tiên người đón, hình thức thanh toán, miền nhiệt độ/chiều cao/cân nặng và `event_type` (D51, D50); **mọi** FK bắt buộc dùng RESTRICT tường minh (D37).
+- **Số bảng:** 24 (`roles`, `users`, `teachers`, `children`, `child_guardians`, `classes`, `class_teachers`, `attendances`, `pickups`, `registered_pickup_persons`, `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`, `tuition_fees`, `invoices`, `payments`, `bank_transactions`, `weekly_menus`, `menu_entries`, `notifications`, `complaints`, `security_events`).
+- **Thực thể chính:** User/Role, Teacher, Child, Class, Attendance/Pickup, Sức khỏe (QuickHealthStatus, GrowthMeasurement), Incident, ActivityPhoto, Học phí (TuitionFee, Invoice, Payment, BankTransaction), WeeklyMenu, Notification, Complaint.
+- **Quan hệ chính:** User↔Role, User↔Teacher (1:1), Child↔Class, Teacher↔Class (chủ nhiệm), Child↔ChildGuardian↔User(Phụ huynh), Child↔Attendance↔Pickup, Child↔RegisteredPickupPerson, Child↔QuickHealthStatus/GrowthMeasurement/Incident, Incident↔IncidentPhoto, Class↔ActivityPhoto, Child↔Invoice↔Payment, Payment↔BankTransaction, BankTransaction↔Invoice, TuitionFee↔Invoice, WeeklyMenu↔MenuEntry, User(Phụ huynh, Y tế)↔Notification.
+- **Ràng buộc được hỗ trợ rõ ràng:** mọi user bắt buộc có vai trò (không default); email duy nhất; quan hệ 1:1 User–Teacher; mỗi trẻ một bản điểm danh mỗi ngày; mỗi bản điểm danh một lần đón về; mỗi trẻ tối đa một người đón chính và một người dự phòng; liên kết phụ huynh–trẻ không trùng; ảnh sự cố là tùy chọn; trạng thái hóa đơn giới hạn ở paid/unpaid; mã thanh toán duy nhất; mỗi giao dịch ngân hàng một dòng và gắn tối đa một thanh toán; mỗi thanh toán có người ghi nhận hoặc giao dịch ngân hàng; kiểm tra số tiền dương cho phí/hóa đơn/thanh toán/giao dịch; ít nhất một trong hai giá trị chiều cao/cân nặng mỗi lần đo; CHECK cho trạng thái điểm danh, `mood`, cách đón, thứ tự ưu tiên người đón, hình thức thanh toán, miền nhiệt độ/chiều cao/cân nặng và `event_type` (D51, D50); **mọi** FK bắt buộc dùng RESTRICT tường minh (D37).
 - **Cơ chế xem file:** database chỉ lưu khóa đối tượng của ảnh; URL ký hạn 60 phút do backend cấp sau khi kiểm tra phạm vi (D53).
 
 ---
@@ -489,7 +511,11 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 | Hóa đơn chỉ `unpaid`/`paid` | BR-TUITION-10 | Server đặt trạng thái | CHECK `status in ('unpaid','paid')` |
 | Hóa đơn mới luôn `unpaid` | BR-TUITION-09 | Server đặt, DTO không có `status` | — (không có default ở DB) |
 | Không thanh toán hai lần | NFR-SEC-16, BR-TUITION-10 | Cập nhật có điều kiện + transaction (D44 mục 4) | — (không có UNIQUE trên `payments.invoice_id`, xem 9.3) |
-| Số tiền dương | NFR-SEC-14 | Validator | CHECK `amount > 0` (3 bảng) |
+| Mỗi giao dịch ngân hàng xử lý một lần | NFR-SEC-16, BR-TUITION-15 | Kiểm `transaction_id` đã có, trả 200 không xử lý lại | UNIQUE `bank_transactions.transaction_id`; UNIQUE `payments.bank_transaction_id` |
+| Chỉ ngân hàng tạo giao dịch | BR-TUITION-15, TB-4 | Chữ ký HMAC, tài khoản nhận đúng (D21 mục 2) | — (database không biết chữ ký) |
+| Mỗi khoản thu có bằng chứng | BR-AUTH-04, BR-TUITION-15 | Đường 1, 3 lấy người ghi nhận từ `sub`; đường 2 nối giao dịch | CHECK `recorded_by_user_id is not null or bank_transaction_id is not null` |
+| Gán giao dịch đúng số tiền, một lần | BR-TUITION-16 | UPDATE có điều kiện trên cả giao dịch và hóa đơn, trong một transaction | CHECK trạng thái và `invoice_id` của `bank_transactions` |
+| Số tiền dương | NFR-SEC-14 | Validator | CHECK `amount > 0` (4 bảng) |
 | Hóa đơn đã `paid` không sửa được | NFR-SEC-16, BR-TUITION-12 | Kiểm tra `status` trước khi sửa, trả 409 | — (không có trigger chặn UPDATE) |
 | Chỉ Kế toán liên kết phụ huynh–trẻ | NFR-SEC-10, BR-STUDENT-03 | Role check; kiểm tra tài khoản là Phụ huynh đang hoạt động; ghi `guardian_link_changed` | PK tổ hợp `child_guardians` (chống trùng) |
 | Trẻ xếp đúng lớp theo tuổi | BR-CLASS-03 | Tính tuổi (số tháng tròn) từ `date_of_birth` và so khoảng tuổi nửa mở `min ≤ tuổi < max` (D39 mục 3) | CHECK `min_age_months <= max_age_months` (chỉ toàn vẹn khoảng) |
@@ -508,11 +534,12 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 
 - NOT NULL được dùng đúng chỗ: khóa ngoại bắt buộc, `role_id`, `credential_reference`, `status`, các dấu thời gian và mô tả nghiệp vụ.
 - UNIQUE hiện có chặn trực tiếp các abuse case "gửi lặp": `attendances (child_id, attendance_date)`, `pickups.attendance_id`, `registered_pickup_persons (child_id, priority)`, `users.login_identifier`, `child_guardians` PK tổ hợp, `weekly_menus.week_start_date`, `menu_entries (weekly_menu_id, day_of_week)`.
-- **`payments` không có UNIQUE trên `invoice_id`** — đúng với mô hình "một hóa đơn nhiều thanh toán" và câu nhắc tới ghi nhận chuyển khoản thật trong D21. Hệ quả: việc chống thanh toán lặp/đồng thời **chỉ** dựa vào backend (cập nhật có điều kiện trong transaction — D44 mục 4).
+- **`payments` không có UNIQUE trên `invoice_id`** — đúng với mô hình "một hóa đơn nhiều thanh toán" của schema ban đầu. Hệ quả: việc chống thanh toán lặp/đồng thời **chỉ** dựa vào backend (cập nhật có điều kiện trong transaction — D44 mục 4).
+- `bank_transactions.transaction_id` và `payments.bank_transaction_id` có UNIQUE: webhook gửi lại hay gửi đồng thời không tạo hai dòng, và một giao dịch không làm bằng chứng cho hai thanh toán. `invoices.payment_code` có UNIQUE để một nội dung chuyển khoản chỉ trỏ tới một hóa đơn.
 
 ### 9.4 CHECK constraint
 
-- Ràng buộc chung: `amount > 0` (`tuition_fees`, `invoices`, `payments`); `invoices.status in ('unpaid','paid')`; `growth_measurements` ít nhất một số đo; `classes.min_age_months <= max_age_months`.
+- Ràng buộc chung: `amount > 0` (`tuition_fees`, `invoices`, `payments`, `bank_transactions`); `invoices.status in ('unpaid','paid')`; định dạng `invoices.payment_code`; `growth_measurements` ít nhất một số đo; `classes.min_age_months <= max_age_months`.
 - Ràng buộc cho giá trị liệt kê và miền số đo (D51):
   - `attendances.status in ('Present','AbsentExcused','AbsentUnexcused')`
   - `quick_health_statuses.mood in ('Happy','Normal','Tired','Fussy')`
@@ -522,9 +549,10 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 - `security_events.event_type` nằm trong danh sách 8 giá trị đóng (D50).
 - `pickups.pickup_method in ('Primary','Backup','PhoneConfirmed')`; `confirmed_by_name` khác rỗng khi và chỉ khi `pickup_method = 'PhoneConfirmed'`.
 - `registered_pickup_persons.priority in (1, 2)`.
-- `payments.payment_method in ('Cash','BankTransfer')`.
+- `payments.payment_method in ('Cash','BankTransfer')`; `payments.recorded_by_user_id is not null or bank_transaction_id is not null`; `payments.bank_transaction_id is null or payment_method = 'BankTransfer'`.
+- `bank_transactions.status in ('Matched','Unmatched','Dismissed')`; `unmatched_reason` trong 4 giá trị; `Unmatched` phải có lý do; `Matched` khi và chỉ khi có `invoice_id`; `Dismissed` phải có ghi chú và người xử lý.
 - Các CHECK này **không thay thế** FluentValidation: validator vẫn là nơi kiểm tra chính và là nơi duy nhất sinh được thông báo lỗi tiếng Việt theo `ApiResponse<T>` (D38). CHECK chặn đường ghi dữ liệu không đi qua validator (seed, script sửa dữ liệu, migration).
-- Danh sách giá trị hợp lệ vẫn định nghĩa một chỗ trong code (`HealthMoods`, `AttendanceStatuses`, `PickupMethods`, `PaymentMethods` — NFR-MAINT-02). Thêm một giá trị mới phải kèm migration.
+- Danh sách giá trị hợp lệ vẫn định nghĩa một chỗ trong code (`HealthMoods`, `AttendanceStatuses`, `PickupMethods`, `PaymentMethods`, `BankTransactionStatuses`, `UnmatchedReasons` — NFR-MAINT-02). Thêm một giá trị mới phải kèm migration.
 - Miền giá trị số đo là **giới hạn an toàn** chống dữ liệu rác, không phải ngưỡng y tế.
 
 ### 9.5 Trường mà schema không tự chặn được, backend phải kiểm

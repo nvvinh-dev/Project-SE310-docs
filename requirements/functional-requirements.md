@@ -19,9 +19,10 @@ Yêu cầu phi chức năng ở `non-functional-requirements.md`; quy tắc nghi
 |---|---|
 | Admin / Ban giám hiệu | Quản lý người dùng, phân quyền, phân lớp theo độ tuổi, và xem dashboard/thống kê toàn trường. |
 | Giáo viên | Điểm danh hằng ngày, xử lý đón trả trẻ, ghi nhận sức khỏe nhanh và sự cố, xem lưu ý sức khỏe của trẻ lớp mình, chia sẻ ảnh hoạt động. |
-| Kế toán / Văn phòng | Quản lý học phí, hóa đơn, thực đơn tuần, hồ sơ nhập học của trẻ, liên kết phụ huynh với trẻ, hồ sơ nhân sự giáo viên, và báo cáo doanh thu; ghi nhận thanh toán tiền mặt/chuyển khoản; phát thông báo nghỉ học. |
+| Kế toán / Văn phòng | Quản lý học phí, hóa đơn, thực đơn tuần, hồ sơ nhập học của trẻ, liên kết phụ huynh với trẻ, hồ sơ nhân sự giáo viên, và báo cáo doanh thu; ghi nhận thanh toán tiền mặt/chuyển khoản và đối soát giao dịch ngân hàng chưa khớp; phát thông báo nghỉ học. |
 | Y tế | Theo dõi chiều cao và cân nặng của trẻ, ghi lưu ý sức khỏe (dị ứng, bệnh nền), nhận thông báo sự cố, xem lại lịch sử sức khỏe/sự cố trong phạm vi đã quy định. |
-| Phụ huynh | Xem điểm danh, sức khỏe, sự cố, ảnh hoạt động, hóa đơn của con và thực đơn tuần; nhận thông báo; quản lý người đón trẻ đã đăng ký. |
+| Phụ huynh | Xem điểm danh, sức khỏe, sự cố, ảnh hoạt động, hóa đơn và thông tin chuyển khoản học phí của con, và thực đơn tuần; nhận thông báo; quản lý người đón trẻ đã đăng ký. |
+| Ngân hàng (hệ thống ngoài) | Gửi giao dịch tiền vào tài khoản của trường qua webhook có chữ ký (FR-TUITION-08). Trong đồ án là Ngân hàng giả lập (D57). |
 
 Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền của mình. Ma trận phân quyền đầy đủ ở `user-roles.md` §7.
 
@@ -363,7 +364,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 ### FR-TUITION-02 — Quản lý hóa đơn
 - **Tác nhân:** Kế toán / Văn phòng
 - **Mô tả:** Kế toán quản lý hóa đơn.
-- **Kết quả mong đợi:** Mỗi hóa đơn thuộc một trẻ và có mô tả ghi kỳ thu; phụ huynh xem được (FR-TUITION-05), và Kế toán ghi nhận thanh toán được khi phụ huynh đã nộp tiền (FR-TUITION-06).
+- **Kết quả mong đợi:** Mỗi hóa đơn thuộc một trẻ, có mô tả ghi kỳ thu và một mã thanh toán do hệ thống sinh; phụ huynh xem được (FR-TUITION-05) và chuyển khoản theo mã (FR-TUITION-07); hóa đơn sang đã thanh toán qua một trong ba đường của D21 (FR-TUITION-06, FR-TUITION-08, FR-TUITION-09).
 - **Ưu tiên:** Cao
 - **Quy định (D39 mục 4):** số tiền và mô tả lấy mặc định từ biểu phí rồi chép vào hóa đơn; Kế toán ghi kỳ thu vào mô tả (ví dụ "Học phí tháng 10/2026"). Sửa biểu phí không làm đổi hóa đơn đã lập.
 - **Phân quyền & phạm vi:** Chỉ Kế toán tạo, sửa, xem hóa đơn; không xóa (D40 mục 1). Hóa đơn mới luôn `unpaid` do server đặt; Kế toán không tự chọn trạng thái (BR-TUITION-09). Chỉ hóa đơn `unpaid` sửa được; hóa đơn `paid` bị khóa, mọi yêu cầu sửa → 409, kể cả khi hóa đơn được ghi nhận thanh toán đúng lúc đang sửa (D44 mục 4). Tạo hóa đơn và sửa hóa đơn `unpaid` sinh thông báo cho phụ huynh của đúng trẻ đó; sửa sang trẻ khác thì báo cả phụ huynh trẻ cũ rằng không cần thanh toán (D39 mục 6).
@@ -389,17 +390,46 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Phụ huynh xem hóa đơn học phí của con mình.
 - **Điều kiện tiên quyết:** Phụ huynh có liên kết với trẻ của hóa đơn đang xem.
 - **Ưu tiên:** Cao
-- **Phân quyền & phạm vi:** Phụ huynh chỉ **xem** hóa đơn của trẻ có liên kết với mình; hóa đơn của trẻ khác → 404 kể cả khi đổi id trên URL (D39 mục 10). Phụ huynh không thanh toán trong hệ thống; hóa đơn chuyển sang `paid` khi Kế toán ghi nhận khoản phụ huynh đã nộp (FR-TUITION-06).
+- **Phân quyền & phạm vi:** Phụ huynh chỉ **xem** hóa đơn của trẻ có liên kết với mình; hóa đơn của trẻ khác → 404 kể cả khi đổi id trên URL (D39 mục 10). Phụ huynh không tự đánh dấu đã thanh toán; hóa đơn chuyển sang `paid` khi Kế toán ghi nhận khoản đã nộp hoặc khi giao dịch chuyển khoản khớp (D21).
 
 ### FR-TUITION-06 — Kế toán ghi nhận thanh toán
 - **Tác nhân:** Kế toán / Văn phòng
-- **Mô tả:** Kế toán ghi nhận khoản học phí phụ huynh đã nộp bằng tiền mặt hoặc chuyển khoản. Đây là cách duy nhất để hóa đơn chuyển sang `paid`.
+- **Mô tả:** Kế toán ghi nhận khoản học phí phụ huynh đã nộp bằng tiền mặt, hoặc bằng chuyển khoản không đi qua tài khoản được hệ thống theo dõi. Đây là đường 1 trong ba đường để hóa đơn chuyển sang `paid` (D21).
 - **Điều kiện tiên quyết:** Hóa đơn đang `unpaid`; phụ huynh đã nộp đủ số tiền của hóa đơn.
 - **Luồng chính:** Kế toán mở hóa đơn, chọn hình thức (tiền mặt hoặc chuyển khoản), nhập mã giao dịch nếu là chuyển khoản, xem lại hóa đơn và số tiền rồi xác nhận.
 - **Kết quả mong đợi:** Một bản ghi thanh toán được tạo và hóa đơn chuyển sang `paid`; phụ huynh thấy hóa đơn đã thanh toán.
 - **Ưu tiên:** Cao
 - **Quy định (D21):** `payment_method` là `Cash` hoặc `BankTransfer`; mã giao dịch bắt buộc với chuyển khoản (≤ 100 ký tự), để rỗng với tiền mặt. Thu đủ số tiền hóa đơn, không thu một phần. Không hoàn tác: ghi nhận nhầm không sửa, không xóa được, nên giao diện phải có bước xác nhận lại. Ghi `security_events` loại `invoice_marked_paid` (D50).
 - **Phân quyền & phạm vi:** Chỉ Kế toán; vai trò khác → 403. Hóa đơn không tồn tại → 404. Hóa đơn đã `paid` → 409 và không tạo thêm bản ghi thanh toán, kể cả khi hai yêu cầu ghi nhận đến cùng lúc (D44 mục 4). Hình thức ngoài 2 giá trị, hoặc chuyển khoản thiếu mã giao dịch → 400. Số tiền, thời điểm và người ghi nhận do server đặt; giá trị client gửi bị bỏ qua (BR-TUITION-11, D44). Số tiền là số tiền hóa đơn lấy ngay lúc chuyển `paid`, nên khoản đã thu luôn bằng số tiền hóa đơn kể cả khi hóa đơn vừa được sửa (D44 mục 4).
+
+### FR-TUITION-07 — Phụ huynh xem thông tin chuyển khoản
+- **Tác nhân:** Phụ huynh
+- **Mô tả:** Phụ huynh xem thông tin để chuyển khoản học phí cho một hóa đơn chưa thanh toán của con mình.
+- **Điều kiện tiên quyết:** Phụ huynh có liên kết với trẻ của hóa đơn; hóa đơn đang `unpaid`.
+- **Luồng chính:** Phụ huynh mở hóa đơn chưa thanh toán, xem tên ngân hàng, số tài khoản, chủ tài khoản của trường, số tiền, nội dung chuyển khoản và mã QR; chuyển khoản bằng app ngân hàng của mình, ngoài hệ thống.
+- **Kết quả mong đợi:** Phụ huynh có đủ thông tin để chuyển đúng số tiền với đúng nội dung, để hệ thống tự đối soát (FR-TUITION-08).
+- **Ưu tiên:** Trung bình
+- **Quy định (D21 mục 1):** nội dung chuyển khoản là mã thanh toán của hóa đơn (`HP` + 8 ký tự), do server sinh lúc tạo hóa đơn, duy nhất và không đổi. Tài khoản nhận lấy từ cấu hình của trường. Ảnh QR theo chuẩn VietQR, tải từ `img.vietqr.io` theo URL backend trả về (ngoại lệ D11, D17); ảnh không tải được thì vẫn hiện thông tin dạng chữ.
+- **Phân quyền & phạm vi:** Chỉ Phụ huynh; vai trò khác → 403. Hóa đơn của trẻ khác, hoặc hóa đơn không thuộc trẻ trên URL → 404 (D39 mục 10). Hóa đơn đã `paid` → 409.
+
+### FR-TUITION-08 — Tự động đối soát giao dịch ngân hàng
+- **Tác nhân:** Ngân hàng (hệ thống ngoài; trong đồ án là Ngân hàng giả lập — D57)
+- **Mô tả:** Hệ thống nhận thông báo giao dịch tiền vào tài khoản của trường qua webhook và tự gạch nợ hóa đơn khớp.
+- **Luồng chính:** Ngân hàng gửi giao dịch kèm chữ ký; hệ thống kiểm chữ ký và tài khoản nhận, lưu giao dịch, tìm mã thanh toán trong nội dung, và nếu khớp đúng một hóa đơn `unpaid` cùng số tiền thì chuyển hóa đơn sang `paid` và tạo bản ghi thanh toán.
+- **Kết quả mong đợi:** Giao dịch được lưu đúng một lần, ở trạng thái `Matched` (hóa đơn đã sang `paid`) hoặc `Unmatched` kèm lý do để Kế toán đối soát (FR-TUITION-09).
+- **Ưu tiên:** Trung bình
+- **Quy định (D21 mục 2):** chữ ký HMAC-SHA256 trên header `X-Signature`; chỉ nhận giao dịch vào tài khoản của trường; mỗi `transactionId` xử lý một lần, gửi lại trả 200 và không đổi gì. Lý do không khớp: `NoInvoiceCode`, `AmbiguousInvoiceCode`, `AmountMismatch`, `InvoiceAlreadyPaid`. Không gạch nợ một phần. Thanh toán tạo ra có hình thức `BankTransfer`, mã giao dịch là `transactionId`, thời điểm là lúc tiền vào tài khoản, không có người ghi nhận. Ghi `security_events` loại `invoice_marked_paid`, `detail` là `bank_auto` (D50).
+- **Phân quyền & phạm vi:** Không dùng JWT. Thiếu hoặc sai chữ ký → 401; dữ liệu sai hoặc sai tài khoản nhận → 400; không lưu gì trong ba trường hợp này. Giới hạn 60 yêu cầu/phút theo IP (D54). Response chỉ báo đã nhận, không trả kết quả đối soát (D45).
+
+### FR-TUITION-09 — Kế toán đối soát giao dịch ngân hàng
+- **Tác nhân:** Kế toán / Văn phòng
+- **Mô tả:** Kế toán xem giao dịch ngân hàng và xử lý giao dịch chưa tự khớp.
+- **Điều kiện tiên quyết:** Có giao dịch ngân hàng đã được lưu (FR-TUITION-08).
+- **Luồng chính:** Kế toán lọc giao dịch theo trạng thái; với giao dịch `Unmatched`, Kế toán xem nội dung, số tiền và lý do, rồi (a) chọn hóa đơn `unpaid` cùng số tiền để gán, hoặc (b) đánh dấu đã xử lý ngoài hệ thống kèm ghi chú; xem lại và xác nhận.
+- **Kết quả mong đợi:** (a) Hóa đơn sang `paid` với một bản ghi thanh toán nối với giao dịch, giao dịch sang `Matched`; (b) giao dịch sang `Dismissed`. Cả hai lưu người và thời điểm xử lý.
+- **Ưu tiên:** Trung bình
+- **Quy định (D21 mục 3):** chỉ giao dịch `Unmatched` mới xử lý được, mỗi giao dịch một lần, không hoàn tác. Gán: thu đủ, số tiền giao dịch phải bằng số tiền hóa đơn; thanh toán tạo ra có hình thức `BankTransfer`, mã giao dịch là `transactionId`, thời điểm là lúc tiền vào tài khoản, người ghi nhận là Kế toán; ghi `invoice_marked_paid` với `detail` là `bank_matched` (D50). Đánh dấu: ghi chú bắt buộc ≤ 500 ký tự; hệ thống không hoàn tiền.
+- **Phân quyền & phạm vi:** Chỉ Kế toán; vai trò khác → 403. Giao dịch hoặc hóa đơn không tồn tại → 404. Giao dịch đã `Matched`/`Dismissed`, hóa đơn đã `paid`, hoặc lệch số tiền → 409; hai yêu cầu đồng thời cho cùng giao dịch hay cùng hóa đơn chỉ một yêu cầu thành công (D44 mục 4). Người và thời điểm xử lý do server đặt.
 
 ---
 

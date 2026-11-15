@@ -171,8 +171,9 @@ Tài liệu mô tả **thiết kế đích**; không phải mọi thứ tài li�
 D51 trên các cột chưa thêm). Phần đã có trên `develop`, kèm route, mã lỗi và quyết định triển khai của
 từng tính năng, ghi ở `docs/api/da-trien-khai.md`: trước khi sửa hay gọi một module thì tìm mã FR hoặc
 tên controller trong file đó (dùng Grep, không đọc cả file). Merge một PR thêm hay đổi API thì cập nhật
-file đó, không ghi chi tiết từng FR vào đây. Thanh toán không có cổng hay luồng thanh toán của phụ huynh:
-chỉ Kế toán ghi nhận tiền mặt/chuyển khoản (D21). Kiểm tra code trước khi coi là đã có.
+file đó, không ghi chi tiết từng FR vào đây. Thanh toán không có cổng thẻ/ví; hóa đơn sang `paid` qua
+ba đường của D21 (Kế toán ghi nhận, webhook ngân hàng tự đối soát theo mã thanh toán, Kế toán gán giao
+dịch chưa khớp), ngân hàng giả lập chỉ ở Development (D57). Kiểm tra code trước khi coi là đã có.
 
 Ba dịch vụ dùng chung, module khác chỉ gọi qua interface: `INotificationService` (D39 mục 6, không tự
 ghi `notifications`), `ISecurityEventService` (D50, gọi sau khi đã commit, không gọi trong transaction)
