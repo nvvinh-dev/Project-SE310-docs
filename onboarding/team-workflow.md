@@ -115,16 +115,17 @@ chưa xong của người kia.
 | `feature/student` | Giang | `[KT] Thêm cột children.health_notes`, `[FR-STU-01]`, `[FR-STU-02]`, `[KT] API danh sách con của phụ huynh` |
 | `feature/class` | Giang | `[FR-CLASS-01]` |
 | `feature/teacher` | Giang | `[FR-TEACHER-01]` |
-| `feature/tuition` | Giang | `[FR-TUITION-01]`, `[FR-TUITION-02]`, `[FR-TUITION-03]`, `[FR-TUITION-05]`, `[FR-TUITION-06]` |
+| `feature/tuition` | Giang | `[FR-TUITION-01]`, `[FR-TUITION-02]`, `[FR-TUITION-03]`, `[FR-TUITION-05]`, `[FR-TUITION-06]`, `[KT] Migration thanh toán chuyển khoản`, `[FR-TUITION-07]`, `[FR-TUITION-08] Logic tự đối soát`, `[FR-TUITION-09]` |
 | `feature/menu` | Giang | `[FR-MENU-01, FR-MENU-02]` |
 | `feature/notification` | Giang | `[KT] Dựng INotificationService dùng chung`, `[FR-NOTI-01, FR-NOTI-02]`, `[FR-NOTI-03]` |
 | `feature/attendance` | Đức | `[FR-ATT-01]`, `[FR-ATT-02]`, `[FR-ATT-03]`, `[KT] Migration người đón`, `[FR-PICKUP-01]`, `[FR-PICKUP-02]`, `[FR-PICKUP-03]` |
 | `feature/health` | Đức | `[FR-HEALTH-01]` tới `[FR-HEALTH-07]`, `[KT] API danh sách trẻ cho Y tế chọn`, `[FR-INCIDENT-01]`, `[FR-INCIDENT-02]`, `[FR-INCIDENT-03]` |
 | `feature/media` | Đức | `[KT] Dựng IFileStorageService`, `[FR-MEDIA-01]`, `[KT] API lớp phụ trách của giáo viên`, `[FR-MEDIA-02]` |
+| `feature/bank-webhook` | Đức | `[FR-TUITION-08] Webhook`, `[KT][D57] Ngân hàng giả lập` |
 | `feature/fe-teacher` | Tiền | `[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế`, `[FE][FR-ATT-01]`, `[FE][FR-ATT-03]`, `[FE][FR-HEALTH-01, FR-INCIDENT-01/02]`, `[FE][FR-PICKUP-01/02]`, `[FE][FR-HEALTH-07]`, `[FE][FR-MEDIA-01]` |
 | `feature/fe-medical` | Tiền | `[FE] Chuyển trang đăng nhập sang React Hook Form`, `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên`, `[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]` |
-| `feature/fe-accounting` | Trang | `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh`, `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]`, `[FE][FR-TUITION-03/04]` |
-| `feature/fe-parent` | Trang | `[FE] Bộ component dùng chung`, `[FE][FR-ATT-02]`, `[FE][FR-MENU-02]`, `[FE][FR-HEALTH-05, FR-INCIDENT-03]`, `[FE][FR-TUITION-05]`, `[FE][FR-MEDIA-02]`, `[FE][FR-PICKUP-03, FR-NOTI-01]`, `[FE][FR-COMPLAINT-01]` |
+| `feature/fe-accounting` | Trang | `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh`, `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]`, `[FE][FR-TUITION-03/04]`, `[FE][FR-TUITION-09]` |
+| `feature/fe-parent` | Trang | `[FE] Bộ component dùng chung`, `[FE][FR-ATT-02]`, `[FE][FR-MENU-02]`, `[FE][FR-HEALTH-05, FR-INCIDENT-03]`, `[FE][FR-TUITION-05]`, `[FE][FR-MEDIA-02]`, `[FE][FR-PICKUP-03, FR-NOTI-01]`, `[FE][FR-COMPLAINT-01]`, `[FE][FR-TUITION-07]` |
 | `feature/fe-admin` | Tiên | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]`, `[FE][FR-CLASS-02]`, `[FE][FR-COMPLAINT-02]`, `[FE] Chuyển ba hộp thoại Admin sang React Hook Form` |
 | `feature/dashboard` | Tiên | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` — cả backend lẫn giao diện dashboard |
 
