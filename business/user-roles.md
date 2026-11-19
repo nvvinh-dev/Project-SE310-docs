@@ -15,7 +15,7 @@ ngoài phạm vi → **404**; sai vai trò → **403** (D43).
 
 | Mã vai trò | Tên vai trò | Mô tả ngắn | Phạm vi dữ liệu |
 |---|---|---|---|
-| ROLE-ADMIN | Admin / Ban giám hiệu | Quản lý người dùng, phân quyền, phân lớp theo độ tuổi, và xem dashboard/thống kê toàn trường. | Tài khoản người dùng, 3 lớp, số liệu **tổng hợp** toàn trường. |
+| ROLE-ADMIN | Admin / Ban giám hiệu | Quản lý người dùng, phân quyền, quản lý lớp theo khối và phân lớp theo độ tuổi, và xem dashboard/thống kê toàn trường. | Tài khoản người dùng, 3 khối và các lớp của khối, số liệu **tổng hợp** toàn trường. |
 | ROLE-TEACHER | Giáo viên | Điểm danh hằng ngày và điểm danh lúc đón về, ghi nhận tình trạng sức khỏe nhanh và sự cố, xem lưu ý sức khỏe của trẻ, chia sẻ ảnh hoạt động. | Chỉ trẻ thuộc **lớp mình phụ trách** (chủ nhiệm hoặc giáo viên phụ). |
 | ROLE-ACCOUNTING | Kế toán / Văn phòng | Quản lý học phí, hóa đơn, thực đơn tuần, hồ sơ nhập học của trẻ, liên kết phụ huynh với trẻ, hồ sơ nhân sự giáo viên, và báo cáo doanh thu; ghi nhận thanh toán tiền mặt/chuyển khoản và đối soát giao dịch ngân hàng chưa khớp; phát thông báo nghỉ học. | Dữ liệu của các module mình quản lý; không có dữ liệu điểm danh/sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ. |
 | ROLE-MEDICAL | Y tế | Theo dõi chiều cao và cân nặng của trẻ, ghi lưu ý sức khỏe (dị ứng, bệnh nền), nhận thông báo sự cố, xem lại lịch sử sức khỏe/sự cố trong phạm vi đã quy định. | Dữ liệu sức khỏe/sự cố của trẻ toàn trường và thông báo gửi cho chính mình; không có điểm danh/phân lớp. |
@@ -29,11 +29,12 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 
 ## 2. Vai trò: Admin / Ban giám hiệu (ROLE-ADMIN)
 
-**Mô tả:** Vai trò ban giám hiệu/quản trị nhà trường, chịu trách nhiệm quản lý người dùng và phân quyền, tổ chức trẻ vào lớp theo độ tuổi, và giám sát toàn trường qua thống kê trên dashboard.
+**Mô tả:** Vai trò ban giám hiệu/quản trị nhà trường, chịu trách nhiệm quản lý người dùng và phân quyền, mở và lưu trữ lớp trong 3 khối, tổ chức trẻ vào lớp theo độ tuổi, và giám sát toàn trường qua thống kê trên dashboard.
 
 **Trách nhiệm chính:**
 - Quản lý tài khoản người dùng.
 - Quản lý phân quyền.
+- Tạo, sửa, lưu trữ lớp trong 3 khối và đặt sĩ số cho từng lớp.
 - Phân loại/tổ chức trẻ vào lớp theo nhóm tuổi.
 - Phân công giáo viên chủ nhiệm và giáo viên phụ cho lớp.
 - Xem dashboard tổng quan và thống kê (số lượng trẻ, điểm danh, doanh thu).
@@ -47,10 +48,12 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 |---|---|---|---|
 | FR-USER-01 | Quản lý tài khoản người dùng | Quản lý | Mọi tài khoản. Chỉ vô hiệu hóa (`is_active = false`), không xóa cứng; mở lại được tài khoản đã vô hiệu hóa; sửa chỉ đổi họ tên và email (D39 mục 7). Đặt mật khẩu ban đầu và đặt lại mật khẩu thủ công, 8–128 ký tự; họ tên ≤ 100 ký tự, email ≤ 254 ký tự (D20). Không bao giờ xem được mật khẩu/hash đã lưu (D45). Không vô hiệu hóa chính mình; không vô hiệu hóa Admin đang hoạt động cuối cùng (D39 mục 7). |
 | FR-USER-02 | Quản lý vai trò / phân quyền | Quản lý | "Quản lý quyền" = đổi vai trò của một user trong 5 vai trò cố định; không tạo/sửa quyền chi tiết (D39 mục 13, D40 mục 1). Đổi được cả tài khoản đang bị vô hiệu hóa. Không đổi vai trò của chính mình; không hạ vai trò Admin đang hoạt động cuối cùng; không đổi sang vai trò đang có (D39 mục 7). |
-| FR-CLASS-01 | Quản lý lớp theo nhóm tuổi | Quản lý | 3 lớp cố định 36–48 / 48–60 / 60–72 tháng (D39 mục 3); phân công giáo viên chủ nhiệm. Trẻ chỉ được xếp vào lớp khớp độ tuổi (BR-CLASS-03). Khi xếp lớp chỉ cần họ tên, ngày sinh, lớp hiện tại của trẻ. |
+| FR-CLASS-01 | Quản lý lớp theo nhóm tuổi | Quản lý | 3 khối cố định 36–48 / 48–60 / 60–72 tháng, mỗi khối nhiều lớp (D39 mục 3); phân công giáo viên chủ nhiệm. Trẻ chỉ được xếp vào lớp đang hoạt động, thuộc khối khớp độ tuổi (BR-CLASS-03) và còn chỗ (BR-CLASS-06). Khi xếp lớp chỉ cần họ tên, ngày sinh, lớp hiện tại của trẻ. |
+| FR-CLASS-03 | Tạo, sửa và lưu trữ lớp theo khối | Quản lý | Tạo lớp trong một khối, đổi tên, đổi khối khi lớp chưa có trẻ, lưu trữ lớp không còn trẻ; không xóa lớp, không tạo hay sửa khối (BR-CLASS-05, D40 mục 1). |
+| FR-CLASS-04 | Sĩ số tối thiểu và tối đa của lớp | Quản lý | Đặt riêng từng lớp, để trống là không giới hạn; tối đa chặn khi xếp lớp, tối thiểu chỉ cảnh báo (BR-CLASS-06). |
 | FR-DASH-01 | Dashboard tổng quan | Xem | Chỉ số liệu tổng hợp. |
-| FR-DASH-02 | Thống kê số lượng trẻ | Xem | Tổng + tách theo 3 lớp, tháng hiện tại (D39 mục 12). |
-| FR-DASH-03 | Thống kê điểm danh | Xem | Tỷ lệ có mặt, tách theo lớp. |
+| FR-DASH-02 | Thống kê số lượng trẻ | Xem | Tổng + tách theo 3 khối (D39 mục 12). |
+| FR-DASH-03 | Thống kê điểm danh | Xem | Tỷ lệ có mặt trong tháng hiện tại, tách theo 3 khối (D39 mục 12). |
 | FR-DASH-04 | Thống kê doanh thu | Xem | Tổng thu + số hóa đơn chưa thanh toán. |
 | FR-COMPLAINT-02 | Ban giám hiệu xử lý phản ánh | Xem / Sửa | Mọi phản ánh. Chuyển trạng thái và ghi kết quả; đã xử lý xong thì không đổi được (D39 mục 18). Kèm họ tên trẻ, lớp, họ tên phụ huynh gửi; không kèm dữ liệu khác của trẻ. |
 | FR-NOTI-04 | Ban giám hiệu nhận thông báo phản ánh mới | Xem | Chỉ thông báo gửi cho chính mình; chỉ sinh khi có phản ánh mới (D39 mục 6). |
@@ -60,6 +63,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Ghi nhận dữ liệu nghiệp vụ của vai trò khác (điểm danh, sức khỏe, hóa đơn, thanh toán…) (CC-01).
 - Xem mật khẩu hoặc `credential_reference` của bất kỳ ai (D45).
 - Xóa cứng tài khoản; vô hiệu hóa hay đổi vai trò của chính mình (D39 mục 7).
+- Xóa lớp, mở lại lớp đã lưu trữ, hay tạo, sửa khối (D39 mục 3).
 - Liên kết phụ huynh với trẻ (thuộc Kế toán — FR-STU-02).
 - Gửi phản ánh (thuộc Phụ huynh — FR-COMPLAINT-01); đổi trạng thái hay kết quả của phản ánh đã xử lý xong.
 
@@ -248,6 +252,8 @@ Chú thích: `–` = **bị cấm** (backend trả 403). *(lớp mình)* = chỉ
 | FR-USER-02 | Quản lý vai trò / phân quyền | Quản lý (đổi vai trò, trừ vai trò của chính mình) | – | – | – | – |
 | FR-CLASS-01 | Quản lý lớp theo nhóm tuổi | Quản lý | – | – | – | – |
 | FR-CLASS-02 | Phân công giáo viên phụ cho lớp | Quản lý | – | – | – | – |
+| FR-CLASS-03 | Tạo, sửa và lưu trữ lớp theo khối | Quản lý | – | – | – | – |
+| FR-CLASS-04 | Sĩ số tối thiểu và tối đa của lớp | Quản lý | – | – | – | – |
 | FR-STU-01 | Quản lý hồ sơ nhập học của trẻ | – | – | Quản lý | – | – |
 | FR-STU-02 | Kế toán liên kết phụ huynh với trẻ | – | – | Tạo / Xem / Gỡ | – | – |
 | FR-TEACHER-01 | Quản lý hồ sơ giáo viên | – | – | Tạo / Xem | – | – |

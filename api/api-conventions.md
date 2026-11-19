@@ -59,7 +59,8 @@ Lấy `invoices` làm ví dụ — áp dụng tương tự cho mọi module:
 
 > **Lưu ý về xóa:** dữ liệu trong dự án **không được xóa cứng** (D37, D40 mục 1 — lịch sử
 > điểm danh/sức khỏe/sự cố/hóa đơn là bằng chứng nghiệp vụ). Với tài khoản người dùng, "xóa"
-> nghĩa là `users.is_active = false` (D20), không phải `DELETE` bản ghi. Cả hệ thống chỉ có
+> nghĩa là `users.is_active = false` (D20), không phải `DELETE` bản ghi; với lớp học, "bỏ lớp" là
+> lưu trữ qua `POST api/classes/{id}/archive` (D39 mục 3). Cả hệ thống chỉ có
 > **hai** endpoint `DELETE`: phụ huynh xóa người đón dự phòng, và Kế toán gỡ liên kết phụ
 > huynh–trẻ (D40 mục 1). Không viết thêm endpoint `DELETE` nào khác.
 
@@ -137,7 +138,8 @@ Ranh giới hay gây tranh cãi giữa 2 người viết, nên chốt cứng:
   VD: thiếu `childId`, ngày sai định dạng, chiều cao là số âm.
 - **409** = dữ liệu hợp lệ nhưng *xung đột với trạng thái hiện tại* trong DB.
   VD: điểm danh lần 2 trong cùng ngày cho cùng một bé; liên kết một phụ huynh đã được liên kết
-  với trẻ đó; ghi nhận thanh toán hoặc sửa một hóa đơn đã ở trạng thái `paid`.
+  với trẻ đó; ghi nhận thanh toán hoặc sửa một hóa đơn đã ở trạng thái `paid`; xếp trẻ vào lớp
+  đã đủ sĩ số tối đa hoặc đã lưu trữ; tạo lớp trùng tên.
 
 Quy tắc nghiệp vụ bị vi phạm (BR-*) gần như luôn là **409** — `architecture.md` §8.
 

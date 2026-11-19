@@ -126,7 +126,7 @@ Quy ước:
 
 ### AC-CLASS-01 — Xếp trẻ vào lớp theo nhóm tuổi
 - **Cho trước:** Một Admin đã xác thực và một trẻ 50 tháng tuổi đã có hồ sơ nhập học.
-- **Khi:** Admin xếp trẻ vào Lớp Chồi (48–60 tháng).
+- **Khi:** Admin xếp trẻ vào lớp Chồi 1 (khối Chồi, 48–60 tháng).
 - **Thì:** Hệ thống ghi nhận việc xếp lớp của trẻ.
 - **Truy vết:** FR-CLASS-01 | BR-CLASS-01 | UC-CLASS-01
 
@@ -138,7 +138,7 @@ Quy ước:
 
 ### AC-CLASS-03 — Xếp sai nhóm tuổi bị từ chối
 - **Cho trước:** Một trẻ 50 tháng tuổi.
-- **Khi:** Admin xếp trẻ vào Lớp Lá (60–72 tháng), kể cả khi request gửi kèm một giá trị tuổi giả.
+- **Khi:** Admin xếp trẻ vào lớp Lá 1 (khối Lá, 60–72 tháng), kể cả khi request gửi kèm một giá trị tuổi giả.
 - **Thì:** Hệ thống từ chối (400); lớp của trẻ không đổi. Tuổi được tính từ ngày sinh đã lưu.
 - **Truy vết:** FR-CLASS-01 | BR-CLASS-03 | UC-CLASS-01 (E1) | NFR-SEC-14, NFR-SEC-17
 
@@ -149,16 +149,52 @@ Quy ước:
 - **Truy vết:** FR-CLASS-01 | BR-SCOPE-03 | UC-CLASS-01 | NFR-SEC-13, NFR-SEC-18
 
 ### AC-CLASS-05 — Admin phân công giáo viên phụ cho lớp
-- **Cho trước:** Admin đã xác thực; Lớp Chồi có giáo viên chủ nhiệm T1; T2 và T3 là tài khoản Giáo viên đang hoạt động có hồ sơ giáo viên.
-- **Khi:** Admin gửi danh sách giáo viên phụ của Lớp Chồi là (a) [T2, T3]; (b) [T2, T2]; (c) [T1]; (d) một tài khoản Kế toán; (e) danh sách rỗng; (f) Kế toán gọi thẳng API này.
+- **Cho trước:** Admin đã xác thực; lớp Chồi 1 có giáo viên chủ nhiệm T1; T2 và T3 là tài khoản Giáo viên đang hoạt động có hồ sơ giáo viên.
+- **Khi:** Admin gửi danh sách giáo viên phụ của lớp Chồi 1 là (a) [T2, T3]; (b) [T2, T2]; (c) [T1]; (d) một tài khoản Kế toán; (e) danh sách rỗng; (f) Kế toán gọi thẳng API này.
 - **Thì:** (a) **200**, lớp kèm hai giáo viên phụ T2, T3 (id tài khoản, họ tên); (b) **400**; (c) **409**, vì T1 là giáo viên chủ nhiệm của lớp; (d) **409**; với (b), (c), (d) danh sách cũ giữ nguyên; (e) **200**, lớp không còn giáo viên phụ; (f) **403**.
 - **Truy vết:** FR-CLASS-02 | BR-CLASS-04 | UC-CLASS-02 (A1, E1, E3, E4) | NFR-SEC-12
 
 ### AC-CLASS-06 — Giáo viên phụ thao tác được với trẻ lớp mình phụ trách
-- **Cho trước:** T2 là giáo viên phụ của Lớp Chồi và không phụ trách Lớp Mầm; trẻ A thuộc Lớp Chồi, chưa được điểm danh hôm nay; trẻ C thuộc Lớp Mầm.
-- **Khi:** (a) T2 điểm danh trẻ A; (b) T2 xem lưu ý sức khỏe của trẻ A; (c) T2 điểm danh trẻ C; (d) Admin gỡ T2 khỏi Lớp Chồi, rồi T2 xem lưu ý sức khỏe của trẻ A.
+- **Cho trước:** T2 là giáo viên phụ của lớp Chồi 1 và không phụ trách lớp Mầm 1; trẻ A thuộc lớp Chồi 1, chưa được điểm danh hôm nay; trẻ C thuộc lớp Mầm 1.
+- **Khi:** (a) T2 điểm danh trẻ A; (b) T2 xem lưu ý sức khỏe của trẻ A; (c) T2 điểm danh trẻ C; (d) Admin gỡ T2 khỏi lớp Chồi 1, rồi T2 xem lưu ý sức khỏe của trẻ A.
 - **Thì:** (a) **201**, người ghi nhận là T2; (b) **200**; (c) **404**; (d) **404** ngay ở request sau khi gỡ.
 - **Truy vết:** FR-CLASS-02, FR-ATT-01, FR-HEALTH-07 | BR-CLASS-04, BR-SCOPE-02 | UC-CLASS-02, UC-ATT-01, UC-HEALTH-06 | NFR-SEC-12
+
+### AC-CLASS-07 — Tên lớp không trùng
+- **Cho trước:** Admin đã xác thực; đã có lớp Chồi 1 và một lớp đã lưu trữ tên Chồi 9.
+- **Khi:** Admin tạo lớp mới trong khối Chồi tên (a) "Chồi 1"; (b) "Chồi 9"; (c) "Chồi 2".
+- **Thì:** (a), (b) **409**, không tạo lớp mới; (c) **201**, lớp Chồi 2 thuộc khối Chồi, chưa có trẻ và giáo viên.
+- **Truy vết:** FR-CLASS-03 | BR-CLASS-05 | UC-CLASS-03 (E3)
+
+### AC-CLASS-08 — Không lưu trữ lớp còn trẻ
+- **Cho trước:** Admin đã xác thực; lớp Mầm 1 còn ít nhất một trẻ.
+- **Khi:** Admin lưu trữ lớp Mầm 1.
+- **Thì:** Hệ thống trả **409**; lớp vẫn đang hoạt động, giữ nguyên trẻ và giáo viên.
+- **Truy vết:** FR-CLASS-03 | BR-CLASS-05 | UC-CLASS-03 (E4)
+
+### AC-CLASS-09 — Lưu trữ lớp không còn trẻ nhưng có ảnh
+- **Cho trước:** Admin đã xác thực; lớp Mầm 2 không còn trẻ, có giáo viên chủ nhiệm T1, giáo viên phụ T2 và ảnh hoạt động đã chia sẻ.
+- **Khi:** Admin lưu trữ lớp Mầm 2, rồi (a) mở danh sách lớp; (b) xếp một trẻ vào lớp Mầm 2; (c) T1 mở danh sách lớp mình phụ trách.
+- **Thì:** Lưu trữ trả **200**; (a) không còn lớp Mầm 2; (b) **409**; (c) không còn lớp Mầm 2. Bản ghi ảnh và file trên Storage của lớp vẫn còn.
+- **Truy vết:** FR-CLASS-03 | BR-CLASS-05, BR-SCOPE-02 | UC-CLASS-03 (A2), UC-CLASS-01 (E5)
+
+### AC-CLASS-10 — Hai Admin cùng xếp vào chỗ trống cuối cùng
+- **Cho trước:** Lớp Chồi 1 có sĩ số tối đa 20 và đang có 19 trẻ; trẻ A và trẻ B đều 50 tháng tuổi, chưa thuộc lớp Chồi 1.
+- **Khi:** Hai Admin gửi cùng lúc yêu cầu xếp trẻ A và trẻ B vào lớp Chồi 1.
+- **Thì:** Chỉ một yêu cầu thành công (**200**); yêu cầu còn lại trả **409** và trẻ đó giữ lớp cũ. Lớp Chồi 1 có đúng 20 trẻ.
+- **Truy vết:** FR-CLASS-01, FR-CLASS-04 | BR-CLASS-06 | UC-CLASS-01 (E6) | NFR-SEC-16
+
+### AC-CLASS-11 — Không hạ sĩ số tối đa dưới số trẻ đang có
+- **Cho trước:** Lớp Lá 1 có sĩ số tối đa 25 và đang có 18 trẻ.
+- **Khi:** Admin sửa sĩ số tối đa của lớp Lá 1 thành (a) 15; (b) 18.
+- **Thì:** (a) **409**, sĩ số tối đa vẫn là 25; (b) **200**, sĩ số tối đa là 18.
+- **Truy vết:** FR-CLASS-04 | BR-CLASS-06 | UC-CLASS-03 (E5)
+
+### AC-CLASS-12 — Lớp dưới sĩ số tối thiểu chỉ hiện cảnh báo
+- **Cho trước:** Lớp Mầm 3 có sĩ số tối thiểu 10 và đang có 3 trẻ.
+- **Khi:** Admin mở danh sách lớp, rồi xếp thêm một trẻ vào lớp Mầm 3 và gỡ một trẻ khác khỏi lớp.
+- **Thì:** Thẻ lớp Mầm 3 hiện cảnh báo dưới sĩ số tối thiểu; cả hai thao tác xếp và gỡ đều thành công.
+- **Truy vết:** FR-CLASS-04 | BR-CLASS-06 | UC-CLASS-03 (A3)
 
 ---
 
@@ -239,7 +275,7 @@ Quy ước:
 - **Truy vết:** FR-ATT-02 | BR-ATTENDANCE-03, BR-SCOPE-01, BR-SCOPE-04 | UC-ATT-02 (A1) | NFR-SEC-11
 
 ### AC-ATT-05 — Giáo viên không điểm danh được trẻ lớp khác
-- **Cho trước:** Giáo viên T chủ nhiệm Lớp Mầm; trẻ C thuộc Lớp Chồi.
+- **Cho trước:** Giáo viên T chủ nhiệm lớp Mầm 1; trẻ C thuộc lớp Chồi 1.
 - **Khi:** T gọi thẳng API ghi điểm danh cho trẻ C.
 - **Thì:** Hệ thống trả **404**; không tạo bản ghi điểm danh.
 - **Truy vết:** FR-ATT-01 | BR-SCOPE-02 | UC-ATT-01 (E2) | NFR-SEC-12
@@ -257,14 +293,14 @@ Quy ước:
 - **Truy vết:** FR-ATT-01 | BR-ATTENDANCE-05 | UC-ATT-01 (E1) | NFR-SEC-14
 
 ### AC-ATT-08 — Giáo viên xem lịch sử điểm danh lớp mình
-- **Cho trước:** Giáo viên T chủ nhiệm Lớp Mầm; trẻ A thuộc Lớp Mầm và đã có bản ghi điểm danh.
+- **Cho trước:** Giáo viên T chủ nhiệm lớp Mầm 1; trẻ A thuộc lớp Mầm 1 và đã có bản ghi điểm danh.
 - **Khi:** T yêu cầu xem lịch sử điểm danh của trẻ A.
 - **Thì:** Hệ thống trả về các bản ghi điểm danh của trẻ A.
 - **Truy vết:** FR-ATT-03 | BR-ATTENDANCE-03, BR-SCOPE-02 | UC-ATT-03 | NFR-SEC-12
 
 ### AC-ATT-09 — Giáo viên không xem được lịch sử điểm danh lớp khác
-- **Cho trước:** Giáo viên T chủ nhiệm Lớp Mầm; trẻ C thuộc Lớp Chồi.
-- **Khi:** T gọi thẳng API xem lịch sử điểm danh với id của trẻ C, hoặc gửi kèm id của Lớp Chồi.
+- **Cho trước:** Giáo viên T chủ nhiệm lớp Mầm 1; trẻ C thuộc lớp Chồi 1.
+- **Khi:** T gọi thẳng API xem lịch sử điểm danh với id của trẻ C, hoặc gửi kèm id của lớp Chồi 1.
 - **Thì:** Hệ thống trả **404**; phạm vi tính từ `classes.homeroom_teacher_id` và `class_teachers`, không từ giá trị client gửi.
 - **Truy vết:** FR-ATT-03 | BR-SCOPE-02, BR-SCOPE-04 | UC-ATT-03 (A1) | NFR-SEC-12
 
@@ -309,7 +345,7 @@ Quy ước:
 - **Truy vết:** FR-PICKUP-01, FR-PICKUP-02 | BR-PICKUP-04 | UC-PICKUP-01 (A1) | NFR-SEC-17
 
 ### AC-PICKUP-06 — Giáo viên không thao tác đón trả với trẻ lớp khác
-- **Cho trước:** Giáo viên T chủ nhiệm Lớp Mầm; trẻ C thuộc Lớp Chồi.
+- **Cho trước:** Giáo viên T chủ nhiệm lớp Mầm 1; trẻ C thuộc lớp Chồi 1.
 - **Khi:** T gọi thẳng API (a) xem thông tin người đón của trẻ C, (b) ghi đón về cho trẻ C.
 - **Thì:** Cả hai trả **404**; không lộ họ tên, số điện thoại, số CCCD hay ảnh của người đón, không tạo bản ghi.
 - **Truy vết:** FR-PICKUP-01, FR-PICKUP-02 | BR-SCOPE-02 | UC-PICKUP-01 (E3) | NFR-SEC-12
@@ -409,7 +445,7 @@ Quy ước:
 - **Truy vết:** FR-HEALTH-01 | BR-HEALTH-05 | UC-HEALTH-01 (E1) | NFR-SEC-14
 
 ### AC-HEALTH-06 — Giáo viên không ghi sức khỏe cho trẻ lớp khác
-- **Cho trước:** Giáo viên T chủ nhiệm Lớp Mầm; trẻ C thuộc Lớp Chồi.
+- **Cho trước:** Giáo viên T chủ nhiệm lớp Mầm 1; trẻ C thuộc lớp Chồi 1.
 - **Khi:** T gọi thẳng API ghi sức khỏe nhanh cho trẻ C.
 - **Thì:** Hệ thống trả **404**; không tạo bản ghi.
 - **Truy vết:** FR-HEALTH-01 | BR-SCOPE-02 | UC-HEALTH-01 (E2) | NFR-SEC-12
@@ -472,19 +508,19 @@ Quy ước:
 - **Truy vết:** FR-HEALTH-06 | BR-HEALTH-07 | UC-HEALTH-05, UC-HEALTH-06 (A2) | NFR-SEC-10
 
 ### AC-HEALTH-16 — Giáo viên thấy lưu ý sức khỏe trong danh sách lớp
-- **Cho trước:** Giáo viên T chủ nhiệm Lớp Mầm; trẻ A thuộc Lớp Mầm có lưu ý "Dị ứng sữa bò", trẻ B cùng lớp không có lưu ý.
+- **Cho trước:** Giáo viên T chủ nhiệm lớp Mầm 1; trẻ A thuộc lớp Mầm 1 có lưu ý "Dị ứng sữa bò", trẻ B cùng lớp không có lưu ý.
 - **Khi:** T mở danh sách trẻ của lớp mình.
 - **Thì:** Trẻ A được đánh dấu có lưu ý và T xem được nội dung "Dị ứng sữa bò"; trẻ B không có đánh dấu. Phản hồi chỉ có id, họ tên và lưu ý, không có bản ghi sức khỏe nhanh, số đo hay sự cố.
 - **Truy vết:** FR-HEALTH-07 | BR-HEALTH-08 | UC-HEALTH-06 | NFR-SEC-12
 
 ### AC-HEALTH-17 — Giáo viên không xem được lưu ý sức khỏe của trẻ lớp khác
-- **Cho trước:** Giáo viên T chủ nhiệm Lớp Mầm; trẻ C thuộc Lớp Chồi và có lưu ý sức khỏe.
+- **Cho trước:** Giáo viên T chủ nhiệm lớp Mầm 1; trẻ C thuộc lớp Chồi 1 và có lưu ý sức khỏe.
 - **Khi:** T gọi thẳng API xem lưu ý sức khỏe với id của trẻ C.
 - **Thì:** Hệ thống trả **404**, không trả nội dung lưu ý.
 - **Truy vết:** FR-HEALTH-07 | BR-SCOPE-02, BR-SCOPE-04 | UC-HEALTH-06 (A1) | NFR-SEC-12
 
 ### AC-HEALTH-18 — Y tế xem ảnh sự cố
-- **Cho trước:** Y tế đã xác thực; trẻ C thuộc Lớp Chồi có một sự cố kèm 2 ảnh; giáo viên T chủ nhiệm Lớp Mầm.
+- **Cho trước:** Y tế đã xác thực; trẻ C thuộc lớp Chồi 1 có một sự cố kèm 2 ảnh; giáo viên T chủ nhiệm lớp Mầm 1.
 - **Khi:** (a) Y tế xem lịch sử gộp của trẻ C; (b) Y tế mở sự cố đó; (c) Y tế mở một sự cố không tồn tại; (d) T mở sự cố đó; (e) Admin, Kế toán hoặc Phụ huynh gọi thẳng API mở sự cố đó.
 - **Thì:** (a) Sự cố có số ảnh là 2, không kèm đường dẫn ảnh; (b) **200** kèm mô tả, thời điểm và 2 ảnh, mỗi ảnh một đường dẫn có chữ ký hạn 60 phút; không kèm lớp hay người ghi nhận; (c) **404**; (d) **404**, vì trẻ C không thuộc lớp của T; (e) **403**.
 - **Truy vết:** FR-HEALTH-04 | BR-HEALTH-04, BR-INCIDENT-04, BR-SCOPE-02 | UC-HEALTH-03 | NFR-SEC-13, NFR-SEC-19
@@ -518,7 +554,7 @@ Quy ước:
 - **Truy vết:** FR-INCIDENT-01 | BR-INCIDENT-04 | UC-INCIDENT-01, UC-HEALTH-03
 
 ### AC-INCIDENT-05 — Giáo viên không ghi sự cố cho trẻ lớp khác
-- **Cho trước:** Giáo viên T chủ nhiệm Lớp Mầm; trẻ C thuộc Lớp Chồi và có một sự cố do giáo viên khác tạo.
+- **Cho trước:** Giáo viên T chủ nhiệm lớp Mầm 1; trẻ C thuộc lớp Chồi 1 và có một sự cố do giáo viên khác tạo.
 - **Khi:** T gọi thẳng API (a) tạo sự cố cho trẻ C, (b) đính ảnh vào sự cố của trẻ C.
 - **Thì:** Cả hai trả **404**; không tạo sự cố, không lưu ảnh.
 - **Truy vết:** FR-INCIDENT-01, FR-INCIDENT-02 | BR-SCOPE-02 | UC-INCIDENT-01 (E2, A3) | NFR-SEC-12
@@ -546,27 +582,27 @@ Quy ước:
 ## 10. Ảnh hoạt động
 
 ### AC-MEDIA-01 — Chia sẻ ảnh hoạt động theo lớp
-- **Cho trước:** Một Giáo viên đã xác thực, là chủ nhiệm Lớp Mầm.
-- **Khi:** Giáo viên chia sẻ một hoặc nhiều ảnh hoạt động cho Lớp Mầm.
-- **Thì:** Hệ thống lưu ảnh, giới hạn trong lớp đó, người tải lên là giáo viên đang đăng nhập; phụ huynh của trẻ Lớp Mầm nhận thông báo.
+- **Cho trước:** Một Giáo viên đã xác thực, là chủ nhiệm lớp Mầm 1.
+- **Khi:** Giáo viên chia sẻ một hoặc nhiều ảnh hoạt động cho lớp Mầm 1.
+- **Thì:** Hệ thống lưu ảnh, giới hạn trong lớp đó, người tải lên là giáo viên đang đăng nhập; phụ huynh của trẻ lớp Mầm 1 nhận thông báo.
 - **Truy vết:** FR-MEDIA-01 | BR-MEDIA-01 | UC-MEDIA-01
 
 ### AC-MEDIA-02 — Phụ huynh xem ảnh hoạt động của lớp con mình
-- **Cho trước:** Một phụ huynh đã xác thực, có liên kết với một trẻ thuộc Lớp Mầm.
+- **Cho trước:** Một phụ huynh đã xác thực, có liên kết với một trẻ thuộc lớp Mầm 1.
 - **Khi:** Phụ huynh chọn trẻ đó và mở phần ảnh hoạt động.
-- **Thì:** Hệ thống hiển thị các ảnh đã chia sẻ cho Lớp Mầm, mới nhất trước.
+- **Thì:** Hệ thống hiển thị các ảnh đã chia sẻ cho lớp Mầm 1, mới nhất trước.
 - **Truy vết:** FR-MEDIA-02 | BR-MEDIA-02 | UC-MEDIA-02
 
 ### AC-MEDIA-03 — Giáo viên không chia sẻ ảnh cho lớp khác
-- **Cho trước:** Giáo viên T chủ nhiệm Lớp Mầm.
-- **Khi:** T gọi thẳng API chia sẻ ảnh với id Lớp Chồi.
+- **Cho trước:** Giáo viên T chủ nhiệm lớp Mầm 1.
+- **Khi:** T gọi thẳng API chia sẻ ảnh với id lớp Chồi 1.
 - **Thì:** Hệ thống trả **404**; không lưu ảnh nào.
 - **Truy vết:** FR-MEDIA-01 | BR-MEDIA-03, BR-SCOPE-02 | UC-MEDIA-01 (E2) | NFR-SEC-12
 
 ### AC-MEDIA-04 — Phụ huynh không xem được ảnh lớp khác
-- **Cho trước:** Phụ huynh P chỉ có con thuộc Lớp Mầm; Lớp Chồi có ảnh đã chia sẻ.
-- **Khi:** P gọi thẳng API xem ảnh với id một trẻ Lớp Chồi không liên kết với mình, hoặc đặt id Lớp Chồi vào chỗ id trẻ.
-- **Thì:** Hệ thống trả **404**; không trả ảnh hay khóa file nào của Lớp Chồi.
+- **Cho trước:** Phụ huynh P chỉ có con thuộc lớp Mầm 1; lớp Chồi 1 có ảnh đã chia sẻ.
+- **Khi:** P gọi thẳng API xem ảnh với id một trẻ lớp Chồi 1 không liên kết với mình, hoặc đặt id lớp Chồi 1 vào chỗ id trẻ.
+- **Thì:** Hệ thống trả **404**; không trả ảnh hay khóa file nào của lớp Chồi 1.
 - **Truy vết:** FR-MEDIA-02 | BR-MEDIA-02, BR-SCOPE-01 | UC-MEDIA-02 (A1) | NFR-SEC-11, NFR-SEC-19
 - **Ghi chú:** Tiêu chí cho việc mở file trực tiếp qua đường dẫn Storage (không qua API) nay ở **AC-SEC-12** (D53 — bucket private, URL ký hạn 60 phút).
 
@@ -824,13 +860,13 @@ Quy ước:
 ### AC-DASH-02 — Xem thống kê số lượng trẻ
 - **Cho trước:** Một Admin đã xác thực.
 - **Khi:** Admin xem dashboard.
-- **Thì:** Hệ thống hiển thị tổng số trẻ và số trẻ tách theo 3 lớp.
+- **Thì:** Hệ thống hiển thị tổng số trẻ và số trẻ tách theo 3 khối Mầm, Chồi, Lá; trẻ tính vào khối của lớp hiện tại.
 - **Truy vết:** FR-DASH-02 | BR-DASHBOARD-01, BR-DASHBOARD-02 | UC-DASH-01
 
 ### AC-DASH-03 — Xem thống kê điểm danh
 - **Cho trước:** Một Admin đã xác thực; có dữ liệu điểm danh trong và ngoài tháng hiện tại.
 - **Khi:** Admin xem dashboard.
-- **Thì:** Hệ thống hiển thị tỷ lệ có mặt của tháng hiện tại, tách theo lớp, chỉ tính bản ghi `Present` là có mặt.
+- **Thì:** Hệ thống hiển thị tỷ lệ có mặt của tháng hiện tại, toàn trường và tách theo 3 khối, chỉ tính bản ghi `Present` là có mặt.
 - **Truy vết:** FR-DASH-03 | BR-DASHBOARD-01, BR-DASHBOARD-02 | UC-DASH-01
 
 ### AC-DASH-04 — Xem thống kê doanh thu

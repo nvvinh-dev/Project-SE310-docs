@@ -657,8 +657,8 @@ Cả nhóm **kết nối vào đúng 1 database Supabase duy nhất**. Không c�
 Hệ quả:
 
 - ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`) khi chưa hỏi Lead. Database
-  đã có 23 trong 24 bảng của `database-design.md` (còn chờ migration `bank_transactions`), mọi
-  migration trong danh sách đã duyệt ở `trello-board.md` §7 đều đã chạy.
+  đã có 23 trong 25 bảng của `database-design.md` (còn chờ migration `bank_transactions` và `grade_levels`); các
+  migration khác trong danh sách đã duyệt ở `trello-board.md` §7 đều đã chạy.
   Thấy thiếu cột ngoài danh sách đó là dấu hiệu cần bàn lại thiết kế, không phải tự thêm.
 - ⛔ **Tuyệt đối không** chạy `dotnet ef database drop`, không `database update` về migration
   cũ, không xóa bảng bằng tay trên Supabase Studio. Một lệnh sai làm mất dữ liệu của cả 5
@@ -745,7 +745,8 @@ Push sớm và push thường xuyên: code chỉ thực sự an toàn khi đã n
 
 - **Đức** — Giáo viên + Y tế: `attendances`, `pickups`, `registered_pickup_persons`,
   `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`,
-  API đọc/ghi `children.health_notes` (cột do Giang thêm vào entity `Child`)
+  API đọc/ghi `children.health_notes` (cột do Giang thêm vào entity `Child`), `grade_levels` và
+  các cột khối, sĩ số, lưu trữ của `classes` (FR-CLASS-03, FR-CLASS-04)
 - **Giang** — Kế toán/Văn phòng + Phụ huynh + Admin (trừ dashboard): `children`, `child_guardians`, `classes`,
   `teachers`, `tuition_fees`, `invoices`, `payments`, `weekly_menus`, `menu_entries`,
   `notifications`, `users` (quản lý)
@@ -763,7 +764,8 @@ Push sớm và push thường xuyên: code chỉ thực sự an toàn khi đã n
   - **Admin Dashboard & thống kê** (FR-DASH-01 → FR-DASH-04): cả backend lẫn frontend.
   - **Giao diện Admin** — layout và menu của nhóm route `(admin)/`, quản lý tài khoản và đổi
     vai trò (FR-USER-01/02), xếp trẻ vào lớp và gán giáo viên chủ nhiệm (FR-CLASS-01). Backend
-    của ba chức năng này do Giang làm.
+    của ba chức năng này do Giang làm. Quản lý lớp theo khối và sĩ số (FR-CLASS-03, FR-CLASS-04),
+    backend do Đức làm.
   - **Kiểm thử theo kịch bản người dùng** (D31): chạy 4 nhóm scenario — Giáo viên, Kế toán/Văn
     phòng, Y tế, Phụ huynh — đối chiếu với `docs/requirements/acceptance-criteria.md`. Kịch bản
     Admin do **Lead** chạy, vì giao diện Admin do Tiên làm.
@@ -823,7 +825,7 @@ Năm điểm dễ làm sai, đọc kỹ trước khi code:
 | :---- | :---- |
 | `DECISIONS.md` | Mọi quyết định kỹ thuật của hệ thống — đặc biệt **D20/D48** (xác thực), **D35** (không tự thêm công nghệ), **D37** (delete behavior của khóa ngoại), **D38** (khuôn response), **D43/D44** (phân quyền và dữ liệu từ client) |
 | `docs/api/api-conventions.md` | **Quy ước viết API — bắt buộc đọc trước khi viết Controller đầu tiên** |
-| `docs/database/database-design.md` | Toàn bộ 24 bảng (database hiện có 23, chờ migration `bank_transactions`), traceability về Business Rules |
+| `docs/database/database-design.md` | Toàn bộ 25 bảng (database hiện có 23, chờ migration `bank_transactions` và `grade_levels`), traceability về Business Rules |
 | `docs/architecture/architecture.md` | Kiến trúc 4 lớp, error handling, logging, ranh giới media/payment |
 | `docs/business/business-rules.md` | Nghiệp vụ chi tiết từng module |
 | `docs/business/user-roles.md` | Ma trận vai trò – quyền, dùng để quyết định `[Authorize(Roles = ...)]` |

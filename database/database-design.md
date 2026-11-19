@@ -30,7 +30,9 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 | BR-AUTH-07 | Bảng `security_events` (D50) — danh sách 8 sự kiện đóng, chỉ ghi. |
 | FR-USER-01, BR-USER-01, BR-USER-03 | `users` (Admin quản lý bảng này); `role_id` NOT NULL, không default; chỉ vô hiệu hóa qua `is_active`. |
 | FR-USER-02, BR-USER-02, BR-USER-04 | Bảng tra cứu `roles`; không có bảng quyền riêng (D40 mục 1, D43). |
-| FR-CLASS-01, BR-CLASS-01, BR-CLASS-03 | Bảng `classes` (`min_age_months`, `max_age_months`); khóa ngoại `children.class_id`. So khớp tuổi do backend kiểm tra. |
+| FR-CLASS-01, BR-CLASS-01, BR-CLASS-03 | Bảng tra cứu `grade_levels` (`min_age_months`, `max_age_months`); `classes.grade_level_id` NOT NULL; khóa ngoại `children.class_id`. So khớp tuổi theo khối do backend kiểm tra. |
+| FR-CLASS-03, BR-CLASS-05 | `classes.name` UNIQUE (kể cả lớp đã lưu trữ); `classes.archived_at_utc` cho phép rỗng thay cho xóa cứng. Chặn lưu trữ lớp còn trẻ và đổi khối lớp còn trẻ do backend kiểm tra. |
+| FR-CLASS-04, BR-CLASS-06 | `classes.min_capacity`, `classes.max_capacity` cho phép rỗng, có CHECK (D51). Chặn vượt sĩ số tối đa do backend kiểm tra, khóa dòng lớp khi xếp trẻ. |
 | FR-CLASS-02, BR-CLASS-04 | Bảng `class_teachers` (`class_id`, `teacher_id`); giáo viên không đồng thời là `classes.homeroom_teacher_id` của cùng lớp, do backend kiểm tra. |
 | BR-CLASS-02, BR-STUDENT-02 | `children.class_id` cho phép rỗng; tầng ứng dụng đảm bảo bản ghi trẻ phải tồn tại trước khi gán `class_id`. |
 | FR-STU-01, BR-STUDENT-01 | Bảng `children` (Kế toán quản lý `full_name`, `date_of_birth`, `enrollment_date`). |
@@ -106,13 +108,21 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 - **Quy tắc nghiệp vụ:** BR-SCOPE-01, BR-STUDENT-03, BR-ATTENDANCE-03, BR-PICKUP-03, BR-MEDIA-02, BR-TUITION-04 (mọi quy tắc giới hạn "con mình" đều đi qua bảng này)
 - **Bảo mật:** đây là **dữ liệu quyết định phân quyền** (ASSET-02). Chỉ Kế toán / Văn phòng tạo và gỡ dòng của bảng này (D39 mục 16).
 
-### Class
-- **Mục đích:** Nhóm lớp học theo độ tuổi.
+### GradeLevel
+- **Mục đích:** Tập cố định 3 khối theo độ tuổi (Mầm, Chồi, Lá).
 - **Khóa:** id
-- **Thuộc tính:** tên, giới hạn khoảng tuổi
-- **Quan hệ:** một Class → nhiều Child; một Teacher → nhiều Class (chủ nhiệm); nhiều Teacher ↔ nhiều Class (giáo viên phụ, qua ClassTeacher); một Class → nhiều ActivityPhoto
-- **Quy tắc nghiệp vụ:** BR-CLASS-01, BR-CLASS-03, BR-CLASS-04, BR-MEDIA-01, BR-SCOPE-02
-- **Đã chốt:** 3 lớp cố định (D39 mục 3)
+- **Thuộc tính:** tên, giới hạn khoảng tuổi, thứ tự hiển thị
+- **Quan hệ:** một GradeLevel → nhiều Class
+- **Quy tắc nghiệp vụ:** BR-CLASS-01, BR-CLASS-03
+- **Đã chốt:** 3 khối cố định, không tạo hay sửa (D39 mục 3)
+
+### Class
+- **Mục đích:** Lớp học thuộc một khối.
+- **Khóa:** id
+- **Thuộc tính:** tên, khối, sĩ số tối thiểu và tối đa, thời điểm lưu trữ
+- **Quan hệ:** nhiều Class → một GradeLevel; một Class → nhiều Child; một Teacher → nhiều Class (chủ nhiệm); nhiều Teacher ↔ nhiều Class (giáo viên phụ, qua ClassTeacher); một Class → nhiều ActivityPhoto
+- **Quy tắc nghiệp vụ:** BR-CLASS-01, BR-CLASS-03, BR-CLASS-04, BR-CLASS-05, BR-CLASS-06, BR-MEDIA-01, BR-SCOPE-02
+- **Đã chốt:** Admin tạo lớp trong 3 khối; lưu trữ thay cho xóa (D39 mục 3)
 
 ### Attendance
 - **Mục đích:** Bản ghi điểm danh hằng ngày của trẻ.
@@ -236,7 +246,7 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 
 ## 4. Mô hình dữ liệu logic (PostgreSQL)
 
-Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_uuid()`), trừ `roles` là bảng tra cứu nhỏ cố định (`smallint`). Dấu thời gian dùng `timestamptz`. Không đưa vào bảng audit-log tổng quát; cột "người ghi nhận" chỉ tồn tại ở nơi có Quy tắc Nghiệp vụ nêu đích danh ai được phép thực hiện hành động đó trên dữ liệu liên quan an toàn trẻ. **Không cột nào của schema chứa secret**; secret (connection string, `Jwt:Key`, Supabase service key) nằm ngoài database (D46).
+Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_uuid()`), trừ `roles` và `grade_levels` là bảng tra cứu nhỏ cố định (`smallint`). Dấu thời gian dùng `timestamptz`. Không đưa vào bảng audit-log tổng quát; cột "người ghi nhận" chỉ tồn tại ở nơi có Quy tắc Nghiệp vụ nêu đích danh ai được phép thực hiện hành động đó trên dữ liệu liên quan an toàn trẻ. **Không cột nào của schema chứa secret**; secret (connection string, `Jwt:Key`, Supabase service key) nằm ngoài database (D46).
 
 ### `roles`
 - Khóa chính: `id` (smallint)
@@ -271,14 +281,21 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 - Ý đồ ràng buộc (do ứng dụng thực thi, không phải CHECK ở DB): `guardian_user_id` phải trỏ tới một dòng `users` có vai trò Phụ huynh.
 - Index: `guardian_user_id` (phục vụ truy vấn "tìm các con của phụ huynh này" — dùng ở mọi kiểm tra BR-SCOPE-01)
 
+### `grade_levels`
+- Khóa chính: `id` (smallint)
+- Trường: `name` text **not null**; `min_age_months` integer **not null**; `max_age_months` integer **not null**; `sort_order` smallint **not null**
+- Duy nhất: `name`
+- Check: `min_age_months < max_age_months`
+- Dữ liệu khởi tạo: 3 khối cố định theo D39 mục 3 — `1` Mầm 36–48, `2` Chồi 48–60, `3` Lá 60–72 tháng. Không có API tạo hay sửa.
+
 ### `classes`
 - Khóa chính: `id`
-- Khóa ngoại: `homeroom_teacher_id` → `teachers.id` **cho phép rỗng** (lớp chưa có giáo viên chủ nhiệm)
-- Trường: `name` text **not null**; `min_age_months` integer **cho phép rỗng**; `max_age_months` integer **cho phép rỗng**
-- Duy nhất: `name`
-- Check: nếu cả hai giới hạn tuổi đều được đặt thì `min_age_months <= max_age_months`
-- Index: `homeroom_teacher_id` (phục vụ kiểm tra BR-SCOPE-02)
-- Dữ liệu: 3 lớp cố định theo D39 mục 3.
+- Khóa ngoại: `grade_level_id` → `grade_levels.id` **not null** (`ON DELETE RESTRICT` — D37); `homeroom_teacher_id` → `teachers.id` **cho phép rỗng** (lớp chưa có giáo viên chủ nhiệm)
+- Trường: `name` text **not null**; `min_capacity` integer **cho phép rỗng**; `max_capacity` integer **cho phép rỗng**; `archived_at_utc` timestamptz **cho phép rỗng** (rỗng là đang hoạt động); `min_age_months` integer **cho phép rỗng**; `max_age_months` integer **cho phép rỗng**
+- Duy nhất: `name` (áp dụng cả lớp đã lưu trữ)
+- Check: `min_capacity` và `max_capacity` nếu có thì `>= 1`; nếu cả hai đều được đặt thì `min_capacity <= max_capacity` (D51). Nếu cả hai giới hạn tuổi đều được đặt thì `min_age_months <= max_age_months`
+- Index: `homeroom_teacher_id` (phục vụ kiểm tra BR-SCOPE-02); `grade_level_id`
+- **Ghi chú (D39 mục 3):** khoảng tuổi của lớp lấy từ `grade_levels`; hệ thống không đọc `classes.min_age_months`, `classes.max_age_months`. Ba lớp có sẵn Mầm 1, Chồi 1, Lá 1 giữ id cố định và thuộc ba khối tương ứng. Lớp có `archived_at_utc` không xuất hiện ở danh sách xếp lớp, phân công, dashboard và không thuộc phạm vi giáo viên nào.
 
 ### `class_teachers`
 - Khóa chính: (`class_id`, `teacher_id`)
@@ -421,7 +438,8 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 |---|---|---|
 | User ↔ Role | `users.role_id` → `roles.id` (nhiều-một) | Đã xác nhận; nguồn cho role check (D43). |
 | Child ↔ Hồ sơ nhập học | `children` là bản ghi/hồ sơ chính của trẻ, đồng thời là hồ sơ nhập học | Không có bảng `enrollments` riêng (D39 mục 2). |
-| Child ↔ Class | `children.class_id` → `classes.id` (nhiều-một, cho phép rỗng) | Đã xác nhận (D39 mục 3). |
+| Class ↔ GradeLevel | `classes.grade_level_id` → `grade_levels.id` (nhiều-một) | Lớp lấy khoảng tuổi của khối; dashboard gộp theo khối (D39 mục 3, 12). |
+| Child ↔ Class | `children.class_id` → `classes.id` (nhiều-một, cho phép rỗng) | Đã xác nhận (D39 mục 3). Chỉ xếp vào lớp chưa lưu trữ. |
 | Teacher ↔ Class | `classes.homeroom_teacher_id` → `teachers.id` (nhiều-một, cho phép rỗng) | Đã xác nhận; nguồn cho phạm vi giáo viên (D40 mục 2). |
 | Teacher ↔ Class (giáo viên phụ) | `class_teachers` (nhiều-nhiều) | Nguồn thứ hai cho phạm vi giáo viên (D40 mục 2). |
 | Child ↔ Attendance | `attendances.child_id` (một-nhiều) | Đã xác nhận; mỗi trẻ một dòng mỗi ngày. |
@@ -463,7 +481,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 6. **Quan hệ truy cập của phụ huynh đủ và không bị siết sai tầng** — đã xác nhận: giới hạn chỉ-con-mình (D39 mục 10) được thực thi bằng bộ lọc qua `child_guardians` ở backend; không cần CHECK/ràng buộc DB riêng cho ảnh hay hóa đơn.
 7. **Phạm vi của giáo viên không bị mở rộng quá những gì đã xác nhận** — đã xác nhận: khóa ngoại người-ghi-nhận-là-giáo-viên chỉ tồn tại ở những module mà Quy tắc Nghiệp vụ nêu đích danh giáo viên là người ghi nhận duy nhất; phạm vi lớp lấy từ `classes.homeroom_teacher_id`.
 8. **Quyền truy cập của Admin không được giả định vượt tài liệu** — đã xác nhận: không bảng nào cho Admin quyền truy cập mức dòng vượt quá việc quản lý `users`/`classes`; dữ liệu dashboard được tính toán (D40 mục 3).
-9. **Schema giữ được mức đơn giản hợp lý** — 24 bảng, không dùng pattern nâng cao; bảng nào cũng phục vụ trực tiếp một nhóm yêu cầu, không có lớp trừu tượng khi chưa có nhu cầu thực tế (D35). Bảng thứ 21 (`security_events`) chỉ có 8 cột và một danh sách sự kiện đóng.
+9. **Schema giữ được mức đơn giản hợp lý** — 25 bảng, không dùng pattern nâng cao; bảng nào cũng phục vụ trực tiếp một nhóm yêu cầu, không có lớp trừu tượng khi chưa có nhu cầu thực tế (D35). Bảng thứ 21 (`security_events`) chỉ có 8 cột và một danh sách sự kiện đóng.
 10. **Tương thích PostgreSQL** — mọi kiểu (`uuid`, `timestamptz`, `numeric`, `smallint`, `text`, `date`, `varchar`) và cấu trúc (CHECK, khóa duy nhất/khóa chính tổ hợp) đều là gốc của PostgreSQL.
 11. **Toàn vẹn tham chiếu** — mọi khóa ngoại đều được nêu rõ có cho phép rỗng hay không. **Mọi** khóa ngoại bắt buộc khai báo `ON DELETE RESTRICT` tường minh (D37), và các khóa ngoại cho phép rỗng của thanh toán cũng vậy. Ngoại lệ duy nhất: `classes.homeroom_teacher_id` cho phép rỗng và dùng `SetNull`.
 12. **Quyết định cho phép rỗng / không cho phép rỗng đều có căn cứ từ yêu cầu** — ví dụ `children.class_id` cho phép rỗng vì việc nhập học có thể diễn ra trước khi phân lớp (BR-CLASS-02); `pickups.confirmed_by_name` chỉ có giá trị khi cách đón là `PhoneConfirmed` (D39 mục 11).
@@ -472,10 +490,10 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 
 ## 8. Tóm tắt thiết kế
 
-- **Số bảng:** 24 (`roles`, `users`, `teachers`, `children`, `child_guardians`, `classes`, `class_teachers`, `attendances`, `pickups`, `registered_pickup_persons`, `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`, `tuition_fees`, `invoices`, `payments`, `bank_transactions`, `weekly_menus`, `menu_entries`, `notifications`, `complaints`, `security_events`).
-- **Thực thể chính:** User/Role, Teacher, Child, Class, Attendance/Pickup, Sức khỏe (QuickHealthStatus, GrowthMeasurement), Incident, ActivityPhoto, Học phí (TuitionFee, Invoice, Payment, BankTransaction), WeeklyMenu, Notification, Complaint.
-- **Quan hệ chính:** User↔Role, User↔Teacher (1:1), Child↔Class, Teacher↔Class (chủ nhiệm), Child↔ChildGuardian↔User(Phụ huynh), Child↔Attendance↔Pickup, Child↔RegisteredPickupPerson, Child↔QuickHealthStatus/GrowthMeasurement/Incident, Incident↔IncidentPhoto, Class↔ActivityPhoto, Child↔Invoice↔Payment, Payment↔BankTransaction, BankTransaction↔Invoice, TuitionFee↔Invoice, WeeklyMenu↔MenuEntry, User(Phụ huynh, Y tế)↔Notification.
-- **Ràng buộc được hỗ trợ rõ ràng:** mọi user bắt buộc có vai trò (không default); email duy nhất; quan hệ 1:1 User–Teacher; mỗi trẻ một bản điểm danh mỗi ngày; mỗi bản điểm danh một lần đón về; mỗi trẻ tối đa một người đón chính và một người dự phòng; liên kết phụ huynh–trẻ không trùng; ảnh sự cố là tùy chọn; trạng thái hóa đơn giới hạn ở paid/unpaid; mã thanh toán duy nhất; mỗi giao dịch ngân hàng một dòng và gắn tối đa một thanh toán; mỗi thanh toán có người ghi nhận hoặc giao dịch ngân hàng; kiểm tra số tiền dương cho phí/hóa đơn/thanh toán/giao dịch; ít nhất một trong hai giá trị chiều cao/cân nặng mỗi lần đo; CHECK cho trạng thái điểm danh, `mood`, cách đón, thứ tự ưu tiên người đón, hình thức thanh toán, miền nhiệt độ/chiều cao/cân nặng và `event_type` (D51, D50); **mọi** FK bắt buộc dùng RESTRICT tường minh (D37).
+- **Số bảng:** 25 (`roles`, `users`, `teachers`, `children`, `child_guardians`, `grade_levels`, `classes`, `class_teachers`, `attendances`, `pickups`, `registered_pickup_persons`, `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`, `tuition_fees`, `invoices`, `payments`, `bank_transactions`, `weekly_menus`, `menu_entries`, `notifications`, `complaints`, `security_events`).
+- **Thực thể chính:** User/Role, Teacher, Child, GradeLevel/Class, Attendance/Pickup, Sức khỏe (QuickHealthStatus, GrowthMeasurement), Incident, ActivityPhoto, Học phí (TuitionFee, Invoice, Payment, BankTransaction), WeeklyMenu, Notification, Complaint.
+- **Quan hệ chính:** User↔Role, User↔Teacher (1:1), Class↔GradeLevel, Child↔Class, Teacher↔Class (chủ nhiệm), Child↔ChildGuardian↔User(Phụ huynh), Child↔Attendance↔Pickup, Child↔RegisteredPickupPerson, Child↔QuickHealthStatus/GrowthMeasurement/Incident, Incident↔IncidentPhoto, Class↔ActivityPhoto, Child↔Invoice↔Payment, Payment↔BankTransaction, BankTransaction↔Invoice, TuitionFee↔Invoice, WeeklyMenu↔MenuEntry, User(Phụ huynh, Y tế)↔Notification.
+- **Ràng buộc được hỗ trợ rõ ràng:** mọi user bắt buộc có vai trò (không default); email duy nhất; quan hệ 1:1 User–Teacher; mỗi trẻ một bản điểm danh mỗi ngày; mỗi bản điểm danh một lần đón về; mỗi trẻ tối đa một người đón chính và một người dự phòng; liên kết phụ huynh–trẻ không trùng; tên lớp duy nhất; sĩ số lớp từ 1 trở lên và tối thiểu không lớn hơn tối đa; ảnh sự cố là tùy chọn; trạng thái hóa đơn giới hạn ở paid/unpaid; mã thanh toán duy nhất; mỗi giao dịch ngân hàng một dòng và gắn tối đa một thanh toán; mỗi thanh toán có người ghi nhận hoặc giao dịch ngân hàng; kiểm tra số tiền dương cho phí/hóa đơn/thanh toán/giao dịch; ít nhất một trong hai giá trị chiều cao/cân nặng mỗi lần đo; CHECK cho trạng thái điểm danh, `mood`, cách đón, thứ tự ưu tiên người đón, hình thức thanh toán, miền nhiệt độ/chiều cao/cân nặng và `event_type` (D51, D50); **mọi** FK bắt buộc dùng RESTRICT tường minh (D37).
 - **Cơ chế xem file:** database chỉ lưu khóa đối tượng của ảnh; URL ký hạn 60 phút do backend cấp sau khi kiểm tra phạm vi (D53).
 
 ---
@@ -518,7 +536,9 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 | Số tiền dương | NFR-SEC-14 | Validator | CHECK `amount > 0` (4 bảng) |
 | Hóa đơn đã `paid` không sửa được | NFR-SEC-16, BR-TUITION-12 | Kiểm tra `status` trước khi sửa, trả 409 | — (không có trigger chặn UPDATE) |
 | Chỉ Kế toán liên kết phụ huynh–trẻ | NFR-SEC-10, BR-STUDENT-03 | Role check; kiểm tra tài khoản là Phụ huynh đang hoạt động; ghi `guardian_link_changed` | PK tổ hợp `child_guardians` (chống trùng) |
-| Trẻ xếp đúng lớp theo tuổi | BR-CLASS-03 | Tính tuổi (số tháng tròn) từ `date_of_birth` và so khoảng tuổi nửa mở `min ≤ tuổi < max` (D39 mục 3) | CHECK `min_age_months <= max_age_months` (chỉ toàn vẹn khoảng) |
+| Trẻ xếp đúng lớp theo tuổi | BR-CLASS-03 | Tính tuổi (số tháng tròn) từ `date_of_birth` và so khoảng tuổi nửa mở `min ≤ tuổi < max` của khối chứa lớp (D39 mục 3) | CHECK `grade_levels.min_age_months < max_age_months` (chỉ toàn vẹn khoảng) |
+| Lớp không vượt sĩ số tối đa | BR-CLASS-06 | Khóa dòng lớp đích bằng `SELECT ... FOR UPDATE` trong transaction rồi mới đếm trẻ; hạ tối đa dưới số trẻ đang có → 409 | CHECK miền `min_capacity`, `max_capacity` (D51); số trẻ không có CHECK |
+| Lớp không bị xóa | BR-CLASS-05 | Không có API xóa; lưu trữ chỉ khi lớp không còn trẻ | FK `activity_photos.class_id`, `class_teachers.class_id` RESTRICT (D37) |
 | Không mất lịch sử khi vô hiệu hóa | NFR-SEC-24 | Chỉ `is_active = false` | FK "người ghi nhận" RESTRICT (D37) |
 | Một lệnh xóa không kéo sập lịch sử của trẻ | NFR-SEC-26 | Không có chức năng xóa (D40 mục 1) | **Mọi** FK bắt buộc RESTRICT tường minh (D37) |
 | Ảnh trẻ không mở được bằng đường dẫn | NFR-SEC-19 | Bucket private; backend kiểm phạm vi rồi cấp URL ký 60 phút (D53) | — (file nằm ngoài database) |
@@ -539,7 +559,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 
 ### 9.4 CHECK constraint
 
-- Ràng buộc chung: `amount > 0` (`tuition_fees`, `invoices`, `payments`, `bank_transactions`); `invoices.status in ('unpaid','paid')`; định dạng `invoices.payment_code`; `growth_measurements` ít nhất một số đo; `classes.min_age_months <= max_age_months`.
+- Ràng buộc chung: `amount > 0` (`tuition_fees`, `invoices`, `payments`, `bank_transactions`); `invoices.status in ('unpaid','paid')`; định dạng `invoices.payment_code`; `growth_measurements` ít nhất một số đo; `classes.min_age_months <= max_age_months`; `grade_levels.min_age_months < max_age_months`; `classes.min_capacity`, `max_capacity` từ 1 trở lên và `min_capacity <= max_capacity` khi cả hai được đặt (D51).
 - Ràng buộc cho giá trị liệt kê và miền số đo (D51):
   - `attendances.status in ('Present','AbsentExcused','AbsentUnexcused')`
   - `quick_health_statuses.mood in ('Happy','Normal','Tired','Fussy')`

@@ -98,11 +98,11 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 ### FR-CLASS-01 — Quản lý lớp theo nhóm tuổi
 - **Tác nhân:** Admin / Ban giám hiệu
 - **Mô tả:** Admin phân loại/tổ chức trẻ vào lớp theo nhóm tuổi.
-- **Luồng chính:** Admin định nghĩa lớp và xếp trẻ vào lớp dựa trên độ tuổi.
+- **Luồng chính:** Admin xếp trẻ vào một lớp đang hoạt động thuộc khối khớp độ tuổi.
 - **Kết quả mong đợi:** Mỗi trẻ gắn với một lớp phù hợp nhóm tuổi của mình.
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 3):** 3 lớp cố định — Mầm 36–48 tháng, Chồi 48–60, Lá 60–72. Phân công giáo viên chủ nhiệm **thuộc** phạm vi này, qua `classes.homeroom_teacher_id`; giáo viên phụ thuộc FR-CLASS-02.
-- **Phân quyền & phạm vi:** Chỉ Admin xếp trẻ vào lớp và gán giáo viên chủ nhiệm. Backend tính tuổi từ ngày sinh đã lưu và từ chối lớp không khớp độ tuổi (BR-CLASS-03). Việc gán giáo viên chủ nhiệm quyết định luôn phạm vi dữ liệu của giáo viên đó (CC-05). Khi xếp lớp, Admin chỉ nhận thông tin tối thiểu của trẻ (họ tên, ngày sinh, lớp hiện tại). Gán giáo viên chủ nhiệm cho người đang là giáo viên phụ của lớp đó → 409 (BR-CLASS-04).
+- **Quy định (D39 mục 3):** 3 khối cố định — Mầm 36–48 tháng, Chồi 48–60, Lá 60–72; mỗi khối có nhiều lớp do Admin tạo (FR-CLASS-03), lớp lấy khoảng tuổi của khối. Phân công giáo viên chủ nhiệm **thuộc** phạm vi này, qua `classes.homeroom_teacher_id`; giáo viên phụ thuộc FR-CLASS-02.
+- **Phân quyền & phạm vi:** Chỉ Admin xếp trẻ vào lớp và gán giáo viên chủ nhiệm. Backend tính tuổi từ ngày sinh đã lưu và từ chối lớp không thuộc khối khớp độ tuổi → 400 (BR-CLASS-03). Lớp đã lưu trữ → 409 (BR-CLASS-05); lớp đã đủ sĩ số tối đa → 409 (BR-CLASS-06). Việc gán giáo viên chủ nhiệm quyết định luôn phạm vi dữ liệu của giáo viên đó (CC-05). Khi xếp lớp, Admin chỉ nhận thông tin tối thiểu của trẻ (họ tên, ngày sinh, lớp hiện tại). Gán giáo viên chủ nhiệm cho người đang là giáo viên phụ của lớp đó → 409 (BR-CLASS-04).
 
 ### FR-CLASS-02 — Phân công giáo viên phụ cho lớp
 - **Tác nhân:** Admin / Ban giám hiệu
@@ -111,7 +111,25 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Một lớp có thể có nhiều giáo viên làm việc trên hệ thống; giáo viên chủ nhiệm vắng thì giáo viên phụ vẫn điểm danh, đón trả trẻ, ghi sức khỏe và sự cố cho trẻ lớp đó.
 - **Ưu tiên:** Trung bình
 - **Quy định (D39 mục 3, D40 mục 2):** Giáo viên phụ lưu ở bảng `class_teachers`. Giáo viên phụ có quyền như giáo viên chủ nhiệm với trẻ lớp đó. Một giáo viên không vừa là giáo viên chủ nhiệm vừa là giáo viên phụ của cùng một lớp; một giáo viên được phụ trách nhiều lớp. Phân công không có thời hạn: giáo viên lớp khác đến trông thay thì Admin thêm vào rồi gỡ ra.
-- **Phân quyền & phạm vi:** Chỉ Admin; vai trò khác → 403. Admin gửi **toàn bộ** danh sách giáo viên phụ của lớp, mỗi phần tử là id tài khoản vai trò Giáo viên, backend tự tìm hồ sơ `teachers`; danh sách rỗng là gỡ hết. Danh sách có id trùng nhau hoặc thiếu trường → 400; lớp không tồn tại → 404; tài khoản không phải giáo viên đang hoạt động có hồ sơ, hoặc đang là giáo viên chủ nhiệm của lớp → 409, danh sách cũ giữ nguyên. Thay đổi có hiệu lực từ request kế tiếp của giáo viên. Response chỉ kèm id tài khoản và họ tên giáo viên, không kèm dữ liệu trẻ (D45). Không ghi `security_events` (D50), như gán giáo viên chủ nhiệm.
+- **Phân quyền & phạm vi:** Chỉ Admin; vai trò khác → 403. Admin gửi **toàn bộ** danh sách giáo viên phụ của lớp, mỗi phần tử là id tài khoản vai trò Giáo viên, backend tự tìm hồ sơ `teachers`; danh sách rỗng là gỡ hết. Danh sách có id trùng nhau hoặc thiếu trường → 400; lớp không tồn tại → 404; tài khoản không phải giáo viên đang hoạt động có hồ sơ, hoặc đang là giáo viên chủ nhiệm của lớp → 409, danh sách cũ giữ nguyên. Thay đổi có hiệu lực từ request kế tiếp của giáo viên. Response chỉ kèm id tài khoản và họ tên giáo viên, không kèm dữ liệu trẻ (D45). Không ghi `security_events` (D50), như gán giáo viên chủ nhiệm. Lớp đã lưu trữ → 409 (BR-CLASS-05).
+
+### FR-CLASS-03 — Tạo, sửa và lưu trữ lớp theo khối
+- **Tác nhân:** Admin / Ban giám hiệu
+- **Mô tả:** Admin tạo lớp trong một trong 3 khối, đổi tên hoặc khối của lớp, và lưu trữ lớp không còn dùng.
+- **Luồng chính:** Admin chọn khối và nhập tên để tạo lớp; sửa tên hoặc khối; lưu trữ lớp đã chuyển hết trẻ.
+- **Kết quả mong đợi:** Mỗi khối có đúng số lớp nhà trường cần; lớp đã lưu trữ không còn dùng cho xếp lớp, phân công và dashboard, ảnh hoạt động của lớp vẫn còn.
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 3, D40 mục 1):** khối là danh mục cố định, không tạo hay sửa. Tên lớp bỏ khoảng trắng hai đầu, không trống, tối đa 100 ký tự, không trùng tên lớp khác kể cả lớp đã lưu trữ. Chỉ đổi khối khi lớp chưa có trẻ. Không có xóa lớp; lưu trữ là một chiều, chỉ khi lớp không còn trẻ, và gỡ giáo viên chủ nhiệm cùng mọi giáo viên phụ của lớp.
+- **Phân quyền & phạm vi:** Chỉ Admin; vai trò khác → 403. Dữ liệu sai hình dạng → 400; lớp hoặc khối không tồn tại → 404; trùng tên, đổi khối hay lưu trữ lớp còn trẻ, thao tác trên lớp đã lưu trữ → 409, lớp giữ nguyên (BR-CLASS-05). Response chỉ kèm thông tin lớp, số trẻ hiện có và giáo viên, không kèm dữ liệu từng trẻ (D45). Không ghi `security_events` (D50).
+
+### FR-CLASS-04 — Sĩ số tối thiểu và tối đa của lớp
+- **Tác nhân:** Admin / Ban giám hiệu
+- **Mô tả:** Admin đặt sĩ số tối thiểu và tối đa cho từng lớp.
+- **Luồng chính:** Admin nhập sĩ số khi tạo hoặc sửa lớp; để trống là không giới hạn. Khi xếp trẻ, hệ thống chặn lớp đã đủ sĩ số tối đa; trên danh sách lớp, lớp dưới sĩ số tối thiểu hiện cảnh báo.
+- **Kết quả mong đợi:** Không lớp nào vượt sĩ số tối đa; Admin thấy lớp nào còn thiếu trẻ.
+- **Ưu tiên:** Trung bình
+- **Quy định (D39 mục 3, D51):** khi đặt cả hai thì `1 ≤ tối thiểu ≤ tối đa`. Tối đa chặn cứng, kể cả khi hai Admin xếp cùng lúc vào chỗ trống cuối cùng; trẻ đang ở chính lớp đó không tính thêm. Không hạ tối đa xuống dưới số trẻ đang có. Tối thiểu chỉ cảnh báo, không chặn xếp, chuyển hay gỡ trẻ.
+- **Phân quyền & phạm vi:** Chỉ Admin; vai trò khác → 403. Sĩ số nhỏ hơn 1 hoặc tối thiểu lớn hơn tối đa → 400; xếp vào lớp đã đủ, hạ tối đa dưới số trẻ đang có → 409, dữ liệu giữ nguyên (BR-CLASS-06).
 
 ---
 
@@ -495,7 +513,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 ## 16. Module: Dashboard & Thống kê cho Admin (FR-DASH)
 
 > **Phân quyền & phạm vi chung cho FR-DASH-01..04:** chỉ Admin xem; vai trò khác → 403. Dashboard
-> chỉ chứa số liệu **tổng hợp** (tổng, tỷ lệ, tách theo lớp), không chứa danh sách trẻ hay bản ghi
+> chỉ chứa số liệu **tổng hợp** (tổng, tỷ lệ, tách theo khối), không chứa danh sách trẻ hay bản ghi
 > chi tiết (D40 mục 3, D45).
 
 ### FR-DASH-01 — Dashboard tổng quan
@@ -507,11 +525,13 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Tác nhân:** Admin / Ban giám hiệu
 - **Mô tả:** Admin xem thống kê về số lượng trẻ.
 - **Ưu tiên:** Trung bình
+- **Quy định (D39 mục 12):** tổng toàn trường và số trẻ tách theo 3 khối Mầm, Chồi, Lá; trẻ tính vào khối của lớp hiện tại.
 
 ### FR-DASH-03 — Thống kê điểm danh
 - **Tác nhân:** Admin / Ban giám hiệu
 - **Mô tả:** Admin xem thống kê điểm danh.
 - **Ưu tiên:** Trung bình
+- **Quy định (D39 mục 12):** tỷ lệ có mặt trong tháng hiện tại, toàn trường và tách theo 3 khối; bản ghi điểm danh tính vào khối của lớp hiện tại của trẻ. Không có bộ lọc khoảng ngày tùy chọn.
 
 ### FR-DASH-04 — Thống kê doanh thu
 - **Tác nhân:** Admin / Ban giám hiệu
