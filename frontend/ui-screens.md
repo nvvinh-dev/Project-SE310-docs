@@ -180,7 +180,7 @@ bảng này.
 | SCR-AUTH-01 | Đăng nhập | `/login` | FR-AUTH-01, FR-AUTH-02 |
 | SCR-ADM-01 | Tổng quan | `/admin/dashboard` | FR-DASH-01..04 |
 | SCR-ADM-02 | Tài khoản và vai trò | `/admin/users` | FR-USER-01, FR-USER-02 |
-| SCR-ADM-03 | Lớp và giáo viên | `/admin/classes` | FR-CLASS-01, FR-CLASS-02 |
+| SCR-ADM-03 | Lớp và giáo viên | `/admin/classes` | FR-CLASS-01 … FR-CLASS-04 |
 | SCR-ADM-04 | Phản ánh của phụ huynh | `/admin/complaints` | FR-COMPLAINT-02 |
 | SCR-ADM-05 | Thông báo | `/admin/notifications` | FR-NOTI-04 |
 | SCR-TCH-01 | Điểm danh vào lớp | `/teacher/attendance` | FR-ATT-01, FR-HEALTH-07 |
@@ -412,12 +412,13 @@ URL (NFR-SEC-04).
 
 ### SCR-ADM-01 — Tổng quan
 
-- **Mục đích:** Admin xem nhanh số trẻ theo lớp, tỷ lệ có mặt và doanh thu của tháng hiện tại, không đi vào từng trẻ.
+- **Mục đích:** Admin xem nhanh số trẻ theo khối, tỷ lệ có mặt và doanh thu của tháng hiện tại, không đi vào từng trẻ.
 - **Route:** `/admin/dashboard` (`/admin` chuyển tiếp tới đây) · **Vai trò:** Admin
 - **Yêu cầu:** FR-DASH-01..04 · UC-DASH-01 · AC-DASH-01..06
 - **Hiện trạng:** vùng 1 và 2 đã làm (FR-DASH-01, FR-DASH-02, FR-DASH-03), vùng 3 chờ thẻ
   FR-DASH-04 · API có: `GET /api/dashboard/child-statistics`, `GET /api/dashboard/attendance-statistics`.
-  Các thẻ FR-DASH làm cả backend lẫn giao diện trên nhánh `feature/dashboard`
+  Các thẻ FR-DASH làm cả backend lẫn giao diện trên nhánh `feature/dashboard`. Vùng 1 và 2 đang
+  tách theo lớp; đổi sang tách theo khối ở thẻ `[FR-DASH-02/03] Thống kê theo khối`
 
 **Bố cục**
 
@@ -433,8 +434,8 @@ URL (NFR-SEC-04).
 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
-| 1 | Số trẻ (FR-DASH-02) | Tổng số trẻ, tách theo 3 lớp; tổng bằng cộng 3 lớp, không tính trẻ chưa xếp lớp (D39 mục 12) | `GET /api/dashboard/child-statistics` → `{ totalChildren, classes: [{ className, childCount }] }`, đủ 3 lớp xếp Mầm, Chồi, Lá |
-| 2 | Điểm danh (FR-DASH-03) | Tỷ lệ có mặt trong tháng hiện tại, toàn trường và theo lớp; chỉ đếm `Present` (D23); lớp lấy theo lớp hiện tại của trẻ (D39 mục 12). Tiêu đề lấy tháng từ `year`/`month` của API. Phần trăm cắt bớt tới 1 chữ số thập phân, không làm tròn, để còn một lượt vắng thì không hiện 100% | `GET /api/dashboard/attendance-statistics` → `{ year, month, presentCount, recordCount, presentRate, classes: [{ className, presentCount, recordCount, presentRate }] }`, đủ 3 lớp xếp Mầm, Chồi, Lá; `presentRate` từ 0 tới 1, `null` khi chưa có bản ghi |
+| 1 | Số trẻ (FR-DASH-02) | Tổng số trẻ, tách theo 3 khối; trẻ tính vào khối của lớp hiện tại, tổng bằng cộng 3 khối, không tính trẻ chưa xếp lớp (D39 mục 12) | `GET /api/dashboard/child-statistics`, mỗi khối một phần tử, đủ 3 khối xếp Mầm, Chồi, Lá kể cả khối chưa có trẻ |
+| 2 | Điểm danh (FR-DASH-03) | Tỷ lệ có mặt trong tháng hiện tại, toàn trường và theo 3 khối; chỉ đếm `Present` (D23); khối lấy theo lớp hiện tại của trẻ (D39 mục 12). Tiêu đề lấy tháng từ `year`/`month` của API. Phần trăm cắt bớt tới 1 chữ số thập phân, không làm tròn, để còn một lượt vắng thì không hiện 100% | `GET /api/dashboard/attendance-statistics` → `{ year, month, presentCount, recordCount, presentRate, ... }`, mỗi khối một phần tử `presentCount`, `recordCount`, `presentRate`, đủ 3 khối xếp Mầm, Chồi, Lá; `presentRate` từ 0 tới 1, `null` khi chưa có bản ghi |
 | 3 | Doanh thu (FR-DASH-04) | Cùng số liệu với SCR-ACC-03, lấy qua `ITuitionService.GetRevenueReportAsync()` | Chờ |
 
 **Trạng thái** — chưa có dữ liệu thì hiện số 0 và tỷ lệ "—", không dùng `EmptyState`.
@@ -510,33 +511,39 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
 
 ### SCR-ADM-03 — Lớp và giáo viên
 
-- **Mục đích:** Admin gán giáo viên chủ nhiệm và giáo viên phụ cho ba lớp, và xếp, chuyển, gỡ trẻ khỏi lớp theo nhóm tuổi.
+- **Mục đích:** Admin tạo, sửa, lưu trữ lớp trong 3 khối, đặt sĩ số, gán giáo viên chủ nhiệm và giáo viên phụ, và xếp, chuyển, gỡ trẻ khỏi lớp theo nhóm tuổi.
 - **Route:** `/admin/classes` · **Vai trò:** Admin
-- **Yêu cầu:** FR-CLASS-01, FR-CLASS-02 · UC-CLASS-01, UC-CLASS-02 · AC-CLASS-01..05
+- **Yêu cầu:** FR-CLASS-01 … FR-CLASS-04 · UC-CLASS-01 … UC-CLASS-03 · AC-CLASS-01..05, AC-CLASS-07..12
 - **Hiện trạng:** đã làm phần giáo viên chủ nhiệm và xếp lớp; phần giáo viên phụ chưa làm · API
   có: `GET /api/classes`, `PUT /api/classes/{id}/homeroom-teacher`, `GET /api/class-placements`,
   `PUT /api/class-placements/{childId}`, `PUT /api/classes/{id}/assistant-teachers` và trường
   `assistantTeachers` của `GET /api/classes`. Danh sách giáo viên để chọn lấy từ
-  `GET /api/users`
+  `GET /api/users`. Phần khối, tạo, sửa, lưu trữ lớp và sĩ số chờ thẻ `[FE][FR-CLASS-03]`,
+  `[FE][FR-CLASS-04]` · API sắp có: `GET /api/grade-levels`, `POST /api/classes`,
+  `PUT /api/classes/{id}`, `POST /api/classes/{id}/archive`
 
 **Bố cục**
 
 ```text
-[1] Lớp
-    Mầm · 36–48 tháng
-      GVCN: Nguyễn Văn A                     ( Đổi GVCN ) ( Bỏ GVCN )
-      Giáo viên phụ: Lê Văn C · Phạm Thị D   ( Sửa giáo viên phụ )
-    Chồi · 48–60 tháng
-      GVCN: chưa có                          ( Gán GVCN )
-      Giáo viên phụ: chưa có                 ( Sửa giáo viên phụ )
-    Lá · 60–72 tháng
-      GVCN: Trần Thị B                       ( Đổi GVCN ) ( Bỏ GVCN )
-      Giáo viên phụ: chưa có                 ( Sửa giáo viên phụ )
-[2] Xếp lớp   [ Tìm theo họ tên ] [ Tất cả | Chưa xếp lớp | Mầm | Chồi | Lá ▾ ]
+[1] Lớp                                                         [4] ( + Tạo lớp )
+    Khối Mầm · 36–48 tháng
+      Mầm 1 · 18 trẻ · sĩ số 15–25                 ( Sửa lớp ) ( Lưu trữ )
+        GVCN: Nguyễn Văn A                         ( Đổi GVCN ) ( Bỏ GVCN )
+        Giáo viên phụ: Lê Văn C · Phạm Thị D       ( Sửa giáo viên phụ )
+      Mầm 2 · 3 trẻ · sĩ số 10–25  ⚠ Dưới sĩ số tối thiểu
+        GVCN: chưa có                              ( Gán GVCN )
+        Giáo viên phụ: chưa có                     ( Sửa giáo viên phụ )
+    Khối Chồi · 48–60 tháng
+      Chồi 1 · 20 trẻ · tối đa 20 (đã đủ)          ( Sửa lớp ) ( Lưu trữ )
+        ...
+    Khối Lá · 60–72 tháng
+      Lá 1 · 0 trẻ · không giới hạn sĩ số          ( Sửa lớp ) ( Lưu trữ )
+        ...
+[2] Xếp lớp   [ Tìm theo họ tên ] [ Tất cả | Chưa xếp lớp | Mầm 1 | Mầm 2 | Chồi 1 | Lá 1 ▾ ]
     Họ tên         | Ngày sinh  | Lớp hiện tại | Thao tác
     Nguyễn Văn D   | 12/03/2022 | Chưa xếp     | ( Xếp lớp ▾ )
-    Lê Thị E       | 01/01/2021 | Chồi         | ( Chuyển lớp ▾ ) ( Gỡ lớp )
-[3] Hộp thoại "Giáo viên phụ lớp Mầm"
+    Lê Thị E       | 01/01/2021 | Chồi 1       | ( Chuyển lớp ▾ ) ( Gỡ lớp )
+[3] Hộp thoại "Giáo viên phụ lớp Mầm 1"
     [ Tìm theo họ tên ]
     ☑ Lê Văn C
     ☑ Phạm Thị D
@@ -549,9 +556,10 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
-| 1 | Ba lớp cố định | `name`, `minAgeMonths`–`maxAgeMonths`, `homeroomTeacher.fullName` hoặc "Chưa có", `assistantTeachers[].fullName` theo thứ tự backend trả hoặc "Chưa có". Không có nút tạo hay xóa lớp (D39 mục 3) | `GET /api/classes` |
+| 1 | Lớp theo khối | 3 khối xếp Mầm, Chồi, Lá với khoảng tuổi của khối, kể cả khối chưa có lớp. Mỗi lớp đang hoạt động: `name`, số trẻ, sĩ số tối thiểu và tối đa (trống là không giới hạn), cảnh báo khi số trẻ dưới sĩ số tối thiểu, `homeroomTeacher.fullName` hoặc "Chưa có", `assistantTeachers[].fullName` theo thứ tự backend trả hoặc "Chưa có". Lớp đã lưu trữ không hiện. Không có nút xóa lớp hay sửa khối (D39 mục 3) | `GET /api/grade-levels`, `GET /api/classes` |
 | 2 | Danh sách trẻ | Chỉ `fullName`, `dateOfBirth`, `className` (D45, AC-CLASS-04). Tìm và lọc ở client | `GET /api/class-placements` |
 | 3 | Hộp thoại giáo viên phụ | Tài khoản vai trò Giáo viên đang hoạt động, lọc từ `GET /api/users`, tìm ở client. Giáo viên phụ hiện tại đánh dấu sẵn. Giáo viên chủ nhiệm của chính lớp đó có trong danh sách nhưng không chọn được | `PUT /api/classes/{id}/assistant-teachers` (chờ) |
+| 4 | Tạo lớp, sửa lớp | Khối (bắt buộc, chọn 1 trong 3; khi sửa thì khóa nếu lớp còn trẻ), Tên lớp (bắt buộc, ≤ 100 ký tự), Sĩ số tối thiểu và tối đa (tùy chọn, số nguyên từ 1, tối thiểu không lớn hơn tối đa) | `POST /api/classes`, `PUT /api/classes/{id}` |
 
 **Hành vi**
 
@@ -570,20 +578,30 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
    nhiều lớp, và giáo viên chủ nhiệm lớp này vẫn làm giáo viên phụ được ở lớp khác; hai trường hợp
    này không khóa.
 4. Lưu giáo viên phụ thành công → thay lớp đó bằng lớp trong response, báo "Đã cập nhật giáo viên
-   phụ lớp Mầm.". 409 (tài khoản chưa có hồ sơ giáo viên, đã bị vô hiệu hóa, hoặc vừa được gán làm
+   phụ lớp Mầm 1.". 409 (tài khoản chưa có hồ sơ giáo viên, đã bị vô hiệu hóa, hoặc vừa được gán làm
    GVCN của lớp) → hiện message của backend, tải lại `GET /api/classes`; danh sách giáo viên phụ cũ
    giữ nguyên. 404 → tải lại.
-5. **Xếp hoặc chuyển lớp:** chọn lớp → `PUT /api/class-placements/{childId}` gửi `{ classId }`.
-   Sai nhóm tuổi → 400, hiện nguyên message của backend (AC-CLASS-03). Ngày sinh của trẻ vừa bị Kế
-   toán sửa → 409, tải lại danh sách.
-6. **Gỡ lớp:** hộp thoại xác nhận → gửi `{ classId: null }`.
+5. **Xếp hoặc chuyển lớp:** chọn lớp, danh sách lớp nhóm theo khối → `PUT /api/class-placements/{childId}`
+   gửi `{ classId }`. Sai nhóm tuổi → 400, hiện nguyên message của backend (AC-CLASS-03). Ngày sinh
+   của trẻ vừa bị Kế toán sửa, lớp vừa đủ sĩ số tối đa hoặc vừa bị lưu trữ → 409, hiện message và
+   tải lại danh sách.
+6. **Gỡ lớp:** hộp thoại xác nhận → gửi `{ classId: null }`. Lớp dưới sĩ số tối thiểu không chặn
+   xếp, chuyển hay gỡ trẻ (AC-CLASS-12).
 7. Hộp thoại xác nhận nói rõ hậu quả. Gán hay bỏ GVCN, thêm hay gỡ giáo viên phụ quyết định giáo
    viên đó thấy những trẻ nào: người được thêm thao tác với trẻ lớp đó như GVCN, người bị gỡ mất
    quyền ngay ở thao tác kế tiếp, bản ghi đã tạo vẫn giữ người ghi nhận. Xếp, chuyển hay gỡ lớp
    làm trẻ hiện hoặc mất ngay ở màn hình của giáo viên lớp đó, cả GVCN lẫn giáo viên phụ
    (AUTH-RULE-06).
+8. **Tạo lớp:** nút [4] mở form → `POST /api/classes`. Tên trùng lớp khác, kể cả lớp đã lưu trữ →
+   409, hiện message (AC-CLASS-07). Thành công → tải lại `GET /api/classes`.
+9. **Sửa lớp:** cùng form, điền sẵn → `PUT /api/classes/{id}`. Hạ sĩ số tối đa dưới số trẻ đang
+   có, đổi khối khi lớp còn trẻ → 409, hiện message, giá trị cũ giữ nguyên (AC-CLASS-11).
+10. **Lưu trữ lớp:** chỉ bật khi lớp không còn trẻ; hộp thoại xác nhận "Lớp sẽ không còn ở danh sách
+    xếp lớp và phân công. Giáo viên của lớp bị gỡ. Ảnh hoạt động của lớp vẫn được giữ. Không mở lại
+    được." → `POST /api/classes/{id}/archive`. Lớp vừa có trẻ được xếp vào → 409, hiện message, tải
+    lại (AC-CLASS-08).
 
-**Quy tắc liên quan** — BR-CLASS-03, BR-CLASS-04; D39 mục 3, D45.
+**Quy tắc liên quan** — BR-CLASS-03 … BR-CLASS-06; D39 mục 3, D40 mục 1, D45.
 
 ### SCR-ADM-04 — Phản ánh của phụ huynh
 
