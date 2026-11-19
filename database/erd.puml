@@ -80,16 +80,36 @@ note bottom of child_guardians
   user; enforced at app layer, not by DB constraint.
 end note
 
+entity "grade_levels" as grade_levels {
+  * id: smallint <<PK>>
+  --
+  * name: text <<unique>>
+  * min_age_months: integer
+  * max_age_months: integer
+  * sort_order: smallint
+}
+note right of grade_levels
+  3 fixed grade levels 36-48 / 48-60 / 60-72 months
+  (D39.3). CHECK min_age_months < max_age_months.
+end note
+
 entity "classes" as classes {
   * id: uuid <<PK>>
   --
+  * grade_level_id: smallint <<FK>>
   homeroom_teacher_id: uuid <<FK, nullable>>
   * name: text <<unique>>
+  min_capacity: integer <<nullable>>
+  max_capacity: integer <<nullable>>
+  archived_at_utc: timestamptz <<nullable>>
   min_age_months: integer <<nullable>>
   max_age_months: integer <<nullable>>
 }
 note right of classes
-  3 fixed classes 36-48 / 48-60 / 60-72 months (D39.3).
+  Admin-created classes inside a grade level (D39.3).
+  Age range comes from grade_levels; min/max_age_months
+  are not read. archived_at_utc replaces hard delete.
+  CHECK 1 <= min_capacity <= max_capacity (D51).
   homeroom_teacher_id and class_teachers are the
   source of the Teacher "own class" scope (D40.2).
 end note
@@ -399,6 +419,7 @@ users ||--o| teachers: "user_id (1:1)"
 users ||--o{ child_guardians: "guardian_user_id"
 children ||--o{ child_guardians: "child_id"
 
+grade_levels ||--o{ classes: "grade_level_id"
 classes |o--o{ children: "class_id"
 teachers |o--o{ classes: "homeroom_teacher_id"
 classes ||--o{ class_teachers: "class_id"

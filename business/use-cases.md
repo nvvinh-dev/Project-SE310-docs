@@ -112,10 +112,10 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Tổ chức những trẻ đã nhập học vào lớp phù hợp độ tuổi.
 - **Điều kiện tiên quyết:** Trẻ có hồ sơ nhập học (FR-STU-01).
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Admin (X-403 với vai trò khác).
-- **Kiểm tra dữ liệu:** Trẻ và lớp tồn tại; tuổi của trẻ (tính từ ngày sinh đã lưu) nằm trong khoảng tuổi của lớp (BR-CLASS-03); giáo viên được gán làm chủ nhiệm không đang là giáo viên phụ của lớp đó (BR-CLASS-04).
+- **Kiểm tra dữ liệu:** Trẻ và lớp tồn tại; lớp chưa lưu trữ (BR-CLASS-05); tuổi của trẻ (tính từ ngày sinh đã lưu) nằm trong khoảng tuổi của khối chứa lớp (BR-CLASS-03); lớp còn chỗ theo sĩ số tối đa (BR-CLASS-06); giáo viên được gán làm chủ nhiệm không đang là giáo viên phụ của lớp đó (BR-CLASS-04).
 - **Luồng chính:**
   1. Admin xem lại những trẻ cần được xếp lớp.
-  2. Admin xếp một trẻ vào lớp khớp nhóm tuổi.
+  2. Admin xếp một trẻ vào một lớp đang hoạt động của khối khớp nhóm tuổi.
   3. Hệ thống ghi nhận việc xếp lớp của trẻ.
 - **Dữ liệu trả về:** Chỉ thông tin cần để xếp lớp — họ tên, ngày sinh, lớp hiện tại; không có dữ liệu điểm danh, sức khỏe, học phí (D40 mục 3, D45).
 - **Luồng thay thế / ngoại lệ:**
@@ -123,8 +123,10 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   - **E2 — Trẻ chưa có hồ sơ nhập học:** Không hoàn tất việc xếp lớp.
   - **E3 — Vai trò khác gọi chức năng:** X-403.
   - **E4 — Gán giáo viên chủ nhiệm cho người đang là giáo viên phụ của lớp:** Từ chối, giáo viên chủ nhiệm giữ nguyên (X-409, BR-CLASS-04).
+  - **E5 — Lớp đã lưu trữ:** Từ chối xếp trẻ hay gán giáo viên chủ nhiệm (X-409, BR-CLASS-05).
+  - **E6 — Lớp đã đủ sĩ số tối đa:** Từ chối, trẻ giữ lớp cũ (X-409, BR-CLASS-06). Hai Admin cùng xếp vào chỗ trống cuối cùng thì chỉ một yêu cầu thành công.
 - **Hậu điều kiện:** Mỗi trẻ đã xếp gắn với một lớp phù hợp nhóm tuổi. Việc gán giáo viên chủ nhiệm và giáo viên phụ (UC-CLASS-02) cho lớp quyết định phạm vi dữ liệu của giáo viên đó (BR-SCOPE-02).
-- **Mã FR liên quan:** FR-CLASS-01
+- **Mã FR liên quan:** FR-CLASS-01, FR-CLASS-04
 
 ### UC-CLASS-02 — Phân công giáo viên phụ cho lớp
 - **Tác nhân chính:** Admin / Ban giám hiệu
@@ -145,8 +147,35 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   - **E2 — Lớp không tồn tại:** X-404.
   - **E3 — Tài khoản không phải giáo viên đang hoạt động có hồ sơ, hoặc đang là giáo viên chủ nhiệm của lớp:** Từ chối, danh sách cũ giữ nguyên (X-409).
   - **E4 — Vai trò khác gọi chức năng:** X-403.
+  - **E5 — Lớp đã lưu trữ:** Từ chối, không đổi phân công (X-409, BR-CLASS-05).
 - **Hậu điều kiện:** Giáo viên phụ thao tác được với trẻ lớp đó từ request kế tiếp, như giáo viên chủ nhiệm (BR-SCOPE-02); giáo viên bị gỡ mất quyền ngay ở request kế tiếp. Bản ghi đã tạo vẫn giữ người ghi nhận là giáo viên đã tạo.
 - **Mã FR liên quan:** FR-CLASS-02
+
+### UC-CLASS-03 — Quản lý lớp theo khối
+- **Tác nhân chính:** Admin / Ban giám hiệu
+- **Tác nhân hỗ trợ:** Không có.
+- **Mục tiêu:** Mỗi khối có đủ lớp cho số trẻ nhập học, mỗi lớp có sĩ số phù hợp.
+- **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Admin. Ba khối Mầm, Chồi, Lá có sẵn (D39 mục 3).
+- **Xác thực / Phân quyền:** Bắt buộc / chỉ Admin (X-403 với vai trò khác).
+- **Kiểm tra dữ liệu:** Khối tồn tại; tên lớp không trống, tối đa 100 ký tự, không trùng tên lớp khác kể cả lớp đã lưu trữ; sĩ số nếu có thì từ 1 trở lên và tối thiểu không lớn hơn tối đa; lớp đang sửa hay lưu trữ chưa bị lưu trữ (BR-CLASS-05, BR-CLASS-06).
+- **Luồng chính:**
+  1. Admin mở danh sách lớp, nhóm theo khối, mỗi lớp kèm số trẻ hiện có và sĩ số.
+  2. Admin tạo lớp: chọn khối, nhập tên và (tùy chọn) sĩ số tối thiểu, tối đa.
+  3. Hệ thống tạo lớp đang hoạt động, chưa có trẻ và giáo viên.
+- **Dữ liệu trả về:** Lớp kèm khối, khoảng tuổi của khối, sĩ số, số trẻ hiện có và giáo viên; không kèm danh sách hay dữ liệu từng trẻ (D45).
+- **Luồng thay thế / ngoại lệ:**
+  - **A1 — Sửa lớp:** Admin đổi tên, sĩ số, hoặc khối khi lớp chưa có trẻ.
+  - **A2 — Lưu trữ lớp:** Admin lưu trữ lớp đã chuyển hoặc gỡ hết trẻ. Lớp rời khỏi danh sách xếp lớp, phân công và dashboard; giáo viên chủ nhiệm và giáo viên phụ của lớp bị gỡ; ảnh hoạt động của lớp được giữ nguyên.
+  - **A3 — Lớp dưới sĩ số tối thiểu:** Danh sách lớp hiện cảnh báo; Admin vẫn xếp, chuyển hay gỡ trẻ bình thường.
+  - **E1 — Dữ liệu sai hình dạng** (tên trống hoặc quá dài, sĩ số nhỏ hơn 1, tối thiểu lớn hơn tối đa): X-400.
+  - **E2 — Lớp hoặc khối không tồn tại:** X-404.
+  - **E3 — Tên trùng lớp khác:** Từ chối, không tạo hay đổi tên (X-409).
+  - **E4 — Đổi khối hoặc lưu trữ lớp còn trẻ:** Từ chối, lớp giữ nguyên (X-409).
+  - **E5 — Hạ sĩ số tối đa xuống dưới số trẻ đang có:** Từ chối, sĩ số cũ giữ nguyên (X-409).
+  - **E6 — Sửa hoặc lưu trữ lớp đã lưu trữ:** X-409.
+  - **E7 — Vai trò khác gọi chức năng:** X-403.
+- **Hậu điều kiện:** Lớp mới dùng được ngay cho xếp trẻ (UC-CLASS-01) và phân công giáo viên (UC-CLASS-02). Lớp đã lưu trữ không còn giáo viên nào có phạm vi trên lớp đó (BR-SCOPE-02). Không có lớp nào bị xóa.
+- **Mã FR liên quan:** FR-CLASS-03, FR-CLASS-04
 
 ---
 
@@ -588,8 +617,8 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Luồng lạm dụng:**
   - **A1 — Gửi `status = paid` khi tạo hóa đơn:** Bị bỏ qua, hóa đơn vẫn `unpaid` (BR-TUITION-09).
   - **A2 — Đánh dấu `paid` mà không có thanh toán:** Hệ thống không có chức năng này; `paid` chỉ đạt được qua ba đường thanh toán của D21.
-  - **A4 — Gửi `paymentCode` khi tạo hay sửa hóa đơn:** Bị bỏ qua; mã do server sinh và không đổi (D44).
   - **A3 — Sửa số tiền, mô tả hay trẻ của hóa đơn đã `paid`:** X-409; hóa đơn giữ nguyên (BR-TUITION-12), kể cả khi hóa đơn được ghi nhận thanh toán đúng lúc đang sửa (D44 mục 4).
+  - **A4 — Gửi `paymentCode` khi tạo hay sửa hóa đơn:** Bị bỏ qua; mã do server sinh và không đổi (D44).
 - **Hậu điều kiện:** Tồn tại một hóa đơn cho trẻ.
 - **Mã FR liên quan:** FR-TUITION-02
 
@@ -810,9 +839,9 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Luồng chính:**
   1. Admin mở dashboard.
   2. Hệ thống tính và hiển thị tổng quan, thống kê số lượng trẻ, thống kê điểm danh, và thống kê doanh thu.
-- **Dữ liệu trả về:** Chỉ số liệu tổng hợp (tổng, tỷ lệ, tách theo 3 lớp); **không** danh sách trẻ hay bản ghi chi tiết (BR-DASHBOARD-03).
+- **Dữ liệu trả về:** Chỉ số liệu tổng hợp (tổng, tỷ lệ, tách theo 3 khối); **không** danh sách trẻ hay bản ghi chi tiết (BR-DASHBOARD-03).
 - **Luồng thay thế / ngoại lệ:** Vai trò khác → X-403.
-- **Hậu điều kiện:** Admin đã xem các thống kê hiện tại — tháng hiện tại, tách theo 3 lớp (D39 mục 12).
+- **Hậu điều kiện:** Admin đã xem các thống kê hiện tại — tháng hiện tại, tách theo 3 khối (D39 mục 12).
 - **Mã FR liên quan:** FR-DASH-01, FR-DASH-02, FR-DASH-03, FR-DASH-04
 
 ---
@@ -873,8 +902,9 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 | UC-AUTH-02 | Đăng xuất | Mọi vai trò | Phiên của chính mình | Cao | FR-AUTH-03 |
 | UC-USER-01 | Quản lý tài khoản người dùng | Admin / Ban giám hiệu | Mọi tài khoản | Cao | FR-USER-01 |
 | UC-USER-02 | Quản lý vai trò / phân quyền | Admin / Ban giám hiệu | Mọi tài khoản | Cao | FR-USER-02 |
-| UC-CLASS-01 | Xếp trẻ vào lớp theo nhóm tuổi | Admin / Ban giám hiệu | Thông tin tối thiểu của trẻ | Trung bình | FR-CLASS-01 |
+| UC-CLASS-01 | Xếp trẻ vào lớp theo nhóm tuổi | Admin / Ban giám hiệu | Thông tin tối thiểu của trẻ | Trung bình | FR-CLASS-01, FR-CLASS-04 |
 | UC-CLASS-02 | Phân công giáo viên phụ cho lớp | Admin / Ban giám hiệu | Lớp và giáo viên; không kèm dữ liệu trẻ | Trung bình | FR-CLASS-02 |
+| UC-CLASS-03 | Quản lý lớp theo khối | Admin / Ban giám hiệu | Lớp, khối, sĩ số, số trẻ và giáo viên; không kèm dữ liệu từng trẻ | Trung bình | FR-CLASS-03, FR-CLASS-04 |
 | UC-STU-01 | Quản lý hồ sơ nhập học của trẻ | Kế toán / Văn phòng | Mọi hồ sơ trẻ | Trung bình | FR-STU-01 |
 | UC-STU-02 | Liên kết phụ huynh với trẻ | Kế toán / Văn phòng | Mọi hồ sơ trẻ, tài khoản Phụ huynh | Cao | FR-STU-02 |
 | UC-TEACHER-01 | Quản lý hồ sơ giáo viên | Kế toán / Văn phòng | Mọi hồ sơ giáo viên | Thấp | FR-TEACHER-01 |
@@ -915,7 +945,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 
 | Tác nhân | Use Case |
 |---|---|
-| Admin / Ban giám hiệu | UC-AUTH-01, UC-AUTH-02, UC-USER-01, UC-USER-02, UC-CLASS-01, UC-CLASS-02, UC-NOTI-01, UC-COMPLAINT-02, UC-DASH-01 |
+| Admin / Ban giám hiệu | UC-AUTH-01, UC-AUTH-02, UC-USER-01, UC-USER-02, UC-CLASS-01, UC-CLASS-02, UC-CLASS-03, UC-NOTI-01, UC-COMPLAINT-02, UC-DASH-01 |
 | Giáo viên | UC-AUTH-01, UC-AUTH-02, UC-ATT-01, UC-ATT-03, UC-PICKUP-01, UC-HEALTH-01, UC-HEALTH-06, UC-INCIDENT-01, UC-MEDIA-01 |
 | Kế toán / Văn phòng | UC-AUTH-01, UC-AUTH-02, UC-STU-01, UC-STU-02, UC-TEACHER-01, UC-TUITION-01, UC-TUITION-02, UC-TUITION-03, UC-TUITION-05, UC-TUITION-08, UC-MENU-01, UC-NOTI-02 |
 | Y tế | UC-AUTH-01, UC-AUTH-02, UC-HEALTH-02, UC-HEALTH-03, UC-HEALTH-05, UC-NOTI-01 |

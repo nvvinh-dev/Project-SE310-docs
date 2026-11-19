@@ -89,8 +89,8 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 
 ## 4. BR-CLASS — Quản lý lớp
 
-### BR-CLASS-01 — Phân lớp theo nhóm tuổi
-- **Quy tắc:** Trẻ phải được tổ chức vào lớp theo nhóm tuổi.
+### BR-CLASS-01 — Phân lớp theo khối tuổi
+- **Quy tắc:** Trường có đúng 3 khối cố định theo nhóm tuổi: Mầm (36–48 tháng), Chồi (48–60 tháng), Lá (60–72 tháng). Mỗi lớp thuộc đúng một khối và lấy khoảng tuổi của khối; một khối có nhiều lớp (D39 mục 3). Không tạo, sửa hay bỏ khối.
 - **Áp dụng cho:** Admin / Ban giám hiệu.
 
 ### BR-CLASS-02 — Phải có hồ sơ nhập học trước khi phân lớp
@@ -98,12 +98,20 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Admin / Ban giám hiệu, Kế toán / Văn phòng.
 
 ### BR-CLASS-03 — Lớp phải khớp độ tuổi của trẻ
-- **Quy tắc:** Trẻ chỉ được xếp vào lớp có khoảng tuổi (tính theo tháng) chứa tuổi của trẻ. Khoảng tuổi tính nửa mở: tuổi không nhỏ hơn cận dưới và nhỏ hơn cận trên, nên trẻ ở đúng mốc 48 hoặc 60 tháng thuộc lớp lớn hơn (D39 mục 3). Xếp sai nhóm tuổi bị từ chối. Tuổi là số tháng tròn tính từ ngày sinh đã lưu, không từ giá trị tuổi client gửi.
+- **Quy tắc:** Trẻ chỉ được xếp vào lớp thuộc khối có khoảng tuổi (tính theo tháng) chứa tuổi của trẻ. Khoảng tuổi tính nửa mở: tuổi không nhỏ hơn cận dưới và nhỏ hơn cận trên, nên trẻ ở đúng mốc 48 hoặc 60 tháng thuộc khối lớn hơn (D39 mục 3). Xếp sai nhóm tuổi bị từ chối. Tuổi là số tháng tròn tính từ ngày sinh đã lưu, không từ giá trị tuổi client gửi. Không xếp được trẻ vào lớp đã lưu trữ (BR-CLASS-05).
 - **Áp dụng cho:** Admin / Ban giám hiệu.
 
 ### BR-CLASS-04 — Lớp có giáo viên chủ nhiệm và giáo viên phụ
 - **Quy tắc:** Mỗi lớp có tối đa một giáo viên chủ nhiệm và có thể có thêm giáo viên phụ. Giáo viên phụ làm được mọi thao tác của giáo viên với trẻ lớp đó như giáo viên chủ nhiệm (BR-SCOPE-02). Một giáo viên không vừa là giáo viên chủ nhiệm vừa là giáo viên phụ của cùng một lớp. Chỉ Admin phân công; giáo viên bị gỡ khỏi lớp mất quyền với trẻ lớp đó ngay ở request kế tiếp.
 - **Áp dụng cho:** Admin / Ban giám hiệu (phân công); Giáo viên (bị ảnh hưởng).
+
+### BR-CLASS-05 — Lớp do Admin tạo, chỉ lưu trữ, không xóa
+- **Quy tắc:** Chỉ Admin tạo lớp trong một khối, đổi tên lớp và lưu trữ lớp. Tên lớp không trùng tên lớp nào khác, kể cả lớp đã lưu trữ. Chỉ đổi khối khi lớp chưa có trẻ. Lớp không bị xóa; lưu trữ là một chiều và chỉ làm được khi lớp không còn trẻ. Lưu trữ gỡ giáo viên chủ nhiệm và mọi giáo viên phụ của lớp; sau đó lớp không còn ở danh sách xếp lớp, phân công và dashboard, và không thao tác nào trên lớp được chấp nhận. Ảnh hoạt động của lớp được giữ nguyên (D39 mục 3). Vi phạm → từ chối (409), lớp giữ nguyên.
+- **Áp dụng cho:** Admin / Ban giám hiệu; Giáo viên (mất phân công khi lớp bị lưu trữ).
+
+### BR-CLASS-06 — Sĩ số tối thiểu và tối đa của lớp
+- **Quy tắc:** Mỗi lớp có thể có sĩ số tối thiểu và sĩ số tối đa do Admin đặt riêng; để trống là không giới hạn, khi đặt cả hai thì tối thiểu không lớn hơn tối đa và cả hai từ 1 trở lên. Lớp đã đủ sĩ số tối đa thì không xếp thêm trẻ, kể cả khi hai Admin xếp cùng lúc. Không hạ sĩ số tối đa xuống dưới số trẻ đang có. Lớp có ít trẻ hơn sĩ số tối thiểu chỉ hiện cảnh báo, không chặn xếp, chuyển hay gỡ trẻ (D39 mục 3). Vi phạm sĩ số tối đa → từ chối (409), dữ liệu giữ nguyên.
+- **Áp dụng cho:** Admin / Ban giám hiệu.
 
 ---
 
@@ -406,7 +414,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Admin / Ban giám hiệu.
 
 ### BR-DASHBOARD-03 — Dashboard chỉ chứa số liệu tổng hợp
-- **Quy tắc:** Dashboard chỉ chứa số liệu tổng hợp (tổng, tỷ lệ, tách theo lớp); không chứa danh sách trẻ hay bản ghi chi tiết của từng trẻ.
+- **Quy tắc:** Dashboard chỉ chứa số liệu tổng hợp (tổng, tỷ lệ, tách theo khối); không chứa danh sách trẻ hay bản ghi chi tiết của từng trẻ.
 - **Áp dụng cho:** Admin / Ban giám hiệu.
 
 ---
@@ -440,7 +448,8 @@ Các trạng thái nghiệp vụ của hệ thống và những chuyển đổi 
 | Tài khoản (`users.is_active`) | `true` ↔ `false` | Admin vô hiệu hóa → mất quyền ngay; Admin mở lại → đăng nhập lại được | Xóa cứng tài khoản; Admin tự vô hiệu hóa chính mình; vô hiệu hóa Admin đang hoạt động cuối cùng; vô hiệu hóa tài khoản đã bị vô hiệu hóa hoặc mở lại tài khoản đang hoạt động (409) | BR-USER-03, BR-USER-05 |
 | Vai trò (`users.role_id`) | 1 trong 5 vai trò | Admin đổi vai trò → quyền mới ngay | Không có vai trò; vai trò ngoài 5 giá trị; Admin tự đổi vai trò chính mình; hạ vai trò Admin đang hoạt động cuối cùng; đổi sang vai trò đang có (409) | BR-USER-01, BR-USER-04, BR-USER-05 |
 | Liên kết phụ huynh–trẻ (`child_guardians`) | chưa liên kết ↔ đã liên kết | Kế toán liên kết tài khoản Phụ huynh đang hoạt động; Kế toán gỡ liên kết | Liên kết tài khoản không tồn tại, không phải Phụ huynh hoặc đã vô hiệu hóa; liên kết trùng | BR-STUDENT-03 |
-| Hồ sơ trẻ / phân lớp | Có hồ sơ → (có lớp ↔ `class_id = null`) | Có hồ sơ rồi mới xếp lớp; lớp phải khớp tuổi | Xếp lớp khi chưa có hồ sơ; xếp sai nhóm tuổi; xóa hồ sơ | BR-CLASS-02, BR-CLASS-03, BR-STUDENT-01 |
+| Hồ sơ trẻ / phân lớp | Có hồ sơ → (có lớp ↔ `class_id = null`) | Có hồ sơ rồi mới xếp lớp; lớp phải khớp tuổi của khối và còn chỗ | Xếp lớp khi chưa có hồ sơ; xếp sai nhóm tuổi; xếp vào lớp đã lưu trữ hoặc đã đủ sĩ số tối đa; xóa hồ sơ | BR-CLASS-02, BR-CLASS-03, BR-CLASS-06, BR-STUDENT-01 |
+| Lớp (`classes.archived_at_utc`) | đang hoạt động → đã lưu trữ | Admin tạo lớp đang hoạt động; sửa tên, sĩ số; đổi khối khi lớp chưa có trẻ; lưu trữ khi lớp không còn trẻ | Xóa lớp; mở lại lớp đã lưu trữ; lưu trữ lớp còn trẻ; đổi khối lớp còn trẻ; trùng tên lớp khác; sửa hay xếp trẻ vào lớp đã lưu trữ (409) | BR-CLASS-05, BR-CLASS-06 |
 | Điểm danh | (chưa có) → đã ghi nhận với 1 trong 3 trạng thái | Tạo một lần/trẻ/ngày, trẻ lớp mình | Tạo lần 2 cùng ngày; đổi trạng thái sau khi tạo; ghi cho trẻ chưa xếp lớp; ghi cho ngày khác hôm nay | BR-ATTENDANCE-02, 04, 05, 06 |
 | Đón về | (chưa có) → đã đón (`Primary` / `Backup` / `PhoneConfirmed`) | Có bản điểm danh trong ngày → tạo một lần: người đến đón khớp người chính hoặc dự phòng, hoặc được một trong hai xác nhận qua điện thoại | Tạo lần 2; người đón của trẻ khác; người lạ chưa được xác nhận; trẻ chưa có người đón chính; trẻ vắng | BR-PICKUP-04, 05, 06, 11 |
 | Người đón đã đăng ký | chưa có → có người chính → (có thêm người dự phòng) | Thêm người chính trước; thay thông tin bất kỳ lúc nào; thêm hoặc xóa người dự phòng | Xóa người chính; thêm người dự phòng khi chưa có người chính; thêm người thứ ba; người dự phòng trùng CCCD người chính | BR-PICKUP-03, 07, 08 |

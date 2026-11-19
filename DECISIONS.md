@@ -60,24 +60,56 @@ Bảng `children` có đúng 5 trường, mỗi trường do một vai trò ghi:
 Không có giấy tờ đính kèm, không có cột trạng thái học sinh. Trẻ nghỉ học thì được
 gỡ khỏi lớp (`class_id = null`).
 
-### 3. Lớp học (FR-CLASS-01, FR-CLASS-02)
+### 3. Khối và lớp học (FR-CLASS-01 … FR-CLASS-04)
 
-Đúng 3 lớp cố định, khớp nhóm tuổi 3–6 của D2:
+Trường có đúng 3 khối cố định, khớp nhóm tuổi 3–6 của D2. Khối được tạo sẵn bằng migration với id
+cố định; không có chức năng tạo, sửa hay bỏ khối.
 
-| Lớp | Độ tuổi | `min_age_months` | `max_age_months` |
-| :---- | :---- | ----: | ----: |
-| Lớp Mầm | 3–4 tuổi | 36 | 48 |
-| Lớp Chồi | 4–5 tuổi | 48 | 60 |
-| Lớp Lá | 5–6 tuổi | 60 | 72 |
+| `id` | Khối | Độ tuổi | `min_age_months` | `max_age_months` |
+| ----: | :---- | :---- | ----: | ----: |
+| 1 | Mầm | 3–4 tuổi | 36 | 48 |
+| 2 | Chồi | 4–5 tuổi | 48 | 60 |
+| 3 | Lá | 5–6 tuổi | 60 | 72 |
 
-Không có chức năng tạo lớp tùy ý; Admin xếp trẻ vào 1 trong 3 lớp. Ba lớp được tạo sẵn bằng
-migration, với id cố định.
+Mỗi khối có nhiều lớp do Admin tạo (FR-CLASS-03). Lớp luôn thuộc đúng một khối
+(`classes.grade_level_id`); khoảng tuổi của lớp là khoảng tuổi của khối. Ba lớp có sẵn mang tên
+Mầm 1, Chồi 1, Lá 1 và thuộc ba khối tương ứng.
 
-Khoảng tuổi tính **nửa mở**: trẻ thuộc lớp khi `min_age_months ≤ tuổi < max_age_months`. Tuổi là
+Khoảng tuổi tính **nửa mở**: trẻ thuộc khối khi `min_age_months ≤ tuổi < max_age_months`. Tuổi là
 số tháng tròn tính từ ngày sinh đã lưu tới hôm nay theo giờ `Asia/Ho_Chi_Minh`; ví dụ trẻ sinh
 ngày 15/03/2022 tròn 47 tháng vào ngày 14/03/2026 và tròn 48 tháng từ ngày 15/03/2026. Nhờ vậy
-mỗi mốc chỉ thuộc một lớp: trẻ đúng 48 tháng vào Lớp Chồi, đúng 60 tháng vào Lớp Lá. Trẻ dưới
-36 tháng hoặc từ 72 tháng trở lên không xếp được vào lớp nào.
+mỗi mốc chỉ thuộc một khối: trẻ đúng 48 tháng vào khối Chồi, đúng 60 tháng vào khối Lá. Trẻ dưới
+36 tháng hoặc từ 72 tháng trở lên không xếp được vào lớp nào. Trẻ được xếp vào bất kỳ lớp nào
+đang hoạt động của khối khớp tuổi.
+
+**Quản lý lớp (FR-CLASS-03).** Chỉ Admin tạo, sửa và lưu trữ lớp:
+
+- **Tạo lớp:** chọn khối và nhập tên. Tên bỏ khoảng trắng hai đầu, không trống, tối đa 100 ký tự,
+  và không trùng tên lớp nào khác kể cả lớp đã lưu trữ (`classes.name` UNIQUE); trùng → 409.
+- **Sửa lớp:** đổi tên theo cùng quy tắc. Chỉ đổi khối khi lớp chưa có trẻ; lớp còn trẻ → 409.
+- **Lưu trữ lớp:** không có xóa cứng. Lưu trữ đặt `classes.archived_at_utc`, một chiều, không có
+  API mở lại. Lớp còn trẻ → 409, Admin phải chuyển hoặc gỡ hết trẻ trước. Lưu trữ gỡ giáo viên
+  chủ nhiệm và toàn bộ giáo viên phụ của lớp trong cùng transaction.
+- **Sau khi lưu trữ:** lớp không còn ở danh sách xếp lớp, phân công giáo viên và dashboard; mọi
+  thao tác trên lớp đó (sửa, lưu trữ lần nữa, xếp trẻ, gán giáo viên) → 409. `TeacherScope` bỏ qua
+  lớp đã lưu trữ. Ảnh hoạt động của lớp được giữ nguyên cả bản ghi lẫn file trên Storage
+  (`activity_photos.class_id` là `Restrict`, D37).
+
+**Sĩ số (FR-CLASS-04).** Admin đặt riêng cho từng lớp `min_capacity` và `max_capacity`; để trống
+là không giới hạn. Khi đặt cả hai thì `1 ≤ min_capacity ≤ max_capacity` (D51).
+
+- **Tối đa chặn cứng.** Xếp trẻ vào lớp đã đủ `max_capacity` → 409; trẻ đang ở chính lớp đó không
+  tính thêm. Khi xếp trẻ, backend khóa dòng lớp đích bằng `SELECT ... FOR UPDATE` trong transaction
+  rồi mới đếm, để hai Admin xếp cùng lúc vào chỗ trống cuối cùng chỉ một yêu cầu thành công.
+- **Không hạ tối đa dưới số trẻ đang có.** Đặt `max_capacity` nhỏ hơn số trẻ hiện tại → 409, sĩ
+  số cũ giữ nguyên.
+- **Tối thiểu chỉ cảnh báo.** Lớp có ít trẻ hơn `min_capacity` hiện cảnh báo trên thẻ lớp; xếp,
+  chuyển hay gỡ trẻ vẫn được, vì lớp mới tạo luôn bắt đầu từ 0 trẻ.
+
+**Reason:** Số lớp của một khối phụ thuộc số trẻ nhập học từng năm, nên nhà trường cần mở thêm lớp
+mà không đổi cấu trúc độ tuổi. Giữ khoảng tuổi ở khối thì các lớp cùng khối không thể lệch tuổi
+nhau. Lưu trữ thay cho xóa vì ảnh hoạt động vẫn gắn với lớp, và khóa ngoại `Restrict` không cho
+xóa lớp còn bản ghi tham chiếu.
 
 Mỗi lớp có tối đa một giáo viên chủ nhiệm (`classes.homeroom_teacher_id`) và có thể có thêm
 giáo viên phụ (bảng `class_teachers`). Giáo viên phụ có quyền như giáo viên chủ nhiệm với trẻ
@@ -285,9 +317,13 @@ là số tại lúc xem: không có lịch sử phân lớp để tính theo th�
 
 | Thống kê | Nội dung |
 | :---- | :---- |
-| Số lượng trẻ | Tổng toàn trường + tách theo 3 lớp. Tổng bằng cộng số trẻ của 3 lớp, nên luôn khớp các số tách theo lớp. Trẻ có `class_id = null` không được tính: không có cột trạng thái học sinh (mục 2), nên không tách được trẻ mới nhập học chưa xếp lớp với trẻ đã nghỉ; đếm cả bảng `children` thì tổng tăng mãi theo số trẻ đã nghỉ |
-| Điểm danh | Tỷ lệ có mặt trong tháng, tách theo lớp |
+| Số lượng trẻ | Tổng toàn trường + tách theo 3 khối |
+| Điểm danh | Tỷ lệ có mặt trong tháng, tách theo 3 khối |
 | Doanh thu | Tổng thu trong tháng + số hóa đơn còn `unpaid` (mọi hóa đơn, không lọc theo tháng) |
+
+Trẻ và bản ghi điểm danh được tính vào khối của lớp **hiện tại** của trẻ; số toàn trường là tổng
+ba khối. Gộp theo khối thì số liệu không đổi khi trẻ chuyển lớp trong cùng khối. Lớp đã lưu trữ
+không còn trẻ nên không xuất hiện trong thống kê.
 
 Khi tính thống kê điểm danh phải lọc `status = 'Present'` trước — xem ghi chú về
 `check_in_time` ở D23.
@@ -802,7 +838,12 @@ Danh sách áp dụng: các khóa ngoại "người ghi nhận" (`RecordedByTeac
 `menu_entries.weekly_menu_id`, `notifications.recipient_user_id`,
 `teachers.user_id`, `quick_health_statuses.child_id`,
 `growth_measurements.child_id`, `activity_photos.class_id`,
-`security_events.actor_user_id`, `security_events.target_user_id`.
+`security_events.actor_user_id`, `security_events.target_user_id`,
+`classes.grade_level_id`.
+
+Khóa ngoại cho phép rỗng của thanh toán cũng dùng `Restrict`: `payments.recorded_by_user_id`
+(rỗng khi tự động đối soát — D21), `payments.bank_transaction_id`,
+`bank_transactions.invoice_id`, `bank_transactions.resolved_by_user_id`.
 
 Khóa ngoại cho phép rỗng của thanh toán cũng dùng `Restrict`: `payments.recorded_by_user_id`
 (rỗng khi tự động đối soát — D21), `payments.bank_transaction_id`,
@@ -835,6 +876,10 @@ Tài khoản dùng `is_active = false` thay vì xóa cứng (D39 mục 7); `Rest
 | `invoices` | `payment_code ~ '^HP[A-HJ-NP-Z2-9]{8}$'` (D21 mục 1) |
 | `tuition_fees`, `invoices`, `payments`, `bank_transactions` | `amount > 0` |
 | `classes` | `min_age_months <= max_age_months` |
+| `classes` | `min_capacity IS NULL OR min_capacity >= 1` |
+| `classes` | `max_capacity IS NULL OR max_capacity >= 1` |
+| `classes` | `min_capacity IS NULL OR max_capacity IS NULL OR min_capacity <= max_capacity` |
+| `grade_levels` | `min_age_months < max_age_months` |
 | `security_events` | `event_type` trong danh sách 8 giá trị của D50 |
 | `pickups` | `pickup_method IN ('Primary','Backup','PhoneConfirmed')` |
 | `pickups` | `confirmed_by_name` khác rỗng khi và chỉ khi `pickup_method = 'PhoneConfirmed'` |
@@ -1142,6 +1187,10 @@ chứng nghiệp vụ; mọi bản ghi của trẻ vẫn nguyên sau khi gỡ.
 bằng cách gửi lại danh sách không còn giáo viên đó. Dòng phân công không phải bằng chứng nghiệp
 vụ; bản ghi giáo viên đã tạo vẫn giữ người ghi nhận.
 
+**Lớp học** (FR-CLASS-03): "quản lý lớp" là **Tạo + Sửa + Xem + Lưu trữ**, không có xóa. Lớp đã
+lưu trữ vẫn còn trong bảng `classes` để ảnh hoạt động giữ khóa ngoại tới lớp; lưu trữ gỡ giáo
+viên chủ nhiệm và xóa các dòng `class_teachers` của lớp như ngoại lệ thứ ba (D39 mục 3).
+
 **Thực đơn tuần** (FR-MENU-01): gỡ một ngày khỏi thực đơn bằng cách gửi lại danh sách
 không còn ngày đó là **sửa**, không phải xóa. Thực đơn tuần vẫn còn, và thực đơn không được
 để trống hoàn toàn nên không có cách xóa trắng. Thực đơn tạo nhầm tuần thì chỉ sửa lại nội
@@ -1160,7 +1209,8 @@ cho **trẻ thuộc lớp mình phụ trách**. Thao tác với trẻ lớp khá
 
 Lớp mình phụ trách là lớp mà giáo viên là giáo viên chủ nhiệm (`classes.homeroom_teacher_id`)
 hoặc giáo viên phụ (`class_teachers`), với quyền như nhau (D39 mục 3). Bị gỡ khỏi lớp thì giáo
-viên mất quyền với trẻ lớp đó ngay ở request kế tiếp.
+viên mất quyền với trẻ lớp đó ngay ở request kế tiếp. Lớp đã lưu trữ không thuộc phạm vi của giáo
+viên nào.
 
 ### 3. Không xem chéo vai trò
 
@@ -1344,7 +1394,7 @@ chữ ký nội dung file.
    | Lịch sử đón về | `pickup_method`, `picker_full_name`, `confirmed_by_name`, thời điểm đón; không kèm số CCCD hay số điện thoại |
    | Dashboard Admin (FR-DASH) | Số liệu tổng hợp; không danh sách hay tên trẻ |
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |
-   | Admin phân công giáo viên cho lớp (FR-CLASS-01, FR-CLASS-02) | Mỗi lớp: id, tên, khoảng tuổi, giáo viên chủ nhiệm và danh sách giáo viên phụ (id tài khoản, họ tên); không kèm dữ liệu trẻ |
+   | Admin quản lý lớp và phân công giáo viên (FR-CLASS-01 … FR-CLASS-04) | Mỗi lớp đang hoạt động: id, tên, khối (id, tên), khoảng tuổi của khối, `minCapacity`, `maxCapacity`, số trẻ hiện có, giáo viên chủ nhiệm và danh sách giáo viên phụ (id tài khoản, họ tên); không kèm danh sách hay dữ liệu từng trẻ |
    | Thông báo (FR-NOTI-01, FR-NOTI-02, FR-NOTI-04) | `id`, `message`, `created_at` của chính người gọi |
    | Kế toán phát thông báo nghỉ học (FR-NOTI-03) | Chỉ số phụ huynh đã nhận (`recipientCount`); không kèm danh sách người nhận hay các thông báo vừa tạo |
    | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Id, họ tên, ngày sinh và `health_notes` của trẻ toàn trường; không kèm phân lớp, điểm danh hay ngày nhập học. Đây là danh sách mà các màn hình Y tế dùng để chọn trẻ, nên phải có id để gửi `childId`; ngày sinh để phân biệt trẻ trùng tên |
