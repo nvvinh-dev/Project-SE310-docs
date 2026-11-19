@@ -337,6 +337,55 @@ note right of bank_transactions
   by the Accountant (D21.3). Never deleted.
 end note
 
+entity "allergens" as allergens {
+  * id: smallint <<PK>>
+  --
+  * code: text <<unique>>
+  * name: text
+  * sort_order: smallint
+}
+note right of allergens
+  10 fixed allergens (D39.19).
+end note
+
+entity "child_allergens" as child_allergens {
+  * child_id: uuid <<PK, FK>>
+  * allergen_id: smallint <<PK, FK>>
+}
+
+entity "menu_entry_allergens" as menu_entry_allergens {
+  * menu_entry_id: uuid <<PK, FK>>
+  * allergen_id: smallint <<PK, FK>>
+}
+
+entity "allergy_acknowledgements" as allergy_acknowledgements {
+  * id: uuid <<PK>>
+  --
+  * child_id: uuid <<FK>>
+  * acknowledged_by_teacher_id: uuid <<FK>>
+  * ack_date: date
+  * allergen_codes: text[]
+  * acknowledged_at: timestamptz
+}
+note right of allergy_acknowledgements
+  Append-only. Valid while newer than
+  menu_entries.updated_at of that day (D39.19).
+end note
+
+entity "absence_follow_ups" as absence_follow_ups {
+  * id: uuid <<PK>>
+  --
+  * attendance_id: uuid <<FK>>
+  * recorded_by_teacher_id: uuid <<FK>>
+  * outcome: text
+  note: varchar(500) <<nullable>>
+  * recorded_at: timestamptz
+}
+note right of absence_follow_ups
+  Append-only, only for AbsentUnexcused of today.
+  CHECK outcome IN (Reached, Unreachable) (D51).
+end note
+
 entity "weekly_menus" as weekly_menus {
   * id: uuid <<PK>>
   --
@@ -349,6 +398,7 @@ entity "menu_entries" as menu_entries {
   * weekly_menu_id: uuid <<FK>>
   * day_of_week: smallint
   * description: text
+  * updated_at: timestamptz
   --
   unique (weekly_menu_id, day_of_week)
 }
@@ -455,6 +505,14 @@ invoices |o--o{ bank_transactions: "invoice_id"
 users |o--o{ bank_transactions: "resolved_by_user_id"
 
 weekly_menus ||--o{ menu_entries: "weekly_menu_id"
+children ||--o{ child_allergens: "child_id"
+allergens ||--o{ child_allergens: "allergen_id"
+menu_entries ||--o{ menu_entry_allergens: "menu_entry_id"
+allergens ||--o{ menu_entry_allergens: "allergen_id"
+children ||--o{ allergy_acknowledgements: "child_id"
+teachers ||--o{ allergy_acknowledgements: "acknowledged_by_teacher_id"
+attendances ||--o{ absence_follow_ups: "attendance_id"
+teachers ||--o{ absence_follow_ups: "recorded_by_teacher_id"
 
 users ||--o{ notifications: "recipient_user_id"
 

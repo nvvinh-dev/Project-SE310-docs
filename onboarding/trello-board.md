@@ -112,7 +112,7 @@ endpoint khác không cần (D54).
 
 ## 4. Thẻ theo người
 
-### ⚫ Lead — Xác thực, bảo mật nền, migration, kiểm thử phần Admin (**15 thẻ**)
+### ⚫ Lead — Xác thực, bảo mật nền, migration, kiểm thử phần Admin (**19 thẻ**)
 
 | Thẻ | AC liên quan | Ghi chú |
 | :---- | :---- | :---- |
@@ -131,8 +131,12 @@ endpoint khác không cần (D54).
 | [Test] Kịch bản người dùng — Admin | AC-USER-01 … AC-USER-08, AC-CLASS-01 … AC-CLASS-04, AC-DASH-01 … AC-DASH-06 | Chờ Tiên (giao diện Admin, dashboard) và Giang (FR-USER, FR-CLASS). Lead chạy thay Tiên vì Tiên làm giao diện Admin, tự kiểm thử thì không khách quan. Gồm: tạo, vô hiệu hóa, đặt lại mật khẩu tài khoản; đổi vai trò; Admin tự vô hiệu hóa hay tự đổi vai trò → **409**; xếp trẻ sai nhóm tuổi bị từ chối; dashboard chỉ có số liệu tổng hợp |
 | [Test] Postman khối lớp | AC-CLASS-07 … AC-CLASS-11 | Chờ `[FR-CLASS-03]`, `[FR-CLASS-04]` của Đức. Hạn 08/12. Thêm request `GET /api/grade-levels`, `POST /api/classes`, `PUT /api/classes/{id}`, `POST /api/classes/{id}/archive` và các ca 409 mới của `PUT /api/class-placements/{childId}`. Hai kiểm tra đang cố định đúng tên 3 lớp phải sửa thành kiểm theo khối. Lớp tạo để test đặt tên bắt đầu bằng `[TEST]`, xong thì lưu trữ |
 | [Test] Kịch bản Admin: khối, lớp, sĩ số | AC-CLASS-07 … AC-CLASS-12, AC-DASH-02, AC-DASH-03 | Chờ `[FE][FR-CLASS-03]`, `[FE][FR-CLASS-04]` và `[FR-DASH-02/03] Thống kê theo khối` của Tiên. Hạn 09/12. Gồm: tạo lớp trùng tên, lưu trữ lớp còn trẻ, lưu trữ lớp có ảnh (ảnh còn, giáo viên mất lớp), xếp vào lớp đã đủ sĩ số, hạ sĩ số tối đa, cảnh báo sĩ số tối thiểu, dashboard tách theo khối. Ghi rõ trong kịch bản: trẻ chuyển lớp thì phụ huynh không còn thấy ảnh lớp cũ (D39 mục 10) |
+| **[KT] Migration dị nguyên và theo dõi vắng không phép** | — | **Hạn 25/11. Chặn mọi thẻ dị ứng, vắng không phép và hàng loạt của đợt này.** Bảng `allergens` (`id` smallint, `code`, `name`, `sort_order`, 10 dị nguyên của D39 mục 19), `child_allergens`, `menu_entry_allergens` (khóa chính tổ hợp, FK `Restrict`), `allergy_acknowledgements`, `absence_follow_ups` (CHECK `outcome` của D51), cột `menu_entries.updated_at`; bật RLS ngay khi tạo bảng; hằng số `Allergens`, `AbsenceFollowUpOutcomes`. Chỉ thêm bảng và cột. Nhánh `feature/alerts` |
+| [FR-ATT-04] Theo dõi vắng không phép | AC-ATT-12, AC-ATT-13, AC-ATT-14, AC-ATT-15 | Chờ migration. Hạn 28/11. Đức review vì thuộc module điểm danh. Điểm danh `AbsentUnexcused` gửi thông báo cho phụ huynh sau khi lưu. `GET /api/absence-follow-ups/today` (Giáo viên, lớp mình qua `TeacherScope`, kèm người đón chính và dự phòng, không CCCD, ảnh); `POST /api/attendances/{id}/follow-ups` gửi `{ outcome, note }`, khác `AbsentUnexcused` hoặc không phải hôm nay → **409**; `Unreachable` báo mọi Admin đang hoạt động sau khi commit. `GET /api/absence-escalations/today` (Admin): `Unreachable` sau cùng, từ 10:00 thêm trẻ chưa liên hệ; chỉ họ tên trẻ, lớp, các lần liên hệ (D39 mục 20, D40 mục 3) |
+| [KT] Điểm danh và sức khỏe nhanh hàng loạt | AC-ATT-11, AC-HEALTH-19 | Chờ migration. Hạn 01/12. Đức review. `POST /api/attendances/batch` và `POST /api/quick-health-statuses/batch` theo `api-conventions.md` §2.3: tối đa 50 dòng, kiểm phạm vi mọi dòng trước khi ghi, một transaction. Điểm danh bỏ qua trẻ đã có bản ghi hôm nay, trả kết quả từng trẻ; sức khỏe nhanh một dòng sai → **400** cả lô. Mỗi bản ghi một thông báo như route từng bản ghi (D39 mục 21) |
+| [Test] Kịch bản Admin: vắng không phép, xếp lớp hàng loạt | AC-ATT-13, AC-ATT-14, AC-CLASS-13 | Chờ giao diện Admin của Tiên. Hạn 09/12. Gồm: thông báo không liên lạc được, danh sách cần xử lý trước và sau 10:00 chỉ có họ tên, lớp và lần liên hệ, xếp nhiều trẻ vượt sĩ số → **409** không trẻ nào được xếp |
 
-### 🔵 Đức — Backend Giáo viên + Y tế, webhook thanh toán, quản lý lớp theo khối (**28 thẻ**)
+### 🔵 Đức — Backend Giáo viên + Y tế, webhook thanh toán, quản lý lớp theo khối, dị ứng (**31 thẻ**)
 
 | Thẻ | AC liên quan | Ghi chú |
 | :---- | :---- | :---- |
@@ -164,8 +168,11 @@ endpoint khác không cần (D54).
 | **[KT] Migration khối lớp và lưu trữ lớp** | — | **Chặn `[FR-CLASS-03]`, `[FR-CLASS-04]` và giao diện lớp của Tiên.** Hạn 30/11. Bảng `grade_levels` (`id` smallint, `name`, `min_age_months`, `max_age_months`, `sort_order`), tạo sẵn 3 khối id 1–3, CHECK `min_age_months < max_age_months`, bật RLS ngay khi tạo bảng. `classes` thêm `grade_level_id` NOT NULL (FK `Restrict`, D37), `archived_at_utc`, `min_capacity`, `max_capacity` cho phép rỗng, CHECK sĩ số của D51. Gán 3 lớp có sẵn vào 3 khối bằng id cố định, đổi tên thành Mầm 1, Chồi 1, Lá 1. Chỉ thêm bảng và cột, **không** xóa `classes.min_age_months`, `max_age_months` (ngừng đọc). Gửi script SQL cho Lead duyệt trước khi chạy |
 | [FR-CLASS-03] Admin tạo, sửa, lưu trữ lớp theo khối | AC-CLASS-07, AC-CLASS-08, AC-CLASS-09 | Chờ migration. Hạn 02/12. `GET /api/grade-levels`; `POST /api/classes` (`{ gradeLevelId, name, minCapacity, maxCapacity }`); `PUT /api/classes/{id}`; `POST /api/classes/{id}/archive`, chỉ Admin. Trùng tên kể cả lớp đã lưu trữ, đổi khối hay lưu trữ lớp còn trẻ, thao tác trên lớp đã lưu trữ → **409**. Lưu trữ gỡ GVCN và giáo viên phụ trong cùng transaction; `TeacherScope.ClassIdsInScope` bỏ lớp đã lưu trữ. `GET /api/classes` chỉ trả lớp đang hoạt động, thêm khối, số trẻ, sĩ số, vẫn giữ `minAgeMonths`/`maxAgeMonths` (lấy từ khối). Xếp lớp lấy khoảng tuổi từ khối, lớp đã lưu trữ → **409**. Không xóa ảnh, không ghi `security_events` (D39 mục 3) |
 | [FR-CLASS-04] Sĩ số tối thiểu, tối đa của lớp | AC-CLASS-10, AC-CLASS-11, AC-CLASS-12 | Chờ `[FR-CLASS-03]`. Hạn 04/12. `PUT /api/class-placements/{childId}` khóa dòng lớp đích bằng `SELECT ... FOR UPDATE` trong transaction rồi đếm trẻ; đủ `maxCapacity` → **409** (trẻ đã ở lớp đó không tính thêm). Hạ `maxCapacity` dưới số trẻ đang có → **409**. Sĩ số nhỏ hơn 1 hoặc tối thiểu lớn hơn tối đa → **400**. Tối thiểu không chặn gì, chỉ trả số liệu để giao diện cảnh báo. Nếu trễ hạn: làm chặn tối đa trước, cảnh báo tối thiểu sau cùng |
+| [FR-HEALTH-08] Y tế ghi dị nguyên của trẻ, phụ huynh xem | AC-HEALTH-20 | Chờ migration của Lead. Hạn 05/12, sau ba thẻ khối lớp. `GET /api/allergens`; `PUT /api/children/{childId}/allergens` (Y tế, gửi toàn bộ `{ allergenCodes }`, rỗng là bỏ hết, mã ngoài danh mục hoặc trùng → **400**); `GET /api/children/{childId}/allergens` cho Giáo viên (lớp mình), Phụ huynh (con mình), Y tế. Kế toán, Admin → **403** (D39 mục 19) |
+| [FR-HEALTH-09] Cảnh báo dị ứng và giáo viên xác nhận | AC-HEALTH-21, AC-HEALTH-22, AC-HEALTH-23 | Chờ `[FR-HEALTH-08]` và `[FR-MENU-03]` của Giang. Hạn 06/12. `GET /api/homeroom-allergy-warnings` (Giáo viên, hôm nay); `POST /api/allergy-acknowledgements` gửi `{ childId }`, server đặt ngày và người xác nhận, chép dị nguyên trùng; không có cảnh báo → **409**. Đã xác nhận khi có dòng của hôm nay mới hơn `menu_entries.updated_at`. `GET /api/allergy-warnings?weekStartDate=` (Y tế, toàn trường, không kèm lớp). Cảnh báo tính lúc đọc, không lưu (D39 mục 19) |
+| [KT] Xếp nhiều trẻ vào một lớp | AC-CLASS-13 | Chờ `[FR-CLASS-04]` của chính Đức. Hạn 06/12. `PUT /api/class-placements/batch` gửi `{ classId, childIds }`, tối đa 50; khóa dòng lớp đích như `[FR-CLASS-04]`, tất cả hoặc không: một trẻ sai tuổi → **400**, lớp đã lưu trữ hoặc không đủ chỗ cho cả lô → **409**. Nếu khối lớp trễ thì Lead nhận thẻ này. Nhánh `feature/grade-level` |
 
-### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, thanh toán chuyển khoản (**22 thẻ**)
+### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, thanh toán chuyển khoản (**24 thẻ**)
 
 | Thẻ | AC liên quan | Ghi chú |
 | :---- | :---- | :---- |
@@ -191,8 +198,10 @@ endpoint khác không cần (D54).
 | [FR-MENU-01, FR-MENU-02] Thực đơn tuần: quản lý + API phụ huynh xem | AC-MENU-01, AC-MENU-02, AC-MENU-03 | **Đã merge PR #62.** Unique (`weekly_menu_id`,`day_of_week`). Chỉ Kế toán tạo/sửa; phụ huynh **chỉ đọc**, không lọc theo trẻ vì thực đơn là dữ liệu toàn trường |
 | [FR-NOTI-01, FR-NOTI-02] API thông báo | AC-NOTI-01, AC-NOTI-02, AC-NOTI-03, AC-NOTI-04, AC-NOTI-05 | Chỉ in-app, không cột `is_read` (D25). Thông báo do `INotificationService` ghi (thẻ `[KT]` cùng nhánh, D39 mục 6). Phụ huynh và Y tế dùng chung API xem thông báo của chính mình; vai trò khác → **403**. Sự cố gửi thêm cho mọi tài khoản Y tế `is_active = true`, nội dung không ghi lớp; sức khỏe nhanh thì không gửi Y tế |
 | [FR-NOTI-03] API phát thông báo nghỉ học | AC-NOTI-06, AC-NOTI-07 | **Đã merge PR #64.** `POST /api/notifications/school-closures`, chỉ Kế toán, body `{ content }`; 200 trả `{ recipientCount }` (api-conventions §4, D45). Nội dung bắt buộc, ≤ 500 ký tự đo sau Trim. Tạo một thông báo cho mỗi tài khoản vai trò Phụ huynh `is_active = true`, `message` = tiền tố "Nhà trường thông báo nghỉ học: " + nội dung (D25), ghi qua `INotificationService`. Không có API sửa hay thu hồi |
+| [FR-MENU-03] Gắn dị nguyên cho thực đơn tuần + thông báo trùng dị ứng | AC-MENU-04, AC-MENU-05 | Chờ migration của Lead. Hạn 29/11, sau `[FR-TUITION-09]`. `POST`/`PUT /api/weekly-menus` mỗi ngày thêm `allergenCodes`; `menu_entries.updated_at` đổi khi mô tả hoặc dị nguyên của ngày đổi. `GET` trả `allergenCodes`; phụ huynh thêm `?childId=` (con mình, khác → **404**) để đánh dấu ngày trùng. Tạo/sửa có ngày trùng dị nguyên của trẻ → thông báo phụ huynh của trẻ và mọi Y tế; tập trùng không đổi thì không gửi lại (D39 mục 6, 19) |
+| [FR-TUITION-10] Lập hóa đơn hàng loạt | AC-TUITION-28, AC-TUITION-29 | Chờ migration của Lead. Hạn 01/12. `POST /api/invoices/bulk/preview` và `POST /api/invoices/bulk` gửi `{ tuitionFeeId, description, amount, scope: { type: class / gradeLevel / school, id } }`; chỉ trẻ ở lớp chưa lưu trữ; bỏ qua trẻ đã có hóa đơn cùng mô tả; một transaction, mỗi hóa đơn một mã thanh toán và một thông báo sau commit; không còn trẻ nào để lập → **409** (D39 mục 21) |
 
-### 🟡 Tiền — Frontend Giáo viên + Y tế (**12 thẻ**)
+### 🟡 Tiền — Frontend Giáo viên + Y tế (**16 thẻ**)
 
 | Thẻ | Phụ thuộc |
 | :---- | :---- |
@@ -208,8 +217,12 @@ endpoint khác không cần (D54).
 | [FE][FR-HEALTH-07] Đánh dấu lưu ý sức khỏe trong danh sách lớp của giáo viên | API đã có: `GET /api/homeroom-children` trả `id`, `fullName`, `healthNotes` (`null` khi trẻ không có lưu ý). Trẻ có lưu ý phải **nổi bật** (biểu tượng hoặc màu) ngay trên màn hình điểm danh; bấm vào xem nội dung. Giáo viên chỉ xem, không có nút sửa |
 | [FE][FR-MEDIA-01] Giáo viên chia sẻ ảnh hoạt động theo lớp | Chờ **Đức** (`[KT] API lớp phụ trách của giáo viên`; FR-MEDIA-01 đã merge PR #65). Chỉ ảnh, không video (D22). Chọn lớp từ `GET /api/homeroom-classes`, chọn một hoặc nhiều ảnh, chặn ngay ở FE quá 5 ảnh một lần, ảnh > 5 MB hoặc không phải JPEG/PNG (D39 mục 5); gửi multipart, ảnh ở trường `photos`. Chỉ đăng cho lớp mình phụ trách |
 | [FE][FR-HEALTH-06, FR-NOTI-02] Y tế ghi lưu ý sức khỏe + xem thông báo sự cố | **API lưu ý đã có (PR #59):** `PUT /api/children/{childId}/health-notes` gửi `{ healthNotes }`; luôn gửi trường này (thiếu → 400), xóa trắng thì gửi `""`. Response là trẻ đã sửa, cùng dạng một phần tử của `school-children`: thay thẳng vào danh sách, không tải lại. Danh sách trẻ để chọn: `GET /api/school-children` (đã có, chỉ Y tế): mỗi trẻ `id`, `fullName`, `dateOfBirth`, `healthNotes` (`null` khi không có lưu ý), không có lớp; xếp theo họ tên, không phân trang. API thông báo đã có: `GET /api/notifications?page=&pageSize=` trả `{ items: [{ id, message, createdAtUtc }], page, pageSize, totalCount }`, mới nhất trước, `pageSize` 1–100 (mặc định 20). Ô văn bản tối đa 1000 ký tự, đếm bằng `.length` sau khi bỏ khoảng trắng hai đầu, cho phép xóa trắng. Thông báo sự cố mở sang lịch sử của trẻ (FR-HEALTH-04) |
+| [FE][FR-ATT-04] Giáo viên liên hệ trẻ vắng không phép | Chờ Lead (`[FR-ATT-04]`, 28/11); dựng trước bằng dữ liệu giả từ 24/11. Hạn 04/12. Danh sách trẻ vắng không phép hôm nay, số điện thoại người đón chính trước, nút ghi "liên lạc được" (ghi chú bắt buộc) hoặc "không liên lạc được" |
+| [FE] Điểm danh và sức khỏe nhanh hàng loạt | Chờ Lead (`[KT] Điểm danh và sức khỏe nhanh hàng loạt`, 01/12). Hạn 04/12. Màn hình điểm danh mặc định cả lớp có mặt, đổi trẻ vắng rồi lưu một lần; bảng sức khỏe nhanh cho cả lớp. Hiện kết quả từng trẻ, trẻ đã điểm danh báo bỏ qua |
+| [FE][FR-HEALTH-09] Giáo viên xem và xác nhận cảnh báo dị ứng | Chờ Đức (`[FR-HEALTH-09]`, 06/12); dựng trước bằng dữ liệu giả từ 24/11. Hạn 08/12. Trên màn hình lớp hôm nay: trẻ chưa xác nhận hiện đỏ kèm dị nguyên và mô tả món, nút xác nhận từng trẻ, hiện người và giờ xác nhận |
+| [FE][FR-HEALTH-08] Y tế ghi dị nguyên và xem cảnh báo tuần | Chờ Đức (`[FR-HEALTH-08]`, `[FR-HEALTH-09]`). Hạn 08/12. Ô chọn nhiều dị nguyên cạnh lưu ý sức khỏe; trang cảnh báo cả tuần theo ngày, không hiện lớp |
 
-### 🔴 Trang — Frontend Kế toán/Văn phòng + Phụ huynh (**17 thẻ**)
+### 🔴 Trang — Frontend Kế toán/Văn phòng + Phụ huynh (**20 thẻ**)
 
 | Thẻ | Phụ thuộc |
 | :---- | :---- |
@@ -230,8 +243,11 @@ endpoint khác không cần (D54).
 | [FE][FR-TUITION-07] Thông tin chuyển khoản + Ngân hàng giả lập | Sau `[FE][FR-TUITION-05]`. Hộp thoại chuyển khoản trên màn hình hóa đơn của phụ huynh (số tài khoản, số tiền, mã thanh toán, ảnh QR) chờ `[FR-TUITION-07]` của Giang (22/11); màn hình ngân hàng giả lập chờ `[KT][D57]` của Đức (28/11); dựng với dữ liệu giả trước. Không có nút "đã thanh toán": hóa đơn chỉ sang `paid` qua đối soát. Thêm `img.vietqr.io` vào `remotePatterns` của `next.config.ts` (D11, D17) và `NEXT_PUBLIC_MOCK_BANK_ENABLED` vào `.env.example` |
 | [FE][FR-PICKUP-03, FR-NOTI-01] Phụ huynh đăng ký người đón + xem thông báo | Chờ Đức (người đón). API đã có: danh sách con để chọn trẻ `GET /api/children/mine`; thông báo `GET /api/notifications?page=&pageSize=` trả `{ items: [{ id, message, createdAtUtc }], page, pageSize, totalCount }`, mới nhất trước, `pageSize` 1–100 (mặc định 20). Hai khung: người đón chính (bắt buộc) và người dự phòng (tùy chọn, chỉ mở khi đã có người chính). Mỗi khung đủ họ tên, mối liên hệ, SĐT, CCCD, 1 ảnh khuôn mặt, và **ô xác nhận đồng ý** chưa đánh dấu sẵn, dùng đúng câu chữ ở D24; nút Lưu chỉ bật khi đã đánh dấu. Kiểm tra định dạng và ảnh ≤ 5 MB ngay ở FE. Người chính không có nút xóa |
 | [FE][FR-COMPLAINT-01] Phụ huynh gửi và theo dõi phản ánh | Chờ Lead (`[FR-COMPLAINT-01, FR-COMPLAINT-02]`). Chọn con bằng `GET /api/children/mine`; ô nội dung ≤ 2000 ký tự có đếm ký tự, hộp thoại xác nhận trước khi gửi vì gửi xong không sửa, không xóa được. Gửi `POST /api/children/{childId}/complaints` `{ content }`. Danh sách `GET /api/children/{childId}/complaints`, mới nhất trước: trạng thái hiển thị tiếng Việt (`New` → Mới, `InProgress` → Đang xử lý, `Resolved` → Đã xử lý), kèm kết quả khi đã xử lý. Nội dung hiển thị dạng văn bản thuần |
+| [FE][FR-MENU-03] Thực đơn tuần có dị nguyên | Chờ Giang (`[FR-MENU-03]`, 29/11). Hạn 04/12. Form thực đơn tuần: mỗi ngày thêm ô chọn nhiều dị nguyên từ `GET /api/allergens` |
+| [FE][FR-TUITION-10] Lập hóa đơn hàng loạt | Chờ Giang (`[FR-TUITION-10]`, 01/12). Hạn 04/12. Chọn biểu phí, mô tả kỳ thu, phạm vi (lớp, khối, toàn trường), bấm xem trước để thấy số trẻ sẽ lập và trẻ bị bỏ qua, hộp thoại xác nhận rồi lập |
+| [FE][FR-HEALTH-08] Phụ huynh xem dị nguyên và cảnh báo trên thực đơn | Chờ Đức (`[FR-HEALTH-08]`) và Giang (`[FR-MENU-03]`). Hạn 08/12. Màn hình sức khỏe của con hiện danh sách dị nguyên; thực đơn tuần đánh dấu ngày trùng dị nguyên của con đang chọn |
 
-### 🟣 Tiên — Tester + Dashboard + Giao diện Admin (**19 thẻ**)
+### 🟣 Tiên — Tester + Dashboard + Giao diện Admin (**23 thẻ**)
 
 | Thẻ | Ghi chú |
 | :---- | :---- |
@@ -254,25 +270,30 @@ endpoint khác không cần (D54).
 | [FE][FR-CLASS-03] Giao diện quản lý lớp theo khối | Chờ Đức (`[FR-CLASS-03]`); dựng trước bằng dữ liệu giả theo hợp đồng API từ 30/11. Hạn 07/12. Màn hình Lớp và giáo viên nhóm lớp theo 3 khối (`GET /api/grade-levels`), mỗi thẻ lớp hiện tên, số trẻ, sĩ số, GVCN, giáo viên phụ. Nút tạo lớp (chọn khối, nhập tên), sửa lớp, lưu trữ lớp (hộp thoại xác nhận vì không mở lại được). Không có nút xóa lớp hay sửa khối. 409 thì hiện nguyên message từ backend |
 | [FE][FR-CLASS-04] Giao diện sĩ số lớp | Chờ Đức (`[FR-CLASS-04]`). Hạn 07/12. Ô sĩ số tối thiểu, tối đa trong form tạo/sửa lớp, để trống là không giới hạn. Thẻ lớp dưới sĩ số tối thiểu hiện cảnh báo, không khóa nút xếp hay gỡ trẻ. Xếp vào lớp đã đủ thì hiện nguyên message 409 |
 | [FR-DASH-02/03] Thống kê theo khối | Chờ Đức (migration khối lớp). Hạn 07/12. Sửa backend và giao diện dashboard: số trẻ và tỷ lệ có mặt tháng hiện tại tách theo 3 khối thay vì theo lớp; trẻ và điểm danh tính vào khối của lớp hiện tại (D39 mục 12). Vẫn chỉ số liệu tổng hợp (AC-DASH-06) |
+| [FE][FR-ATT-04] Admin xem trẻ vắng không phép cần xử lý | Chờ Lead (`[FR-ATT-04]`, 28/11). Hạn 04/12. Mục mới trên menu Admin, chỉ hôm nay: họ tên trẻ, lớp, các lần liên hệ; không có nút ghi |
+| [FE] Xếp nhiều trẻ vào một lớp | Chờ Đức (`[KT] Xếp nhiều trẻ vào một lớp`, 06/12). Hạn 08/12. Trên màn hình xếp lớp: chọn nhiều trẻ chưa xếp lớp, chọn một lớp, hộp thoại xác nhận; 400, 409 hiện nguyên message, không trẻ nào được xếp |
+| [Test] Postman cảnh báo và hàng loạt | Chờ các thẻ backend của đợt. Hạn 08/12. Thêm request cho dị nguyên, cảnh báo, xác nhận, vắng không phép, bốn route hàng loạt, theo AC-ATT-11 … AC-ATT-15, AC-HEALTH-19 … AC-HEALTH-23, AC-MENU-04, AC-MENU-05, AC-TUITION-28, AC-TUITION-29, AC-CLASS-13. Dữ liệu ghi dùng trẻ `[TEST]` |
+| [Test] Kịch bản dị ứng, vắng không phép, hàng loạt | Chờ giao diện của Tiền và Trang. Hạn 09/12. Giáo viên: cảnh báo đỏ, xác nhận, thực đơn đổi phải xác nhận lại, vắng không phép gọi người đón; Kế toán: thực đơn có dị nguyên, lập hóa đơn khối Chồi hai lần; Y tế: ghi dị nguyên, cảnh báo tuần; Phụ huynh: nhận thông báo, thấy ngày trùng. Kịch bản Admin do Lead chạy |
+
 ---
 
 ## 5. Tổng số thẻ
 
 | Người | Số thẻ | Bắt đầu được ngay | Chờ người khác |
 | :---- | ----: | ----: | ----: |
-| Lead ⚫ | 15 | 9 | 6 |
-| Đức 🔵 | 28 | 19 | 9 |
-| Giang 🟢 | 22 | 19 | 3 |
-| Tiền 🟡 | 12 | 3 | 9 |
-| Trang 🔴 | 17 | 2 | 15 |
-| Tiên 🟣 | 19 | 5 | 14 |
-| **Tổng** | **113** | **57** | **56** |
+| Lead ⚫ | 19 | 10 | 9 |
+| Đức 🔵 | 31 | 19 | 12 |
+| Giang 🟢 | 24 | 19 | 5 |
+| Tiền 🟡 | 16 | 3 | 13 |
+| Trang 🔴 | 20 | 2 | 18 |
+| Tiên 🟣 | 23 | 5 | 18 |
+| **Tổng** | **133** | **58** | **75** |
 
-Lead có 3 thẻ `[Done]`, 2 thẻ chờ `[KT] Migration bảo mật gộp`, 1 thẻ chờ `[FR-CLASS-02]`, 1 thẻ kiểm thử chờ giao diện Admin của Tiên, 2 thẻ kiểm thử khối lớp chờ Đức và Tiên. Đức có 8 thẻ chờ:
+Lead có 3 thẻ `[Done]`, 2 thẻ chờ `[KT] Migration bảo mật gộp`, 1 thẻ chờ `[FR-CLASS-02]`, 1 thẻ kiểm thử chờ giao diện Admin của Tiên, 2 thẻ kiểm thử khối lớp chờ Đức và Tiên, 3 thẻ đợt dị ứng và vắng không phép chờ migration của chính Lead hoặc giao diện của Tiên. Đức có 11 thẻ chờ:
 hai thẻ lưu ý sức khỏe chờ cột `children.health_notes` của Giang; FR-HEALTH-01, FR-INCIDENT-01 và
 FR-MEDIA-01 chờ `INotificationService` của Giang; `[KT] API lớp phụ trách của giáo viên` chờ thẻ KT
 giáo viên phụ của Lead; `[KT][D57] Ngân hàng giả lập` chờ thẻ webhook của chính Đức; `[FR-CLASS-03]` và
-`[FR-CLASS-04]` chờ migration khối lớp của chính Đức.
+`[FR-CLASS-04]` chờ migration khối lớp của chính Đức; `[FR-HEALTH-08]`, `[FR-HEALTH-09]` chờ migration dị nguyên của Lead, `[KT] Xếp nhiều trẻ vào một lớp` chờ `[FR-CLASS-04]`.
 
 **Thứ tự thẻ thanh toán chuyển khoản** (D21, D57; hạn xếp để người sau không phải chờ):
 migration (Giang, 19/11) → API thông tin chuyển khoản (Giang, 22/11) → logic tự đối soát (Giang,
@@ -285,6 +306,14 @@ Giang và Đức chốt chữ ký `ITuitionService.ReconcileBankTransactionAsync
 trước bằng dữ liệu giả từ 30/11) → Postman (Lead, 08/12) → kịch bản Admin (Lead, 09/12). Đức bắt
 đầu sau khi xong ngân hàng giả lập. Nếu backend trễ thì ưu tiên `[FR-CLASS-03]` và phần chặn sĩ số
 tối đa, cảnh báo sĩ số tối thiểu làm sau cùng.
+
+**Thứ tự thẻ dị ứng, vắng không phép và hàng loạt** (D39 mục 19–21; hạn chung 10/12, chạy song song
+với đợt khối lớp): migration (Lead, 25/11) → `[FR-ATT-04]` (Lead, 28/11), `[FR-MENU-03]` (Giang,
+29/11) → hàng loạt điểm danh, sức khỏe nhanh (Lead, 01/12), `[FR-TUITION-10]` (Giang, 01/12) →
+`[FR-HEALTH-08]` (Đức, 05/12) → `[FR-HEALTH-09]` và xếp nhiều trẻ (Đức, 06/12) → giao diện (04/12
+cho phần của Lead và Giang, 08/12 cho phần của Đức; dựng bằng dữ liệu giả từ 24/11) → Postman (Tiên,
+08/12) → kịch bản (Tiên, Lead, 09/12). Lead làm phần điểm danh dù thuộc module của Đức vì Đức kín
+lịch khối lớp tới 04/12; Đức review các PR đó.
 
 ---
 
@@ -330,14 +359,16 @@ Cách một thẻ đi qua các cột trong một vòng làm việc, kèm lệnh 
   10. FR-TUITION-03 (Giang) — Tiên và Trang chờ
   11. `[KT] Migration thanh toán chuyển khoản` (Giang) — chặn mọi thẻ thanh toán chuyển khoản
   12. `[KT] Migration khối lớp và lưu trữ lớp` (Đức) — chặn `[FR-CLASS-03]`, `[FR-CLASS-04]` và ba thẻ của Tiên
+  13. `[KT] Migration dị nguyên và theo dõi vắng không phép` (Lead) — chặn mọi thẻ dị ứng, vắng không phép và hàng loạt
 - **Migration trên DB dùng chung phải được Lead duyệt trước khi chạy** (guide §6). Hiện có
-  **mười** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
+  **mười một** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
   thêm cột `children.health_notes` (thẻ `[KT]` của Giang), migration người đón (thẻ `[KT]`
   của Đức), thêm cột `invoices.description` (thẻ FR-TUITION-02 của Giang), tạo sẵn 3 lớp
   `SeedClasses` (thẻ FR-CLASS-01 của Giang, chỉ thêm dữ liệu), và migration `payments`
   (thẻ FR-TUITION-06 của Giang), bảng `class_teachers` (thẻ FR-CLASS-02 của Lead), bảng `complaints` (thẻ FR-COMPLAINT-01, FR-COMPLAINT-02 của Lead), và migration khối lớp và lưu trữ lớp
-  (thẻ `[KT]` của Đức, chỉ thêm bảng và cột, giữ id 3 lớp có sẵn). Sắp tới: migration thanh toán
+  (thẻ `[KT]` của Đức, chỉ thêm bảng và cột, giữ id 3 lớp có sẵn), và migration dị nguyên và theo dõi vắng
+  không phép (thẻ `[KT]` của Lead, chỉ thêm bảng và cột). Sắp tới: migration thanh toán
   chuyển khoản (thẻ `[KT]` của Giang), gửi script cho Lead duyệt trước 18/11; migration khối lớp
-  (Đức), gửi script cho Lead duyệt trước 30/11.
+  (Đức), gửi script cho Lead duyệt trước 30/11; migration dị nguyên (Lead), chạy 25/11.
 - **Thẻ bị chặn quá 3 ngày** → chuyển sang "Chờ quyết định" và báo Lead trong group.
 - Mỗi thẻ khi làm xong ghi số PR vào phần bình luận để truy vết lúc báo cáo.

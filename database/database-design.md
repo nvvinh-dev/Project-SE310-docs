@@ -39,6 +39,7 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 | FR-STU-02, BR-STUDENT-03 | Bảng nối `child_guardians`; Kế toán tạo và gỡ dòng (D39 mục 16). Vai trò Phụ huynh và `is_active` của `guardian_user_id` do backend kiểm tra. |
 | FR-TEACHER-01, BR-TEACHER-01 | Bảng `teachers` (1:1 với `users`, Kế toán lập; không sửa, không xóa). |
 | FR-ATT-01, BR-ATTENDANCE-01, 02, 04, 05, 06 | Bảng `attendances`; khóa ngoại tới `children` và `teachers`; UNIQUE (`child_id`, `attendance_date`). `attendance_date`, `check_in_time` do server đặt (D23). |
+| FR-ATT-04, BR-ATTENDANCE-07, BR-ATTENDANCE-08 | Bảng `absence_follow_ups` (chỉ ghi), khóa ngoại tới `attendances` và `teachers`; CHECK `outcome` (D51). Chỉ ghi cho bản điểm danh `AbsentUnexcused` của hôm nay, do backend kiểm tra. |
 | FR-ATT-02, BR-ATTENDANCE-03, BR-SCOPE-01 | Bảng nối `child_guardians` (định nghĩa "con mình"); lọc ở mức truy vấn, không phải một cột riêng. |
 | FR-ATT-03, BR-ATTENDANCE-03, BR-SCOPE-02 | Cùng bảng `attendances`; phạm vi lọc theo `classes.homeroom_teacher_id` hoặc `class_teachers` → `children.class_id`, không phải một cột riêng. |
 | BR-SCOPE-02 | `classes.homeroom_teacher_id` và `class_teachers.teacher_id` → `teachers.user_id` → `users.id`: nguồn dữ liệu để backend tính "lớp mình phụ trách" của giáo viên. |
@@ -50,6 +51,8 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 | FR-HEALTH-04, BR-HEALTH-04 | Y tế xem lịch sử gộp `incidents` + `growth_measurements` + `quick_health_statuses` theo `child_id` (D39 mục 9); không cần bảng "lịch sử" riêng. Số ảnh của mỗi sự cố đếm từ `incident_photos`; ảnh đọc theo `incident_id` khi Y tế mở một sự cố. |
 | FR-HEALTH-05, BR-HEALTH-06, BR-SCOPE-01 | Phụ huynh đọc `children.health_notes` và hai danh sách `quick_health_statuses`, `growth_measurements` của con mình. Cả ba truy vấn lọc `child_guardians.guardian_user_id` theo `sub`, không phụ thuộc lớp; không gộp `incidents` (FR-INCIDENT-03 riêng). Dùng schema hiện có, không thêm migration (D39 mục 10, D45). |
 | FR-HEALTH-06, FR-HEALTH-07, BR-HEALTH-07, BR-HEALTH-08 | Cột `children.health_notes` (cho phép rỗng, tối đa 1000 ký tự); không cần bảng riêng vì mỗi trẻ chỉ có một nội dung lưu ý hiện hành (D39 mục 14). Y tế ghi bằng `PUT /api/children/{childId}/health-notes`, chỉ cập nhật cột này; không lưu lịch sử các lần sửa. Giáo viên đọc qua phạm vi `children.class_id`. |
+| FR-HEALTH-08, BR-HEALTH-09 | Bảng tra cứu `allergens` (10 dòng cố định) và bảng nối `child_allergens`. |
+| FR-HEALTH-09, BR-HEALTH-10 | Bảng `allergy_acknowledgements` (chỉ ghi); cảnh báo tính lúc đọc từ `child_allergens` và `menu_entry_allergens`, không lưu. So với `menu_entries.updated_at` để biết xác nhận còn hiệu lực. |
 | FR-INCIDENT-01, BR-INCIDENT-01, BR-INCIDENT-02 | Bảng `incidents`; khóa ngoại tới `children`, `teachers`. |
 | FR-INCIDENT-02, FR-INCIDENT-03, BR-INCIDENT-03, BR-INCIDENT-05, BR-INCIDENT-06 | Bảng `incident_photos`; khóa ngoại tới `incidents`; đính kèm là tùy chọn. Giới hạn upload do backend kiểm tra (D39 mục 5). |
 | BR-INCIDENT-04 | Y tế và phụ huynh của trẻ xem được sự cố qua chính bảng `incidents`; khác nhau ở phạm vi lọc. |
@@ -57,6 +60,7 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 | FR-MEDIA-02, BR-MEDIA-02 | Truy vấn trên `activity_photos` lọc theo `class_id` của trẻ mà phụ huynh liên kết (D39 mục 10); không cần ràng buộc DB riêng. |
 | FR-TUITION-01, BR-TUITION-01 | Bảng `tuition_fees`. |
 | FR-TUITION-02, BR-TUITION-02, BR-TUITION-03, BR-TUITION-09 | Bảng `invoices`; khóa ngoại tới `children`, khóa ngoại cho phép rỗng tới `tuition_fees`; CHECK trạng thái. |
+| FR-TUITION-10, BR-TUITION-17 | Không thêm bảng: lập nhiều dòng `invoices` trong một transaction; bỏ qua trẻ đã có hóa đơn cùng `description`, do backend kiểm tra. |
 | FR-TUITION-03/04, BR-TUITION-07, BR-TUITION-08 | Tính toán theo yêu cầu từ `invoices` + `payments` (không lưu bảng báo cáo). |
 | FR-TUITION-05, BR-TUITION-04 | Truy vấn trên `invoices` lọc theo trẻ mà phụ huynh liên kết. |
 | FR-TUITION-06, BR-TUITION-05, 06, 10, 11, 13 | Bảng `payments`; khóa ngoại tới `invoices` và `users` (Kế toán ghi nhận); `payment_method` phân biệt tiền mặt với chuyển khoản (D21); `invoices.status` chuyển sang `paid` khi có thanh toán. |
@@ -64,6 +68,7 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 | FR-TUITION-08, FR-TUITION-09, BR-TUITION-15, 16 | Bảng `bank_transactions`; `payments.bank_transaction_id` nối khoản thu với giao dịch làm bằng chứng; `payments.recorded_by_user_id` cho phép rỗng với khoản tự đối soát (D21 mục 2, 3). |
 | BR-TUITION-12 | Không có cột riêng: backend từ chối sửa hóa đơn có `status = 'paid'` (D44 mục 4). |
 | FR-MENU-01, FR-MENU-02, BR-MENU-01, BR-MENU-02 | Bảng `weekly_menus` + `menu_entries`. |
+| FR-MENU-03, BR-MENU-03 | Bảng nối `menu_entry_allergens`; cột `menu_entries.updated_at`. |
 | FR-NOTI-01, FR-NOTI-02, FR-NOTI-03, FR-NOTI-04, BR-NOTIFICATION-01, BR-NOTIFICATION-02, BR-NOTIFICATION-03 | Bảng `notifications`; khóa ngoại tới `users` (người nhận là Phụ huynh, Y tế với thông báo sự cố, hoặc Admin với thông báo phản ánh mới; do tầng ứng dụng thực thi). |
 | FR-COMPLAINT-01, FR-COMPLAINT-02, BR-COMPLAINT-01, BR-COMPLAINT-02, BR-COMPLAINT-03 | Bảng `complaints`; khóa ngoại tới `children` và `users` (người gửi, người xử lý); CHECK `status`. |
 | FR-DASH-01–04, BR-DASHBOARD-01/02/03 | Tính toán theo yêu cầu từ `children`, `attendances`, `invoices`/`payments` (không lưu thực thể dashboard). |
@@ -223,8 +228,32 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 - **Khóa:** id (mỗi bảng)
 - **Thuộc tính:** ngày bắt đầu tuần; mô tả theo từng ngày
 - **Quan hệ:** một WeeklyMenu → nhiều MenuEntry
-- **Quy tắc nghiệp vụ:** BR-MENU-01, BR-MENU-02
-- **Đã chốt:** chỉ Kế toán tạo và sửa; phụ huynh xem được ở dạng chỉ đọc (D39)
+- **Quy tắc nghiệp vụ:** BR-MENU-01, BR-MENU-02, BR-MENU-03
+- **Đã chốt:** chỉ Kế toán tạo và sửa; phụ huynh xem được ở dạng chỉ đọc (D39). Mỗi ngày có thể gắn nhiều dị nguyên (MenuEntryAllergen)
+
+### Allergen / ChildAllergen / MenuEntryAllergen
+- **Mục đích:** Danh mục dị nguyên cố định, dị nguyên của từng trẻ và dị nguyên của từng ngày thực đơn, để đối chiếu dị ứng (D39 mục 19).
+- **Khóa:** Allergen: id; hai bảng nối: cặp khóa ngoại
+- **Thuộc tính:** Allergen: mã, tên, thứ tự hiển thị
+- **Quan hệ:** nhiều Child ↔ nhiều Allergen qua ChildAllergen; nhiều MenuEntry ↔ nhiều Allergen qua MenuEntryAllergen
+- **Quy tắc nghiệp vụ:** BR-HEALTH-09, BR-MENU-03
+- **Đã chốt:** 10 dị nguyên cố định, không tạo hay sửa; chỉ Y tế ghi dị nguyên của trẻ, chỉ Kế toán ghi dị nguyên của thực đơn
+
+### AllergyAcknowledgement
+- **Mục đích:** Bằng chứng giáo viên đã xem cảnh báo dị ứng của một trẻ trong ngày.
+- **Khóa:** id
+- **Thuộc tính:** ngày, dị nguyên trùng lúc xác nhận, thời điểm
+- **Quan hệ:** nhiều AllergyAcknowledgement → một Child; nhiều AllergyAcknowledgement → một Teacher (người xác nhận)
+- **Quy tắc nghiệp vụ:** BR-HEALTH-10
+- **Đã chốt:** chỉ ghi, không sửa, không xóa
+
+### AbsenceFollowUp
+- **Mục đích:** Một lần giáo viên liên hệ người đón của trẻ vắng không phép.
+- **Khóa:** id
+- **Thuộc tính:** kết quả, ghi chú, thời điểm
+- **Quan hệ:** nhiều AbsenceFollowUp → một Attendance; nhiều AbsenceFollowUp → một Teacher (người ghi)
+- **Quy tắc nghiệp vụ:** BR-ATTENDANCE-07, BR-ATTENDANCE-08
+- **Đã chốt:** chỉ ghi; kết quả của trẻ là lần ghi sau cùng (D39 mục 20)
 
 ### Notification
 - **Mục đích:** Một thông báo gửi tới phụ huynh, tới Y tế khi có sự cố, hoặc tới Admin khi có phản ánh mới.
@@ -246,7 +275,7 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 
 ## 4. Mô hình dữ liệu logic (PostgreSQL)
 
-Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_uuid()`), trừ `roles` và `grade_levels` là bảng tra cứu nhỏ cố định (`smallint`). Dấu thời gian dùng `timestamptz`. Không đưa vào bảng audit-log tổng quát; cột "người ghi nhận" chỉ tồn tại ở nơi có Quy tắc Nghiệp vụ nêu đích danh ai được phép thực hiện hành động đó trên dữ liệu liên quan an toàn trẻ. **Không cột nào của schema chứa secret**; secret (connection string, `Jwt:Key`, Supabase service key) nằm ngoài database (D46).
+Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_uuid()`), trừ `roles`, `grade_levels` và `allergens` là bảng tra cứu nhỏ cố định (`smallint`). Dấu thời gian dùng `timestamptz`. Không đưa vào bảng audit-log tổng quát; cột "người ghi nhận" chỉ tồn tại ở nơi có Quy tắc Nghiệp vụ nêu đích danh ai được phép thực hiện hành động đó trên dữ liệu liên quan an toàn trẻ. **Không cột nào của schema chứa secret**; secret (connection string, `Jwt:Key`, Supabase service key) nằm ngoài database (D46).
 
 ### `roles`
 - Khóa chính: `id` (smallint)
@@ -401,9 +430,40 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 ### `menu_entries`
 - Khóa chính: `id`
 - Khóa ngoại: `weekly_menu_id` → `weekly_menus.id` **not null**
-- Trường: `day_of_week` smallint **not null**; `description` text **not null**
+- Trường: `day_of_week` smallint **not null**; `description` text **not null**; `updated_at` timestamptz **not null** (server đặt khi tạo, đổi khi mô tả hoặc dị nguyên của ngày đổi)
 - Duy nhất: (`weekly_menu_id`, `day_of_week`)
 - **Ghi chú (D39 mục 13):** `weekly_menus.week_start_date` luôn là thứ Hai. `day_of_week` theo ISO 8601 (1 = thứ Hai … 7 = Chủ nhật) và `description` tối đa 1000 ký tự sau khi cắt khoảng trắng hai đầu; hai giới hạn này do validator giữ, database chưa có CHECK. Sửa thực đơn xóa dòng `menu_entries` của ngày không còn trong danh sách gửi lại; dòng `weekly_menus` không bị xóa.
+
+### `allergens`
+- Khóa chính: `id` (smallint)
+- Trường: `code` text **not null**; `name` text **not null**; `sort_order` smallint **not null**
+- Duy nhất: `code`
+- Dữ liệu khởi tạo: 10 dị nguyên của D39 mục 19. Không có API tạo hay sửa.
+
+### `child_allergens`
+- Khóa chính: (`child_id`, `allergen_id`)
+- Khóa ngoại: `child_id` → `children.id` **not null**; `allergen_id` → `allergens.id` **not null** (cả hai `ON DELETE RESTRICT`)
+- **Ghi chú (D39 mục 19):** Y tế thay toàn bộ danh sách của trẻ; dòng bị bỏ thì xóa khỏi bảng, như `class_teachers`.
+
+### `menu_entry_allergens`
+- Khóa chính: (`menu_entry_id`, `allergen_id`)
+- Khóa ngoại: `menu_entry_id` → `menu_entries.id` **not null**; `allergen_id` → `allergens.id` **not null** (cả hai `ON DELETE RESTRICT`)
+- **Ghi chú:** ghi cùng transaction với thực đơn tuần; ngày bị gỡ khỏi thực đơn thì xóa dòng của ngày đó trước.
+
+### `allergy_acknowledgements`
+- Khóa chính: `id`
+- Khóa ngoại: `child_id` → `children.id` **not null**; `acknowledged_by_teacher_id` → `teachers.id` **not null** (`ON DELETE RESTRICT` — D37)
+- Trường: `ack_date` date **not null** (server đặt, hôm nay theo giờ Việt Nam); `allergen_codes` text[] **not null** (dị nguyên trùng lúc xác nhận); `acknowledged_at` timestamptz **not null**
+- Index: (`child_id`, `ack_date`)
+- (Chỉ ghi — không sửa, không xóa.)
+
+### `absence_follow_ups`
+- Khóa chính: `id`
+- Khóa ngoại: `attendance_id` → `attendances.id` **not null**; `recorded_by_teacher_id` → `teachers.id` **not null** (`ON DELETE RESTRICT` — D37)
+- Trường: `outcome` text **not null**; `note` varchar(500) **cho phép rỗng**; `recorded_at` timestamptz **not null**
+- Check: `outcome in ('Reached','Unreachable')`; `outcome <> 'Reached' or note is not null` (D51)
+- Index: `attendance_id`
+- (Chỉ ghi — không sửa, không xóa. Kết quả của trẻ là dòng có `recorded_at` lớn nhất.)
 
 ### `notifications`
 - Khóa chính: `id`
@@ -457,6 +517,9 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 | Giao dịch ngân hàng ↔ Hóa đơn | `bank_transactions.invoice_id` → `invoices.id` (nhiều-một, cho phép rỗng) | Có khi và chỉ khi giao dịch `Matched`. |
 | Giao dịch ngân hàng ↔ Kế toán xử lý | `bank_transactions.resolved_by_user_id` → `users.id` (nhiều-một, cho phép rỗng) | Có khi Kế toán gán hoặc đánh dấu (D21 mục 3). |
 | Thực đơn tuần | `weekly_menus` + `menu_entries` (một-nhiều) | Cấu trúc tối thiểu. |
+| Trẻ ↔ Dị nguyên, Ngày thực đơn ↔ Dị nguyên | `child_allergens`, `menu_entry_allergens` (nhiều-nhiều) | Nguồn của cảnh báo dị ứng (D39 mục 19). |
+| Xác nhận dị ứng ↔ Trẻ, Giáo viên | `allergy_acknowledgements.child_id`, `acknowledged_by_teacher_id` (nhiều-một) | Người xác nhận lấy từ phiên đăng nhập (D44 mục 2). |
+| Liên hệ vắng không phép ↔ Điểm danh, Giáo viên | `absence_follow_ups.attendance_id`, `recorded_by_teacher_id` (nhiều-một) | Chỉ cho bản `AbsentUnexcused` (D39 mục 20). |
 | Phụ huynh ↔ Trẻ | `child_guardians` (nhiều-nhiều) | Thuộc tính loại quan hệ cố ý không mô hình hóa (D24). Nguồn cho phạm vi phụ huynh (D39 mục 10). |
 | Thông báo ↔ Người nhận | `notifications.recipient_user_id` → `users.id` (nhiều-một) | Người nhận là Phụ huynh, Y tế với thông báo sự cố, hoặc Admin với thông báo phản ánh mới (D39 mục 6); do tầng ứng dụng thực thi. |
 | Phản ánh ↔ Trẻ | `complaints.child_id` → `children.id` (nhiều-một) | Phạm vi phụ huynh qua `child_guardians` (D39 mục 18). |
@@ -481,7 +544,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 6. **Quan hệ truy cập của phụ huynh đủ và không bị siết sai tầng** — đã xác nhận: giới hạn chỉ-con-mình (D39 mục 10) được thực thi bằng bộ lọc qua `child_guardians` ở backend; không cần CHECK/ràng buộc DB riêng cho ảnh hay hóa đơn.
 7. **Phạm vi của giáo viên không bị mở rộng quá những gì đã xác nhận** — đã xác nhận: khóa ngoại người-ghi-nhận-là-giáo-viên chỉ tồn tại ở những module mà Quy tắc Nghiệp vụ nêu đích danh giáo viên là người ghi nhận duy nhất; phạm vi lớp lấy từ `classes.homeroom_teacher_id`.
 8. **Quyền truy cập của Admin không được giả định vượt tài liệu** — đã xác nhận: không bảng nào cho Admin quyền truy cập mức dòng vượt quá việc quản lý `users`/`classes`; dữ liệu dashboard được tính toán (D40 mục 3).
-9. **Schema giữ được mức đơn giản hợp lý** — 25 bảng, không dùng pattern nâng cao; bảng nào cũng phục vụ trực tiếp một nhóm yêu cầu, không có lớp trừu tượng khi chưa có nhu cầu thực tế (D35). Bảng thứ 21 (`security_events`) chỉ có 8 cột và một danh sách sự kiện đóng.
+9. **Schema giữ được mức đơn giản hợp lý** — 30 bảng, không dùng pattern nâng cao; bảng nào cũng phục vụ trực tiếp một nhóm yêu cầu, không có lớp trừu tượng khi chưa có nhu cầu thực tế (D35). Bảng thứ 21 (`security_events`) chỉ có 8 cột và một danh sách sự kiện đóng.
 10. **Tương thích PostgreSQL** — mọi kiểu (`uuid`, `timestamptz`, `numeric`, `smallint`, `text`, `date`, `varchar`) và cấu trúc (CHECK, khóa duy nhất/khóa chính tổ hợp) đều là gốc của PostgreSQL.
 11. **Toàn vẹn tham chiếu** — mọi khóa ngoại đều được nêu rõ có cho phép rỗng hay không. **Mọi** khóa ngoại bắt buộc khai báo `ON DELETE RESTRICT` tường minh (D37), và các khóa ngoại cho phép rỗng của thanh toán cũng vậy. Ngoại lệ duy nhất: `classes.homeroom_teacher_id` cho phép rỗng và dùng `SetNull`.
 12. **Quyết định cho phép rỗng / không cho phép rỗng đều có căn cứ từ yêu cầu** — ví dụ `children.class_id` cho phép rỗng vì việc nhập học có thể diễn ra trước khi phân lớp (BR-CLASS-02); `pickups.confirmed_by_name` chỉ có giá trị khi cách đón là `PhoneConfirmed` (D39 mục 11).
@@ -490,8 +553,8 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 
 ## 8. Tóm tắt thiết kế
 
-- **Số bảng:** 25 (`roles`, `users`, `teachers`, `children`, `child_guardians`, `grade_levels`, `classes`, `class_teachers`, `attendances`, `pickups`, `registered_pickup_persons`, `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`, `tuition_fees`, `invoices`, `payments`, `bank_transactions`, `weekly_menus`, `menu_entries`, `notifications`, `complaints`, `security_events`).
-- **Thực thể chính:** User/Role, Teacher, Child, GradeLevel/Class, Attendance/Pickup, Sức khỏe (QuickHealthStatus, GrowthMeasurement), Incident, ActivityPhoto, Học phí (TuitionFee, Invoice, Payment, BankTransaction), WeeklyMenu, Notification, Complaint.
+- **Số bảng:** 30 (`roles`, `users`, `teachers`, `children`, `child_guardians`, `grade_levels`, `classes`, `allergens`, `child_allergens`, `menu_entry_allergens`, `allergy_acknowledgements`, `absence_follow_ups`, `class_teachers`, `attendances`, `pickups`, `registered_pickup_persons`, `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`, `tuition_fees`, `invoices`, `payments`, `bank_transactions`, `weekly_menus`, `menu_entries`, `notifications`, `complaints`, `security_events`).
+- **Thực thể chính:** User/Role, Teacher, Child, GradeLevel/Class, Allergen, AllergyAcknowledgement, AbsenceFollowUp, Attendance/Pickup, Sức khỏe (QuickHealthStatus, GrowthMeasurement), Incident, ActivityPhoto, Học phí (TuitionFee, Invoice, Payment, BankTransaction), WeeklyMenu, Notification, Complaint.
 - **Quan hệ chính:** User↔Role, User↔Teacher (1:1), Class↔GradeLevel, Child↔Class, Teacher↔Class (chủ nhiệm), Child↔ChildGuardian↔User(Phụ huynh), Child↔Attendance↔Pickup, Child↔RegisteredPickupPerson, Child↔QuickHealthStatus/GrowthMeasurement/Incident, Incident↔IncidentPhoto, Class↔ActivityPhoto, Child↔Invoice↔Payment, Payment↔BankTransaction, BankTransaction↔Invoice, TuitionFee↔Invoice, WeeklyMenu↔MenuEntry, User(Phụ huynh, Y tế)↔Notification.
 - **Ràng buộc được hỗ trợ rõ ràng:** mọi user bắt buộc có vai trò (không default); email duy nhất; quan hệ 1:1 User–Teacher; mỗi trẻ một bản điểm danh mỗi ngày; mỗi bản điểm danh một lần đón về; mỗi trẻ tối đa một người đón chính và một người dự phòng; liên kết phụ huynh–trẻ không trùng; tên lớp duy nhất; sĩ số lớp từ 1 trở lên và tối thiểu không lớn hơn tối đa; ảnh sự cố là tùy chọn; trạng thái hóa đơn giới hạn ở paid/unpaid; mã thanh toán duy nhất; mỗi giao dịch ngân hàng một dòng và gắn tối đa một thanh toán; mỗi thanh toán có người ghi nhận hoặc giao dịch ngân hàng; kiểm tra số tiền dương cho phí/hóa đơn/thanh toán/giao dịch; ít nhất một trong hai giá trị chiều cao/cân nặng mỗi lần đo; CHECK cho trạng thái điểm danh, `mood`, cách đón, thứ tự ưu tiên người đón, hình thức thanh toán, miền nhiệt độ/chiều cao/cân nặng và `event_type` (D51, D50); **mọi** FK bắt buộc dùng RESTRICT tường minh (D37).
 - **Cơ chế xem file:** database chỉ lưu khóa đối tượng của ảnh; URL ký hạn 60 phút do backend cấp sau khi kiểm tra phạm vi (D53).
@@ -539,6 +602,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 | Trẻ xếp đúng lớp theo tuổi | BR-CLASS-03 | Tính tuổi (số tháng tròn) từ `date_of_birth` và so khoảng tuổi nửa mở `min ≤ tuổi < max` của khối chứa lớp (D39 mục 3) | CHECK `grade_levels.min_age_months < max_age_months` (chỉ toàn vẹn khoảng) |
 | Lớp không vượt sĩ số tối đa | BR-CLASS-06 | Khóa dòng lớp đích bằng `SELECT ... FOR UPDATE` trong transaction rồi mới đếm trẻ; hạ tối đa dưới số trẻ đang có → 409 | CHECK miền `min_capacity`, `max_capacity` (D51); số trẻ không có CHECK |
 | Lớp không bị xóa | BR-CLASS-05 | Không có API xóa; lưu trữ chỉ khi lớp không còn trẻ | FK `activity_photos.class_id`, `class_teachers.class_id` RESTRICT (D37) |
+| Xác nhận dị ứng và liên hệ vắng không phép là bằng chứng | BR-HEALTH-10, BR-ATTENDANCE-07 | Không có API sửa, xóa; người ghi lấy từ `sub` (D44 mục 2) | FK RESTRICT (D37); CHECK `absence_follow_ups.outcome` (D51) |
 | Không mất lịch sử khi vô hiệu hóa | NFR-SEC-24 | Chỉ `is_active = false` | FK "người ghi nhận" RESTRICT (D37) |
 | Một lệnh xóa không kéo sập lịch sử của trẻ | NFR-SEC-26 | Không có chức năng xóa (D40 mục 1) | **Mọi** FK bắt buộc RESTRICT tường minh (D37) |
 | Ảnh trẻ không mở được bằng đường dẫn | NFR-SEC-19 | Bucket private; backend kiểm phạm vi rồi cấp URL ký 60 phút (D53) | — (file nằm ngoài database) |
@@ -559,7 +623,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 
 ### 9.4 CHECK constraint
 
-- Ràng buộc chung: `amount > 0` (`tuition_fees`, `invoices`, `payments`, `bank_transactions`); `invoices.status in ('unpaid','paid')`; định dạng `invoices.payment_code`; `growth_measurements` ít nhất một số đo; `classes.min_age_months <= max_age_months`; `grade_levels.min_age_months < max_age_months`; `classes.min_capacity`, `max_capacity` từ 1 trở lên và `min_capacity <= max_capacity` khi cả hai được đặt (D51).
+- Ràng buộc chung: `amount > 0` (`tuition_fees`, `invoices`, `payments`, `bank_transactions`); `invoices.status in ('unpaid','paid')`; định dạng `invoices.payment_code`; `growth_measurements` ít nhất một số đo; `classes.min_age_months <= max_age_months`; `grade_levels.min_age_months < max_age_months`; `classes.min_capacity`, `max_capacity` từ 1 trở lên và `min_capacity <= max_capacity` khi cả hai được đặt (D51); `absence_follow_ups.outcome in ('Reached','Unreachable')` và `Reached` phải có `note` (D51).
 - Ràng buộc cho giá trị liệt kê và miền số đo (D51):
   - `attendances.status in ('Present','AbsentExcused','AbsentUnexcused')`
   - `quick_health_statuses.mood in ('Happy','Normal','Tired','Fussy')`

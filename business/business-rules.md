@@ -46,15 +46,15 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ## 2. BR-SCOPE — Phạm vi dữ liệu
 
 ### BR-SCOPE-01 — Phụ huynh chỉ thao tác trên dữ liệu con mình
-- **Quy tắc:** Phụ huynh chỉ được xem lịch sử điểm danh, xem lưu ý sức khỏe, bản ghi sức khỏe nhanh và số đo tăng trưởng, xem sự cố và ảnh sự cố, xem ảnh hoạt động, xem hóa đơn, quản lý người đón — của **trẻ có liên kết với mình** (`child_guardians`). Ảnh hoạt động giới hạn ở lớp mà các trẻ đó đang thuộc. Thông báo chỉ là thông báo gửi cho chính mình. Thực đơn tuần là ngoại lệ duy nhất, xem được không qua phạm vi này (BR-MENU-02).
+- **Quy tắc:** Phụ huynh chỉ được xem lịch sử điểm danh, xem lưu ý sức khỏe, bản ghi sức khỏe nhanh và số đo tăng trưởng, xem dị nguyên và cảnh báo dị ứng, xem sự cố và ảnh sự cố, xem ảnh hoạt động, xem hóa đơn, quản lý người đón — của **trẻ có liên kết với mình** (`child_guardians`). Ảnh hoạt động giới hạn ở lớp mà các trẻ đó đang thuộc. Thông báo chỉ là thông báo gửi cho chính mình. Thực đơn tuần là ngoại lệ duy nhất, xem được không qua phạm vi này (BR-MENU-02).
 - **Áp dụng cho:** Phụ huynh.
 
 ### BR-SCOPE-02 — Giáo viên chỉ thao tác trên trẻ lớp mình
-- **Quy tắc:** Mọi thao tác của giáo viên — điểm danh vào lớp, xem lịch sử điểm danh, đón về, xem thông tin người đón, sức khỏe nhanh, xem lưu ý sức khỏe, sự cố và ảnh sự cố, ảnh hoạt động — chỉ áp dụng cho trẻ/lớp mà giáo viên phụ trách: là giáo viên chủ nhiệm hoặc giáo viên phụ của lớp đó (BR-CLASS-04). Giáo viên chưa được gán lớp không thao tác được với trẻ nào.
+- **Quy tắc:** Mọi thao tác của giáo viên — điểm danh vào lớp, xem lịch sử điểm danh, đón về, xem thông tin người đón, sức khỏe nhanh, xem lưu ý sức khỏe và cảnh báo dị ứng, xác nhận cảnh báo dị ứng, liên hệ người đón khi trẻ vắng không phép, sự cố và ảnh sự cố, ảnh hoạt động — chỉ áp dụng cho trẻ/lớp mà giáo viên phụ trách: là giáo viên chủ nhiệm hoặc giáo viên phụ của lớp đó (BR-CLASS-04). Giáo viên chưa được gán lớp không thao tác được với trẻ nào.
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-SCOPE-03 — Không xem chéo dữ liệu giữa các vai trò
-- **Quy tắc:** Admin chỉ xem số liệu tổng hợp, không xem bản ghi chi tiết của trẻ, điểm danh, sức khỏe, học phí; ngoại lệ là họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01), và phản ánh của phụ huynh khi xử lý phản ánh (BR-COMPLAINT-02). Kế toán không xem điểm danh, sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ. Y tế không xem điểm danh, phân lớp. Admin, Kế toán, Y tế không xem thông tin người đón (BR-PICKUP-09).
+- **Quy tắc:** Admin chỉ xem số liệu tổng hợp, không xem bản ghi chi tiết của trẻ, điểm danh, sức khỏe, học phí; ngoại lệ là họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01), phản ánh của phụ huynh khi xử lý phản ánh (BR-COMPLAINT-02), và họ tên, lớp, các lần liên hệ của trẻ vắng không phép cần xử lý trong ngày (BR-ATTENDANCE-08). Kế toán không xem điểm danh, sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ. Y tế không xem điểm danh, phân lớp. Admin, Kế toán, Y tế không xem thông tin người đón (BR-PICKUP-09).
 - **Áp dụng cho:** Admin, Kế toán, Y tế.
 
 ### BR-SCOPE-04 — Cách từ chối
@@ -98,7 +98,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Admin / Ban giám hiệu, Kế toán / Văn phòng.
 
 ### BR-CLASS-03 — Lớp phải khớp độ tuổi của trẻ
-- **Quy tắc:** Trẻ chỉ được xếp vào lớp thuộc khối có khoảng tuổi (tính theo tháng) chứa tuổi của trẻ. Khoảng tuổi tính nửa mở: tuổi không nhỏ hơn cận dưới và nhỏ hơn cận trên, nên trẻ ở đúng mốc 48 hoặc 60 tháng thuộc khối lớn hơn (D39 mục 3). Xếp sai nhóm tuổi bị từ chối. Tuổi là số tháng tròn tính từ ngày sinh đã lưu, không từ giá trị tuổi client gửi. Không xếp được trẻ vào lớp đã lưu trữ (BR-CLASS-05).
+- **Quy tắc:** Trẻ chỉ được xếp vào lớp thuộc khối có khoảng tuổi (tính theo tháng) chứa tuổi của trẻ. Khoảng tuổi tính nửa mở: tuổi không nhỏ hơn cận dưới và nhỏ hơn cận trên, nên trẻ ở đúng mốc 48 hoặc 60 tháng thuộc khối lớn hơn (D39 mục 3). Xếp sai nhóm tuổi bị từ chối. Tuổi là số tháng tròn tính từ ngày sinh đã lưu, không từ giá trị tuổi client gửi. Không xếp được trẻ vào lớp đã lưu trữ (BR-CLASS-05). Xếp nhiều trẻ vào một lớp trong một lần gửi theo nguyên tắc tất cả hoặc không: một trẻ sai tuổi hoặc lớp không đủ chỗ cho cả lô thì không trẻ nào được xếp (D39 mục 21).
 - **Áp dụng cho:** Admin / Ban giám hiệu.
 
 ### BR-CLASS-04 — Lớp có giáo viên chủ nhiệm và giáo viên phụ
@@ -166,8 +166,16 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-ATTENDANCE-06 — Chỉ điểm danh cho ngày hôm nay
-- **Quy tắc:** Ngày điểm danh là ngày hiện tại theo giờ Việt Nam và giờ ghi nhận là giờ server, đều do hệ thống đặt. Giáo viên không chọn được ngày khác; ngày nào quên điểm danh thì không ghi bù được.
+- **Quy tắc:** Ngày điểm danh là ngày hiện tại theo giờ Việt Nam và giờ ghi nhận là giờ server, đều do hệ thống đặt. Giáo viên không chọn được ngày khác; ngày nào quên điểm danh thì không ghi bù được. Điểm danh cả lớp trong một lần gửi theo đúng các quy tắc này cho từng trẻ; trẻ đã điểm danh hôm nay thì bỏ qua, trẻ ngoài lớp mình làm cả lần gửi bị từ chối (D39 mục 21).
 - **Áp dụng cho:** Giáo viên.
+
+### BR-ATTENDANCE-07 — Vắng không phép phải được liên hệ trong ngày
+- **Quy tắc:** Trẻ bị điểm danh vắng không phép thì phụ huynh của trẻ nhận thông báo ngay. Giáo viên chủ nhiệm hoặc giáo viên phụ của lớp gọi người đón chính trước, rồi người dự phòng, và ghi kết quả từng lần gọi: liên lạc được (kèm ghi chú) hoặc không liên lạc được. Chỉ ghi được cho bản điểm danh vắng không phép của hôm nay; lần ghi không sửa, không xóa; trạng thái điểm danh không đổi (D39 mục 20).
+- **Áp dụng cho:** Giáo viên.
+
+### BR-ATTENDANCE-08 — Không liên lạc được thì báo Ban giám hiệu
+- **Quy tắc:** Giáo viên ghi "không liên lạc được" thì mọi Admin đang hoạt động nhận thông báo ngay. Admin xem danh sách cần xử lý của hôm nay, gồm trẻ vắng không phép có kết quả sau cùng là không liên lạc được, và từ 10:00 giờ Việt Nam thêm trẻ vắng không phép chưa có lần liên hệ nào. Danh sách chỉ có họ tên trẻ, lớp và các lần liên hệ; Admin chỉ xem (D39 mục 20).
+- **Áp dụng cho:** Admin / Ban giám hiệu.
 
 ---
 
@@ -222,7 +230,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ## 9. BR-HEALTH — Quản lý sức khỏe
 
 ### BR-HEALTH-01 — Giáo viên ghi nhận tình trạng sức khỏe nhanh
-- **Quy tắc:** Chỉ Giáo viên được **tạo** bản ghi tình trạng sức khỏe nhanh cho trẻ (lớp mình — BR-SCOPE-02).
+- **Quy tắc:** Chỉ Giáo viên được **tạo** bản ghi tình trạng sức khỏe nhanh cho trẻ (lớp mình — BR-SCOPE-02). Giáo viên ghi được cho nhiều trẻ trong một lần gửi; mỗi trẻ vẫn là một bản ghi đủ trường bắt buộc, một dòng sai hoặc một trẻ ngoài lớp mình làm cả lần gửi bị từ chối (D39 mục 21).
 - **Áp dụng cho:** Giáo viên.
 
 ### BR-HEALTH-02 — Y tế ghi nhận chỉ số tăng trưởng
@@ -249,11 +257,19 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ### BR-HEALTH-07 — Y tế ghi lưu ý sức khỏe của trẻ
 - **Quy tắc:** Chỉ Y tế được ghi và sửa lưu ý sức khỏe của trẻ — dị ứng (thức ăn, thuốc), bệnh nền và những điều cần chú ý khi chăm sóc — theo thông tin phụ huynh cung cấp. Lưu ý là văn bản tự do, cho phép rỗng, tối đa 1000 ký tự; trẻ không còn lưu ý thì Y tế xóa trắng nội dung.
 - **Áp dụng cho:** Y tế.
-- **Ghi chú:** Hệ thống không có danh mục dị nguyên và không tự đối chiếu lưu ý với thực đơn tuần.
+- **Ghi chú:** Hệ thống không đối chiếu văn bản lưu ý với thực đơn tuần; chỉ dị nguyên trong danh mục (BR-HEALTH-09) mới được đối chiếu.
 
 ### BR-HEALTH-08 — Giáo viên thấy lưu ý sức khỏe của trẻ lớp mình
 - **Quy tắc:** Giáo viên xem được lưu ý sức khỏe của trẻ lớp mình (BR-SCOPE-02) ngay trong danh sách trẻ của lớp, ở dạng chỉ đọc. Giáo viên không sửa lưu ý và không vì thế mà xem được lịch sử sức khỏe gộp (BR-HEALTH-04).
 - **Áp dụng cho:** Giáo viên.
+
+### BR-HEALTH-09 — Y tế ghi dị nguyên của trẻ theo danh mục cố định
+- **Quy tắc:** Chỉ Y tế ghi danh sách dị nguyên của trẻ, chọn trong danh mục 10 dị nguyên cố định, theo thông tin phụ huynh cung cấp; gửi lại toàn bộ danh sách mỗi lần sửa, rỗng là bỏ hết. Danh mục không tạo, sửa hay xóa được. Giáo viên xem dị nguyên của trẻ lớp mình, phụ huynh xem của con mình để kiểm lại; Kế toán và Admin không xem (D39 mục 19).
+- **Áp dụng cho:** Y tế; Giáo viên, Phụ huynh (xem).
+
+### BR-HEALTH-10 — Cảnh báo dị ứng và giáo viên xác nhận trước bữa ăn
+- **Quy tắc:** Trẻ có dị nguyên trùng với dị nguyên của món trong ngày thì có cảnh báo dị ứng của ngày đó. Giáo viên chủ nhiệm hoặc giáo viên phụ xác nhận từng trẻ bị cảnh báo trong ngày hôm nay; mỗi lần xác nhận lưu người xác nhận, thời điểm và dị nguyên trùng, không sửa, không xóa. Thực đơn của ngày bị sửa sau lần xác nhận thì cảnh báo về chưa xác nhận. Xác nhận cho trẻ không có cảnh báo bị từ chối (409) (D39 mục 19).
+- **Áp dụng cho:** Giáo viên; Y tế (xem cảnh báo toàn trường).
 
 ---
 
@@ -373,6 +389,10 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Quy tắc:** Chỉ Kế toán / Văn phòng xem giao dịch ngân hàng và xử lý giao dịch chưa khớp: gán vào một hóa đơn chưa thanh toán có cùng số tiền, hoặc đánh dấu đã xử lý ngoài hệ thống kèm ghi chú (hoàn tiền, chuyển nhầm, không phải học phí). Mỗi giao dịch xử lý một lần, không hoàn tác; người và thời điểm xử lý được lưu lại.
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
+
+### BR-TUITION-17 — Lập hóa đơn hàng loạt không lập trùng
+- **Quy tắc:** Kế toán lập được cùng một hóa đơn (biểu phí, mô tả kỳ thu, số tiền) cho mọi trẻ đang ở một lớp, một khối hoặc toàn trường, sau khi xem trước số trẻ sẽ lập. Trẻ đã có hóa đơn cùng mô tả thì bỏ qua và được báo lại. Mỗi hóa đơn lập ra tuân đủ BR-TUITION-09 và BR-TUITION-14, có mã thanh toán riêng, và phụ huynh của từng trẻ nhận thông báo riêng (D39 mục 21).
+- **Áp dụng cho:** Kế toán / Văn phòng.
 ---
 
 ## 13. BR-MENU — Thực đơn tuần
@@ -381,8 +401,12 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Quy tắc:** Chỉ Kế toán / Văn phòng được tạo và sửa thực đơn tuần. Mỗi tuần (tính từ thứ Hai) có tối đa một thực đơn gồm 1–7 ngày, mỗi ngày một mô tả không trống và tối đa 1000 ký tự; tuần đã có thực đơn thì không tạo lại mà sửa. Sửa là gửi lại đủ các ngày của tuần, ngày không gửi bị gỡ khỏi thực đơn, và không đổi được tuần (D39 mục 13). Không có thao tác xóa.
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
+### BR-MENU-03 — Kế toán gắn dị nguyên cho từng ngày thực đơn
+- **Quy tắc:** Khi tạo hoặc sửa thực đơn tuần, Kế toán gắn cho mỗi ngày các dị nguyên có trong món, chọn trong danh mục cố định (BR-HEALTH-09). Thực đơn có ngày trùng dị nguyên của trẻ thì phụ huynh của trẻ đó và mọi Y tế đang hoạt động nhận thông báo; sửa mà tập trẻ, ngày, dị nguyên bị trùng không đổi thì không gửi lại (D39 mục 19).
+- **Áp dụng cho:** Kế toán / Văn phòng.
+
 ### BR-MENU-02 — Phụ huynh xem thực đơn tuần
-- **Quy tắc:** Phụ huynh xem được thực đơn tuần của nhà trường, chỉ đọc. Thực đơn áp dụng chung cho toàn trường nên không lọc theo trẻ hay theo lớp, và không áp quy tắc phạm vi "con mình" của BR-SCOPE-01.
+- **Quy tắc:** Phụ huynh xem được thực đơn tuần của nhà trường, chỉ đọc. Thực đơn áp dụng chung cho toàn trường nên không lọc theo trẻ hay theo lớp, và không áp quy tắc phạm vi "con mình" của BR-SCOPE-01. Riêng phần cảnh báo dị ứng trên thực đơn chỉ hiện cho con mình (BR-SCOPE-01).
 - **Áp dụng cho:** Phụ huynh.
 
 ---
@@ -390,11 +414,11 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ## 14. BR-NOTIFICATION — Thông báo
 
 ### BR-NOTIFICATION-01 — Người nhận thông báo
-- **Quy tắc:** Phụ huynh nhận thông báo theo 5 sự kiện đã chốt, gồm phản ánh của mình đã được xử lý xong. Y tế nhận thông báo khi có sự cố mới; thông báo gửi tới mọi tài khoản Y tế đang hoạt động. Admin nhận thông báo khi có phản ánh mới; thông báo gửi tới mọi tài khoản Admin đang hoạt động. Giáo viên, Kế toán không nhận thông báo.
+- **Quy tắc:** Phụ huynh nhận thông báo theo 7 sự kiện đã chốt, gồm phản ánh của mình đã được xử lý xong, thực đơn trùng dị ứng của con và con bị điểm danh vắng không phép. Y tế nhận thông báo khi có sự cố mới và khi thực đơn trùng dị ứng của trẻ; thông báo gửi tới mọi tài khoản Y tế đang hoạt động. Admin nhận thông báo khi có phản ánh mới và khi giáo viên không liên lạc được với người đón của trẻ vắng không phép; thông báo gửi tới mọi tài khoản Admin đang hoạt động. Giáo viên, Kế toán không nhận thông báo.
 - **Áp dụng cho:** Phụ huynh, Y tế, Admin / Ban giám hiệu.
 
 ### BR-NOTIFICATION-02 — Thông báo do hệ thống sinh, chỉ người nhận xem được
-- **Quy tắc:** Thông báo do hệ thống sinh ra khi xảy ra một trong 6 sự kiện đã chốt, gửi tới đúng người nhận theo BR-NOTIFICATION-01; người dùng không tự chọn người nhận. Nội dung do hệ thống sinh, trừ phần nội dung của thông báo nghỉ học do Kế toán nhập (BR-NOTIFICATION-03). Mỗi người chỉ xem được thông báo gửi cho chính mình.
+- **Quy tắc:** Thông báo do hệ thống sinh ra khi xảy ra một trong 8 sự kiện đã chốt, gửi tới đúng người nhận theo BR-NOTIFICATION-01; người dùng không tự chọn người nhận. Nội dung do hệ thống sinh, trừ phần nội dung của thông báo nghỉ học do Kế toán nhập (BR-NOTIFICATION-03). Mỗi người chỉ xem được thông báo gửi cho chính mình.
 - **Áp dụng cho:** Phụ huynh, Y tế, Admin / Ban giám hiệu.
 
 ### BR-NOTIFICATION-03 — Kế toán phát thông báo nghỉ học
@@ -451,6 +475,8 @@ Các trạng thái nghiệp vụ của hệ thống và những chuyển đổi 
 | Hồ sơ trẻ / phân lớp | Có hồ sơ → (có lớp ↔ `class_id = null`) | Có hồ sơ rồi mới xếp lớp; lớp phải khớp tuổi của khối và còn chỗ | Xếp lớp khi chưa có hồ sơ; xếp sai nhóm tuổi; xếp vào lớp đã lưu trữ hoặc đã đủ sĩ số tối đa; xóa hồ sơ | BR-CLASS-02, BR-CLASS-03, BR-CLASS-06, BR-STUDENT-01 |
 | Lớp (`classes.archived_at_utc`) | đang hoạt động → đã lưu trữ | Admin tạo lớp đang hoạt động; sửa tên, sĩ số; đổi khối khi lớp chưa có trẻ; lưu trữ khi lớp không còn trẻ | Xóa lớp; mở lại lớp đã lưu trữ; lưu trữ lớp còn trẻ; đổi khối lớp còn trẻ; trùng tên lớp khác; sửa hay xếp trẻ vào lớp đã lưu trữ (409) | BR-CLASS-05, BR-CLASS-06 |
 | Điểm danh | (chưa có) → đã ghi nhận với 1 trong 3 trạng thái | Tạo một lần/trẻ/ngày, trẻ lớp mình | Tạo lần 2 cùng ngày; đổi trạng thái sau khi tạo; ghi cho trẻ chưa xếp lớp; ghi cho ngày khác hôm nay | BR-ATTENDANCE-02, 04, 05, 06 |
+| Liên hệ khi vắng không phép (`absence_follow_ups`) | (chưa liên hệ) → `Reached` hoặc `Unreachable`, ghi thêm được nhiều lần | Giáo viên lớp mình ghi cho bản điểm danh vắng không phép của hôm nay; kết quả là lần sau cùng; `Unreachable` báo Admin | Ghi cho bản điểm danh khác `AbsentUnexcused` hoặc ngày khác (409); `Reached` không kèm ghi chú; sửa, xóa lần đã ghi | BR-ATTENDANCE-07, BR-ATTENDANCE-08 |
+| Cảnh báo dị ứng trong ngày | chưa xác nhận → đã xác nhận → (thực đơn đổi) chưa xác nhận | Giáo viên lớp mình xác nhận trẻ đang có cảnh báo hôm nay | Xác nhận cho trẻ không có cảnh báo (409), cho ngày khác; sửa, xóa lần xác nhận | BR-HEALTH-10 |
 | Đón về | (chưa có) → đã đón (`Primary` / `Backup` / `PhoneConfirmed`) | Có bản điểm danh trong ngày → tạo một lần: người đến đón khớp người chính hoặc dự phòng, hoặc được một trong hai xác nhận qua điện thoại | Tạo lần 2; người đón của trẻ khác; người lạ chưa được xác nhận; trẻ chưa có người đón chính; trẻ vắng | BR-PICKUP-04, 05, 06, 11 |
 | Người đón đã đăng ký | chưa có → có người chính → (có thêm người dự phòng) | Thêm người chính trước; thay thông tin bất kỳ lúc nào; thêm hoặc xóa người dự phòng | Xóa người chính; thêm người dự phòng khi chưa có người chính; thêm người thứ ba; người dự phòng trùng CCCD người chính | BR-PICKUP-03, 07, 08 |
 | Lưu ý sức khỏe (`children.health_notes`) | rỗng ↔ có nội dung | Y tế ghi, sửa hoặc xóa trắng | Vai trò khác ghi hoặc sửa; nội dung quá 1000 ký tự | BR-HEALTH-07 |
