@@ -713,8 +713,8 @@ Hệ quả:
 
 - ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`). Migration chỉ vào repo này
   qua commit cập nhật backend của Lead (`team-workflow.md` §3.4); Lead chạy migration lên
-  database ngay khi code đó vào `develop`. Database đã có đủ 23 bảng của `database-design.md`, mọi
-  migration trong danh sách đã duyệt ở `trello-board.md` §7 đều đã chạy.
+  database ngay khi code đó vào `develop`. Database đã có 23 trong 25 bảng của `database-design.md` (còn chờ migration `bank_transactions` và
+  `grade_levels`); các migration khác trong danh sách đã duyệt ở `trello-board.md` §7 đều đã chạy.
   Thấy thiếu cột ngoài danh sách đó là dấu hiệu cần bàn lại thiết kế, không phải tự thêm.
 - ⛔ **Tuyệt đối không** chạy `dotnet ef database drop`, không `database update` về migration
   cũ, không xóa bảng bằng tay trên Supabase Studio. Một lệnh sai làm mất dữ liệu của cả 3
@@ -803,7 +803,8 @@ Backend (trừ dashboard) vào repo này qua commit cập nhật backend của L
   migration bảo mật gộp
 - **Đức** — Giáo viên + Y tế: `attendances`, `pickups`, `registered_pickup_persons`,
   `quick_health_statuses`, `growth_measurements`, `incidents`, `incident_photos`, `activity_photos`,
-  API đọc/ghi `children.health_notes` (cột do Giang thêm vào entity `Child`)
+  API đọc/ghi `children.health_notes` (cột do Giang thêm vào entity `Child`), `grade_levels` và
+  các cột khối, sĩ số, lưu trữ của `classes` (FR-CLASS-03, FR-CLASS-04)
 - **Giang** — Kế toán/Văn phòng + Phụ huynh + Admin (trừ dashboard): `children`, `child_guardians`, `classes`,
   `teachers`, `tuition_fees`, `invoices`, `payments`, `weekly_menus`, `menu_entries`,
   `notifications`, `users` (quản lý)
@@ -815,7 +816,7 @@ Backend (trừ dashboard) vào repo này qua commit cập nhật backend của L
 - **Lead** — Giao diện Kế toán/Văn phòng: hồ sơ trẻ, liên kết phụ huynh, hồ sơ giáo viên, học phí,
   xem và xuất Excel/PDF báo cáo doanh thu (FR-TUITION-03, FR-TUITION-04), thực đơn, thông báo nghỉ
   học
-- **Giang** — Giao diện Admin: layout và menu, quản lý tài khoản, đổi vai trò, xếp lớp (xem 8.3)
+- **Giang** — Giao diện Admin: layout và menu, quản lý tài khoản, đổi vai trò, quản lý lớp theo khối, xếp lớp (xem 8.3)
 
 ### 8.3 Dashboard và kiểm thử
 
@@ -887,7 +888,7 @@ Năm điểm dễ làm sai, đọc kỹ trước khi code:
 | `DECISIONS.md` | Mọi quyết định kỹ thuật của hệ thống — đặc biệt **D20/D48** (xác thực), **D35** (không tự thêm công nghệ), **D37** (delete behavior của khóa ngoại), **D38** (khuôn response), **D43/D44** (phân quyền và dữ liệu từ client) |
 | `docs/api/api-conventions.md` | **Quy ước viết API — bắt buộc đọc trước khi viết Controller đầu tiên** |
 | `docs/api/openapi.json`, `docs/api/api-notes.md` | Hợp đồng API xuất từ Swagger: đường dẫn, tham số, schema request và response; ghi chú kèm vai trò, status thành công, mã lỗi của từng endpoint |
-| `docs/database/database-design.md` | Toàn bộ 24 bảng (database hiện có 23, chờ migration `bank_transactions`), traceability về Business Rules |
+| `docs/database/database-design.md` | Toàn bộ 25 bảng (database hiện có 23, chờ migration `bank_transactions` và `grade_levels`), traceability về Business Rules |
 | `docs/architecture/architecture.md` | Kiến trúc 4 lớp, error handling, logging, ranh giới media/payment |
 | `docs/business/business-rules.md` | Nghiệp vụ chi tiết từng module |
 | `docs/business/user-roles.md` | Ma trận vai trò – quyền, dùng để quyết định `[Authorize(Roles = ...)]` |

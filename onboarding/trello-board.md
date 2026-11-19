@@ -176,7 +176,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | **[Test] Dựng Postman Collection dùng chung** | **Làm ngay, không phụ thuộc ai.** Bắt đầu từ 2 request Auth đã chạy được |
 | [Test] Kịch bản người dùng — Y tế / Phụ huynh | Chạy song song khi Đức và Giang xong từng module. Nhớ test cả 3 luồng phụ huynh xem trẻ khác → phải ra **404**. Với lưu ý sức khỏe: Kế toán không thấy, giáo viên lớp khác ra **404**, chỉ Y tế sửa được; tạo sự cố thì Y tế đang hoạt động nhận thông báo, Y tế bị vô hiệu hóa thì không |
 
-### 🔵 Đức — Backend Giáo viên + Y tế, webhook thanh toán, kiểm thử (**30 thẻ**)
+### 🔵 Đức — Backend Giáo viên + Y tế, webhook thanh toán, quản lý lớp theo khối, kiểm thử (**34 thẻ**)
 
 #### Backend
 
@@ -207,6 +207,9 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FR-MEDIA-02] API phụ huynh xem ảnh hoạt động | AC-MEDIA-02, AC-MEDIA-04, AC-SEC-12 | Route theo con: `GET /api/children/{childId}/activity-photos?page=&pageSize=`, chỉ Phụ huynh. Lọc **chỉ con mình** qua `child_guardians`, trả ảnh của lớp con đang thuộc; trẻ không liên kết hoặc id lớp đặt vào chỗ id trẻ → **404**, con chưa xếp lớp → trang rỗng (D39 mục 10). Phân trang khuôn api-conventions §2.1 (mặc định 20, tối đa 100), mới nhất trước. **Không trả `file_reference` thô** — trả URL ký hạn 60 phút sau khi kiểm phạm vi, chỉ cho ảnh của trang đang xem (D53, D45) |
 | [FR-TUITION-08] Webhook + kiểm chữ ký HMAC | AC-TUITION-22; chạy lại AC-TUITION-20 đầu-cuối | **Hạn 26/11. Bắt đầu ngay, không chờ migration:** chốt với Giang chữ ký `ITuitionService.ReconcileBankTransactionAsync(...)` trước 17/11, viết controller và bộ lọc với service giả, nối bản thật khi thẻ logic của Giang xong (24/11). **Chặn `[KT][D57] Ngân hàng giả lập`.** `POST /api/bank-webhooks/transactions`, `[AllowAnonymous]`; bộ lọc kiểm `X-Signature` (HMAC-SHA256 hex của nguyên body, bật `EnableBuffering`, so bằng `FixedTimeEquals`) trước action, sai → **401**; body sai → **400**. Khóa `BankWebhook:SecretKey` ≥ 32 byte trong user-secrets, thiếu khóa thì app dừng lúc khởi động. Thêm `WebhookPolicy` 60/phút theo IP (D54). Response 200 chỉ báo đã nhận (D45). Không đụng `TuitionRepository` (module của Giang) |
 | [KT][D57] Ngân hàng giả lập | AC-TUITION-27, AC-SEC-04 | **Hạn 28/11.** Sau thẻ webhook của chính Đức; phần ký và gọi HTTP viết được ngay. **Chặn SCR-PAR-10 của `[FE][FR-TUITION-07]` (Kiệt).** `POST /api/mock-bank/transfers` gửi `{ amount, content }`, chỉ Phụ huynh. Chỉ đăng ký khi `IsDevelopment()` **và** `MockBank:Enabled`; ngoài ra 404. Sinh `transactionId`, ký body bằng `BankWebhook:SecretKey`, gọi `MockBank:WebhookUrl` qua `HttpClient` (không gọi thẳng service đối soát); webhook không trả 2xx → **502**. Trả biên lai, không trả kết quả đối soát |
+| **[KT] Migration khối lớp và lưu trữ lớp** | — | **Hạn 05/12. Chặn `[FR-CLASS-03]`, `[FR-CLASS-04]` và ba thẻ giao diện lớp, dashboard của Giang.** Bảng `grade_levels` (`id` smallint, `name`, `min_age_months`, `max_age_months`, `sort_order`), tạo sẵn 3 khối id 1–3, CHECK `min_age_months < max_age_months`, bật RLS ngay khi tạo bảng. `classes` thêm `grade_level_id` NOT NULL (FK `Restrict`, D37), `archived_at_utc`, `min_capacity`, `max_capacity` cho phép rỗng, CHECK sĩ số của D51. Gán 3 lớp có sẵn vào 3 khối bằng id cố định, đổi tên thành Mầm 1, Chồi 1, Lá 1. Chỉ thêm bảng và cột, không xóa `classes.min_age_months`, `max_age_months`. Lead duyệt script SQL rồi chạy lên database của repo này |
+| [FR-CLASS-03] Admin tạo, sửa, lưu trữ lớp theo khối | AC-CLASS-07, AC-CLASS-08, AC-CLASS-09 | **Hạn 05/12.** `GET /api/grade-levels`; `POST /api/classes`; `PUT /api/classes/{id}`; `POST /api/classes/{id}/archive`, chỉ Admin. Trùng tên kể cả lớp đã lưu trữ, đổi khối hay lưu trữ lớp còn trẻ, thao tác trên lớp đã lưu trữ → **409**. Lưu trữ gỡ GVCN và giáo viên phụ; giáo viên mất phạm vi trên lớp đó. `GET /api/classes` chỉ trả lớp đang hoạt động, thêm khối, số trẻ, sĩ số, vẫn giữ `minAgeMonths`/`maxAgeMonths`. Ảnh của lớp đã lưu trữ được giữ nguyên (D39 mục 3) |
+| [FR-CLASS-04] Sĩ số tối thiểu, tối đa của lớp | AC-CLASS-10, AC-CLASS-11, AC-CLASS-12 | **Hạn 05/12.** Xếp vào lớp đã đủ sĩ số tối đa → **409**, hai Admin cùng xếp vào chỗ trống cuối cùng thì chỉ một yêu cầu thành công. Hạ sĩ số tối đa dưới số trẻ đang có → **409**. Sĩ số tối thiểu chỉ để giao diện cảnh báo, không chặn gì |
 
 #### Kiểm thử
 
@@ -217,8 +220,9 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [Test] Kịch bản người dùng — Kế toán/Văn phòng | Chạy song song khi Giang xong từng module và Lead xong giao diện Kế toán. Gồm: liên kết/gỡ liên kết phụ huynh rồi kiểm tra phụ huynh thấy/mất dữ liệu con ngay; Kế toán bấm ghi nhận hai lần cho cùng hóa đơn (chỉ 1 thanh toán), rồi phụ huynh thấy hóa đơn đã thanh toán; phát thông báo nghỉ học |
 | [Test] Postman nhóm thanh toán chuyển khoản | **Hạn 03/12.** AC-TUITION-17..27. Thêm request theo từng API khi vào `develop`: `[FR-TUITION-07]` (22/11), webhook (26/11), `[FR-TUITION-09]` (27/11), ngân hàng giả lập (28/11). Pre-request script tính HMAC bằng `CryptoJS` có sẵn trong Postman; khóa webhook để ở biến môi trường cục bộ, **không** lưu vào collection dùng chung. Nhóm ghi dữ liệu dùng trẻ `[TEST] Bé Postman` |
 | [Test] Kịch bản người dùng — Admin | AC-USER-01 … AC-USER-08, AC-CLASS-01 … AC-CLASS-04, AC-DASH-01 … AC-DASH-06. Chờ Giang (FR-USER, FR-CLASS, giao diện Admin, dashboard). Gồm: tạo, vô hiệu hóa, đặt lại mật khẩu tài khoản; đổi vai trò; Admin tự vô hiệu hóa hay tự đổi vai trò → **409**; xếp trẻ sai nhóm tuổi bị từ chối; dashboard chỉ có số liệu tổng hợp |
+| [Test] Postman khối lớp | **Hạn 08/12.** AC-CLASS-07 … AC-CLASS-11. Chờ `[FR-CLASS-03]`, `[FR-CLASS-04]` vào `develop`. Thêm request `GET /api/grade-levels`, `POST /api/classes`, `PUT /api/classes/{id}`, `POST /api/classes/{id}/archive` và các ca 409 mới của `PUT /api/class-placements/{childId}`. Hai kiểm tra đang cố định đúng tên 3 lớp phải sửa thành kiểm theo khối. Lớp tạo để test đặt tên bắt đầu bằng `[TEST]`, xong thì lưu trữ |
 
-### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, thanh toán chuyển khoản, giao diện Admin, dashboard (**33 thẻ**)
+### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, thanh toán chuyển khoản, giao diện Admin, dashboard (**36 thẻ**)
 
 #### Backend
 
@@ -227,7 +231,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | **[KT] Bổ sung `fullName` vào `GET /api/auth/me`** | — | **Làm sớm.** Hiện FE hiển thị tên rỗng sau khi reload — chặn phần header của mọi màn hình, cả Kiệt lẫn Lead đều chờ |
 | [FR-USER-01] Quản lý tài khoản | AC-USER-01, AC-USER-03, AC-USER-08, AC-SEC-15 | Admin tự nhập mật khẩu khi tạo (D20). Chỉ **vô hiệu hóa**, không xóa cứng (D39). Vô hiệu hóa và đặt lại mật khẩu đều phải **tăng `token_version`** và ghi `security_events` (D48, D50). Không vô hiệu hóa chính mình; đếm lại số Admin đang hoạt động trong cùng transaction, về 0 → **409** (D39 mục 7) |
 | [FR-USER-02] Quản lý vai trò/phân quyền | AC-USER-02, AC-USER-08, AC-SEC-15 | Phạm vi = **chỉ đổi vai trò** của một user trong 5 vai trò cố định. Đổi vai trò phải **tăng `token_version`** và ghi `role_changed` (D48, D50). Không đổi vai trò chính mình; không hạ Admin đang hoạt động cuối cùng → **409** (D39 mục 7) |
-| [FR-CLASS-01] Quản lý lớp theo độ tuổi | AC-CLASS-01, AC-CLASS-02 | 3 lớp cố định — 36–48 / 48–60 / 60–72 tháng (D39) |
+| [FR-CLASS-01] Quản lý lớp theo độ tuổi | AC-CLASS-01, AC-CLASS-02 | Xếp trẻ vào lớp thuộc khối khớp tuổi — 36–48 / 48–60 / 60–72 tháng (D39 mục 3) |
 | **[KT] Thêm cột `children.health_notes`** | — | **Chặn 2 thẻ lưu ý sức khỏe của Đức.** Entity `Child` + configuration + migration: `varchar(1000)` cho phép rỗng (D39 mục 14). Migration phải được Lead duyệt trước khi chạy. Chỉ thêm cột, không viết API ghi cột này (thuộc Đức) |
 | **[KT] Dựng `INotificationService` dùng chung** | — | **Chặn FR-HEALTH-01 của Đức (hạn 09/10)**, cùng FR-INCIDENT-01, FR-MEDIA-01, FR-TUITION-02 và FR-NOTI-03. Interface và service ở Application, phần đọc/ghi DB ở `NotificationRepository` (Infrastructure), đăng ký DI trong `Program.cs`. Bốn nhóm người nhận: phụ huynh của một trẻ, phụ huynh của một lớp, mọi tài khoản Y tế đang hoạt động, mọi tài khoản Phụ huynh đang hoạt động (D39 mục 6). Module gọi tự soạn nội dung; service chỉ chọn người nhận và ghi `notifications`. Không có API cho client tạo thông báo. Mở PR riêng, không gộp với API xem thông báo |
 | [FR-STU-01] Hồ sơ nhập học trẻ | AC-STU-01, AC-STU-02 | Kế toán chỉ ghi họ tên, ngày sinh, ngày nhập học. DTO nhận vào và trả ra **không** có `health_notes` — trường này của Y tế (D39 mục 2, D45). Không thêm cột trạng thái |
@@ -256,14 +260,17 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-CLASS-01] Giao diện xếp trẻ vào lớp + gán giáo viên chủ nhiệm | SCR-ADM-03. API đã có |
 | [FE][FR-CLASS-02] Giao diện phân công giáo viên phụ | SCR-ADM-03, thêm phần giáo viên phụ; hành vi theo FR-CLASS-02 và D39 mục 3. API đã có |
 | [FE][FR-COMPLAINT-02] Ban giám hiệu xử lý phản ánh + xem thông báo | SCR-ADM-04, SCR-ADM-05; hành vi theo FR-COMPLAINT-02, FR-NOTI-04 và D39 mục 18. API đã có |
+| [FE][FR-CLASS-03] Giao diện quản lý lớp theo khối | SCR-ADM-03. **Hạn 07/12.** Chờ `[FR-CLASS-03]` vào `develop` (05/12); dựng trước bằng dữ liệu giả theo hợp đồng API từ 30/11 |
+| [FE][FR-CLASS-04] Giao diện sĩ số lớp | SCR-ADM-03. **Hạn 07/12.** Chờ `[FR-CLASS-04]` vào `develop` (05/12) |
 | [FE] Trang đăng nhập dùng token màu của design system | SCR-AUTH-01. **Hạn 29/11**, chuyển từ Kiệt ngày 14/11; làm sau các thẻ backend thanh toán. Đổi màu `gray`, `black` mặc định sang token (`design-system.md` §3.1, §8), không đổi hành vi. Nhánh `feature/fe-admin` |
 | [FE] Bỏ bản trùng normalizeForSearch ở màn hình tài khoản | SCR-ADM-02. Xóa bản trong `admin/users/_lib/user-rules.ts`, import từ `src/lib/text.ts` |
-| [FR-DASH-01/02] Dashboard tổng quan + thống kê số trẻ | Cần FR-STU-01. Tổng số trẻ + tách theo 3 lớp. Màn hình: SCR-ADM-01 |
-| [FR-DASH-03] Thống kê điểm danh | Chờ Đức xong FR-ATT-01. Tỷ lệ có mặt **theo tháng hiện tại**, tách theo lớp. Nhớ lọc `status = 'Present'` (xem ghi chú `check_in_time` ở D23). Màn hình: SCR-ADM-01 |
+| [FR-DASH-01/02] Dashboard tổng quan + thống kê số trẻ | Cần FR-STU-01. Tổng số trẻ; phần tách theo khối ở thẻ `[FR-DASH-02/03] Thống kê theo khối`. Màn hình: SCR-ADM-01 |
+| [FR-DASH-03] Thống kê điểm danh | Chờ Đức xong FR-ATT-01. Tỷ lệ có mặt **theo tháng hiện tại**; phần tách theo khối ở thẻ `[FR-DASH-02/03] Thống kê theo khối`. Nhớ lọc `status = 'Present'` (xem ghi chú `check_in_time` ở D23). Màn hình: SCR-ADM-01 |
 | [FR-DASH-04] Thống kê doanh thu | Tổng thu **tháng hiện tại** + số hóa đơn chưa thanh toán. Lấy số liệu bằng `ITuitionService.GetRevenueReportAsync()` (FR-TUITION-03, đã có, cùng nguồn với `GET /api/revenue-reports/current`), không tự tính lại. Màn hình: SCR-ADM-01 |
+| [FR-DASH-02/03] Thống kê theo khối | SCR-ADM-01. **Hạn 07/12.** Chờ migration khối lớp vào `develop` (05/12). Sửa backend và giao diện dashboard: số trẻ và tỷ lệ có mặt tháng hiện tại tách theo 3 khối thay vì theo lớp; trẻ và điểm danh tính vào khối của lớp hiện tại (D39 mục 12). Vẫn chỉ số liệu tổng hợp (AC-DASH-06) |
 | [Test] Kịch bản người dùng — Giáo viên | Chạy song song khi Đức xong từng module và Kiệt xong giao diện Giáo viên (D31). Với đón trả: khớp người chính, khớp người dự phòng, không khớp nhưng gọi xác nhận được, không ai xác nhận (không có bản ghi), trẻ chưa có người đón chính (409) |
 
-### 🟡 Kiệt — Giao diện Giáo viên + Y tế + Phụ huynh (**24 thẻ**)
+### 🟡 Kiệt — Giao diện Giáo viên + Y tế + Phụ huynh, kiểm thử (**25 thẻ**)
 
 | Thẻ | Phụ thuộc |
 | :---- | :---- |
@@ -291,6 +298,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-COMPLAINT-01] Phụ huynh gửi và theo dõi phản ánh | SCR-PAR-09; hành vi theo FR-COMPLAINT-01 và D39 mục 18. API đã có |
 | [FE][FR-TUITION-07] Thông tin chuyển khoản + Ngân hàng giả lập | SCR-PAR-06 (hộp thoại chuyển khoản), SCR-PAR-10. **Hạn 02/12**; làm sau hai thẻ đang quá hạn. SCR-PAR-06 chờ `[FR-TUITION-07]` của Giang (22/11); SCR-PAR-10 chờ `[KT][D57]` của Đức (28/11); dựng với dữ liệu giả trước. Thêm `img.vietqr.io` vào `remotePatterns` của `next.config.ts` (D11, D17) và `NEXT_PUBLIC_MOCK_BANK_ENABLED` vào `.env.example` |
 | [FE] Gom component trùng giữa các vai trò vào src/components | `AttendanceStatusBadge`, `IncidentPhotosModal` (`frontend-conventions.md` §1). Chờ PR `[FE][FR-HEALTH-05, FR-INCIDENT-03]` merge. **Hạn lùi tới 10/12**: chỉ làm khi mọi thẻ chức năng của Kiệt đã xong, không kịp thì bỏ |
+| [Test] Kịch bản Admin: khối, lớp, sĩ số | **Hạn 09/12.** AC-CLASS-07 … AC-CLASS-12, AC-DASH-02, AC-DASH-03. Chờ ba thẻ giao diện lớp và dashboard của Giang. Gồm: tạo lớp trùng tên, lưu trữ lớp còn trẻ, lưu trữ lớp có ảnh (ảnh còn, giáo viên mất lớp), xếp vào lớp đã đủ sĩ số, hạ sĩ số tối đa, cảnh báo sĩ số tối thiểu, dashboard tách theo khối. Ghi rõ trong kịch bản: trẻ chuyển lớp thì phụ huynh không còn thấy ảnh lớp cũ (D39 mục 10) |
 
 ---
 
@@ -299,14 +307,14 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | Người | Số thẻ | Cập nhật backend | Làm trên repo này |
 | :---- | ----: | ----: | ----: |
 | Lead 🔴 | 26 | 11 | 15 |
-| Đức 🔵 | 30 | 25 | 5 |
-| Giang 🟢 | 33 | 22 | 11 |
-| Kiệt 🟡 | 24 | 0 | 24 |
-| **Tổng** | **113** | **58** | **55** |
+| Đức 🔵 | 34 | 28 | 6 |
+| Giang 🟢 | 36 | 22 | 14 |
+| Kiệt 🟡 | 25 | 0 | 25 |
+| **Tổng** | **121** | **61** | **60** |
 
 Thẻ cập nhật backend sang Done khi code vào `develop` (§3.4). Việc làm trên repo này tập trung ở
-giao diện và kiểm thử: Kiệt 24 thẻ giao diện; Lead 5 thẻ dựng dự án, 7 thẻ giao diện Kế
-toán, thẻ bucket Storage và 2 thẻ kiểm thử; Giang 7 thẻ giao diện, 3 thẻ dashboard và 1 thẻ kiểm thử; Đức 5
+giao diện và kiểm thử: Kiệt 24 thẻ giao diện và 1 thẻ kiểm thử; Lead 5 thẻ dựng dự án, 7 thẻ giao diện Kế
+toán, thẻ bucket Storage và 2 thẻ kiểm thử; Giang 9 thẻ giao diện, 4 thẻ dashboard và 1 thẻ kiểm thử; Đức 6
 thẻ kiểm thử.
 
 **Thứ tự thẻ thanh toán chuyển khoản** (chia lại ngày 14/11, hạn xếp để người sau không phải chờ):
@@ -315,6 +323,11 @@ migration (Giang, 19/11) → API thông tin chuyển khoản (Giang, 22/11) → 
 ngân hàng giả lập (Đức, 28/11) → giao diện SCR-ACC-08 (Lead) và SCR-PAR-06/10 (Kiệt), 02/12 →
 Postman (Đức, 03/12). Mỗi thẻ backend xong thì Lead đưa vào `develop` trong một ngày để người sau
 dùng được API thật.
+
+**Thứ tự thẻ khối lớp** (D39 mục 3, 12; hạn chung 10/12): ba thẻ backend khối lớp vào `develop` và
+migration chạy lên database (Lead, 05/12) → hai thẻ giao diện lớp và thẻ dashboard theo khối (Giang,
+07/12, dựng trước bằng dữ liệu giả từ 30/11) → Postman (Đức, 08/12) → kịch bản Admin (Kiệt,
+09/12). Kiệt không làm giao diện Admin nên kiểm thử kịch bản được khách quan.
 
 ---
 
@@ -348,11 +361,12 @@ Cách một thẻ đi qua các cột trong một vòng làm việc, kèm lệnh 
 - **Thứ tự ưu tiên:** review PR đang mở trước, rồi tới thẻ đang bị nhiều thẻ khác chờ nhất (mục 6).
 - **Migration trên DB dùng chung phải được Lead duyệt trước khi chạy** (guide §6). Migration đến
   qua commit cập nhật backend; Lead chạy lên database của repo này ngay khi code vào `develop`. Hiện có
-  **chín** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
+  **mười** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
   thêm cột `children.health_notes` (thẻ `[KT]` của Giang), migration người đón (thẻ `[KT]`
-  của Đức), thêm cột `invoices.description` (thẻ FR-TUITION-02 của Giang), tạo sẵn 3 lớp cố
-  định `SeedClasses` (thẻ FR-CLASS-01 của Giang, chỉ thêm dữ liệu), migration `payments`
-  (thẻ FR-TUITION-06 của Giang), bảng `class_teachers` (thẻ FR-CLASS-02 của Lead) và bảng
-  `complaints` (thẻ FR-COMPLAINT-01, FR-COMPLAINT-02 của Lead).
+  của Đức), thêm cột `invoices.description` (thẻ FR-TUITION-02 của Giang), tạo sẵn 3 lớp
+  `SeedClasses` (thẻ FR-CLASS-01 của Giang, chỉ thêm dữ liệu), migration `payments`
+  (thẻ FR-TUITION-06 của Giang), bảng `class_teachers` (thẻ FR-CLASS-02 của Lead), bảng
+  `complaints` (thẻ FR-COMPLAINT-01, FR-COMPLAINT-02 của Lead) và migration khối lớp và lưu trữ lớp
+  (thẻ `[KT]` của Đức, chỉ thêm bảng và cột, giữ id 3 lớp có sẵn).
 - **Thẻ bị chặn quá 3 ngày** → chuyển sang "Chờ quyết định" và báo Lead trong group.
 - Mỗi thẻ khi làm xong ghi số PR vào phần bình luận để truy vết lúc báo cáo.

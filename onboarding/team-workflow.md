@@ -112,8 +112,8 @@ chưa xong của người kia.
 | `feature/fe-medical` | Kiệt | `[FE] Chuyển trang đăng nhập sang React Hook Form`, `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên`, `[FE] Bộ component dùng chung`, `[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]`, `[FE] Trang đăng nhập dùng token màu của design system`, `[FE] Gom component trùng giữa các vai trò vào src/components` |
 | `feature/fe-parent` | Kiệt | `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh`, `[FE][FR-ATT-02]`, `[FE][FR-MENU-02]`, `[FE][FR-HEALTH-05, FR-INCIDENT-03]`, `[FE][FR-TUITION-05]`, `[FE][FR-MEDIA-02]`, `[FE][FR-PICKUP-03, FR-NOTI-01]`, `[FE][FR-COMPLAINT-01]` |
 | `feature/fe-accounting` | Lead | `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]`, `[FE][FR-TUITION-03/04]` |
-| `feature/fe-admin` | Giang | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]`, `[FE][FR-CLASS-02]`, `[FE][FR-COMPLAINT-02]`, `[FE] Bỏ bản trùng normalizeForSearch ở màn hình tài khoản` |
-| `feature/dashboard` | Giang | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]` — cả backend lẫn giao diện dashboard |
+| `feature/fe-admin` | Giang | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]`, `[FE][FR-CLASS-02]`, `[FE][FR-COMPLAINT-02]`, `[FE] Bỏ bản trùng normalizeForSearch ở màn hình tài khoản`, `[FE][FR-CLASS-03]`, `[FE][FR-CLASS-04]` |
+| `feature/dashboard` | Giang | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]`, `[FR-DASH-02/03] Thống kê theo khối` — cả backend lẫn giao diện dashboard |
 
 **Thẻ không cần nhánh trên repo này:** thẻ backend trừ dashboard (Lead cập nhật vào `develop`, §3.4),
 `[KT] Đặt bucket Storage sang private` (cấu hình trên Supabase, không có code), `[KT] Gửi connection

@@ -132,7 +132,9 @@ Gặp mâu thuẫn thì báo Lead, không tự chọn một bên rồi code theo
 
 Tài liệu mô tả **thiết kế đích**; không phải mọi thứ tài liệu nhắc tới đã có trong code. Phần đã
 có trên `develop` ghi ở `api/da-trien-khai.md`. Kiểm tra code trước khi coi là đã có. Thanh toán
-không có cổng thanh toán: chỉ Kế toán ghi nhận tiền mặt/chuyển khoản (D21).
+không có cổng thẻ/ví; hóa đơn sang `paid` qua ba đường của D21 (Kế toán ghi nhận, webhook ngân hàng
+tự đối soát theo mã thanh toán, Kế toán gán giao dịch chưa khớp), ngân hàng giả lập chỉ ở
+Development (D57).
 
 Một thay đổi nghiệp vụ thường phải sửa đồng bộ nhiều file (FR, BR, use case, user-roles, acceptance
 criteria, database design, trello-board). File nghiệp vụ chỉ Lead cập nhật.
