@@ -120,9 +120,9 @@ Có phiên? ── không ──▶ /login (SCR-AUTH-01) ── đăng nhập th
 
 | Vai trò | Nhãn hiển thị | Tên cổng | `/<vai-trò>` | Menu, theo thứ tự hiển thị |
 | :---- | :---- | :---- | :---- | :---- |
-| `Admin` | Quản trị viên | Cổng Quản Trị | chuyển tới `/admin/dashboard` | SCR-ADM-01 Tổng quan · SCR-ADM-02 Tài khoản và vai trò · SCR-ADM-03 Lớp và giáo viên · SCR-ADM-04 Phản ánh của phụ huynh · SCR-ADM-05 Thông báo |
-| `Teacher` | Giáo viên | Cổng Giáo Viên | chuyển tới `/teacher/attendance` | SCR-TCH-01 Điểm danh vào lớp · SCR-TCH-02 Lịch sử điểm danh lớp · SCR-TCH-03 Sức khỏe nhanh và sự cố · SCR-TCH-04 Đón về · SCR-TCH-05 Lưu ý sức khỏe của lớp · SCR-TCH-06 Ảnh hoạt động |
-| `Medical` | Nhân viên Y tế | Cổng Y Tế | chuyển tới `/medical/health` | SCR-MED-01 Chiều cao, cân nặng · SCR-MED-02 Lịch sử sức khỏe và sự cố · SCR-MED-03 Lưu ý sức khỏe · SCR-MED-04 Thông báo sự cố |
+| `Admin` | Quản trị viên | Cổng Quản Trị | chuyển tới `/admin/dashboard` | SCR-ADM-01 Tổng quan · SCR-ADM-02 Tài khoản và vai trò · SCR-ADM-03 Lớp và giáo viên · SCR-ADM-04 Phản ánh của phụ huynh · SCR-ADM-06 Vắng không phép cần xử lý · SCR-ADM-05 Thông báo |
+| `Teacher` | Giáo viên | Cổng Giáo Viên | chuyển tới `/teacher/attendance` | SCR-TCH-01 Điểm danh vào lớp · SCR-TCH-07 Vắng không phép cần liên hệ · SCR-TCH-02 Lịch sử điểm danh lớp · SCR-TCH-03 Sức khỏe nhanh và sự cố · SCR-TCH-04 Đón về · SCR-TCH-05 Lưu ý sức khỏe của lớp · SCR-TCH-06 Ảnh hoạt động |
+| `Medical` | Nhân viên Y tế | Cổng Y Tế | chuyển tới `/medical/health` | SCR-MED-01 Chiều cao, cân nặng · SCR-MED-02 Lịch sử sức khỏe và sự cố · SCR-MED-03 Lưu ý sức khỏe · SCR-MED-05 Cảnh báo dị ứng trong tuần · SCR-MED-04 Thông báo sự cố |
 | `Accountant` | Kế toán | Cổng Kế Toán | SCR-ACC-01 Tổng quan | SCR-ACC-02 Quản lý học phí và hóa đơn · SCR-ACC-03 Báo cáo doanh thu · SCR-ACC-04 Hồ sơ trẻ và phụ huynh · SCR-ACC-05 Hồ sơ giáo viên · SCR-ACC-06 Quản lý thực đơn tuần · SCR-ACC-07 Thông báo nghỉ học · SCR-ACC-08 Đối soát chuyển khoản |
 | `Parent` | Phụ huynh | Cổng Phụ Huynh | SCR-PAR-01 Tổng quan | SCR-PAR-02 Điểm danh của con · SCR-PAR-03 Sức khỏe và sự cố của con · SCR-PAR-04 Đăng ký người đón · SCR-PAR-05 Ảnh hoạt động · SCR-PAR-06 Học phí và hóa đơn · SCR-PAR-07 Thực đơn tuần · SCR-PAR-08 Thông báo · SCR-PAR-09 Phản ánh tới Ban giám hiệu |
 
@@ -183,27 +183,30 @@ bảng này.
 | SCR-ADM-03 | Lớp và giáo viên | `/admin/classes` | FR-CLASS-01 … FR-CLASS-04 |
 | SCR-ADM-04 | Phản ánh của phụ huynh | `/admin/complaints` | FR-COMPLAINT-02 |
 | SCR-ADM-05 | Thông báo | `/admin/notifications` | FR-NOTI-04 |
-| SCR-TCH-01 | Điểm danh vào lớp | `/teacher/attendance` | FR-ATT-01, FR-HEALTH-07 |
+| SCR-ADM-06 | Vắng không phép cần xử lý | `/admin/absences` | FR-ATT-04 |
+| SCR-TCH-01 | Điểm danh vào lớp | `/teacher/attendance` | FR-ATT-01, FR-HEALTH-07, FR-HEALTH-09 |
 | SCR-TCH-02 | Lịch sử điểm danh lớp | `/teacher/attendance-history` | FR-ATT-03 |
 | SCR-TCH-03 | Sức khỏe nhanh và sự cố | `/teacher/quick-health` | FR-HEALTH-01, FR-INCIDENT-01, FR-INCIDENT-02 |
 | SCR-TCH-04 | Đón về | `/teacher/pickup` | FR-PICKUP-01, FR-PICKUP-02 |
-| SCR-TCH-05 | Lưu ý sức khỏe của lớp | `/teacher/class-health-notes` | FR-HEALTH-07 |
+| SCR-TCH-05 | Lưu ý sức khỏe của lớp | `/teacher/class-health-notes` | FR-HEALTH-07, FR-HEALTH-08, FR-HEALTH-09 |
 | SCR-TCH-06 | Ảnh hoạt động | `/teacher/class-activities` | FR-MEDIA-01 |
+| SCR-TCH-07 | Vắng không phép cần liên hệ | `/teacher/absences` | FR-ATT-04 |
 | SCR-MED-01 | Chiều cao, cân nặng | `/medical/health` | FR-HEALTH-02, FR-HEALTH-03 |
 | SCR-MED-02 | Lịch sử sức khỏe và sự cố | `/medical/history` | FR-HEALTH-04 |
-| SCR-MED-03 | Lưu ý sức khỏe | `/medical/health-notes` | FR-HEALTH-06 |
-| SCR-MED-04 | Thông báo sự cố | `/medical/incidents` | FR-NOTI-02 |
+| SCR-MED-03 | Lưu ý sức khỏe | `/medical/health-notes` | FR-HEALTH-06, FR-HEALTH-08 |
+| SCR-MED-04 | Thông báo | `/medical/incidents` | FR-NOTI-02 |
+| SCR-MED-05 | Cảnh báo dị ứng trong tuần | `/medical/allergy-warnings` | FR-HEALTH-09 |
 | SCR-ACC-01 | Tổng quan | `/accountant` | — |
-| SCR-ACC-02 | Quản lý học phí và hóa đơn | `/accountant/tuition` | FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 |
+| SCR-ACC-02 | Quản lý học phí và hóa đơn | `/accountant/tuition` | FR-TUITION-01, FR-TUITION-02, FR-TUITION-06, FR-TUITION-10 |
 | SCR-ACC-03 | Báo cáo doanh thu | `/accountant/revenue` | FR-TUITION-03, FR-TUITION-04 |
 | SCR-ACC-04 | Hồ sơ trẻ và phụ huynh | `/accountant/students` | FR-STU-01, FR-STU-02 |
 | SCR-ACC-05 | Hồ sơ giáo viên | `/accountant/teachers` | FR-TEACHER-01 |
-| SCR-ACC-06 | Quản lý thực đơn tuần | `/accountant/menu` | FR-MENU-01 |
+| SCR-ACC-06 | Quản lý thực đơn tuần | `/accountant/menu` | FR-MENU-01, FR-MENU-03 |
 | SCR-ACC-07 | Thông báo nghỉ học | `/accountant/notifications` | FR-NOTI-03 |
 | SCR-ACC-08 | Đối soát chuyển khoản | `/accountant/bank-transactions` | FR-TUITION-09 |
 | SCR-PAR-01 | Tổng quan | `/parent` | — |
 | SCR-PAR-02 | Điểm danh của con | `/parent/attendance` | FR-ATT-02 |
-| SCR-PAR-03 | Sức khỏe và sự cố của con | `/parent/health` | FR-HEALTH-05, FR-INCIDENT-03 |
+| SCR-PAR-03 | Sức khỏe và sự cố của con | `/parent/health` | FR-HEALTH-05, FR-HEALTH-08, FR-INCIDENT-03 |
 | SCR-PAR-04 | Đăng ký người đón | `/parent/pickup` | FR-PICKUP-03 |
 | SCR-PAR-05 | Ảnh hoạt động | `/parent/activities` | FR-MEDIA-02 |
 | SCR-PAR-06 | Học phí và hóa đơn | `/parent/tuition` | FR-TUITION-05, FR-TUITION-07 |
@@ -363,20 +366,24 @@ URL (NFR-SEC-04).
 - **Route:** `/login` · **Vai trò:** chưa đăng nhập
 - **Yêu cầu:** FR-AUTH-01, FR-AUTH-02 · UC-AUTH-01 · AC-AUTH-01, AC-AUTH-03, AC-AUTH-04
 - **Hiện trạng:** đã làm, dùng React Hook Form · API có: `POST /api/auth/login` (gọi qua
-  `login()` của `AuthContext`)
+  `login()` của `AuthContext`). Khung hai cột và logo chờ thẻ `[FE] Khung đăng nhập mới và logo`
 
 **Bố cục**
 
 ```text
-┌────────────────────────────────────┐
-│ Đăng nhập                          │
-│ Hệ thống Quản lý Nhà trẻ ...       │
-│ [1] (khung lỗi)                    │
-│ [2] Email     [                  ] │
-│ [3] Mật khẩu  [                  ] │
-│ [4] (          Đăng nhập         ) │
-└────────────────────────────────────┘
+┌──────────────────────────────┬──────────────────────────────────┐
+│ [5] Logo                     │ Đăng nhập                        │
+│     Hệ thống Quản lý Nhà trẻ │ Dùng tài khoản nhà trường cấp    │
+│     Chăm sóc, đón trả và     │ [1] (khung lỗi)                  │
+│     học phí trên một nơi     │ [2] Email     [                ] │
+│     (hình minh họa nhẹ)      │ [3] Mật khẩu  [            👁 ] │
+│                              │ [4] (        Đăng nhập         ) │
+│                              │ Quên mật khẩu? Liên hệ Ban giám  │
+│                              │ hiệu để được đặt lại.            │
+└──────────────────────────────┴──────────────────────────────────┘
 ```
+
+Dưới `md` chỉ còn một cột: logo và tên hệ thống nằm trên form.
 
 **Vùng**
 
@@ -386,6 +393,7 @@ URL (NFR-SEC-04).
 | 2 | Email | Bỏ khoảng trắng hai đầu; bắt buộc; ≤ 254 ký tự; đúng định dạng | — |
 | 3 | Mật khẩu | Bắt buộc; không bỏ khoảng trắng | — |
 | 4 | Nút Đăng nhập | "Đang đăng nhập..." khi đang gửi; "Thử lại sau (Ns)" khi bị giới hạn tần suất | `POST /api/auth/login` |
+| 5 | Logo và tên hệ thống | Logo SVG của dự án (ngôi nhà nhỏ với mặt trời) đặt ở `public/logo.svg`, dùng lại cho header của mọi cổng và favicon (`app/icon.svg`). Màu lấy từ token của `design-system.md`; không tải hình từ CDN (D35) | — |
 
 **Trạng thái**
 
@@ -402,7 +410,8 @@ URL (NFR-SEC-04).
 4. 400 có `errors` → liệt kê từng dòng.
 5. 429 → hiện message của backend, khóa form, nút đếm ngược 60 giây (D54, AC-AUTH-04).
 6. Không có đăng ký tài khoản và không có "quên mật khẩu": Admin tạo tài khoản và đặt lại mật khẩu
-   (FR-AUTH-01).
+   (FR-AUTH-01); dòng chữ dưới nút chỉ hướng dẫn, không phải liên kết.
+7. Nút con mắt trong ô mật khẩu bật tắt hiện chữ; mặc định ẩn.
 
 **Quy tắc liên quan** — BR-AUTH-05; D20, D54.
 
@@ -601,6 +610,14 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
     được." → `POST /api/classes/{id}/archive`. Lớp vừa có trẻ được xếp vào → 409, hiện message, tải
     lại (AC-CLASS-08).
 
+**Xếp nhiều trẻ vào một lớp**
+
+- Danh sách trẻ [2] có ô chọn ở mỗi dòng; chọn nhiều trẻ thì hiện thanh "Đã chọn 5 trẻ · Xếp vào lớp
+  ▾". Chọn lớp → hộp thoại xác nhận → `PUT /api/class-placements/batch` gửi `{ classId, childIds }`,
+  tối đa 50.
+- Tất cả hoặc không: 400 (một trẻ sai tuổi) hay 409 (không đủ chỗ, lớp vừa lưu trữ) → hiện nguyên
+  message, không trẻ nào được xếp, giữ lựa chọn để sửa.
+
 **Quy tắc liên quan** — BR-CLASS-03 … BR-CLASS-06; D39 mục 3, D40 mục 1, D45.
 
 ### SCR-ADM-04 — Phản ánh của phụ huynh
@@ -700,6 +717,37 @@ Phản ánh của phụ huynh
 
 **Quy tắc liên quan** — D25, D39 mục 6, 18.
 
+
+### SCR-ADM-06 — Vắng không phép cần xử lý
+
+- **Mục đích:** Ban giám hiệu thấy ngay trong ngày trẻ vắng không phép mà giáo viên không liên lạc được với người đón, hoặc chưa liên hệ sau 10:00.
+- **Route:** `/admin/absences` · **Vai trò:** Admin
+- **Yêu cầu:** FR-ATT-04 · UC-ATT-04 · AC-ATT-13, AC-ATT-14
+- **Hiện trạng:** chưa có trang · API sắp có: `GET /api/absence-escalations/today`
+
+**Bố cục**
+
+```text
+Vắng không phép cần xử lý · hôm nay 08/12/2026
+[1] Nguyễn Văn A · Mầm 1 · Không liên lạc được
+      08:15 Không liên lạc được — Trần Thị E
+      09:40 Không liên lạc được — Trần Thị E: "Hai số đều không nghe máy"
+    Lê Thị B · Chồi 2 · Chưa liên hệ
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Danh sách | Họ tên trẻ, tên lớp, kết quả sau cùng, các lần liên hệ (giờ, kết quả, ghi chú, họ tên giáo viên). Không có id trẻ, người đón hay dữ liệu khác (D40 mục 3, D45) | `GET /api/absence-escalations/today` |
+
+**Trạng thái** — rỗng: "Không có trẻ vắng không phép nào cần xử lý."
+
+**Hành vi** — chỉ xem, không có nút. Việc xử lý tiếp làm ngoài hệ thống (D39 mục 15). Menu SCR-ADM-06
+có số đếm; thông báo "không liên lạc được" ở SCR-ADM-05 mở trang này.
+
+**Quy tắc liên quan** — BR-ATTENDANCE-08; D39 mục 20, D40 mục 3.
+
 ---
 
 ## 7. Giáo viên
@@ -763,6 +811,16 @@ lọc".
 7. Không có nút sửa hay xóa: bản ghi điểm danh không sửa được sau khi tạo (BR-ATTENDANCE-04).
    Không có trạng thái "Đi muộn" (D23).
 8. Không có ô lọc theo lưu ý sức khỏe: xem lưu ý của cả lớp ở SCR-TCH-05.
+
+**Điểm danh cả lớp và cảnh báo dị ứng**
+
+- Danh sách mặc định mọi trẻ chưa điểm danh là "Có mặt"; giáo viên chỉ đổi trẻ vắng rồi bấm "Lưu
+  điểm danh" một lần → `POST /api/attendances/batch` gửi `{ items: [{ childId, status }] }`. Kết
+  quả hiện theo từng trẻ; trẻ đã điểm danh trước đó báo "đã điểm danh", giữ nguyên.
+- Lưu có trẻ vắng không phép thì hiện thông báo "Phụ huynh đã được báo. Liên hệ người đón ở mục
+  Vắng không phép cần liên hệ." kèm liên kết SCR-TCH-07.
+- Trẻ có cảnh báo dị ứng hôm nay chưa xác nhận có nhãn đỏ "Dị ứng: <tên dị nguyên>" cạnh tên, bấm
+  vào mở SCR-TCH-05.
 
 **Quy tắc liên quan** — BR-ATTENDANCE-04; D23, D40 mục 2.
 
@@ -874,6 +932,13 @@ lọc".
 4. Không sửa, không xóa sau khi lưu. Màn hình không có danh sách bản ghi cũ: giáo viên không xem
    lịch sử sức khỏe gộp (FR-HEALTH-04 chỉ dành cho Y tế).
 
+**Ghi sức khỏe nhanh cho cả lớp**
+
+- Nút "Ghi cho cả lớp" mở bảng: mỗi trẻ một dòng với tâm trạng, nhiệt độ, ghi chú (bắt buộc). Chỉ
+  gửi những dòng đã nhập → `POST /api/quick-health-statuses/batch`, tối đa 50 dòng.
+- 400 → đánh dấu đỏ đúng dòng theo `errors` (`items[3].notes`); không dòng nào được lưu cho tới khi
+  sửa hết. Thành công → báo số bản ghi đã lưu.
+
 **Quy tắc liên quan** — BR-HEALTH-*, BR-INCIDENT-*; D39 mục 1, 5, 6, 15, 17; D22, D53.
 
 ### SCR-TCH-04 — Đón về
@@ -976,6 +1041,25 @@ lọc".
 - Cùng dữ liệu với phần đánh dấu ở SCR-TCH-01. Màn hình này để giáo viên đọc trước giờ ăn hay giờ
   hoạt động (FR-HEALTH-07).
 
+**Cảnh báo dị ứng hôm nay (FR-HEALTH-09)**
+
+```text
+Cảnh báo dị ứng hôm nay · Thứ Ba 08/12/2026
+Thực đơn: Cháo sữa, trứng hấp
+  ● Nguyễn Văn A   Sữa bò, Trứng      Chưa xác nhận   ( Đã kiểm tra phần ăn )
+  ✓ Lê Thị B       Trứng              Đã xác nhận · Trần Thị C · 10:42
+```
+
+- Dữ liệu: `GET /api/homeroom-allergy-warnings`. Trẻ chưa xác nhận xếp trước, nền đỏ nhạt; không có
+  cảnh báo thì hiện "Hôm nay không có trẻ nào trùng dị nguyên với thực đơn."
+- Nút "Đã kiểm tra phần ăn" → hộp thoại xác nhận "Bạn xác nhận đã kiểm tra phần ăn của <họ tên>,
+  không có <dị nguyên>?" → `POST /api/allergy-acknowledgements` gửi `{ childId }`. 409 (thực đơn vừa
+  đổi, trẻ không còn cảnh báo) → hiện message, tải lại.
+- Thực đơn bị sửa sau khi đã xác nhận thì trẻ về "Chưa xác nhận" ở lần tải tiếp; trang tự tải lại
+  mỗi 5 phút khi đang mở.
+- Mỗi trẻ trong danh sách lưu ý có thêm dòng dị nguyên (`GET /api/children/{childId}/allergens`)
+  cạnh lưu ý văn bản.
+
 **Quy tắc liên quan** — BR-HEALTH-*; D39 mục 14, D45.
 
 ### SCR-TCH-06 — Ảnh hoạt động
@@ -1018,6 +1102,48 @@ và 3.
    không dùng để hiện lại ảnh.
 
 **Quy tắc liên quan** — BR-MEDIA-*; D22, D39 mục 5, 6.
+
+
+### SCR-TCH-07 — Vắng không phép cần liên hệ
+
+- **Mục đích:** Giáo viên gọi người đón của trẻ vắng không phép hôm nay và ghi kết quả từng lần gọi.
+- **Route:** `/teacher/absences` · **Vai trò:** Giáo viên
+- **Yêu cầu:** FR-ATT-04 · UC-ATT-04 · AC-ATT-12 … AC-ATT-15
+- **Hiện trạng:** chưa có trang · API sắp có: `GET /api/absence-follow-ups/today`,
+  `POST /api/attendances/{id}/follow-ups`
+
+**Bố cục**
+
+```text
+Vắng không phép hôm nay · 2 trẻ
+[1] Nguyễn Văn A · Chưa liên hệ
+    Người đón chính: Trần Thị B (Mẹ) · 0901 234 567
+    Người dự phòng:  Nguyễn Văn C (Bố) · 0912 345 678
+    ( Đã liên lạc được ) ( Không liên lạc được )
+    Lê Thị D · Không liên lạc được · 08:15 bởi Trần Thị E
+    ...
+[2] Hộp thoại "Đã liên lạc được"
+    Ghi chú [                              ] 0/500  (bắt buộc)
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Danh sách trẻ | Họ tên trẻ, kết quả sau cùng, người đón chính rồi dự phòng (họ tên, mối liên hệ, số điện thoại bấm được để gọi), các lần liên hệ (kết quả, ghi chú, giáo viên, giờ). Không có CCCD, ảnh khuôn mặt (D45) | `GET /api/absence-follow-ups/today` |
+| 2 | Ghi kết quả | `Reached` cần ghi chú ≤ 500 ký tự; `Unreachable` ghi chú tùy chọn | `POST /api/attendances/{id}/follow-ups` |
+
+**Trạng thái** — rỗng: "Hôm nay không có trẻ nào vắng không phép."
+
+**Hành vi**
+
+1. Trẻ chưa liên hệ xếp trước; menu SCR-TCH-07 có số đếm trẻ chưa liên hệ.
+2. "Không liên lạc được" → hộp thoại xác nhận "Ban giám hiệu sẽ nhận thông báo." → gửi. Gọi lại
+   được thì ghi thêm "Đã liên lạc được"; kết quả theo lần sau cùng.
+3. 409 (bản điểm danh không còn là vắng không phép của hôm nay) → hiện message, tải lại. Lần đã ghi
+   không sửa, không xóa.
+
+**Quy tắc liên quan** — BR-ATTENDANCE-07, BR-ATTENDANCE-08; D24, D39 mục 20, D45.
 
 ---
 
@@ -1145,6 +1271,13 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
    (SCR-PAR-03).
 3. Không có danh mục dị nguyên; hệ thống không đối chiếu lưu ý với thực đơn (D39 mục 14).
 
+**Dị nguyên của trẻ (FR-HEALTH-08)**
+
+- Cạnh ô lưu ý có nhóm ô chọn 10 dị nguyên (`GET /api/allergens`), đánh dấu sẵn dị nguyên hiện có.
+  Lưu → `PUT /api/children/{childId}/allergens` gửi toàn bộ `{ allergenCodes }`; bỏ hết thì gửi `[]`.
+- Câu nhắc dưới nhóm ô: "Chỉ dị nguyên được chọn mới được đối chiếu với thực đơn. Dị ứng thuốc, bệnh
+  nền và dị ứng khác ghi ở ô lưu ý." 
+
 **Quy tắc liên quan** — BR-HEALTH-*; D39 mục 14.
 
 ### SCR-MED-04 — Thông báo sự cố
@@ -1181,6 +1314,36 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 - Thông báo không thay thế việc gọi điện báo Y tế khi khẩn cấp (D39 mục 15).
 
 **Quy tắc liên quan** — D25, D39 mục 6, 15; D40 mục 3.
+
+
+### SCR-MED-05 — Cảnh báo dị ứng trong tuần
+
+- **Mục đích:** Y tế xem trẻ nào trùng dị nguyên với thực đơn theo từng ngày của tuần, và giáo viên đã xác nhận chưa.
+- **Route:** `/medical/allergy-warnings` · **Vai trò:** Y tế
+- **Yêu cầu:** FR-HEALTH-09 · UC-HEALTH-08 · AC-HEALTH-23
+- **Hiện trạng:** chưa có trang · API sắp có: `GET /api/allergy-warnings?weekStartDate=`
+
+**Bố cục**
+
+```text
+[1] ‹ Tuần 07/12 – 13/12/2026 ›
+[2] Thứ Hai 07/12 · Không có cảnh báo
+    Thứ Ba 08/12 · 2 trẻ
+      Nguyễn Văn A   Sữa bò, Trứng   Chưa xác nhận
+      Lê Thị B       Trứng           Đã xác nhận
+```
+
+**Vùng**
+
+| # | Thành phần | Dữ liệu | API |
+| :---- | :---- | :---- | :---- |
+| 1 | Chọn tuần | Thứ Hai của tuần, mặc định tuần hiện tại | — |
+| 2 | Cảnh báo theo ngày | Họ tên trẻ, dị nguyên trùng, đã xác nhận hay chưa; không có lớp (D40 mục 3) | `GET /api/allergy-warnings` |
+
+**Hành vi** — chỉ xem; Y tế không xác nhận thay giáo viên. Tuần chưa có thực đơn → "Tuần này chưa có
+thực đơn."
+
+**Quy tắc liên quan** — BR-HEALTH-10; D39 mục 19, D40 mục 3.
 
 ---
 
@@ -1266,6 +1429,17 @@ sức khỏe vào (AUTH-RULE-07).
    Bấm hai lần hoặc ghi nhận ở hai máy → lần sau trả 409 (AC-TUITION-11), tải lại. Thành công (200)
    → hóa đơn chuyển "Đã thanh toán" và mất hai nút.
 5. Không xóa biểu phí, không xóa hóa đơn (D40 mục 1).
+
+**Lập hóa đơn hàng loạt (FR-TUITION-10)**
+
+- Nút "Lập hàng loạt" mở hộp thoại: biểu phí (bắt buộc), mô tả kỳ thu (ví dụ "Học phí tháng
+  12/2026"), số tiền (mặc định của biểu phí), phạm vi: một lớp, một khối hoặc toàn trường.
+- "Xem trước" → `POST /api/invoices/bulk/preview`: "Sẽ lập 28 hóa đơn. Bỏ qua 2 trẻ đã có hóa đơn
+  cùng mô tả:" kèm danh sách họ tên. Chưa xem trước thì nút "Lập hóa đơn" bị khóa; đổi bất kỳ ô nào
+  thì phải xem trước lại.
+- "Lập hóa đơn" → hộp thoại xác nhận "Phụ huynh của 28 trẻ sẽ nhận thông báo." →
+  `POST /api/invoices/bulk`. 409 (không còn trẻ nào để lập) → hiện message. Thành công → tải lại danh
+  sách hóa đơn, báo số đã lập.
 
 **Quy tắc liên quan** — BR-TUITION-09, BR-TUITION-11, BR-TUITION-12, BR-TUITION-14; D21, D39 mục 4, 6; D44 mục 4.
 
@@ -1445,6 +1619,13 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
    đang trống; trang tự tải lại khi quay về tab, quay lại tuần đã xem hay sau 409) → ô chưa sửa nhận
    nội dung mới, ô đang sửa giữ phần đang gõ, để lần Lưu sau không gửi lại bản cũ của những ngày mình
    không sửa. Tuần trống vừa có thực đơn thì Lưu lần sau gửi `PUT`. Chỉ đổi tuần mới xóa form.
+
+**Dị nguyên của từng ngày (FR-MENU-03)**
+
+- Mỗi ngày trong form có nhóm ô chọn dị nguyên (`GET /api/allergens`) dưới ô mô tả; gửi cùng body
+  thực đơn ở `allergenCodes`.
+- Câu nhắc trên form: "Chọn đủ dị nguyên có trong món. Trẻ dị ứng sẽ được cảnh báo và phụ huynh được
+  báo khi lưu." Danh sách thực đơn hiện tên dị nguyên của từng ngày.
 
 **Quy tắc liên quan** — BR-MENU-01.
 
@@ -1631,6 +1812,12 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
   trống, không hiện 0.
 - Sự cố không có trong response sức khỏe; thẻ Sự cố gọi API riêng của FR-INCIDENT-03.
 - Ảnh tải lỗi thì xin URL mới (D53).
+
+**Dị nguyên của con (FR-HEALTH-08)**
+
+- Dưới lưu ý sức khỏe hiện danh sách dị nguyên Y tế đã ghi (`GET /api/children/{childId}/allergens`);
+  rỗng thì "Chưa có dị nguyên nào được ghi." Câu nhắc: "Thông tin chưa đúng? Báo Y tế của trường
+  để sửa." 
 
 **Quy tắc liên quan** — BR-SCOPE-01; D39 mục 10, D45, D53.
 
@@ -1830,6 +2017,12 @@ cho tuần này.", không phải lỗi. Tuần có thực đơn nhưng thiếu m
 **Hành vi** — chỉ đọc. Client tự tính ngày thứ Hai của tuần đang chọn và gửi dạng `yyyy-MM-dd`; ngày
 không phải thứ Hai thì backend trả 400. Không có ô chọn con: thực đơn áp dụng cho toàn trường, không
 phụ thuộc trẻ nào phụ huynh liên kết.
+
+**Ngày trùng dị ứng của con (FR-MENU-02)**
+
+- Có con được chọn thì gọi `GET /api/weekly-menus?weekStartDate=&childId=`; ngày trùng dị nguyên
+  của con có viền đỏ và dòng "Có <dị nguyên> — bé <họ tên> dị ứng". Mỗi ngày luôn hiện tên dị nguyên
+  của món.
 
 **Quy tắc liên quan** — BR-MENU-02.
 
