@@ -196,6 +196,12 @@ Quy ước:
 - **Thì:** Thẻ lớp Mầm 3 hiện cảnh báo dưới sĩ số tối thiểu; cả hai thao tác xếp và gỡ đều thành công.
 - **Truy vết:** FR-CLASS-04 | BR-CLASS-06 | UC-CLASS-03 (A3)
 
+### AC-CLASS-13 — Xếp nhiều trẻ vào một lớp là tất cả hoặc không
+- **Cho trước:** Admin đã xác thực; lớp Chồi 1 có sĩ số tối đa 20 và đang có 16 trẻ; năm trẻ A–E chưa xếp lớp, đều 50 tháng tuổi; trẻ F 40 tháng tuổi.
+- **Khi:** Admin xếp cùng lúc (a) A–E vào lớp Chồi 1; (b) A–D vào lớp Chồi 1; (c) A và F vào lớp Chồi 1.
+- **Thì:** (a) **409**, không trẻ nào được xếp; (b) **200**, bốn trẻ vào lớp, lớp có 20 trẻ; (c) **400**, A cũng không được xếp.
+- **Truy vết:** FR-CLASS-01 | BR-CLASS-03, BR-CLASS-06 | UC-CLASS-01 (A1)
+
 ---
 
 ## 4. Quản lý Trẻ
@@ -309,6 +315,36 @@ Quy ước:
 - **Khi:** T ghi điểm danh cho trẻ A, request gửi kèm ngày điểm danh là hôm qua và giờ ghi nhận là 07:00.
 - **Thì:** Bản ghi được lưu với ngày điểm danh là hôm nay theo giờ Việt Nam và giờ ghi nhận là giờ server; ngày và giờ client gửi bị bỏ qua.
 - **Truy vết:** FR-ATT-01 | BR-ATTENDANCE-06 | UC-ATT-01 (A3) | NFR-SEC-15
+
+### AC-ATT-11 — Điểm danh cả lớp một lần
+- **Cho trước:** Giáo viên T chủ nhiệm lớp Mầm 1 có trẻ A, B, C; trẻ A đã được điểm danh hôm nay; trẻ D thuộc lớp Chồi 1.
+- **Khi:** T gửi một lần điểm danh (a) A, B, C với B vắng có phép; (b) B, D.
+- **Thì:** (a) **200**; B và C có bản điểm danh với người ghi nhận là T, A được báo là đã điểm danh và giữ nguyên; (b) **404**, không bản ghi nào được tạo.
+- **Truy vết:** FR-ATT-01 | BR-ATTENDANCE-04, BR-ATTENDANCE-06 | UC-ATT-01 (A4)
+
+### AC-ATT-12 — Vắng không phép được báo phụ huynh và vào danh sách cần liên hệ
+- **Cho trước:** Giáo viên T chủ nhiệm lớp Mầm 1; trẻ A thuộc lớp Mầm 1, có người đón chính và người dự phòng; phụ huynh P liên kết với A.
+- **Khi:** T điểm danh A là vắng không phép, rồi mở danh sách trẻ vắng không phép hôm nay.
+- **Thì:** P nhận thông báo; danh sách có A kèm họ tên, mối liên hệ, số điện thoại của hai người đón, chưa có lần liên hệ nào, không kèm số CCCD hay ảnh khuôn mặt.
+- **Truy vết:** FR-ATT-04 | BR-ATTENDANCE-07 | UC-ATT-04 | NFR-SEC-13
+
+### AC-ATT-13 — Không liên lạc được thì báo Ban giám hiệu
+- **Cho trước:** Trẻ A của lớp Mầm 1 vắng không phép hôm nay; có hai tài khoản Admin đang hoạt động.
+- **Khi:** Giáo viên T của lớp ghi (a) "không liên lạc được"; (b) sau đó ghi "liên lạc được" kèm ghi chú "Bé ốm, mẹ quên báo".
+- **Thì:** (a) **201**, cả hai Admin nhận thông báo ghi họ tên A và lớp; A có trong danh sách cần xử lý của Admin; (b) **201**, A rời khỏi danh sách cần xử lý, hai lần liên hệ vẫn còn; trạng thái điểm danh của A vẫn là vắng không phép.
+- **Truy vết:** FR-ATT-04 | BR-ATTENDANCE-07, BR-ATTENDANCE-08 | UC-ATT-04 (A1, A2)
+
+### AC-ATT-14 — Chưa liên hệ trước 10:00 thì lên danh sách của Admin
+- **Cho trước:** Trẻ B vắng không phép hôm nay, chưa có lần liên hệ nào.
+- **Khi:** Admin mở danh sách cần xử lý lúc (a) 9:30; (b) 10:05 giờ Việt Nam.
+- **Thì:** (a) Không có B; (b) có B, mỗi dòng chỉ có họ tên trẻ, lớp và các lần liên hệ, không có id trẻ, người đón hay dữ liệu khác.
+- **Truy vết:** FR-ATT-04 | BR-ATTENDANCE-08, BR-SCOPE-03 | UC-ATT-04 (A3) | NFR-SEC-13
+
+### AC-ATT-15 — Ghi liên hệ sai điều kiện bị từ chối
+- **Cho trước:** Giáo viên T chủ nhiệm lớp Mầm 1; trẻ A lớp Mầm 1 có mặt hôm nay; trẻ C lớp Chồi 1 vắng không phép hôm nay.
+- **Khi:** T ghi kết quả liên hệ cho (a) bản điểm danh của A; (b) bản điểm danh của C; (c) bản của C nhưng kết quả "liên lạc được" không có ghi chú, do giáo viên lớp Chồi 1 gửi.
+- **Thì:** (a) **409**; (b) **404**; (c) **400**; không lần liên hệ nào được ghi.
+- **Truy vết:** FR-ATT-04 | BR-ATTENDANCE-07, BR-SCOPE-02 | UC-ATT-04 (E1, E2) | NFR-SEC-12
 
 ---
 
@@ -524,6 +560,36 @@ Quy ước:
 - **Khi:** (a) Y tế xem lịch sử gộp của trẻ C; (b) Y tế mở sự cố đó; (c) Y tế mở một sự cố không tồn tại; (d) T mở sự cố đó; (e) Admin, Kế toán hoặc Phụ huynh gọi thẳng API mở sự cố đó.
 - **Thì:** (a) Sự cố có số ảnh là 2, không kèm đường dẫn ảnh; (b) **200** kèm mô tả, thời điểm và 2 ảnh, mỗi ảnh một đường dẫn có chữ ký hạn 60 phút; không kèm lớp hay người ghi nhận; (c) **404**; (d) **404**, vì trẻ C không thuộc lớp của T; (e) **403**.
 - **Truy vết:** FR-HEALTH-04 | BR-HEALTH-04, BR-INCIDENT-04, BR-SCOPE-02 | UC-HEALTH-03 | NFR-SEC-13, NFR-SEC-19
+
+### AC-HEALTH-19 — Ghi sức khỏe nhanh cho nhiều trẻ
+- **Cho trước:** Giáo viên T chủ nhiệm lớp Mầm 1 có trẻ A, B; trẻ C thuộc lớp Chồi 1.
+- **Khi:** T gửi một lần bản ghi cho (a) A, B, đủ trường; (b) A, B với dòng B thiếu ghi chú; (c) A, C.
+- **Thì:** (a) **201**, hai bản ghi, phụ huynh của A và của B mỗi người một thông báo; (b) **400**; (c) **404**; với (b), (c) không bản ghi nào được lưu.
+- **Truy vết:** FR-HEALTH-01 | BR-HEALTH-01 | UC-HEALTH-01 (A1)
+
+### AC-HEALTH-20 — Y tế ghi dị nguyên của trẻ
+- **Cho trước:** Y tế đã xác thực; trẻ A chưa có dị nguyên; phụ huynh P liên kết với A.
+- **Khi:** Y tế ghi cho A (a) [`Milk`, `Egg`]; (b) [`Milk`, `Milk`]; (c) [`Chocolate`]; rồi P xem dị nguyên của A; Kế toán gọi thẳng API xem dị nguyên của A.
+- **Thì:** (a) **200**; (b), (c) **400**, danh sách giữ [`Milk`, `Egg`]; P thấy Sữa bò và Trứng; Kế toán nhận **403**.
+- **Truy vết:** FR-HEALTH-08 | BR-HEALTH-09 | UC-HEALTH-07 (E1) | NFR-SEC-13
+
+### AC-HEALTH-21 — Cảnh báo dị ứng hôm nay và giáo viên xác nhận
+- **Cho trước:** Trẻ A lớp Mầm 1 dị ứng `Milk`; thực đơn hôm nay có `Milk`; trẻ B cùng lớp không có dị nguyên; giáo viên T chủ nhiệm lớp Mầm 1.
+- **Khi:** T mở cảnh báo hôm nay, xác nhận A, rồi xác nhận B.
+- **Thì:** Trước khi xác nhận, A hiện chưa xác nhận kèm Sữa bò và mô tả thực đơn; B không có trong danh sách. Xác nhận A → **201**, A hiện đã xác nhận với họ tên T và thời điểm. Xác nhận B → **409**.
+- **Truy vết:** FR-HEALTH-09 | BR-HEALTH-10 | UC-HEALTH-08 (E1)
+
+### AC-HEALTH-22 — Thực đơn đổi sau khi xác nhận thì phải xác nhận lại
+- **Cho trước:** Trẻ A dị ứng `Milk` và `Egg`; thực đơn hôm nay có `Milk`; giáo viên T đã xác nhận A.
+- **Khi:** Kế toán sửa thực đơn hôm nay, bỏ `Milk`, thêm `Egg`; T mở lại cảnh báo.
+- **Thì:** A hiện chưa xác nhận với dị nguyên Trứng; lần xác nhận cũ vẫn còn trong dữ liệu với dị nguyên Sữa bò.
+- **Truy vết:** FR-HEALTH-09 | BR-HEALTH-10 | UC-HEALTH-08 (A1)
+
+### AC-HEALTH-23 — Phạm vi của cảnh báo dị ứng
+- **Cho trước:** Trẻ C lớp Chồi 1 có cảnh báo hôm nay; giáo viên T chỉ phụ trách lớp Mầm 1.
+- **Khi:** (a) T xác nhận cho C; (b) Y tế xem cảnh báo tuần này; (c) Admin gọi thẳng API cảnh báo.
+- **Thì:** (a) **404**, không ghi xác nhận; (b) có C theo ngày, không kèm lớp; (c) **403**.
+- **Truy vết:** FR-HEALTH-09 | BR-HEALTH-10, BR-SCOPE-02, BR-SCOPE-03 | UC-HEALTH-08 (A2) | NFR-SEC-12, NFR-SEC-13
 
 ---
 
@@ -778,6 +844,18 @@ Quy ước:
 - **Thì:** Lần 1 trả biên lai, không kèm kết quả đối soát; H sang `paid` qua webhook như AC-TUITION-20. Lần 2 tạo một giao dịch `Unmatched`/`NoInvoiceCode`. Chạy backend ở môi trường khác Development, hoặc tắt cờ, thì `POST /api/mock-bank/transfers` trả **404**.
 - **Truy vết:** FR-TUITION-08 | BR-TUITION-15 | UC-TUITION-07 | NFR-SEC-22
 
+### AC-TUITION-28 — Lập hóa đơn hàng loạt không lập trùng
+- **Cho trước:** Kế toán đã xác thực; khối Chồi có 30 trẻ đang xếp lớp, trong đó trẻ A và B đã có hóa đơn "Học phí tháng 12/2026".
+- **Khi:** Kế toán xem trước rồi lập hóa đơn "Học phí tháng 12/2026" cho khối Chồi, sau đó bấm lập lại lần nữa.
+- **Thì:** Xem trước báo 28 trẻ sẽ lập, A và B bị bỏ qua. Lần lập đầu **201**, 28 hóa đơn `unpaid`, mỗi hóa đơn một mã thanh toán riêng, phụ huynh của 28 trẻ mỗi người một thông báo. Lần lập lại **409** vì không còn trẻ nào để lập.
+- **Truy vết:** FR-TUITION-10 | BR-TUITION-09, BR-TUITION-17 | UC-TUITION-09 (A1, E1)
+
+### AC-TUITION-29 — Lập hóa đơn hàng loạt chỉ dành cho Kế toán
+- **Cho trước:** Một tài khoản Admin và một tài khoản Giáo viên đã xác thực.
+- **Khi:** Mỗi tài khoản gọi thẳng API lập hóa đơn hàng loạt cho toàn trường; Kế toán gọi với lớp không tồn tại.
+- **Thì:** Admin và Giáo viên nhận **403**; Kế toán nhận **404**; không hóa đơn nào được lập.
+- **Truy vết:** FR-TUITION-10 | BR-TUITION-17 | UC-TUITION-09 (E2) | NFR-SEC-12
+
 ---
 
 ## 12. Thực đơn tuần
@@ -800,6 +878,18 @@ Quy ước:
 - **Thì:** Hệ thống từ chối với mã 403 và không thay đổi dữ liệu.
 - **Phạm vi kiểm thử:** Tạo dùng `POST /api/weekly-menus`, sửa dùng `PUT /api/weekly-menus/{id}`. Thực đơn tuần không có thao tác xóa (D40 mục 1): `DELETE` vào các route này trả 405, không phải ca phân quyền.
 - **Truy vết:** FR-MENU-02 | BR-MENU-02 | UC-MENU-02 (A1)
+
+### AC-MENU-04 — Thực đơn trùng dị ứng được báo trước
+- **Cho trước:** Trẻ A dị ứng `Peanut`; phụ huynh P liên kết với A; có một tài khoản Y tế đang hoạt động.
+- **Khi:** Kế toán tạo thực đơn tuần sau có thứ Tư gắn `Peanut`; sau đó sửa mô tả thứ Hai mà không đổi dị nguyên nào.
+- **Thì:** Khi tạo, P và Y tế nhận thông báo ghi họ tên A, thứ Tư và Đậu phộng. Khi sửa, không ai nhận thông báo mới.
+- **Truy vết:** FR-MENU-03 | BR-MENU-03 | UC-MENU-01 (A1)
+
+### AC-MENU-05 — Phụ huynh thấy ngày trùng dị ứng của con
+- **Cho trước:** Phụ huynh P có con A dị ứng `Peanut`; thực đơn tuần này có thứ Tư gắn `Peanut`; trẻ C không liên kết với P.
+- **Khi:** P xem thực đơn tuần này (a) cho A; (b) đặt id của C.
+- **Thì:** (a) Thứ Tư được đánh dấu trùng Đậu phộng của A; (b) **404**.
+- **Truy vết:** FR-MENU-02 | BR-MENU-02, BR-SCOPE-01 | UC-MENU-02 | NFR-SEC-12
 
 ---
 

@@ -64,6 +64,21 @@ Lấy `invoices` làm ví dụ — áp dụng tương tự cho mọi module:
 > **hai** endpoint `DELETE`: phụ huynh xóa người đón dự phòng, và Kế toán gỡ liên kết phụ
 > huynh–trẻ (D40 mục 1). Không viết thêm endpoint `DELETE` nào khác.
 
+### 2.3 Route hàng loạt
+
+Thao tác lặp lại cho cả lớp hay cả trường có route hàng loạt cạnh route từng bản ghi (D39 mục 21):
+`POST api/attendances/batch`, `POST api/quick-health-statuses/batch`,
+`PUT api/class-placements/batch`, `POST api/invoices/bulk` (kèm `POST api/invoices/bulk/preview`).
+
+- Body là `{ items: [...] }` (hoặc `{ classId, childIds }` khi mọi dòng chung một đích), tối đa
+  50 dòng; quá 50 hay rỗng → 400. Riêng lập hóa đơn hàng loạt chọn phạm vi thay cho danh sách.
+- Validator kiểm từng dòng như route từng bản ghi; một dòng sai hình dạng → 400 cho cả lô, `errors`
+  ghi chỉ số dòng (`items[3].notes`).
+- Kiểm phạm vi cho **mọi** dòng trước khi ghi gì: một dòng ngoài phạm vi → 404 cho cả lô.
+- Phần ghi chạy trong một transaction. Route nào bỏ qua dòng đã có (điểm danh đã có, hóa đơn cùng
+  mô tả) thì trả kết quả từng dòng; route ràng buộc cả lô (xếp lớp) thì tất cả hoặc không.
+- Thông báo của từng bản ghi gửi sau khi commit, giống route từng bản ghi.
+
 ---
 
 ## 3. Khuôn response — `ApiResponse<T>` (D38)

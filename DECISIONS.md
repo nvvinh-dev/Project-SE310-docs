@@ -47,6 +47,9 @@ Giá trị `mood` lưu bằng chuỗi tiếng Anh, khai báo hằng số C# tron
 `NhaTre.Domain.Constants.HealthMoods` — cùng nguyên tắc với `Roles` (D20), để dữ
 liệu không phụ thuộc ngôn ngữ hiển thị.
 
+Giáo viên ghi được cho nhiều trẻ của lớp trong một lần gửi (mục 21); mỗi trẻ vẫn là một bản
+ghi riêng, đủ ba trường như trên, và sinh một thông báo riêng cho phụ huynh.
+
 ### 2. Hồ sơ trẻ (FR-STU-01)
 
 Bảng `children` có đúng 5 trường, mỗi trường do một vai trò ghi:
@@ -150,7 +153,7 @@ khi** file tới `IFileStorageService`.
 
 ### 6. Sự kiện tạo thông báo (FR-NOTI-01, FR-NOTI-02, FR-NOTI-04)
 
-Đúng 6 sự kiện:
+Đúng 8 sự kiện:
 
 1. Có hóa đơn mới cho con, hoặc hóa đơn `unpaid` của con được sửa (FR-TUITION-02) →
    gửi phụ huynh. Sửa số tiền hoặc mô tả thì báo phụ huynh của trẻ nội dung mới. Sửa
@@ -168,14 +171,22 @@ khi** file tới `IFileStorageService`.
    Nội dung ghi họ tên phụ huynh và họ tên trẻ, không chép nội dung phản ánh.
 6. Ban giám hiệu xử lý xong một phản ánh (FR-COMPLAINT-02) → gửi phụ huynh đã gửi phản
    ánh đó.
+7. Kế toán tạo hoặc sửa thực đơn tuần mà có ngày trùng dị nguyên của trẻ (FR-MENU-03, mục 19)
+   → gửi phụ huynh của từng trẻ bị trùng và mọi tài khoản Y tế đang hoạt động. Nội dung ghi họ
+   tên trẻ, ngày và tên dị nguyên trùng. Sửa thực đơn mà tập (trẻ, ngày, dị nguyên) bị trùng
+   không đổi thì không gửi lại.
+8. Trẻ bị điểm danh vắng không phép (FR-ATT-01) → gửi phụ huynh của trẻ. Giáo viên ghi kết quả
+   liên hệ "không liên lạc được" (FR-ATT-04, mục 20) → gửi mọi tài khoản Admin đang hoạt động,
+   nội dung ghi họ tên trẻ và lớp.
 
-Chỉ Phụ huynh, Y tế và Admin nhận thông báo; Admin chỉ nhận thông báo phản ánh mới. Thông báo sự cố gửi phụ huynh và Y tế cùng
+Chỉ Phụ huynh, Y tế và Admin nhận thông báo; Admin chỉ nhận thông báo phản ánh mới và thông
+báo không liên lạc được với người đón của trẻ vắng không phép. Thông báo sự cố gửi phụ huynh và Y tế cùng
 một nội dung: họ tên trẻ, thời điểm xảy ra theo giờ Việt Nam và mô tả, không ghi lớp
 (D40 mục 3).
 
 Mọi thông báo được ghi qua một service dùng chung, `INotificationService`. Chức năng
 phát sinh sự kiện tự soạn nội dung, lưu xong bản ghi của mình rồi gọi service với một
-trong sáu nhóm người nhận: phụ huynh của một trẻ, phụ huynh của một lớp, mọi tài khoản
+trong sáu nhóm người nhận (thông báo trùng dị ứng gửi cùng lúc cho phụ huynh của từng trẻ bị trùng và mọi Y tế): phụ huynh của một trẻ, phụ huynh của một lớp, mọi tài khoản
 Y tế đang hoạt động, mọi tài khoản Phụ huynh đang hoạt động, mọi tài khoản Admin đang hoạt
 động, và đúng một tài khoản (phụ huynh đã gửi phản ánh). Chỉ service này ghi bảng
 `notifications`; không có API cho client tạo thông báo (BR-NOTIFICATION-02).
@@ -186,8 +197,8 @@ gửi cả loại này cho Y tế sẽ làm thông báo sự cố bị lẫn gi�
 thường. Thông báo hóa đơn đã gửi thì không thu hồi được và phụ huynh nộp tiền theo
 nội dung đó, nên hóa đơn được sửa phải báo lại; nếu không, phụ huynh nộp theo số tiền
 cũ trong khi Kế toán chỉ ghi nhận thu đủ số tiền hóa đơn (BR-TUITION-13). Phản ánh có thể
-là việc nghiêm trọng như giáo viên làm hại trẻ, nên Ban giám hiệu cần biết ngay. Bảy chức
-năng ở sáu module cùng tạo thông báo; gom việc chọn người nhận vào
+là việc nghiêm trọng như giáo viên làm hại trẻ, nên Ban giám hiệu cần biết ngay. Chín chức
+năng ở bảy module cùng tạo thông báo; gom việc chọn người nhận vào
 một service để quy tắc người nhận (BR-NOTIFICATION-01) chỉ hiện thực ở một chỗ.
 
 ### 7. Vòng đời tài khoản (FR-USER-01, FR-USER-02)
@@ -345,19 +356,23 @@ lượng trẻ. Muốn tính theo lớp lúc điểm danh thì phải thêm cộ
     Thực đơn có 1–7 ngày, chỉ gồm những ngày có thực đơn; `day_of_week` theo ISO 8601
     (1 = thứ Hai … 7 = Chủ nhật). Mô tả mỗi ngày không trống, tối đa 1000 ký tự sau khi
     cắt khoảng trắng hai đầu.
+  - Mỗi ngày có thêm danh sách dị nguyên của món (`allergenCodes`, mục 19); không gửi hay gửi
+    rỗng là ngày đó không có dị nguyên trong danh mục.
   - Tạo cho tuần đã có thực đơn → 409. **Sửa** là gửi lại đủ các ngày của tuần: ngày đã có
-    thì sửa mô tả, ngày mới thì thêm, ngày không gửi bị gỡ khỏi thực đơn. Không đổi được tuần
+    thì sửa mô tả và dị nguyên, ngày mới thì thêm, ngày không gửi bị gỡ khỏi thực đơn. Không đổi được tuần
     của một thực đơn. Hai Kế toán sửa cùng lúc thì lần sau ghi đè lần trước.
-  - Tuần chưa có thực đơn → 404, không tạo bản ghi rỗng. Tạo và sửa thực đơn không sinh
-    thông báo và không ghi `security_events`.
+  - Tuần chưa có thực đơn → 404, không tạo bản ghi rỗng. Tạo và sửa thực đơn chỉ sinh thông báo
+    trùng dị ứng (mục 6, sự kiện 7), không ghi `security_events`.
 
 ### 14. Lưu ý sức khỏe của trẻ (FR-HEALTH-06, FR-HEALTH-07)
 
 Cột `children.health_notes` ghi dị ứng (thức ăn, thuốc), bệnh nền và những điều cần
 chú ý khi chăm sóc trẻ.
 
-- Văn bản tự do, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục dị nguyên;
-  hệ thống không tự đối chiếu lưu ý với thực đơn tuần.
+- Văn bản tự do, cho phép rỗng, tối đa 1000 ký tự. Hệ thống không đối chiếu văn bản này với
+  thực đơn; dị ứng thức ăn nằm trong danh mục thì Y tế chọn thêm ở danh sách dị nguyên của trẻ
+  (mục 19), phần này mới được đối chiếu. Lưu ý vẫn ghi dị ứng thuốc, bệnh nền và dị ứng ngoài
+  danh mục.
 - Backend bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu; còn rỗng thì lưu `null`.
   API đọc lưu ý trả `null` khi trẻ không có lưu ý. Độ dài đếm theo đơn vị UTF-16, như
   `string.Length` của .NET và `.length` của JavaScript (ký tự ngoài BMP như emoji tính 2).
@@ -473,6 +488,114 @@ gây ra có thể không bao giờ được ghi. Phụ huynh cần một kênh k
 người có thẩm quyền với giáo viên là Ban giám hiệu. Giáo viên không xem được phản ánh để phụ
 huynh không e ngại khi gửi. Trạng thái và kết quả trên hệ thống cho phụ huynh biết phản ánh đã
 được xử lý, và cho nhà trường bằng chứng đã xử lý.
+
+### 19. Dị nguyên và cảnh báo dị ứng (FR-HEALTH-08, FR-HEALTH-09, FR-MENU-03)
+
+**Danh mục.** Bảng `allergens` có đúng 10 dị nguyên, tạo sẵn bằng migration với id cố định; không
+có API tạo, sửa hay xóa. Mã lưu bằng chuỗi tiếng Anh, hằng số trong
+`NhaTre.Domain.Constants.Allergens`, frontend hiển thị tiếng Việt.
+
+| `code` | Hiển thị |
+| :---- | :---- |
+| `Milk` | Sữa bò và sản phẩm từ sữa |
+| `Egg` | Trứng |
+| `Peanut` | Đậu phộng |
+| `TreeNut` | Hạt cây (điều, óc chó, hạnh nhân...) |
+| `Soy` | Đậu nành |
+| `Wheat` | Lúa mì, gluten |
+| `Fish` | Cá |
+| `Crustacean` | Giáp xác (tôm, cua) |
+| `Mollusc` | Nhuyễn thể (mực, nghêu, sò) |
+| `Sesame` | Mè |
+
+**Dị nguyên của trẻ (FR-HEALTH-08).** Chỉ Y tế ghi, theo thông tin phụ huynh cung cấp, bằng
+`PUT /api/children/{childId}/allergens` gửi **toàn bộ** danh sách `{ allergenCodes }`; rỗng là bỏ
+hết. Mã ngoài danh mục hay trùng mã → 400. Người xem như lưu ý sức khỏe (mục 14): Y tế mọi trẻ,
+Giáo viên trẻ lớp mình, Phụ huynh con mình (`GET /api/children/{childId}/allergens`). Kế toán và
+Admin không nhận.
+
+**Dị nguyên của thực đơn (FR-MENU-03).** Kế toán gắn cho từng ngày khi tạo hoặc sửa thực đơn tuần
+(mục 13). Mỗi ngày thực đơn lưu thời điểm sửa sau cùng (`menu_entries.updated_at`), đổi khi mô tả
+hoặc dị nguyên của ngày đó đổi.
+
+**Cảnh báo.** Trẻ có cảnh báo ở ngày D khi tập dị nguyên của trẻ giao với tập dị nguyên của ngày D
+trong thực đơn tuần chứa D. Cảnh báo tính lúc đọc, không lưu thành bảng.
+
+| Người xem | Nội dung | API |
+| :---- | :---- | :---- |
+| Giáo viên | Trẻ lớp mình có cảnh báo hôm nay, dị nguyên trùng, trạng thái xác nhận | `GET /api/homeroom-allergy-warnings` |
+| Y tế | Mọi trẻ có cảnh báo trong một tuần, theo ngày | `GET /api/allergy-warnings?weekStartDate=` |
+| Phụ huynh | Ngày nào trong tuần trùng dị nguyên của con | `GET /api/weekly-menus?weekStartDate=&childId=` |
+
+**Xác nhận của giáo viên (FR-HEALTH-09).** Trước bữa ăn, GVCN hoặc giáo viên phụ xác nhận từng
+trẻ bị cảnh báo bằng `POST /api/allergy-acknowledgements` gửi `{ childId }`. Server đặt ngày là
+hôm nay theo giờ Việt Nam, người xác nhận là hồ sơ `teachers` của `sub` (D44 mục 2), và chép tập
+dị nguyên đang trùng vào bản ghi. Mỗi lần xác nhận là một dòng `allergy_acknowledgements`, không
+sửa, không xóa. Trẻ ngoài lớp mình → 404; trẻ không có cảnh báo hôm nay → 409.
+
+Cảnh báo được coi là **đã xác nhận** khi có dòng xác nhận của hôm nay tạo sau
+`menu_entries.updated_at` của ngày đó. Kế toán sửa thực đơn của hôm nay sau lần xác nhận thì cảnh
+báo về chưa xác nhận và giáo viên phải xác nhận lại. Màn hình lớp hiện đỏ trẻ chưa xác nhận.
+
+**Phân định trách nhiệm.** Y tế chịu trách nhiệm nhập đúng dị nguyên theo thông tin phụ huynh, và
+phụ huynh xem được danh sách để kiểm lại. Kế toán chịu trách nhiệm gắn đúng dị nguyên cho món.
+Giáo viên chịu trách nhiệm xác nhận trước bữa ăn. Hệ thống lưu bằng chứng ai đã thấy cảnh báo và
+lúc nào; việc trông trẻ khi ăn và xử lý khi trẻ bị dị ứng vẫn theo mục 15.
+
+**Reason:** Lưu ý văn bản tự do không đối chiếu được với thực đơn, nên trước đây việc phát hiện
+món trùng dị ứng hoàn toàn dựa vào trí nhớ của giáo viên. Danh mục cố định cho phép so khớp chính
+xác giữa trẻ và món. Xác nhận theo từng trẻ, từng ngày tạo bằng chứng giáo viên đã thấy cảnh báo
+trước bữa ăn; khi có sự cố, nhà trường biết khâu nào đã làm và khâu nào chưa.
+
+### 20. Theo dõi vắng không phép (FR-ATT-04)
+
+Trẻ vắng không phép phải được nhà trường liên hệ trong ngày, không để kéo dài.
+
+- **Báo phụ huynh:** lưu bản điểm danh `AbsentUnexcused` xong thì gửi thông báo cho phụ huynh của
+  trẻ (mục 6, sự kiện 8).
+- **Giáo viên liên hệ:** GVCN hoặc giáo viên phụ của lớp xem danh sách trẻ vắng không phép hôm nay
+  (`GET /api/absence-follow-ups/today`), kèm họ tên, mối liên hệ, số điện thoại của người đón chính
+  và dự phòng (D24) và các lần liên hệ đã ghi. Giáo viên tự gọi bằng điện thoại của mình, người
+  đón chính trước, rồi ghi kết quả bằng `POST /api/attendances/{id}/follow-ups` gửi
+  `{ outcome, note }`.
+- **Kết quả** (`absence_follow_ups.outcome`, hằng số `AbsenceFollowUpOutcomes`): `Reached` (đã
+  liên lạc được, `note` bắt buộc, tối đa 500 ký tự, ví dụ lý do vắng) hoặc `Unreachable` (không
+  liên lạc được, `note` tùy chọn). Gọi nhiều lần thì ghi nhiều dòng; kết quả của trẻ là dòng sau
+  cùng. Dòng đã ghi không sửa, không xóa. Người ghi và thời điểm do server đặt.
+- **Điều kiện ghi:** chỉ cho bản điểm danh của hôm nay có trạng thái `AbsentUnexcused`; khác → 409.
+  Bản điểm danh ngoài lớp mình → 404. Trạng thái điểm danh không đổi sau khi tạo (BR-ATTENDANCE-04);
+  lý do phụ huynh giải thích ghi vào `note`.
+- **Báo Admin:** ghi `Unreachable` thì gửi mọi Admin đang hoạt động (mục 6, sự kiện 8). Admin xem
+  danh sách cần xử lý của hôm nay (`GET /api/absence-escalations/today`): trẻ vắng không phép có
+  kết quả sau cùng là `Unreachable`, và từ 10:00 giờ Việt Nam thêm trẻ vắng không phép chưa có
+  lần liên hệ nào. Mỗi dòng chỉ có họ tên trẻ, lớp, các lần liên hệ (kết quả, ghi chú, họ tên
+  giáo viên, thời điểm). Admin chỉ xem, việc xử lý tiếp làm ngoài hệ thống theo mục 15.
+
+**Reason:** Trẻ không đến lớp mà không báo có thể đang gặp chuyện; người biết sớm nhất là giáo
+viên lúc điểm danh. Giáo viên gọi người đón vì đó là người lớn phụ huynh đã đăng ký và đã khai đủ
+liên lạc (D24). Ghi kết quả từng lần gọi cho nhà trường bằng chứng đã liên hệ, và đưa trường hợp
+không liên lạc được lên Ban giám hiệu ngay trong ngày.
+
+### 21. Thao tác hàng loạt (FR-TUITION-10, FR-ATT-01, FR-HEALTH-01, FR-CLASS-01)
+
+Những thao tác lặp lại cho cả lớp hay cả trường có route hàng loạt bên cạnh route từng bản ghi.
+Mọi quy tắc của từng bản ghi giữ nguyên; route hàng loạt chỉ gom nhiều bản ghi vào một lần gửi.
+
+| Thao tác | Route | Phạm vi | Khi một phần không hợp lệ |
+| :---- | :---- | :---- | :---- |
+| Lập hóa đơn (FR-TUITION-10) | `POST /api/invoices/bulk/preview`, `POST /api/invoices/bulk` | Kế toán chọn biểu phí, mô tả kỳ thu, số tiền (mặc định từ biểu phí) và phạm vi: một lớp, một khối hoặc toàn trường. Chỉ trẻ đang ở lớp chưa lưu trữ. | Trẻ đã có hóa đơn cùng mô tả (so sau khi bỏ khoảng trắng hai đầu) thì bỏ qua. Lập trong một transaction; trả số đã lập và danh sách trẻ bị bỏ qua. Phạm vi không có trẻ nào để lập → 409. |
+| Điểm danh cả lớp (FR-ATT-01) | `POST /api/attendances/batch` | Giáo viên gửi `{ items: [{ childId, status }] }`, tối đa 50 trẻ. | Trẻ ngoài lớp mình → 404 cho cả lô, không ghi gì. Trẻ đã điểm danh hôm nay thì bỏ qua; trả kết quả từng trẻ. |
+| Sức khỏe nhanh nhiều trẻ (FR-HEALTH-01) | `POST /api/quick-health-statuses/batch` | Giáo viên gửi `{ items: [{ childId, mood, temperatureCelsius, notes }] }`, tối đa 50 trẻ. | Một dòng sai hình dạng → 400 cho cả lô. Trẻ ngoài lớp mình → 404 cho cả lô. Hợp lệ thì lưu mọi dòng. |
+| Xếp nhiều trẻ vào một lớp (FR-CLASS-01) | `PUT /api/class-placements/batch` | Admin gửi `{ classId, childIds }`, tối đa 50 trẻ. | Tất cả hoặc không: một trẻ sai tuổi → 400, lớp đã lưu trữ hoặc không đủ chỗ cho cả lô → 409; không trẻ nào được xếp. Khóa dòng lớp đích như mục 3. |
+
+Mỗi bản ghi tạo trong lô sinh đúng thông báo như khi tạo riêng (mục 6): mỗi hóa đơn, mỗi bản
+sức khỏe nhanh, mỗi bản vắng không phép một thông báo. Thông báo gửi sau khi commit. Như lập từng hóa đơn, lập
+hóa đơn hàng loạt không ghi `security_events` (D50).
+
+**Reason:** Lập học phí hằng tháng, điểm danh và ghi sức khỏe hằng ngày, xếp lớp đầu năm đều lặp
+lại cho hàng chục trẻ; làm từng trẻ tốn thời gian và dễ sót trẻ. Bỏ qua trẻ đã có hóa đơn cùng mô
+tả để bấm lại không lập trùng. Xếp lớp dùng tất cả hoặc không vì sĩ số và độ tuổi là ràng buộc
+của cả lô.
 
 ---
 
@@ -839,7 +962,9 @@ Danh sách áp dụng: các khóa ngoại "người ghi nhận" (`RecordedByTeac
 `teachers.user_id`, `quick_health_statuses.child_id`,
 `growth_measurements.child_id`, `activity_photos.class_id`,
 `security_events.actor_user_id`, `security_events.target_user_id`,
-`classes.grade_level_id`.
+`classes.grade_level_id`, `child_allergens.*`, `menu_entry_allergens.*`,
+`allergy_acknowledgements.child_id`, `allergy_acknowledgements.acknowledged_by_teacher_id`,
+`absence_follow_ups.attendance_id`, `absence_follow_ups.recorded_by_teacher_id`.
 
 Khóa ngoại cho phép rỗng của thanh toán cũng dùng `Restrict`: `payments.recorded_by_user_id`
 (rỗng khi tự động đối soát — D21), `payments.bank_transaction_id`,
@@ -880,6 +1005,8 @@ Tài khoản dùng `is_active = false` thay vì xóa cứng (D39 mục 7); `Rest
 | `classes` | `max_capacity IS NULL OR max_capacity >= 1` |
 | `classes` | `min_capacity IS NULL OR max_capacity IS NULL OR min_capacity <= max_capacity` |
 | `grade_levels` | `min_age_months < max_age_months` |
+| `absence_follow_ups` | `outcome IN ('Reached','Unreachable')` |
+| `absence_follow_ups` | `outcome <> 'Reached' OR note IS NOT NULL` |
 | `security_events` | `event_type` trong danh sách 8 giá trị của D50 |
 | `pickups` | `pickup_method IN ('Primary','Backup','PhoneConfirmed')` |
 | `pickups` | `confirmed_by_name` khác rỗng khi và chỉ khi `pickup_method = 'PhoneConfirmed'` |
@@ -901,7 +1028,8 @@ những đường ghi dữ liệu không đi qua validator (seed, script sửa d
 
 Danh sách giá trị hợp lệ định nghĩa một chỗ trong code (`HealthMoods`,
 `AttendanceStatuses`, `PickupMethods`, `PaymentMethods`, `BankTransactionStatuses`,
-`UnmatchedReasons`, `ComplaintStatuses`). Thêm một giá trị mới phải kèm migration.
+`UnmatchedReasons`, `ComplaintStatuses`, `AbsenceFollowUpOutcomes`, `Allergens`). Thêm một giá trị
+mới phải kèm migration.
 
 Miền giá trị số đo là **giới hạn an toàn** chống dữ liệu nhập nhầm, không phải
 ngưỡng y tế — hệ thống không cảnh báo theo chuẩn tăng trưởng.
@@ -1215,9 +1343,10 @@ viên nào.
 ### 3. Không xem chéo vai trò
 
 - **Admin** chỉ xem dashboard tổng hợp (FR-DASH), không truy cập từng bản ghi
-  trẻ/điểm danh/sức khỏe/học phí, không xem module Theo dõi Sức khỏe. Hai ngoại
+  trẻ/điểm danh/sức khỏe/học phí, không xem module Theo dõi Sức khỏe. Ba ngoại
   lệ: họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01); phản ánh của phụ
-  huynh khi xử lý phản ánh (FR-COMPLAINT-02, D39 mục 18).
+  huynh khi xử lý phản ánh (FR-COMPLAINT-02, D39 mục 18); họ tên, lớp và các lần liên hệ của trẻ
+  vắng không phép trong danh sách cần xử lý của hôm nay (FR-ATT-04, D39 mục 20).
 - **Kế toán** không xem bản ghi điểm danh hay sức khỏe, kể cả lưu ý sức khỏe nằm
   trong hồ sơ trẻ.
 - **Y tế** xem sức khỏe, sự cố và ảnh sự cố của mọi trẻ trong trường (D39 mục 9),
@@ -1333,7 +1462,7 @@ qua.
 | `payments.recorded_by_user_id` | `sub` (đường 1, 3); rỗng (đường 2) |
 | `bank_transactions.*` | body webhook đã xác thực chữ ký (D21 mục 2); `received_at`, `status`, `unmatched_reason`, `invoice_id` do server đặt; `resolved_by_user_id`, `resolved_at` là `sub` và giờ server |
 | `attendances.attendance_date`, `check_in_time` | ngày hiện tại theo giờ Việt Nam và giờ server (D23) |
-| `notifications.recipient_user_id`, `message` | backend sinh theo 6 sự kiện của D39 mục 6; riêng thông báo nghỉ học, backend ghép tiền tố cố định với nội dung Kế toán nhập |
+| `notifications.recipient_user_id`, `message` | backend sinh theo 8 sự kiện của D39 mục 6; riêng thông báo nghỉ học, backend ghép tiền tố cố định với nội dung Kế toán nhập |
 | `complaints.status`, `submitted_by_user_id`, `handled_by_user_id`, `created_at`, `resolved_at` | server đặt: phản ánh mới luôn `New`; người gửi và người xử lý lấy từ `sub`; thời điểm là giờ server (D39 mục 18) |
 | `file_reference`, `face_photo_reference` | backend tự sinh, không dùng tên file client gửi |
 | `pickups.picker_full_name` khi `Primary`/`Backup`, `pickups.confirmed_by_name` | chép từ người đón đã đăng ký của trẻ (D24) |
@@ -1395,6 +1524,11 @@ chữ ký nội dung file.
    | Dashboard Admin (FR-DASH) | Số liệu tổng hợp; không danh sách hay tên trẻ |
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |
    | Admin quản lý lớp và phân công giáo viên (FR-CLASS-01 … FR-CLASS-04) | Mỗi lớp đang hoạt động: id, tên, khối (id, tên), khoảng tuổi của khối, `minCapacity`, `maxCapacity`, số trẻ hiện có, giáo viên chủ nhiệm và danh sách giáo viên phụ (id tài khoản, họ tên); không kèm danh sách hay dữ liệu từng trẻ |
+   | Giáo viên xem cảnh báo dị ứng (FR-HEALTH-09) | Mỗi trẻ có cảnh báo hôm nay: id, họ tên, mã dị nguyên trùng, mô tả thực đơn của ngày, đã xác nhận hay chưa, họ tên người xác nhận gần nhất và thời điểm; không kèm dữ liệu sức khỏe khác |
+   | Y tế xem cảnh báo dị ứng của tuần (FR-HEALTH-09) | Theo ngày: id, họ tên trẻ, mã dị nguyên trùng, đã xác nhận hay chưa; không kèm lớp hay điểm danh (D40 mục 3) |
+   | Giáo viên theo dõi vắng không phép (FR-ATT-04) | Mỗi trẻ: id bản điểm danh, họ tên trẻ, họ tên, mối liên hệ, số điện thoại của người đón chính và dự phòng, các lần liên hệ (kết quả, ghi chú, họ tên giáo viên, thời điểm); không kèm số CCCD hay ảnh khuôn mặt |
+   | Admin xem vắng không phép cần xử lý (FR-ATT-04) | Họ tên trẻ, tên lớp, các lần liên hệ; không kèm id trẻ, người đón hay dữ liệu khác của trẻ |
+   | Kế toán lập hóa đơn hàng loạt (FR-TUITION-10) | Số trẻ sẽ lập hoặc đã lập; danh sách bị bỏ qua chỉ có id, họ tên trẻ và lý do |
    | Thông báo (FR-NOTI-01, FR-NOTI-02, FR-NOTI-04) | `id`, `message`, `created_at` của chính người gọi |
    | Kế toán phát thông báo nghỉ học (FR-NOTI-03) | Chỉ số phụ huynh đã nhận (`recipientCount`); không kèm danh sách người nhận hay các thông báo vừa tạo |
    | Y tế chọn trẻ (FR-HEALTH-04, FR-HEALTH-06) | Id, họ tên, ngày sinh và `health_notes` của trẻ toàn trường; không kèm phân lớp, điểm danh hay ngày nhập học. Đây là danh sách mà các màn hình Y tế dùng để chọn trẻ, nên phải có id để gửi `childId`; ngày sinh để phân biệt trẻ trùng tên |

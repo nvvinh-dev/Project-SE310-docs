@@ -103,6 +103,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Ưu tiên:** Cao
 - **Quy định (D39 mục 3):** 3 khối cố định — Mầm 36–48 tháng, Chồi 48–60, Lá 60–72; mỗi khối có nhiều lớp do Admin tạo (FR-CLASS-03), lớp lấy khoảng tuổi của khối. Phân công giáo viên chủ nhiệm **thuộc** phạm vi này, qua `classes.homeroom_teacher_id`; giáo viên phụ thuộc FR-CLASS-02.
 - **Phân quyền & phạm vi:** Chỉ Admin xếp trẻ vào lớp và gán giáo viên chủ nhiệm. Backend tính tuổi từ ngày sinh đã lưu và từ chối lớp không thuộc khối khớp độ tuổi → 400 (BR-CLASS-03). Lớp đã lưu trữ → 409 (BR-CLASS-05); lớp đã đủ sĩ số tối đa → 409 (BR-CLASS-06). Việc gán giáo viên chủ nhiệm quyết định luôn phạm vi dữ liệu của giáo viên đó (CC-05). Khi xếp lớp, Admin chỉ nhận thông tin tối thiểu của trẻ (họ tên, ngày sinh, lớp hiện tại). Gán giáo viên chủ nhiệm cho người đang là giáo viên phụ của lớp đó → 409 (BR-CLASS-04).
+- **Xếp nhiều trẻ (D39 mục 21):** Admin chọn tối đa 50 trẻ và một lớp; tất cả hoặc không — một trẻ sai tuổi → 400, lớp đã lưu trữ hoặc không đủ chỗ cho cả lô → 409, không trẻ nào được xếp.
 
 ### FR-CLASS-02 — Phân công giáo viên phụ cho lớp
 - **Tác nhân:** Admin / Ban giám hiệu
@@ -182,6 +183,8 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Ưu tiên:** Cao
 - **Quy định:** Trạng thái điểm danh là `Present` / `AbsentExcused` / `AbsentUnexcused` — xem `DECISIONS.md` D23. Không có trạng thái "Đi muộn"; việc đi muộn suy ra từ `check_in_time`.
 - **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** điểm danh cho trẻ thuộc **lớp mình phụ trách** (D40 mục 2); trẻ lớp khác → 404. Người ghi nhận lấy từ phiên đăng nhập, không từ client (D44). Chỉ điểm danh cho **hôm nay**: ngày điểm danh là ngày hiện tại theo giờ Việt Nam, `check_in_time` là giờ server; ngày hay giờ client gửi bị bỏ qua (D23). Mỗi trẻ một bản ghi mỗi ngày; gửi lần hai bị từ chối, không ghi đè (BR-ATTENDANCE-04). Không sửa/xóa sau khi tạo.
+- **Điểm danh cả lớp (D39 mục 21):** giáo viên gửi trạng thái của nhiều trẻ trong một lần, tối đa 50; giao diện mặc định có mặt. Trẻ ngoài lớp mình → 404 cho cả lần gửi; trẻ đã điểm danh hôm nay bỏ qua; trả kết quả từng trẻ.
+- **Vắng không phép (D39 mục 6, 20):** bản ghi `AbsentUnexcused` sinh thông báo cho phụ huynh của trẻ và đưa trẻ vào danh sách cần liên hệ của FR-ATT-04.
 
 ### FR-ATT-02 — Phụ huynh xem lịch sử điểm danh
 - **Tác nhân:** Phụ huynh
@@ -202,6 +205,16 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Ưu tiên:** Trung bình
 - **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa, không xóa (bản ghi điểm danh không sửa được sau khi tạo — BR-ATTENDANCE-04). Phạm vi tính từ `classes.homeroom_teacher_id` và `class_teachers`, không từ id lớp client gửi; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chưa được gán lớp không thấy bản ghi nào. Chỉ trả các trường cần để hiển thị lịch sử (D45).
 
+
+### FR-ATT-04 — Theo dõi trẻ vắng không phép
+- **Tác nhân:** Giáo viên; Admin / Ban giám hiệu
+- **Mô tả:** Giáo viên liên hệ người đón của trẻ vắng không phép trong ngày và ghi kết quả; trường hợp không liên lạc được được đưa lên Ban giám hiệu.
+- **Điều kiện tiên quyết:** Trẻ có bản điểm danh `AbsentUnexcused` của hôm nay (FR-ATT-01).
+- **Luồng chính:** Giáo viên mở danh sách trẻ vắng không phép hôm nay của lớp, gọi người đón chính rồi người dự phòng, ghi kết quả: liên lạc được (kèm ghi chú) hoặc không liên lạc được. Admin xem danh sách cần xử lý của hôm nay.
+- **Kết quả mong đợi:** Mỗi trẻ vắng không phép có ít nhất một lần liên hệ được ghi lại; trẻ không liên lạc được được Ban giám hiệu biết ngay trong ngày.
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 20):** kết quả là `Reached` (ghi chú bắt buộc, tối đa 500 ký tự) hoặc `Unreachable`; ghi nhiều lần được, kết quả là lần sau cùng; lần đã ghi không sửa, không xóa; người ghi và thời điểm do server đặt. `Unreachable` sinh thông báo cho mọi Admin đang hoạt động. Danh sách của Admin gồm trẻ có kết quả sau cùng là `Unreachable`, và từ 10:00 giờ Việt Nam thêm trẻ chưa có lần liên hệ nào.
+- **Phân quyền & phạm vi:** Giáo viên chỉ ghi và xem cho trẻ lớp mình; ngoài phạm vi → 404. Ghi cho bản điểm danh không phải `AbsentUnexcused` hoặc không phải hôm nay → 409. Admin chỉ xem, chỉ nhận họ tên trẻ, lớp và các lần liên hệ (D40 mục 3, D45). Kế toán, Y tế, Phụ huynh → 403.
 ---
 
 ## 9. Module: Điểm danh đón trả trẻ & Người đón đã đăng ký (FR-PICKUP)
@@ -251,6 +264,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Ưu tiên:** Trung bình
 - **Quy định (D39 mục 1):** đúng 3 trường — `mood` (4 giá trị), `temperature_celsius` (tùy chọn, °C), `notes` (bắt buộc, tối đa 1000 ký tự).
 - **Phân quyền & phạm vi:** Giáo viên chỉ **tạo** bản ghi cho trẻ thuộc lớp mình; trẻ khác → 404 (D40 mục 2). `mood` ngoài 4 giá trị hoặc `notes` quá 1000 ký tự → 400. Người ghi nhận lấy từ phiên đăng nhập (D44). Không sửa/xóa sau khi tạo. Giáo viên không xem được lịch sử sức khỏe tổng hợp (thuộc FR-HEALTH-04). Tạo bản ghi sinh thông báo cho phụ huynh của đúng trẻ đó, không gửi Y tế (D39 mục 6).
+- **Ghi cho nhiều trẻ (D39 mục 21):** giáo viên gửi nhiều bản ghi trong một lần, tối đa 50, mỗi dòng đủ 3 trường như trên. Một dòng sai → 400, một trẻ ngoài lớp mình → 404, cả lần gửi không lưu; hợp lệ thì lưu mọi dòng, mỗi bản ghi một thông báo.
 
 ### FR-HEALTH-02 — Theo dõi chiều cao
 - **Tác nhân:** Y tế
@@ -311,6 +325,24 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Ưu tiên:** Cao
 - **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa. Phạm vi tính từ `classes.homeroom_teacher_id` và `class_teachers`; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chỉ nhận id, họ tên trẻ và lưu ý, không nhận lịch sử sức khỏe gộp (FR-HEALTH-04) (D45). Trẻ không có lưu ý thì lưu ý trả về là `null`.
 
+
+### FR-HEALTH-08 — Y tế ghi dị nguyên của trẻ
+- **Tác nhân:** Y tế; Giáo viên, Phụ huynh (xem)
+- **Mô tả:** Y tế chọn các dị nguyên của trẻ trong danh mục cố định, để hệ thống đối chiếu với thực đơn tuần.
+- **Luồng chính:** Y tế mở trẻ, chọn các dị nguyên theo thông tin phụ huynh cung cấp, lưu. Phụ huynh xem danh sách dị nguyên của con để kiểm lại.
+- **Kết quả mong đợi:** Trẻ có danh sách dị nguyên đúng với thông tin phụ huynh, dùng được cho cảnh báo dị ứng (FR-HEALTH-09).
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 19):** danh mục 10 dị nguyên cố định, không tạo, sửa, xóa. Y tế gửi toàn bộ danh sách mã; rỗng là bỏ hết. Lưu ý sức khỏe văn bản (FR-HEALTH-06) vẫn giữ cho dị ứng thuốc, bệnh nền và dị ứng ngoài danh mục.
+- **Phân quyền & phạm vi:** Chỉ Y tế ghi, cho mọi trẻ; trẻ không tồn tại → 404. Mã ngoài danh mục, trùng mã hoặc thiếu trường → 400. Giáo viên xem trẻ lớp mình, Phụ huynh xem con mình; ngoài phạm vi → 404. Kế toán, Admin → 403.
+
+### FR-HEALTH-09 — Cảnh báo dị ứng theo thực đơn và giáo viên xác nhận
+- **Tác nhân:** Giáo viên; Y tế (xem)
+- **Mô tả:** Hệ thống cảnh báo trẻ có dị nguyên trùng với món trong ngày; giáo viên xác nhận đã xem trước bữa ăn.
+- **Luồng chính:** Giáo viên mở cảnh báo hôm nay của lớp, xem trẻ nào trùng dị nguyên gì với món nào, xác nhận từng trẻ. Y tế xem cảnh báo cả tuần của toàn trường.
+- **Kết quả mong đợi:** Không trẻ nào bị cảnh báo mà giáo viên chưa xác nhận trước bữa ăn; mỗi lần xác nhận là bằng chứng ai đã xem cảnh báo, lúc nào.
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 19):** cảnh báo khi tập dị nguyên của trẻ giao tập dị nguyên của ngày thực đơn. Xác nhận chỉ cho hôm nay, mỗi lần một dòng chỉ ghi (người xác nhận, thời điểm, dị nguyên trùng); thực đơn của ngày bị sửa sau lần xác nhận thì cảnh báo về chưa xác nhận.
+- **Phân quyền & phạm vi:** Giáo viên xem và xác nhận trẻ lớp mình; ngoài phạm vi → 404; xác nhận cho trẻ không có cảnh báo hôm nay → 409. Y tế xem toàn trường, không xác nhận, không nhận lớp của trẻ (D40 mục 3). Kế toán, Admin, Phụ huynh → 403 (phụ huynh xem cảnh báo của con qua FR-MENU-02).
 ---
 
 ## 11. Module: Ghi nhận Sự cố (FR-INCIDENT)
@@ -449,6 +481,15 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Quy định (D21 mục 3):** chỉ giao dịch `Unmatched` mới xử lý được, mỗi giao dịch một lần, không hoàn tác. Gán: thu đủ, số tiền giao dịch phải bằng số tiền hóa đơn; thanh toán tạo ra có hình thức `BankTransfer`, mã giao dịch là `transactionId`, thời điểm là lúc tiền vào tài khoản, người ghi nhận là Kế toán; ghi `invoice_marked_paid` với `detail` là `bank_matched` (D50). Đánh dấu: ghi chú bắt buộc ≤ 500 ký tự; hệ thống không hoàn tiền.
 - **Phân quyền & phạm vi:** Chỉ Kế toán; vai trò khác → 403. Giao dịch hoặc hóa đơn không tồn tại → 404. Giao dịch đã `Matched`/`Dismissed`, hóa đơn đã `paid`, hoặc lệch số tiền → 409; hai yêu cầu đồng thời cho cùng giao dịch hay cùng hóa đơn chỉ một yêu cầu thành công (D44 mục 4). Người và thời điểm xử lý do server đặt.
 
+
+### FR-TUITION-10 — Lập hóa đơn hàng loạt
+- **Tác nhân:** Kế toán / Văn phòng
+- **Mô tả:** Kế toán lập cùng một hóa đơn cho mọi trẻ của một lớp, một khối hoặc toàn trường trong một lần.
+- **Luồng chính:** Kế toán chọn biểu phí, nhập mô tả kỳ thu (số tiền mặc định từ biểu phí, sửa được), chọn phạm vi, xem trước số trẻ sẽ lập và số trẻ bị bỏ qua, rồi xác nhận.
+- **Kết quả mong đợi:** Mỗi trẻ trong phạm vi chưa có hóa đơn cùng mô tả có một hóa đơn `unpaid` với mã thanh toán riêng; phụ huynh của từng trẻ nhận thông báo.
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 4, 21):** chỉ trẻ đang ở lớp chưa lưu trữ. Trẻ đã có hóa đơn cùng mô tả (so sau khi bỏ khoảng trắng hai đầu) bỏ qua và được báo lại. Lập trong một transaction. Mỗi hóa đơn theo đúng quy tắc của FR-TUITION-02; không ghi `security_events` (D50).
+- **Phân quyền & phạm vi:** Chỉ Kế toán; vai trò khác → 403. Biểu phí, lớp hoặc khối không tồn tại → 404; số tiền, mô tả sai hình dạng → 400; phạm vi không có trẻ nào để lập → 409. Kết quả chỉ kèm id, họ tên trẻ bị bỏ qua và lý do (D45).
 ---
 
 ## 14. Module: Quản lý Thực đơn tuần (FR-MENU)
@@ -465,8 +506,17 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Phụ huynh xem thực đơn tuần của nhà trường.
 - **Kết quả mong đợi:** Phụ huynh biết các bữa ăn trong tuần của trẻ.
 - **Ưu tiên:** Trung bình
-- **Quy định:** Chỉ đọc, không sửa. Thực đơn áp dụng chung cho toàn trường nên không lọc theo trẻ hay theo lớp; đây là dữ liệu duy nhất phụ huynh xem được mà không giới hạn theo phạm vi "con mình".
+- **Quy định:** Chỉ đọc, không sửa. Thực đơn áp dụng chung cho toàn trường nên không lọc theo trẻ hay theo lớp; đây là dữ liệu duy nhất phụ huynh xem được mà không giới hạn theo phạm vi "con mình". Mỗi ngày kèm dị nguyên của món; khi phụ huynh chọn một con, thực đơn đánh dấu ngày trùng dị nguyên của con đó (D39 mục 19). Con không liên kết với mình → 404.
 
+
+### FR-MENU-03 — Kế toán gắn dị nguyên cho thực đơn tuần
+- **Tác nhân:** Kế toán / Văn phòng
+- **Mô tả:** Khi lập hoặc sửa thực đơn tuần, Kế toán gắn cho từng ngày các dị nguyên có trong món.
+- **Luồng chính:** Trong form thực đơn tuần, mỗi ngày có ô chọn dị nguyên từ danh mục cố định; lưu cùng thực đơn.
+- **Kết quả mong đợi:** Thực đơn đủ thông tin để hệ thống cảnh báo dị ứng (FR-HEALTH-09); phụ huynh và Y tế biết trước tuần nào có món trùng dị ứng của trẻ.
+- **Ưu tiên:** Cao
+- **Quy định (D39 mục 13, 19):** mã ngoài danh mục hoặc trùng mã trong một ngày → 400. Tạo hoặc sửa thực đơn có ngày trùng dị nguyên của trẻ thì gửi thông báo cho phụ huynh của trẻ đó và mọi Y tế đang hoạt động; sửa mà tập trẻ, ngày, dị nguyên bị trùng không đổi thì không gửi lại (D39 mục 6).
+- **Phân quyền & phạm vi:** Như FR-MENU-01: chỉ Kế toán; vai trò khác → 403.
 ---
 
 ## 15. Module: Thông báo (FR-NOTI)
@@ -476,7 +526,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Phụ huynh nhận thông báo từ hệ thống.
 - **Kết quả mong đợi:** Phụ huynh được thông tin về các sự kiện liên quan qua thông báo.
 - **Ưu tiên:** Trung bình
-- **Quy định:** Kênh gửi **chỉ in-app**, không đánh dấu đã đọc (D25). Đúng **5 sự kiện** kích hoạt thông báo cho phụ huynh: hóa đơn mới hoặc hóa đơn chưa thanh toán được sửa, sự cố/sức khỏe nhanh mới (số đo chiều cao, cân nặng không sinh thông báo), thông báo nghỉ học do Kế toán phát (FR-NOTI-03), ảnh hoạt động mới, và phản ánh của mình đã được xử lý xong (FR-COMPLAINT-02) (D39 mục 6). Ngoài Phụ huynh, chỉ Y tế nhận thông báo khi có sự cố (FR-NOTI-02) và Admin nhận thông báo khi có phản ánh mới (FR-NOTI-04); Giáo viên, Kế toán không nhận thông báo.
+- **Quy định:** Kênh gửi **chỉ in-app**, không đánh dấu đã đọc (D25). Đúng **7 sự kiện** kích hoạt thông báo cho phụ huynh: hóa đơn mới hoặc hóa đơn chưa thanh toán được sửa, sự cố/sức khỏe nhanh mới (số đo chiều cao, cân nặng không sinh thông báo), thông báo nghỉ học do Kế toán phát (FR-NOTI-03), ảnh hoạt động mới, phản ánh của mình đã được xử lý xong (FR-COMPLAINT-02), thực đơn tuần trùng dị nguyên của con (FR-MENU-03) và con bị điểm danh vắng không phép (FR-ATT-01) (D39 mục 6). Ngoài Phụ huynh, chỉ Y tế nhận thông báo khi có sự cố hoặc thực đơn trùng dị ứng của trẻ (FR-NOTI-02) và Admin nhận thông báo khi có phản ánh mới hoặc không liên lạc được với người đón của trẻ vắng không phép (FR-NOTI-04); Giáo viên, Kế toán không nhận thông báo.
 - **Phân quyền & phạm vi:** Phụ huynh chỉ **xem** thông báo có người nhận là chính mình. Thông báo do backend sinh khi xảy ra sự kiện; người nhận và nội dung không do client quyết định (D25, D44).
 
 ### FR-NOTI-02 — Y tế nhận thông báo sự cố
@@ -486,7 +536,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Hệ thống sinh một thông báo cho mỗi tài khoản Y tế đang hoạt động; Y tế mở danh sách thông báo của mình, rồi xem chi tiết sự cố trong lịch sử của trẻ (FR-HEALTH-04).
 - **Kết quả mong đợi:** Y tế biết có sự cố ngay, không phải tự mở lịch sử để kiểm tra.
 - **Ưu tiên:** Trung bình
-- **Quy định (D39 mục 6, D25):** Chỉ sự cố; bản ghi sức khỏe nhanh không sinh thông báo cho Y tế. Cùng kênh in-app, không đánh dấu đã đọc, nên thông báo không thay thế việc gọi điện báo Y tế khi khẩn cấp (D39 mục 15). Nội dung ghi họ tên trẻ, thời điểm xảy ra sự cố và mô tả, không ghi lớp (D40 mục 3); phụ huynh của trẻ nhận cùng nội dung này.
+- **Quy định (D39 mục 6, D25):** Sự cố, và thực đơn tuần có ngày trùng dị nguyên của trẻ (FR-MENU-03); bản ghi sức khỏe nhanh không sinh thông báo cho Y tế. Cùng kênh in-app, không đánh dấu đã đọc, nên thông báo không thay thế việc gọi điện báo Y tế khi khẩn cấp (D39 mục 15). Nội dung ghi họ tên trẻ, thời điểm xảy ra sự cố và mô tả, không ghi lớp (D40 mục 3); phụ huynh của trẻ nhận cùng nội dung này.
 - **Phân quyền & phạm vi:** Y tế chỉ **xem** thông báo có người nhận là chính mình. Người nhận do backend xác định từ các tài khoản Y tế có `is_active = true` lúc tạo sự cố, không do client gửi (D44).
 
 ### FR-NOTI-03 — Kế toán phát thông báo nghỉ học
@@ -505,7 +555,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Hệ thống sinh một thông báo cho mỗi tài khoản Admin đang hoạt động; Admin mở danh sách thông báo của mình, rồi xử lý phản ánh (FR-COMPLAINT-02).
 - **Kết quả mong đợi:** Ban giám hiệu biết có phản ánh ngay, không phải tự mở danh sách phản ánh để kiểm tra.
 - **Ưu tiên:** Trung bình
-- **Quy định (D39 mục 6, D25):** Chỉ phản ánh mới; Admin không nhận thông báo của sự kiện nào khác. Nội dung ghi họ tên phụ huynh và họ tên trẻ, không chép nội dung phản ánh. Cùng kênh in-app, không đánh dấu đã đọc.
+- **Quy định (D39 mục 6, D25):** Phản ánh mới, và giáo viên ghi không liên lạc được với người đón của trẻ vắng không phép (FR-ATT-04, nội dung ghi họ tên trẻ và lớp); Admin không nhận thông báo của sự kiện nào khác. Nội dung ghi họ tên phụ huynh và họ tên trẻ, không chép nội dung phản ánh. Cùng kênh in-app, không đánh dấu đã đọc.
 - **Phân quyền & phạm vi:** Admin chỉ **xem** thông báo có người nhận là chính mình, qua cùng API xem thông báo của Phụ huynh và Y tế. Người nhận do backend xác định từ các tài khoản Admin có `is_active = true` lúc phản ánh được gửi, không do client gửi (D44).
 
 ---
