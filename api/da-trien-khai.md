@@ -24,6 +24,19 @@ coi là chưa có và kiểm tra code trước.
   WHERE status = 'unpaid' RETURNING amount` rồi tạo `payments` trong cùng transaction, nên hai yêu
   cầu cùng lúc chỉ một yêu cầu thành công; số tiền lấy từ `RETURNING`, không từ lần đọc trước;
   commit xong mới ghi `invoice_marked_paid`.
+- **Mã thanh toán và thông tin chuyển khoản.** FR-TUITION-07, PR #83: `POST /api/invoices` sinh
+  `payment_code` bằng `PaymentCodes.Generate()` (`RandomNumberGenerator`, không thử lại khi trùng,
+  UNIQUE ở DB chặn), không nhận từ client, không đổi khi `PUT`; `InvoiceResponse` của Kế toán thêm
+  `paymentCode`, `ChildInvoiceResponse` của Phụ huynh không đổi. `GET
+  /api/children/{childId}/invoices/{invoiceId}/payment-instruction` trong `TuitionController`, chỉ
+  Phụ huynh, phạm vi như FR-TUITION-05 (dùng lại `FindInvoiceOfChildForGuardianAsync`): ngoài phạm
+  vi → 404, đã `paid` → 409; trả `bankName`, `accountNumber`, `accountName`, `amount`,
+  `transferContent` (bằng `paymentCode`), `qrImageUrl`. Tài khoản nhận là record
+  `PaymentAccountSettings` đọc từ mục `PaymentAccount` của `appsettings.json` (tài khoản giả,
+  Vietcombank BIN 970436), đăng ký singleton; thiếu trường nào thì app dừng lúc khởi động như
+  `Jwt:Key`. `qrImageUrl` dựng ở `TuitionService.BuildQrImageUrl`, từng phần mã hóa bằng
+  `Uri.EscapeDataString`, số tiền ghi invariant `0.##` nên hóa đơn có số lẻ cho ra `amount` lẻ (chưa
+  chặn ở validator FR-TUITION-02).
 - **Thực đơn tuần.** FR-MENU-01, FR-MENU-02, PR #62: `MenuController` đặt
   `[Route("api/weekly-menus")]`, `[Authorize]` ở mức class và `Roles` ở từng action; `GET
   ?weekStartDate=` cho Kế toán và Phụ huynh dùng chung một DTO, không lọc theo trẻ hay lớp, tuần
@@ -221,6 +234,13 @@ coi là chưa có và kiểm tra code trước.
 - **Migration bảo mật gộp.** Cột `users.token_version`, bảng `security_events`, CHECK của D51 trên
   các cột đang có, FK `Restrict`.
 - **Migration người đón.**
+- **Migration thanh toán chuyển khoản.** `AddBankTransactionsAndPaymentCode`, PR #83, đã chạy lên DB
+  dùng chung ngày 20/11/2026: `invoices.payment_code` NOT NULL + UNIQUE + CHECK (hóa đơn cũ sinh mã
+  bằng `random()` của Postgres, SQL dựng từ hằng số `PaymentCodes`); bảng `bank_transactions` đủ cột,
+  6 CHECK của D51, FK `Restrict`, bật RLS; `payments.recorded_by_user_id` cho phép rỗng, thêm
+  `bank_transaction_id` (UNIQUE, FK `Restrict`) và 2 CHECK của D51. Hằng số `BankTransactionStatuses`,
+  `UnmatchedReasons`, `PaymentCodes` ở `NhaTre.Domain.Constants`; entity `BankTransaction` đã có nhưng
+  chưa có repository hay endpoint nào dùng (FR-TUITION-08, FR-TUITION-09 chưa làm).
 - **Middleware header bảo mật.** D55.
 - **`INotificationService` dùng chung.** D39 mục 6: `NotificationService` ở Application, truy vấn ở
   `NotificationRepository`; module khác chỉ gọi qua interface này, không tự ghi `notifications`.
