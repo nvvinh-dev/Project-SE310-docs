@@ -29,8 +29,11 @@ npm run lint     # không nằm trong DoD; code khung hiện có vẫn còn cả
 ```
 
 - Secret đặt bằng `dotnet user-secrets` trong `backend/NhaTre.API`:
-  `ConnectionStrings:DefaultConnection` và `Jwt:Key`. Thiếu `Jwt:Key` thì app dừng ngay lúc
-  khởi động. Chức năng ảnh cần thêm `Supabase:Url` (`https://<mã-project>.supabase.co`) và
+  `ConnectionStrings:DefaultConnection`, `Jwt:Key` và `BankWebhook:SecretKey` (khóa ký webhook
+  ngân hàng, D21 mục 2). Thiếu `Jwt:Key`, hoặc thiếu `BankWebhook:SecretKey` hay khóa ngắn hơn 32 byte,
+  thì app dừng ngay lúc khởi động. `BankWebhook:SecretKey` mỗi máy tự tạo (`openssl rand -hex 32`),
+  không dùng chung; request gửi vào webhook (Postman, ngân hàng giả lập D57) ký bằng khóa của chính
+  máy đó. Chức năng ảnh cần thêm `Supabase:Url` (`https://<mã-project>.supabase.co`) và
   `Supabase:ServiceKey`; hai giá trị này đọc lúc gọi hàm, không chặn khởi động: máy thiếu thì app
   vẫn chạy, chỉ request đụng tới ảnh trả 500. Không đưa các giá trị này vào file nào trong repo.
 - Frontend đọc `NEXT_PUBLIC_API_BASE_URL` từ `frontend/.env.local` (mẫu ở `.env.example`).
@@ -90,7 +93,9 @@ trường hợp này và không bắt `Exception` chung chung.
 - Claim `role` là hằng số tiếng Anh trong `NhaTre.Domain.Constants.Roles`, ánh xạ từ `role_id`
   1–5 qua `Roles.FromRoleId`, chiều ngược lại qua `Roles.ToRoleId` (`Roles.IsValid` cho
   validator). Không gõ số `role_id` tay. Không dùng `roles.name` (tiếng Việt) làm claim.
-- Mọi action phải có `[Authorize(Roles = Roles.X)]` bằng hằng số; public duy nhất là login.
+- Mọi action phải có `[Authorize(Roles = Roles.X)]` bằng hằng số. Chỉ hai endpoint không
+  đòi JWT: login và webhook ngân hàng `POST /api/bank-webhooks/transactions` (`[AllowAnonymous]`,
+  xác thực bằng chữ ký HMAC ở `Filters/BankWebhookSignatureFilter`, D46 mục 2).
 - `ActiveUserMiddleware` đọc lại `is_active` và `role_id` ở **mỗi** request đã đăng nhập, lệch với
   token thì trả 401. Query thêm này là chủ ý — không "tối ưu" bỏ đi.
 - Email (`login_identifier`) chuẩn hóa `Trim().ToLowerInvariant()` ở tầng Application, cả trước
@@ -100,7 +105,9 @@ trường hợp này và không bắt `Exception` chung chung.
 StatusCodePages → HttpsRedirection → CORS → RateLimiter → Authentication → `ActiveUserMiddleware` →
 Authorization. `SecurityHeadersMiddleware` (D55) đứng đầu và gắn header trong `Response.OnStarting`,
 vì `UseExceptionHandler` xóa header trước khi ghi lỗi 500. CORS phải đứng trước
-Authentication để preflight không bị 401. Rate limit chỉ gắn cho login (`[EnableRateLimiting("LoginPolicy")]`).
+Authentication để preflight không bị 401. Rate limit chỉ gắn cho hai endpoint
+không đòi JWT (D54): login (`LoginPolicy`) và webhook ngân hàng (`WebhookPolicy`), bằng
+`[EnableRateLimiting(...)]`; `OnRejected` chọn message 429 theo policy của endpoint.
 
 **EF Core / dữ liệu:**
 - Tên bảng/cột `snake_case` nhờ `UseSnakeCaseNamingConvention()`; entity vẫn viết PascalCase.

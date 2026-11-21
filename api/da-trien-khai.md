@@ -37,12 +37,25 @@ coi là chưa có và kiểm tra code trước.
   `Jwt:Key`. `qrImageUrl` dựng ở `TuitionService.BuildQrImageUrl`, từng phần mã hóa bằng
   `Uri.EscapeDataString`, số tiền ghi invariant `0.##` nên hóa đơn có số lẻ cho ra `amount` lẻ (chưa
   chặn ở validator FR-TUITION-02).
-- **Logic tự đối soát giao dịch ngân hàng.** FR-TUITION-08 (phần logic), PR #94; chưa có endpoint,
-  webhook `POST /api/bank-webhooks/transactions` (thẻ của Đức) gọi
+- **Webhook giao dịch ngân hàng.** FR-TUITION-08 (phần endpoint), PR #96: `POST
+  /api/bank-webhooks/transactions` trong `BankWebhooksController`, `[AllowAnonymous]`, không JWT.
+  `Filters/BankWebhookSignatureFilter` là authorization filter gắn bằng `[TypeFilter]` (không có dòng
+  DI riêng), chạy trước model binding: header `X-Signature` phải đúng một giá trị, đúng 64 ký tự hex
+  (hoa hay thường, không nhận tiền tố kiểu `sha256=`), bằng HMAC-SHA256 của nguyên body với khóa
+  `BankWebhook:SecretKey`; bật `EnableBuffering`, tính bằng `HMACSHA256.HashDataAsync` rồi tua body
+  về đầu, so bằng `CryptographicOperations.FixedTimeEquals`. Thiếu hoặc sai chữ ký, kể cả JSON hỏng
+  không chữ ký → 401 cùng một message, lý do và IP chỉ ghi cảnh báo Serilog (không ghi body hay chữ
+  ký). Khóa là record `BankWebhookSettings` (byte UTF-8) đăng ký singleton; thiếu hoặc ngắn hơn 32
+  byte thì app dừng lúc khởi động như `Jwt:Key`. `[RequestSizeLimit(16 * 1024)]`: body lớn hơn → 413
+  khuôn `ApiResponse` qua `GlobalExceptionHandler`, áp trước khi bộ lọc đọc body. `WebhookPolicy` 60
+  request/phút theo IP (D54); `OnRejected` chọn message 429 theo policy, login giữ câu cũ. Body sai
+  hoặc JSON hỏng có chữ ký → 400, sai Content-Type → 415, sai method → 405; còn lại gọi logic đối soát
+  ở mục dưới.
+- **Logic tự đối soát giao dịch ngân hàng.** FR-TUITION-08 (phần logic), PR #94: webhook gọi
   `ITuitionService.ReconcileBankTransactionAsync(BankTransactionNotification)` với record
   `(TransactionId, AccountNumber, Amount, Content, TransactionAtUtc)` ở `DTOs/Tuition`. Controller
-  dùng record này làm body và gọi tường minh `IValidator<BankTransactionNotification>` (đã đăng ký DI,
-  không viết validator thứ hai): đủ trường, `transactionId` ≤ 100, `accountNumber` ≤ 30, `content`
+  dùng record này làm body và gọi tường minh `IValidator<BankTransactionNotification>` (không viết
+  validator thứ hai): đủ trường, `transactionId` ≤ 100, `accountNumber` ≤ 30, `content`
   ≤ 500 (cho phép chuỗi rỗng, lưu `NoInvoiceCode`), `amount > 0` tối đa 2 chữ số thập phân,
   `transactionAtUtc` phải kèm múi giờ và không muộn hơn giờ server quá 5 phút. Kết quả
   `BankReconcileOutcome`: `WrongAccount` (khác `PaymentAccount:AccountNumber`, không lưu) → 400;
@@ -56,15 +69,32 @@ coi là chưa có và kiểm tra code trước.
   `SecurityEventDetails.BankAuto` (`bank_auto`).
 - **Thực đơn tuần.** FR-MENU-01, FR-MENU-02, PR #62: `MenuController` đặt
   `[Route("api/weekly-menus")]`, `[Authorize]` ở mức class và `Roles` ở từng action; `GET
-  ?weekStartDate=` cho Kế toán và Phụ huynh dùng chung một DTO, không lọc theo trẻ hay lớp, tuần
+  ?weekStartDate=` cho Kế toán và Phụ huynh dùng chung một DTO, không lọc theo lớp, tuần
   không phải thứ Hai → 400, tuần chưa có → 404 không tạo bản ghi rỗng; `POST` chỉ Kế toán, tuần đã
   có → 409 nhờ unique `week_start_date` (`23505` dịch ở `MenuRepository`, không kiểm trước); `PUT
   /{id}` gửi lại đủ các ngày: ngày đã có giữ dòng và sửa mô tả, ngày mới thì thêm, ngày không gửi bị
   gỡ — D40 mục 1; `MenuRepository.ReplaceEntriesAsync` khóa dòng thực đơn bằng `SELECT ... FOR
   UPDATE` viết qua `SqlQuery` trong transaction, bỏ khóa thì PUT đồng thời vấp unique
   `(weekly_menu_id, day_of_week)` và trả 500; 1–7 ngày, mô tả ≤ 1000 ký tự sau Trim, `dayOfWeek`
-  theo ISO 1–7 chỉ do validator giữ chưa có CHECK; không có `DELETE` nên trả 405; không sinh thông
-  báo, không ghi `security_events`.
+  theo ISO 1–7 chỉ do validator giữ chưa có CHECK; không có `DELETE` nên trả 405; không ghi
+  `security_events`. Tên ngày ("thứ Hai" … "Chủ nhật") lấy từ `DayNames.Of` ở
+  `NhaTre.Application/common/`, dùng cho cả message validator lẫn thông báo.
+- **Dị nguyên của thực đơn tuần.** FR-MENU-03, PR #95: mỗi ngày của `POST`/`PUT` có thêm
+  `allergenCodes` (mã trong `Allergens`); không gửi hoặc gửi rỗng là ngày đó không có dị nguyên, nên
+  khi sửa phải gửi lại đủ mã của mọi ngày. Mã ngoài danh mục, mã null hoặc trùng mã trong một ngày →
+  400. Dị nguyên lưu ở `menu_entry_allergens` cùng transaction với thực đơn; ngày bị gỡ thì xóa dị
+  nguyên của ngày đó trước (FK `Restrict`). `menu_entries.updated_at` chỉ đổi ở ngày có mô tả hoặc tập
+  dị nguyên thật sự đổi, gửi lại y hệt thì không ngày nào đổi (xác nhận của giáo viên FR-HEALTH-09
+  không mất). `GET` trả `allergenCodes` mỗi ngày theo thứ tự danh mục, `matchedAllergenCodes` null;
+  `GET ?weekStartDate=&childId=` chỉ Phụ huynh: mỗi ngày có `matchedAllergenCodes` (rỗng là không
+  trùng), trẻ không phải con mình → 404 "Không tìm thấy trẻ." kiểm trước cả khi tuần chưa có thực
+  đơn; Kế toán gửi `childId` → 403 (D39 mục 19), `childId` sai định dạng → 400. Thông báo: so tập
+  (ngày, dị nguyên) trùng của từng trẻ trước và sau khi lưu, xét mọi trẻ có dị nguyên kể cả chưa có
+  lớp; trẻ mới bị trùng hoặc tập trùng khác trước thì phụ huynh của trẻ và mọi Y tế đang hoạt động
+  nhận thông báo (Y tế nhận một thông báo cho mỗi trẻ) ghi họ tên trẻ và mọi ngày trùng của tuần, tên
+  dị nguyên nối bằng `" / "`; tập không đổi hoặc trẻ hết trùng thì không gửi (D39 mục 6). Gọi
+  `NotifyParentsOfChildAsync` và `NotifyActiveMedicalUsersAsync` sau khi commit; không ghi
+  `security_events`.
 - **Điểm danh vào lớp.** FR-ATT-01: phạm vi giáo viên lọc ngay trong truy vấn qua `TeacherScope`
   (GVCN hoặc giáo viên phụ); ngày "hôm nay" theo `Asia/Ho_Chi_Minh` lấy từ `VietnamTime.DateOf`
   (`NhaTre.Application/common/`), riêng `ClassService` còn tự tính; trùng UNIQUE `23505` dịch thành
@@ -257,7 +287,7 @@ coi là chưa có và kiểm tra code trước.
   6 CHECK của D51, FK `Restrict`, bật RLS; `payments.recorded_by_user_id` cho phép rỗng, thêm
   `bank_transaction_id` (UNIQUE, FK `Restrict`) và 2 CHECK của D51. Hằng số `BankTransactionStatuses`,
   `UnmatchedReasons`, `PaymentCodes` ở `NhaTre.Domain.Constants`; entity `BankTransaction` dùng ở logic
-  tự đối soát FR-TUITION-08 (PR #94); webhook và FR-TUITION-09 chưa làm.
+  tự đối soát FR-TUITION-08 (PR #94, webhook PR #96); FR-TUITION-09 chưa làm.
 - **Middleware header bảo mật.** D55.
 - **`INotificationService` dùng chung.** D39 mục 6: `NotificationService` ở Application, truy vấn ở
   `NotificationRepository`; module khác chỉ gọi qua interface này, không tự ghi `notifications`.

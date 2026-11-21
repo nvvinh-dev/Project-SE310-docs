@@ -126,6 +126,10 @@ Lead gửi riêng cho bạn 2 giá trị qua chat cá nhân:
 > **Không dán 2 giá trị này vào bất kỳ file nào trong repo, không gửi lên group public,
 > không commit.** Cả nhóm dùng chung 1 database — lộ chuỗi này là lộ toàn bộ dữ liệu.
 
+Khóa thứ ba, `BankWebhook:SecretKey` (khóa ký webhook ngân hàng, D21 mục 2), Lead không gửi: mỗi
+máy tự tạo một chuỗi ngẫu nhiên riêng ở 3.3. Request gửi vào webhook trên máy bạn (Postman, ngân
+hàng giả lập D57) ký bằng chính khóa đó.
+
 ### 3.3 Lưu vào user-secrets của riêng máy bạn
 
 `UserSecretsId` đã nằm sẵn trong `NhaTre.API.csproj`, nên chỉ cần set giá trị:
@@ -138,13 +142,20 @@ cd backend && dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<ch
 cd backend && dotnet user-secrets set "Jwt:Key" "<chuỗi Lead gửi>" --project NhaTre.API
 ```
 
+Tạo khóa webhook bằng Git Bash (`openssl rand -hex 32` ra chuỗi 64 ký tự) và lưu luôn:
+
+```bash
+cd backend && dotnet user-secrets set "BankWebhook:SecretKey" "$(openssl rand -hex 32)" --project NhaTre.API
+```
+
 Kiểm tra lại:
 
 ```bash
 cd backend && dotnet user-secrets list --project NhaTre.API
 ```
 
-Phải thấy đúng 2 key. user-secrets nằm ngoài thư mục dự án nên không bao giờ bị commit nhầm.
+Phải thấy đủ 3 key trên. Cần xem lại khóa webhook để ký request trong Postman thì chạy lại lệnh
+`list` này. user-secrets nằm ngoài thư mục dự án nên không bao giờ bị commit nhầm.
 
 ### 3.4 Build và chạy
 
@@ -186,6 +197,7 @@ test trực quan đầy đủ.
 | :---- | :---- | :---- |
 | Lỗi `NETSDK1045 ... net10.0` khi build | Máy chỉ có SDK 8/9 | Cài .NET 10 SDK (mục 1) |
 | `Thiếu cấu hình Jwt:Key trong user-secrets` lúc chạy | Chưa set secret, hoặc set nhầm project | Làm lại 3.3, nhớ `--project NhaTre.API` |
+| `Thiếu cấu hình BankWebhook:SecretKey trong user-secrets (tối thiểu 32 byte)` lúc chạy | Chưa tạo khóa webhook, hoặc khóa ngắn hơn 32 ký tự | Chạy lệnh tạo khóa webhook ở 3.3 |
 | Không mở được `NhaTreManagement.slnx` | IDE cũ chưa hỗ trợ `.slnx` | Nâng IDE, hoặc dùng `dotnet build` + mở từng `.csproj` |
 | Timeout khi kết nối DB | Sai connection string, hoặc mạng chặn cổng 5432 | Đối chiếu lại chuỗi Lead gửi; thử mạng khác / 4G |
 | Gọi API trả 401 dù token vừa lấy | Header thiếu chữ `Bearer `, hoặc tài khoản bị khóa | Xem lại header; đọc `message` trong body 401 |
