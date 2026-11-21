@@ -37,6 +37,23 @@ coi là chưa có và kiểm tra code trước.
   `Jwt:Key`. `qrImageUrl` dựng ở `TuitionService.BuildQrImageUrl`, từng phần mã hóa bằng
   `Uri.EscapeDataString`, số tiền ghi invariant `0.##` nên hóa đơn có số lẻ cho ra `amount` lẻ (chưa
   chặn ở validator FR-TUITION-02).
+- **Logic tự đối soát giao dịch ngân hàng.** FR-TUITION-08 (phần logic), PR #94; chưa có endpoint,
+  webhook `POST /api/bank-webhooks/transactions` (thẻ của Đức) gọi
+  `ITuitionService.ReconcileBankTransactionAsync(BankTransactionNotification)` với record
+  `(TransactionId, AccountNumber, Amount, Content, TransactionAtUtc)` ở `DTOs/Tuition`. Controller
+  dùng record này làm body và gọi tường minh `IValidator<BankTransactionNotification>` (đã đăng ký DI,
+  không viết validator thứ hai): đủ trường, `transactionId` ≤ 100, `accountNumber` ≤ 30, `content`
+  ≤ 500 (cho phép chuỗi rỗng, lưu `NoInvoiceCode`), `amount > 0` tối đa 2 chữ số thập phân,
+  `transactionAtUtc` phải kèm múi giờ và không muộn hơn giờ server quá 5 phút. Kết quả
+  `BankReconcileOutcome`: `WrongAccount` (khác `PaymentAccount:AccountNumber`, không lưu) → 400;
+  `Accepted` → 200 chỉ báo đã nhận (D45), gồm gửi lại, khớp và không khớp. `transactionId` đã có thì
+  bỏ qua; hai lần gửi đồng thời do UNIQUE `ix_bank_transactions_transaction_id` chặn,
+  `TuitionRepository.ReconcileBankTransactionAsync` bắt `23505`, rollback cả câu UPDATE hóa đơn và trả
+  null. Chuẩn hóa nội dung rồi quét chồng lấn mọi chuỗi `HP` + 8 ký tự (regex dựng từ `PaymentCodes`).
+  Khớp đúng một hóa đơn: `UPDATE ... WHERE status = 'unpaid' AND amount = <số tiền> RETURNING amount`,
+  tạo `payments` theo đường 2 của D21 (`paid_at` = `transaction_at`, `recorded_by_user_id` rỗng), lưu
+  cùng transaction với `bank_transactions`; commit xong ghi `invoice_marked_paid`, actor rỗng, `detail`
+  `SecurityEventDetails.BankAuto` (`bank_auto`).
 - **Thực đơn tuần.** FR-MENU-01, FR-MENU-02, PR #62: `MenuController` đặt
   `[Route("api/weekly-menus")]`, `[Authorize]` ở mức class và `Roles` ở từng action; `GET
   ?weekStartDate=` cho Kế toán và Phụ huynh dùng chung một DTO, không lọc theo trẻ hay lớp, tuần
@@ -239,8 +256,8 @@ coi là chưa có và kiểm tra code trước.
   bằng `random()` của Postgres, SQL dựng từ hằng số `PaymentCodes`); bảng `bank_transactions` đủ cột,
   6 CHECK của D51, FK `Restrict`, bật RLS; `payments.recorded_by_user_id` cho phép rỗng, thêm
   `bank_transaction_id` (UNIQUE, FK `Restrict`) và 2 CHECK của D51. Hằng số `BankTransactionStatuses`,
-  `UnmatchedReasons`, `PaymentCodes` ở `NhaTre.Domain.Constants`; entity `BankTransaction` đã có nhưng
-  chưa có repository hay endpoint nào dùng (FR-TUITION-08, FR-TUITION-09 chưa làm).
+  `UnmatchedReasons`, `PaymentCodes` ở `NhaTre.Domain.Constants`; entity `BankTransaction` dùng ở logic
+  tự đối soát FR-TUITION-08 (PR #94); webhook và FR-TUITION-09 chưa làm.
 - **Middleware header bảo mật.** D55.
 - **`INotificationService` dùng chung.** D39 mục 6: `NotificationService` ở Application, truy vấn ở
   `NotificationRepository`; module khác chỉ gọi qua interface này, không tự ghi `notifications`.
