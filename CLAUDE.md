@@ -30,9 +30,12 @@ npm run lint     # không nằm trong DoD; hiện đang sạch, file mình sửa
 ```
 
 - Secret đặt bằng `dotnet user-secrets` trong `backend/NhaTre.API`:
-  `ConnectionStrings:DefaultConnection` và `Jwt:Key` (thiếu `Jwt:Key` thì app dừng lúc khởi động).
-  Chức năng ảnh cần thêm `Supabase:Url` và `Supabase:ServiceKey`; thiếu thì app vẫn chạy, chỉ
-  request đụng tới ảnh trả 500. Không đưa các giá trị này vào file nào trong repo.
+  `ConnectionStrings:DefaultConnection`, `Jwt:Key` và `BankWebhook:SecretKey` (khóa ký webhook
+  ngân hàng, D21 mục 2). Thiếu `Jwt:Key`, hoặc thiếu `BankWebhook:SecretKey` hay khóa ngắn hơn 32
+  byte, thì app dừng lúc khởi động. `BankWebhook:SecretKey` mỗi máy tự tạo (`openssl rand -hex 32`),
+  không dùng chung; request gửi vào webhook ký bằng khóa của chính máy đó. Chức năng ảnh cần thêm
+  `Supabase:Url` và `Supabase:ServiceKey`; thiếu thì app vẫn chạy, chỉ request đụng tới ảnh trả 500.
+  Không đưa các giá trị này vào file nào trong repo.
 - Frontend đọc `NEXT_PUBLIC_API_BASE_URL` từ `frontend/.env.local` (mẫu ở `.env.example`).
   Đổi cổng frontend thì phải thêm origin vào `Cors:AllowedOrigins` trong `appsettings.json`.
 - **Chưa có project test tự động.** API được kiểm bằng Swagger, Postman hoặc
