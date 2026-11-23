@@ -67,6 +67,23 @@ coi là chưa có và kiểm tra code trước.
   tạo `payments` theo đường 2 của D21 (`paid_at` = `transaction_at`, `recorded_by_user_id` rỗng), lưu
   cùng transaction với `bank_transactions`; commit xong ghi `invoice_marked_paid`, actor rỗng, `detail`
   `SecurityEventDetails.BankAuto` (`bank_auto`).
+- **Ngân hàng giả lập.** D57, PR #97: `POST /api/mock-bank/transfers` trong `MockBankController`, chỉ
+  Phụ huynh, body `{ amount, content }`. `MockBankTransferRequestValidator`: `amount > 0`, số nguyên,
+  tối đa 9.999.999.999; `content` không rỗng/toàn khoảng trắng, ≤ 500 ký tự (nằm trong giới hạn của
+  validator webhook). Không kiểm phạm vi trẻ hay hóa đơn và không đọc `invoices`. `MockBankService`
+  sinh `transactionId` = `MOCK` + `yyyyMMddHHmmss` + 8 ký tự hex ngẫu nhiên, `transactionAtUtc` = giờ
+  server, tài khoản nhận là `PaymentAccount`, cắt khoảng trắng hai đầu nội dung, dùng lại
+  `BankTransactionNotification` làm body. `MockBankWebhookClient` (Infrastructure, typed `HttpClient`,
+  hết giờ sau 10 giây) đổi body sang JSON một lần, ký HMAC-SHA256 đúng mảng byte đó bằng
+  `BankWebhook:SecretKey`, gửi `X-Signature` hex thường tới `MockBank:WebhookUrl`. Webhook trả 2xx →
+  200 kèm biên lai `{ transactionId, amount, content, transactionAtUtc }`, không kèm kết quả đối soát;
+  mã khác, không kết nối được hoặc quá giờ → 502. Log cảnh báo chỉ ghi mã giao dịch và mã trạng thái.
+  Chỉ đăng ký khi `IsDevelopment()` **và** `MockBank:Enabled` (mặc định `false` trong
+  `appsettings.Development.json`, bật bằng user-secrets); bật cờ mà `MockBank:WebhookUrl` không phải
+  địa chỉ http(s) đầy đủ thì app dừng lúc khởi động. Ngoài hai điều kiện đó
+  `Services/MockBankControllerRemover` gỡ controller khỏi `ApplicationPartManager`: route không được
+  đăng ký, mọi method trả 404, Swagger không liệt kê (AC-SEC-04). Mọi giao dịch giả lập đi vào webhook
+  từ loopback nên dùng chung hạn mức `WebhookPolicy` 60/phút.
 - **Thực đơn tuần.** FR-MENU-01, FR-MENU-02, PR #62: `MenuController` đặt
   `[Route("api/weekly-menus")]`, `[Authorize]` ở mức class và `Roles` ở từng action; `GET
   ?weekStartDate=` cho Kế toán và Phụ huynh dùng chung một DTO, không lọc theo lớp, tuần
