@@ -87,6 +87,22 @@ coi là chưa có và kiểm tra code trước.
   được xử lý ở nơi khác" (đánh dấu thua đồng thời trả message "đã được xử lý"). Cả hai lưu
   `resolved_by_user_id` từ `sub` và `resolved_at` giờ server. Gán xong ghi `invoice_marked_paid`,
   actor là Kế toán, `detail` `SecurityEventDetails.BankMatched` (`bank_matched`).
+- **Lập hóa đơn hàng loạt.** FR-TUITION-10, PR #102: `POST /api/invoices/bulk/preview` và `POST
+  /api/invoices/bulk` trong `TuitionController`, chỉ Kế toán, body chung `{ tuitionFeeId,
+  description, amount, scope: { type, id } }`. `type` là một trong `InvoiceBulkScopeTypes` (`class`,
+  `gradeLevel`, `school`, phân biệt hoa thường); `id` là chuỗi: Guid của lớp, id khối dạng `"2"`
+  (gửi số → 400), không gửi khi `school`. Mô tả, số tiền như FR-TUITION-02; sai hình dạng → 400;
+  biểu phí, lớp hoặc khối không tồn tại → 404 (lớp đã lưu trữ vẫn là tồn tại). Chỉ tính trẻ ở lớp có
+  `archived_at_utc` rỗng; trẻ đã có hóa đơn cùng mô tả (so sau `Trim`, phân biệt hoa thường, kể cả
+  hóa đơn `paid`) bị bỏ qua với lý do `InvoiceSkipReasons.DuplicateDescription`. Xem trước không ghi gì,
+  luôn 200 `{ creatableCount, skipped: [{ childId, childFullName, reason }] }`, kể cả khi số lập được
+  là 0. Lập → 201 `{ createdCount, skipped }` không kèm `Location`; không còn trẻ nào để lập → 409.
+  `TuitionRepository.AddBulkInvoicesAsync` mở transaction, khóa dòng `tuition_fees` bằng `FOR UPDATE`
+  rồi kiểm lại trùng mô tả, nên hai lần lập đồng thời chạy lần lượt và không lập trùng; database không
+  có unique `(child_id, description)`, nên hóa đơn lập từng trẻ không bị chặn trùng mô tả. Mã thanh toán
+  trùng nhau trong lô thì sinh lại; trùng với hóa đơn đã có thì UNIQUE chặn, cả lô rollback → 500.
+  Commit xong gửi `NotifyParentsOfChildAsync` lần lượt từng hóa đơn: lỗi giữa vòng lặp thì trả 500
+  dù hóa đơn đã lưu. Không ghi `security_events` (D50).
 - **Ngân hàng giả lập.** D57, PR #97: `POST /api/mock-bank/transfers` trong `MockBankController`, chỉ
   Phụ huynh, body `{ amount, content }`. `MockBankTransferRequestValidator`: `amount > 0`, số nguyên,
   tối đa 9.999.999.999; `content` không rỗng/toàn khoảng trắng, ≤ 500 ký tự (nằm trong giới hạn của
