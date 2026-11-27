@@ -191,6 +191,22 @@ coi là chưa có và kiểm tra code trước.
   cùng khóa dòng lớp bằng `SELECT ... FOR UPDATE` trong transaction rồi mới kiểm BR-CLASS-04; `GET
   /api/classes` trả thêm `assistantTeachers: [{ userId, fullName }]`; không ghi `security_events`;
   giáo viên phụ có cùng phạm vi với GVCN qua `TeacherScope`, PR #69.
+- **Tạo, sửa, lưu trữ lớp theo khối.** FR-CLASS-03, PR #103: `GET /api/grade-levels` (theo
+  `sort_order`), `POST /api/classes` (201, không `Location`), `PUT /api/classes/{id}`, `POST
+  /api/classes/{id}/archive` (200) trong `ClassesController`, chỉ Admin. Body tạo và sửa chung
+  `SaveClassRequest { gradeLevelId, name, minCapacity, maxCapacity }`, cả 4 trường `[JsonRequired]`,
+  sĩ số `null` là không giới hạn; `PUT` ghi đè cả 4 trường. Tên trim, so đúng chuỗi như unique index
+  (phân biệt hoa thường), trùng kể cả lớp đã lưu trữ → 409, lỗi `23505` lúc ghi cũng 409. Lớp không
+  tồn tại hay khối không tồn tại → 404; đổi khối khi lớp còn trẻ, hạ sĩ số tối đa dưới số trẻ
+  (AC-CLASS-11), lưu trữ lớp còn trẻ, thao tác trên lớp đã lưu trữ → 409. Lưu trữ một chiều, trong
+  một transaction: xóa `class_teachers`, bỏ GVCN, đặt `archived_at_utc`; ảnh giữ nguyên. Mọi thao tác
+  ghi lên một lớp (sửa, lưu trữ, gán GVCN, giáo viên phụ, xếp trẻ) khóa dòng lớp bằng
+  `LockClassAsync` rồi mới đọc trạng thái và số trẻ. `GET /api/classes` chỉ trả lớp đang hoạt động,
+  xếp khối → tên → id, thêm `gradeLevel { id, name }`, `minCapacity`, `maxCapacity`, `childCount`;
+  `minAgeMonths`/`maxAgeMonths` lấy từ khối. Xếp lớp tính tuổi theo khối; lớp đã lưu trữ → 409, khối
+  của lớp đổi giữa lúc đọc và lúc ghi → 409. `TeacherScope.ClassIdsInScope` bỏ lớp đã lưu trữ. Không
+  ghi `security_events`. Dashboard chưa theo: còn đọc hai cột tuổi cũ của `classes` và chưa bỏ lớp đã
+  lưu trữ (thẻ `[FR-DASH-02/03]`).
 - **Điểm danh đón về.** FR-PICKUP-01: `POST /api/pickups` gửi `childId`, backend tự tìm bản điểm
   danh hôm nay của trẻ; `Primary`/`Backup` chép họ tên người đón đã đăng ký, bỏ qua `pickerFullName`
   client gửi; `pickupPersonId` không thuộc trẻ → 404; chưa điểm danh hôm nay, trẻ vắng, đã đón hoặc
