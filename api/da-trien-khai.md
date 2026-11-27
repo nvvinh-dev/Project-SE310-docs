@@ -67,6 +67,59 @@ coi là chưa có và kiểm tra code trước.
   tạo `payments` theo đường 2 của D21 (`paid_at` = `transaction_at`, `recorded_by_user_id` rỗng), lưu
   cùng transaction với `bank_transactions`; commit xong ghi `invoice_marked_paid`, actor rỗng, `detail`
   `SecurityEventDetails.BankAuto` (`bank_auto`).
+- **Kế toán đối soát giao dịch ngân hàng.** FR-TUITION-09: `BankTransactionsController`
+  riêng (route `api/bank-transactions`), `[Authorize(Roles = Roles.Accountant)]` ở mức class, gọi
+  qua `ITuitionService` / `TuitionRepository`. `GET /api/bank-transactions?status=`: không phân
+  trang, mới nhất trước theo `transactionAtUtc` rồi `id`; `status` khác `Matched` / `Unmatched` /
+  `Dismissed` (phân biệt hoa thường) → 400. Response `BankTransactionResponse` theo D45: `id`,
+  `transactionId`, `amount`, `content`, `transactionAtUtc`, `status`, `unmatchedReason` (giữ nguyên
+  sau khi xử lý), `resolutionNote`, `resolvedAtUtc`, `invoiceId`, `invoicePaymentCode`,
+  `invoiceDescription`, `invoiceChildFullName` (bốn trường cuối null khi chưa khớp); không có
+  `accountNumber`. `POST .../{id}/match` gửi `{ invoiceId }`: thiếu → 400; giao dịch hoặc hóa đơn
+  không tồn tại → 404; giao dịch đã xử lý, hóa đơn đã `paid`, lệch số tiền → 409, mỗi lý do một
+  message. `POST .../{id}/dismiss` gửi `{ note }`: bắt buộc, ≤ 500 ký tự đo sau Trim, lưu bản đã
+  trim; không đổi hóa đơn, không ghi `security_events`. Service đọc trước để chọn 404/409 (kết quả
+  `BankTransactionOutcome`), rồi repository ghi bằng câu UPDATE có điều kiện: gán là `UPDATE
+  invoices ... WHERE status = 'unpaid' AND amount = ... RETURNING amount`, rồi `ExecuteUpdate` giao
+  dịch `WHERE status = 'Unmatched'`, rồi tạo `payments` đường 3 (`BankTransfer`, `external_reference`
+  = `transaction_id`, `paid_at` = `transaction_at`, `recorded_by_user_id` = Kế toán) trong một
+  transaction, khóa hóa đơn trước giao dịch; câu nào không khớp dòng nào thì rollback → 409 "vừa
+  được xử lý ở nơi khác" (đánh dấu thua đồng thời trả message "đã được xử lý"). Cả hai lưu
+  `resolved_by_user_id` từ `sub` và `resolved_at` giờ server. Gán xong ghi `invoice_marked_paid`,
+  actor là Kế toán, `detail` `SecurityEventDetails.BankMatched` (`bank_matched`).
+- **Lập hóa đơn hàng loạt.** FR-TUITION-10: `POST /api/invoices/bulk/preview` và `POST
+  /api/invoices/bulk` trong `TuitionController`, chỉ Kế toán, body chung `{ tuitionFeeId,
+  description, amount, scope: { type, id } }`. `type` là một trong `InvoiceBulkScopeTypes` (`class`,
+  `gradeLevel`, `school`, phân biệt hoa thường); `id` là chuỗi: Guid của lớp, id khối dạng `"2"`
+  (gửi số → 400), không gửi khi `school`. Mô tả, số tiền như FR-TUITION-02; sai hình dạng → 400;
+  biểu phí, lớp hoặc khối không tồn tại → 404 (lớp đã lưu trữ vẫn là tồn tại). Chỉ tính trẻ ở lớp có
+  `archived_at_utc` rỗng; trẻ đã có hóa đơn cùng mô tả (so sau `Trim`, phân biệt hoa thường, kể cả
+  hóa đơn `paid`) bị bỏ qua với lý do `InvoiceSkipReasons.DuplicateDescription`. Xem trước không ghi gì,
+  luôn 200 `{ creatableCount, skipped: [{ childId, childFullName, reason }] }`, kể cả khi số lập được
+  là 0. Lập → 201 `{ createdCount, skipped }` không kèm `Location`; không còn trẻ nào để lập → 409.
+  `TuitionRepository.AddBulkInvoicesAsync` mở transaction, khóa dòng `tuition_fees` bằng `FOR UPDATE`
+  rồi kiểm lại trùng mô tả, nên hai lần lập đồng thời chạy lần lượt và không lập trùng; database không
+  có unique `(child_id, description)`, nên hóa đơn lập từng trẻ không bị chặn trùng mô tả. Mã thanh toán
+  trùng nhau trong lô thì sinh lại; trùng với hóa đơn đã có thì UNIQUE chặn, cả lô rollback → 500.
+  Commit xong gửi `NotifyParentsOfChildAsync` lần lượt từng hóa đơn: lỗi giữa vòng lặp thì trả 500
+  dù hóa đơn đã lưu. Không ghi `security_events` (D50).
+- **Ngân hàng giả lập.** D57: `POST /api/mock-bank/transfers` trong `MockBankController`, chỉ
+  Phụ huynh, body `{ amount, content }`. `MockBankTransferRequestValidator`: `amount > 0`, số nguyên,
+  tối đa 9.999.999.999; `content` không rỗng/toàn khoảng trắng, ≤ 500 ký tự (nằm trong giới hạn của
+  validator webhook). Không kiểm phạm vi trẻ hay hóa đơn và không đọc `invoices`. `MockBankService`
+  sinh `transactionId` = `MOCK` + `yyyyMMddHHmmss` + 8 ký tự hex ngẫu nhiên, `transactionAtUtc` = giờ
+  server, tài khoản nhận là `PaymentAccount`, cắt khoảng trắng hai đầu nội dung, dùng lại
+  `BankTransactionNotification` làm body. `MockBankWebhookClient` (Infrastructure, typed `HttpClient`,
+  hết giờ sau 10 giây) đổi body sang JSON một lần, ký HMAC-SHA256 đúng mảng byte đó bằng
+  `BankWebhook:SecretKey`, gửi `X-Signature` hex thường tới `MockBank:WebhookUrl`. Webhook trả 2xx →
+  200 kèm biên lai `{ transactionId, amount, content, transactionAtUtc }`, không kèm kết quả đối soát;
+  mã khác, không kết nối được hoặc quá giờ → 502. Log cảnh báo chỉ ghi mã giao dịch và mã trạng thái.
+  Chỉ đăng ký khi `IsDevelopment()` **và** `MockBank:Enabled` (mặc định `false` trong
+  `appsettings.Development.json`, bật bằng user-secrets); bật cờ mà `MockBank:WebhookUrl` không phải
+  địa chỉ http(s) đầy đủ thì app dừng lúc khởi động. Ngoài hai điều kiện đó
+  `Services/MockBankControllerRemover` gỡ controller khỏi `ApplicationPartManager`: route không được
+  đăng ký, mọi method trả 404, Swagger không liệt kê (AC-SEC-04). Mọi giao dịch giả lập đi vào webhook
+  từ loopback nên dùng chung hạn mức `WebhookPolicy` 60/phút.
 - **Thực đơn tuần.** FR-MENU-01, FR-MENU-02: `MenuController` đặt
   `[Route("api/weekly-menus")]`, `[Authorize]` ở mức class và `Roles` ở từng action; `GET
   ?weekStartDate=` cho Kế toán và Phụ huynh dùng chung một DTO, không lọc theo lớp, tuần
@@ -138,6 +191,22 @@ coi là chưa có và kiểm tra code trước.
   cùng khóa dòng lớp bằng `SELECT ... FOR UPDATE` trong transaction rồi mới kiểm BR-CLASS-04; `GET
   /api/classes` trả thêm `assistantTeachers: [{ userId, fullName }]`; không ghi `security_events`;
   giáo viên phụ có cùng phạm vi với GVCN qua `TeacherScope`.
+- **Tạo, sửa, lưu trữ lớp theo khối.** FR-CLASS-03: `GET /api/grade-levels` (theo
+  `sort_order`), `POST /api/classes` (201, không `Location`), `PUT /api/classes/{id}`, `POST
+  /api/classes/{id}/archive` (200) trong `ClassesController`, chỉ Admin. Body tạo và sửa chung
+  `SaveClassRequest { gradeLevelId, name, minCapacity, maxCapacity }`, cả 4 trường `[JsonRequired]`,
+  sĩ số `null` là không giới hạn; `PUT` ghi đè cả 4 trường. Tên trim, so đúng chuỗi như unique index
+  (phân biệt hoa thường), trùng kể cả lớp đã lưu trữ → 409, lỗi `23505` lúc ghi cũng 409. Lớp không
+  tồn tại hay khối không tồn tại → 404; đổi khối khi lớp còn trẻ, hạ sĩ số tối đa dưới số trẻ
+  (AC-CLASS-11), lưu trữ lớp còn trẻ, thao tác trên lớp đã lưu trữ → 409. Lưu trữ một chiều, trong
+  một transaction: xóa `class_teachers`, bỏ GVCN, đặt `archived_at_utc`; ảnh giữ nguyên. Mọi thao tác
+  ghi lên một lớp (sửa, lưu trữ, gán GVCN, giáo viên phụ, xếp trẻ) khóa dòng lớp bằng
+  `LockClassAsync` rồi mới đọc trạng thái và số trẻ. `GET /api/classes` chỉ trả lớp đang hoạt động,
+  xếp khối → tên → id, thêm `gradeLevel { id, name }`, `minCapacity`, `maxCapacity`, `childCount`;
+  `minAgeMonths`/`maxAgeMonths` lấy từ khối. Xếp lớp tính tuổi theo khối; lớp đã lưu trữ → 409, khối
+  của lớp đổi giữa lúc đọc và lúc ghi → 409. `TeacherScope.ClassIdsInScope` bỏ lớp đã lưu trữ. Không
+  ghi `security_events`. Dashboard chưa theo: còn đọc hai cột tuổi cũ của `classes` và chưa bỏ lớp đã
+  lưu trữ (thẻ `[FR-DASH-02/03]`).
 - **Điểm danh đón về.** FR-PICKUP-01: `POST /api/pickups` gửi `childId`, backend tự tìm bản điểm
   danh hôm nay của trẻ; `Primary`/`Backup` chép họ tên người đón đã đăng ký, bỏ qua `pickerFullName`
   client gửi; `pickupPersonId` không thuộc trẻ → 404; chưa điểm danh hôm nay, trẻ vắng, đã đón hoặc
@@ -285,7 +354,7 @@ coi là chưa có và kiểm tra code trước.
   6 CHECK của D51, FK `Restrict`, bật RLS; `payments.recorded_by_user_id` cho phép rỗng, thêm
   `bank_transaction_id` (UNIQUE, FK `Restrict`) và 2 CHECK của D51. Hằng số `BankTransactionStatuses`,
   `UnmatchedReasons`, `PaymentCodes` ở `NhaTre.Domain.Constants`; entity `BankTransaction` dùng ở logic
-  tự đối soát FR-TUITION-08; FR-TUITION-09 chưa làm.
+  tự đối soát FR-TUITION-08 và đối soát thủ công FR-TUITION-09.
 - **Middleware header bảo mật.** D55.
 - **`INotificationService` dùng chung.** D39 mục 6: `NotificationService` ở Application, truy vấn ở
   `NotificationRepository`; module khác chỉ gọi qua interface này, không tự ghi `notifications`.

@@ -134,6 +134,7 @@ Serilog không ghi được gì, debug sẽ rất khổ (`architecture.md` §8).
 | Không tìm thấy bản ghi, **hoặc** đúng vai trò nhưng bản ghi ngoài phạm vi (không phải con mình, không phải lớp mình) | 404 | `NotFound(ApiResponse<T>.Fail("Không tìm thấy..."))` — xem 4.2 |
 | Vi phạm quy tắc nghiệp vụ | 409 | `Conflict(ApiResponse<T>.Fail("..."))` |
 | Lỗi hệ thống | 500 | **không tự trả** — để `GlobalExceptionHandler` |
+| Hệ thống ngoài mà backend gọi qua HTTP không trả 2xx, không kết nối được hoặc quá thời gian chờ (chỉ Ngân hàng giả lập gọi webhook, D57) | 502 | `StatusCode(StatusCodes.Status502BadGateway, ApiResponse<T>.Fail("..."))` |
 
 Tạo mới mà chưa có route xem lại bản ghi vừa tạo (ví dụ giáo viên chia sẻ ảnh hoạt động, FR-MEDIA-01:
 ảnh chỉ xem được ở route của phụ huynh; phụ huynh gửi phản ánh, FR-COMPLAINT-01: phản ánh chỉ xem được
