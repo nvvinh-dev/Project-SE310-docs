@@ -216,6 +216,21 @@ coi là chưa có và kiểm tra code trước.
   lớp có `minCapacity` null thì không cảnh báo (AC-CLASS-12). Gỡ trẻ khỏi lớp không khóa dòng lớp.
   `PUT /api/classes/{id}` xét lớp đã lưu trữ trước khối: lớp đã lưu trữ kèm `gradeLevelId` không tồn
   tại → 409, không phải 404.
+- **Xếp nhiều trẻ vào một lớp.** FR-CLASS-01, PR #109: `PUT /api/class-placements/batch` gửi
+  `{ classId, childIds }`, chỉ Admin, tối đa `BatchRequests.MaxItems` (50) trẻ; hai trường
+  `[JsonRequired]`, `classId` không nhận `null` vì route này chỉ xếp vào lớp, không gỡ; route từng trẻ
+  `{childId:guid}` không khớp chữ `batch`. Tất cả hoặc không (D39 mục 21, AC-CLASS-13), thứ tự lỗi
+  như route từng trẻ: 404 một trẻ không tồn tại → 404 lớp → 409 lớp đã lưu trữ → 409 có trẻ đã ở lớp
+  này → 400 sai tuổi → 409 lớp không đủ chỗ cho cả lô (hoặc 409 khối của lớp, ngày sinh của trẻ vừa
+  đổi); mọi kiểm tra chạy trước khi ghi. Message 400 sai tuổi và 409 đã ở lớp nêu họ tên các trẻ vi
+  phạm theo thứ tự gửi; lớp không đủ chỗ thì không nêu số chỗ còn lại (giao diện tự tính từ
+  `childCount`, `maxCapacity`). `ClassRepository.AssignClassBatchAsync` chạy trong một transaction:
+  `LockClassAsync` → đếm trẻ đang ở lớp không tính trẻ trong lô, cộng số trẻ của lô, vượt
+  `maxCapacity` → 409 → khóa dòng các trẻ `ORDER BY id FOR NO KEY UPDATE` rồi đọc lại ngày sinh (thay
+  cho điều kiện `date_of_birth` trong `UPDATE` của route từng trẻ) → một câu `UPDATE` cho cả lô. Mỗi
+  lô chỉ giữ khóa một lớp rồi khóa trẻ theo id, nên hai lô có trẻ chung chờ nhau chứ không deadlock.
+  200 trả `[ClassPlacementResponse]` theo thứ tự `childIds`. Không sinh thông báo, không ghi
+  `security_events`.
 - **Điểm danh đón về.** FR-PICKUP-01: `POST /api/pickups` gửi `childId`, backend tự tìm bản điểm
   danh hôm nay của trẻ; `Primary`/`Backup` chép họ tên người đón đã đăng ký, bỏ qua `pickerFullName`
   client gửi; `pickupPersonId` không thuộc trẻ → 404; chưa điểm danh hôm nay, trẻ vắng, đã đón hoặc
