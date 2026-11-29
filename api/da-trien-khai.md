@@ -272,6 +272,22 @@ coi là chưa có và kiểm tra code trước.
   rỗng/whitespace/`null` → lưu `null`; repository đọc trẻ có theo dõi nên EF chỉ `UPDATE` cột
   `health_notes`; 200 trả trẻ đã sửa cùng dạng `school-children`; không sinh thông báo, không ghi
   `security_events`, không lưu lịch sử.
+- **Dị nguyên của trẻ.** FR-HEALTH-08, PR #108: ba action trong `HealthController`. `GET
+  /api/allergens` trả danh mục `[{ code, name }]` theo `sort_order`, tên đọc từ bảng `allergens`;
+  mở cho Y tế, Kế toán (form thực đơn FR-MENU-03), Giáo viên và Phụ huynh (đổi mã sang tên), Admin →
+  403. `GET /api/children/{childId}/allergens` dùng chung một route cho Y tế (mọi trẻ), Giáo viên
+  (lớp mình qua `TeacherScope`) và Phụ huynh (con mình qua `child_guardians`), rẽ nhánh bằng
+  `User.IsInRole`, nhánh còn lại là phụ huynh (`api-conventions.md` §7.2); phạm vi và dị nguyên đọc
+  trong cùng một câu SQL; trẻ không tồn tại hoặc ngoài phạm vi → 404 "Không tìm thấy trẻ.", trẻ chưa
+  có dị nguyên → `[]`; Kế toán, Admin → 403. `PUT` cùng route chỉ Y tế, gửi toàn bộ `{ allergenCodes
+  }`, rỗng là bỏ hết; DTO đánh `[JsonRequired]` nên thiếu trường là 400, không bị hiểu thành bỏ hết;
+  validator chạy trước nên `null`, mã ngoài danh mục (phân biệt hoa thường) hay trùng mã luôn 400 kể
+  cả khi trẻ không tồn tại, câu lỗi không chép mã client gửi.
+  `HealthRepository.ReplaceAllergensOfChildAsync` khóa dòng trẻ bằng `SELECT ... FOR UPDATE` qua `SqlQuery` trong
+  transaction (không có dòng → 404, không ghi gì), chỉ xóa mã bị bỏ và thêm mã mới, mã giữ nguyên thì
+  dòng giữ nguyên, bỏ khóa thì hai `PUT` đồng thời vấp khóa chính `(child_id, allergen_id)` và trả
+  500; 200 trả danh sách sau khi thay, cùng dạng `GET`. Không sinh thông báo, không ghi
+  `security_events`.
 - **Ghi nhận sự cố.** FR-INCIDENT-01: module riêng `IncidentsController` → `IncidentService` →
   `IncidentRepository`, FR-INCIDENT-02/03 cũng nằm trong module này; controller đặt `[Route("api")]`
   vì có hai tài nguyên `incidents` và `children/{childId}/incidents`, `[Authorize]` ở mức class và

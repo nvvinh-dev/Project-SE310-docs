@@ -485,7 +485,9 @@ huynh không e ngại khi gửi. Trạng thái và kết quả trên hệ thốn
 
 **Danh mục.** Bảng `allergens` có đúng 10 dị nguyên, tạo sẵn bằng migration với id cố định; không
 có API tạo, sửa hay xóa. Mã lưu bằng chuỗi tiếng Anh, hằng số trong
-`NhaTre.Domain.Constants.Allergens`, frontend hiển thị tiếng Việt.
+`NhaTre.Domain.Constants.Allergens`, frontend hiển thị tiếng Việt. Danh mục đọc qua
+`GET /api/allergens` (`[{ code, name }]` theo thứ tự dưới đây), mở cho Y tế, Kế toán, Giáo viên và
+Phụ huynh vì không chứa dữ liệu của trẻ nào; Admin không có màn hình dùng tới nên nhận 403.
 
 | `code` | Hiển thị |
 | :---- | :---- |
