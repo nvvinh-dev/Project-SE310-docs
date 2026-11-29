@@ -205,8 +205,7 @@ coi là chưa có và kiểm tra code trước.
   xếp khối → tên → id, thêm `gradeLevel { id, name }`, `minCapacity`, `maxCapacity`, `childCount`;
   `minAgeMonths`/`maxAgeMonths` lấy từ khối. Xếp lớp tính tuổi theo khối; lớp đã lưu trữ → 409, khối
   của lớp đổi giữa lúc đọc và lúc ghi → 409. `TeacherScope.ClassIdsInScope` bỏ lớp đã lưu trữ. Không
-  ghi `security_events`. Dashboard chưa theo: còn đọc hai cột tuổi cũ của `classes` và chưa bỏ lớp đã
-  lưu trữ (thẻ `[FR-DASH-02/03]`).
+  ghi `security_events`.
 - **Sĩ số tối thiểu, tối đa của lớp.** FR-CLASS-04, PR #105: `PUT /api/class-placements/{childId}`
   vào lớp đã đủ `maxCapacity` → 409 "Lớp đã đủ sĩ số tối đa, không xếp thêm trẻ được.", không ghi
   gì. `ClassRepository.AssignClassAsync` đếm trẻ của lớp sau `LockClassAsync`, trong cùng
@@ -347,11 +346,14 @@ coi là chưa có và kiểm tra code trước.
   (phản ánh mới, ghi họ tên phụ huynh và trẻ, không chép nội dung) hoặc `NotifyGuardianOfChildAsync`
   (xử lý xong, chỉ gửi người gửi khi còn hoạt động, còn là Phụ huynh và còn liên kết với trẻ); Giáo
   viên, Kế toán, Y tế → 403; không có `DELETE`, không ghi `security_events`.
-- **Thống kê cho Admin.** FR-DASH-02, FR-DASH-03: `GET /api/dashboard/children-statistics` và `GET
-  /api/dashboard/attendance-statistics` trong `DashboardController`, chỉ Admin; chỉ trả số liệu tổng
-  hợp theo lớp, không lộ dữ liệu từng trẻ — AC-DASH-06; điểm danh tính theo tháng hiện tại giờ Việt
-  Nam qua `VietnamTime.MonthOf`, không có bộ lọc khoảng ngày — D39 mục 12; số toàn trường là tổng
-  các lớp, tỉ lệ làm tròn 1 chữ số thập phân. FR-DASH-04, PR #75: `GET
+- **Thống kê cho Admin.** FR-DASH-02, FR-DASH-03, PR #104: `GET /api/dashboard/children-statistics`
+  và `GET /api/dashboard/attendance-statistics` trong `DashboardController`, chỉ Admin; chỉ trả số
+  liệu tổng hợp theo 3 khối (`gradeLevels`, đủ 3 khối xếp theo `sortOrder`, khối không có số liệu trả
+  0), không lộ dữ liệu từng trẻ — AC-DASH-06. Trẻ và lượt điểm danh tính vào khối của lớp hiện tại;
+  khoảng tuổi lấy từ khối; lớp đã lưu trữ không tính, kể cả `totalClasses` — BR-CLASS-05.
+  `totalStudents` gồm cả trẻ chưa xếp lớp (tách riêng ở `unassignedStudents`). Điểm danh tính theo
+  tháng hiện tại giờ Việt Nam qua `VietnamTime.MonthOf`, không có bộ lọc khoảng ngày — D39 mục 12;
+  số toàn trường của điểm danh là tổng các khối, tỉ lệ làm tròn 1 chữ số thập phân. FR-DASH-04, PR #75: `GET
   /api/dashboard/revenue-statistics` cùng controller, chỉ Admin; `DashboardService` gọi
   `ITuitionService.GetRevenueReportAsync()` (FR-TUITION-03), không tự tính lại; trả `year`, `month`,
   `totalCollected`, `unpaidInvoiceCount`, `generatedAtUtc`, không kèm `periodStartUtc`/`periodEndUtc`;
