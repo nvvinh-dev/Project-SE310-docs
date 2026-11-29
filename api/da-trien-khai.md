@@ -207,6 +207,16 @@ coi là chưa có và kiểm tra code trước.
   của lớp đổi giữa lúc đọc và lúc ghi → 409. `TeacherScope.ClassIdsInScope` bỏ lớp đã lưu trữ. Không
   ghi `security_events`. Dashboard chưa theo: còn đọc hai cột tuổi cũ của `classes` và chưa bỏ lớp đã
   lưu trữ (thẻ `[FR-DASH-02/03]`).
+- **Sĩ số tối thiểu, tối đa của lớp.** FR-CLASS-04, PR #105: `PUT /api/class-placements/{childId}`
+  vào lớp đã đủ `maxCapacity` → 409 "Lớp đã đủ sĩ số tối đa, không xếp thêm trẻ được.", không ghi
+  gì. `ClassRepository.AssignClassAsync` đếm trẻ của lớp sau `LockClassAsync`, trong cùng
+  transaction, bằng câu `COUNT` riêng không tính chính trẻ đang xếp, nên hai Admin cùng xếp vào chỗ
+  trống cuối cùng chỉ một người thành công (AC-CLASS-10). Thứ tự lỗi: 404 trẻ/lớp → 409 lớp đã lưu
+  trữ → 409 trẻ đã ở lớp này → 400 sai tuổi → 409 lớp đã đủ (hoặc 409 khối vừa đổi). Sĩ số tối
+  thiểu không chặn xếp hay gỡ trẻ; giao diện tự so `childCount < minCapacity` từ `GET /api/classes`,
+  lớp có `minCapacity` null thì không cảnh báo (AC-CLASS-12). Gỡ trẻ khỏi lớp không khóa dòng lớp.
+  `PUT /api/classes/{id}` xét lớp đã lưu trữ trước khối: lớp đã lưu trữ kèm `gradeLevelId` không tồn
+  tại → 409, không phải 404.
 - **Điểm danh đón về.** FR-PICKUP-01: `POST /api/pickups` gửi `childId`, backend tự tìm bản điểm
   danh hôm nay của trẻ; `Primary`/`Backup` chép họ tên người đón đã đăng ký, bỏ qua `pickerFullName`
   client gửi; `pickupPersonId` không thuộc trẻ → 404; chưa điểm danh hôm nay, trẻ vắng, đã đón hoặc
