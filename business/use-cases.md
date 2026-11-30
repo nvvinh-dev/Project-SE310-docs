@@ -553,6 +553,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Luồng thay thế / ngoại lệ:**
   - **A1 — Thực đơn hôm nay bị sửa sau khi đã xác nhận:** Cảnh báo về chưa xác nhận; giáo viên xác nhận lại.
   - **A2 — Y tế xem cảnh báo cả tuần:** Y tế chọn tuần, xem trẻ có cảnh báo theo từng ngày.
+  - **A5 — Y tế thêm dị nguyên trùng cho trẻ sau khi đã xác nhận:** Thực đơn không đổi nhưng lần xác nhận gần nhất thiếu dị nguyên mới, nên cảnh báo về chưa xác nhận; giáo viên xác nhận lại.
   - **E1 — Xác nhận cho trẻ không có cảnh báo hôm nay:** X-409.
 - **Luồng lạm dụng:**
   - **A3 — Xác nhận cho ngày khác hôm nay:** Không có tham số ngày; ngày do server đặt (D44 mục 2).

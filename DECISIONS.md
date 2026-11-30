@@ -527,9 +527,12 @@ hôm nay theo giờ Việt Nam, người xác nhận là hồ sơ `teachers` c�
 dị nguyên đang trùng vào bản ghi. Mỗi lần xác nhận là một dòng `allergy_acknowledgements`, không
 sửa, không xóa. Trẻ ngoài lớp mình → 404; trẻ không có cảnh báo hôm nay → 409.
 
-Cảnh báo được coi là **đã xác nhận** khi có dòng xác nhận của hôm nay tạo sau
-`menu_entries.updated_at` của ngày đó. Kế toán sửa thực đơn của hôm nay sau lần xác nhận thì cảnh
-báo về chưa xác nhận và giáo viên phải xác nhận lại. Màn hình lớp hiện đỏ trẻ chưa xác nhận.
+Cảnh báo được coi là **đã xác nhận** khi lần xác nhận gần nhất của hôm nay tạo sau
+`menu_entries.updated_at` của ngày đó và gồm đủ các dị nguyên đang trùng. Kế toán sửa thực đơn của
+hôm nay sau lần xác nhận, hoặc Y tế thêm cho trẻ một dị nguyên có trong món hôm nay, thì cảnh báo
+về chưa xác nhận và giáo viên phải xác nhận lại; trẻ bớt dị nguyên thì vẫn là đã xác nhận. Điều
+kiện thứ hai cần vì Y tế đổi dị nguyên của trẻ không làm đổi `updated_at` của thực đơn và không sinh
+thông báo. Màn hình lớp hiện đỏ trẻ chưa xác nhận.
 
 **Phân định trách nhiệm.** Y tế chịu trách nhiệm nhập đúng dị nguyên theo thông tin phụ huynh, và
 phụ huynh xem được danh sách để kiểm lại. Kế toán chịu trách nhiệm gắn đúng dị nguyên cho món.

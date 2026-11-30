@@ -303,6 +303,29 @@ coi là chưa có và kiểm tra code trước.
   dòng giữ nguyên, bỏ khóa thì hai `PUT` đồng thời vấp khóa chính `(child_id, allergen_id)` và trả
   500; 200 trả danh sách sau khi thay, cùng dạng `GET`. Không sinh thông báo, không ghi
   `security_events`.
+- **Cảnh báo dị ứng và giáo viên xác nhận.** FR-HEALTH-09, PR #113: module riêng
+  `AllergyWarningsController` → `AllergyWarningService` → `AllergyWarningRepository`, controller đặt
+  `[Route("api")]`, `[Authorize]` ở mức class và `Roles` ở từng action; dùng bảng
+  `allergy_acknowledgements` có sẵn, không migration. Cảnh báo tính lúc đọc: tập dị nguyên của trẻ
+  giao tập dị nguyên của ngày trong thực đơn tuần chứa ngày đó, "hôm nay" theo `VietnamTime`, ngày
+  ISO 1–7 như thực đơn. `GET /api/homeroom-allergy-warnings` chỉ Giáo viên, trẻ lớp mình qua
+  `TeacherScope` (lớp hiện tại của trẻ), mỗi trẻ `childId`, `childFullName`, `matchedAllergenCodes`,
+  `menuDescription`, `isAcknowledged`, `latestAcknowledgement { allergenCodes,
+  acknowledgedByTeacherName, acknowledgedAtUtc }`, không kèm lớp; hôm nay chưa có thực đơn hay không
+  ai trùng → `[]`. `latestAcknowledgement` là lần gần nhất của hôm nay kể cả khi đã hết hiệu lực,
+  nên FE tô đỏ theo `isAcknowledged`. `POST /api/allergy-acknowledgements` chỉ Giáo viên, gửi `{
+  childId }`: kiểm phạm vi trước (404 "Không tìm thấy trẻ.", kể cả khi tài khoản không còn hồ sơ
+  `teachers`), rồi mới tới không có cảnh báo hôm nay (409); server đặt ngày, người xác nhận là hồ sơ
+  `teachers` của `sub` (D44 mục 2), chép tập dị nguyên đang trùng theo thứ tự danh mục; mỗi lần một
+  dòng, xác nhận lại vẫn thêm dòng; 201 trả `{ allergenCodes, acknowledgedByTeacherName,
+  acknowledgedAtUtc }`, không `Location`. Đã xác nhận khi lần gần nhất của ngày tạo sau
+  `menu_entries.updated_at` và gồm đủ dị nguyên đang trùng (`AllergyWarningService.IsAcknowledged`,
+  D39 mục 19). `GET /api/allergy-warnings?weekStartDate=` chỉ Y tế: thiếu tuần, không phải thứ Hai
+  hay sai định dạng → 400; mọi trẻ trong trường kể cả chưa xếp lớp, mỗi ngày có thực đơn một phần tử
+  `{ date, dayOfWeek, children }`, mỗi trẻ `{ childId, childFullName, matchedAllergenCodes,
+  isAcknowledged }`, không kèm lớp hay người xác nhận; ngày không ai trùng → `children: []`, tuần
+  chưa có thực đơn → 200 `[]`; ngày đã qua tính theo dị nguyên và thực đơn hiện tại. Không sinh
+  thông báo (món trùng đã báo ở FR-MENU-03), không ghi `security_events`.
 - **Ghi nhận sự cố.** FR-INCIDENT-01: module riêng `IncidentsController` → `IncidentService` →
   `IncidentRepository`, FR-INCIDENT-02/03 cũng nằm trong module này; controller đặt `[Route("api")]`
   vì có hai tài nguyên `incidents` và `children/{childId}/incidents`, `[Authorize]` ở mức class và
