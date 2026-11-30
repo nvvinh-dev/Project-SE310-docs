@@ -158,6 +158,26 @@ coi là chưa có và kiểm tra code trước.
   nằm trong `AttendanceController`, nên controller đặt `[Route("api")]`, `[Authorize]` ở mức class
   và `Roles` ở từng action; phạm vi lọc qua `child_guardians` theo `sub`, không phụ thuộc lớp; trẻ
   ngoài phạm vi → 404, con mình chưa có bản ghi → danh sách rỗng.
+- **Theo dõi trẻ vắng không phép.** FR-ATT-04, PR #92: `AbsenceFollowUpsController` đặt
+  `[Route("api")]` vì ba route không chung tiền tố, `[Authorize]` ở mức class, `Roles` ở từng action.
+  `GET /api/absence-follow-ups/today` (Giáo viên): trẻ có bản `AbsentUnexcused` hôm nay (giờ Việt Nam,
+  `VietnamTime.DateOf`) trong lớp phụ trách qua `TeacherScope`, xếp theo tên lớp rồi họ tên trẻ; mỗi trẻ
+  có `attendanceId`, lớp, người đón (chỉ `priority`, họ tên, quan hệ, số điện thoại, người đón chính
+  trước; không CCCD, không ảnh) và các lần liên hệ cũ trước; trẻ chưa xếp lớp bị loại, chưa phụ trách
+  lớp nào → danh sách rỗng. `POST /api/attendances/{id}/follow-ups` (Giáo viên) gửi
+  `{ outcome, note }`: `outcome` chỉ nhận `Reached`/`Unreachable` (hằng số `AbsenceFollowUpOutcomes`),
+  `Reached` thì `note` bắt buộc, tối đa 500 ký tự sau Trim → 400; bản điểm danh ngoài phạm vi → 404 kiểm
+  trước, không phải vắng không phép của hôm nay → 409 (AC-ATT-15); người ghi lấy từ `sub` (kể cả
+  giáo viên phụ, D44 mục 2) và thời điểm do server đặt; 201 không kèm `Location`. Lần liên hệ không
+  sửa, không xóa, trạng thái điểm danh không đổi (BR-ATTENDANCE-07). `Unreachable` thì sau khi lưu gọi
+  `NotifyActiveAdminsAsync`, nội dung chỉ có họ tên trẻ và lớp. `GET /api/absence-escalations/today`
+  (Admin): trẻ có lần liên hệ sau cùng là `Unreachable` (AC-ATT-13), từ 10:00 giờ Việt Nam thêm trẻ
+  chưa được liên hệ lần nào (AC-ATT-14); lần sau cùng là `Reached` thì rời danh sách
+  (BR-ATTENDANCE-08); mỗi dòng chỉ có họ tên trẻ, tên lớp và các lần liên hệ, không id trẻ hay người
+  đón (AC-ATT-14). Cùng PR, FR-ATT-01
+  lưu bản `AbsentUnexcused` xong thì gọi `NotifyParentsOfChildAsync` (AC-ATT-12). Bảng
+  `absence_follow_ups` tạo ở migration `AddAllergensAndAbsenceFollowUps` (CHECK
+  `CK_AbsenceFollowUp_Outcome`, `CK_AbsenceFollowUp_ReachedNote`). Không ghi `security_events`.
 - **Kế toán liên kết phụ huynh–trẻ.** FR-STU-02: `ChildGuardiansController` đặt `[Route("api")]` vì
   có hai tài nguyên `parent-accounts` và `children/{childId}/guardians`; trùng khóa chính `23505`
   dịch thành 409 ở `ChildGuardianRepository`; gỡ liên kết là một trong hai endpoint `DELETE`.
