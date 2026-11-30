@@ -207,6 +207,31 @@ coi là chưa có và kiểm tra code trước.
   của lớp đổi giữa lúc đọc và lúc ghi → 409. `TeacherScope.ClassIdsInScope` bỏ lớp đã lưu trữ. Không
   ghi `security_events`. Dashboard chưa theo: còn đọc hai cột tuổi cũ của `classes` và chưa bỏ lớp đã
   lưu trữ (thẻ `[FR-DASH-02/03]`).
+- **Sĩ số tối thiểu, tối đa của lớp.** FR-CLASS-04, PR #105: `PUT /api/class-placements/{childId}`
+  vào lớp đã đủ `maxCapacity` → 409 "Lớp đã đủ sĩ số tối đa, không xếp thêm trẻ được.", không ghi
+  gì. `ClassRepository.AssignClassAsync` đếm trẻ của lớp sau `LockClassAsync`, trong cùng
+  transaction, bằng câu `COUNT` riêng không tính chính trẻ đang xếp, nên hai Admin cùng xếp vào chỗ
+  trống cuối cùng chỉ một người thành công (AC-CLASS-10). Thứ tự lỗi: 404 trẻ/lớp → 409 lớp đã lưu
+  trữ → 409 trẻ đã ở lớp này → 400 sai tuổi → 409 lớp đã đủ (hoặc 409 khối vừa đổi). Sĩ số tối
+  thiểu không chặn xếp hay gỡ trẻ; giao diện tự so `childCount < minCapacity` từ `GET /api/classes`,
+  lớp có `minCapacity` null thì không cảnh báo (AC-CLASS-12). Gỡ trẻ khỏi lớp không khóa dòng lớp.
+  `PUT /api/classes/{id}` xét lớp đã lưu trữ trước khối: lớp đã lưu trữ kèm `gradeLevelId` không tồn
+  tại → 409, không phải 404.
+- **Xếp nhiều trẻ vào một lớp.** FR-CLASS-01, PR #109: `PUT /api/class-placements/batch` gửi
+  `{ classId, childIds }`, chỉ Admin, tối đa `BatchRequests.MaxItems` (50) trẻ; hai trường
+  `[JsonRequired]`, `classId` không nhận `null` vì route này chỉ xếp vào lớp, không gỡ; route từng trẻ
+  `{childId:guid}` không khớp chữ `batch`. Tất cả hoặc không (D39 mục 21, AC-CLASS-13), thứ tự lỗi
+  như route từng trẻ: 404 một trẻ không tồn tại → 404 lớp → 409 lớp đã lưu trữ → 409 có trẻ đã ở lớp
+  này → 400 sai tuổi → 409 lớp không đủ chỗ cho cả lô (hoặc 409 khối của lớp, ngày sinh của trẻ vừa
+  đổi); mọi kiểm tra chạy trước khi ghi. Message 400 sai tuổi và 409 đã ở lớp nêu họ tên các trẻ vi
+  phạm theo thứ tự gửi; lớp không đủ chỗ thì không nêu số chỗ còn lại (giao diện tự tính từ
+  `childCount`, `maxCapacity`). `ClassRepository.AssignClassBatchAsync` chạy trong một transaction:
+  `LockClassAsync` → đếm trẻ đang ở lớp không tính trẻ trong lô, cộng số trẻ của lô, vượt
+  `maxCapacity` → 409 → khóa dòng các trẻ `ORDER BY id FOR NO KEY UPDATE` rồi đọc lại ngày sinh (thay
+  cho điều kiện `date_of_birth` trong `UPDATE` của route từng trẻ) → một câu `UPDATE` cho cả lô. Mỗi
+  lô chỉ giữ khóa một lớp rồi khóa trẻ theo id, nên hai lô có trẻ chung chờ nhau chứ không deadlock.
+  200 trả `[ClassPlacementResponse]` theo thứ tự `childIds`. Không sinh thông báo, không ghi
+  `security_events`.
 - **Điểm danh đón về.** FR-PICKUP-01: `POST /api/pickups` gửi `childId`, backend tự tìm bản điểm
   danh hôm nay của trẻ; `Primary`/`Backup` chép họ tên người đón đã đăng ký, bỏ qua `pickerFullName`
   client gửi; `pickupPersonId` không thuộc trẻ → 404; chưa điểm danh hôm nay, trẻ vắng, đã đón hoặc
@@ -263,6 +288,45 @@ coi là chưa có và kiểm tra code trước.
   rỗng/whitespace/`null` → lưu `null`; repository đọc trẻ có theo dõi nên EF chỉ `UPDATE` cột
   `health_notes`; 200 trả trẻ đã sửa cùng dạng `school-children`; không sinh thông báo, không ghi
   `security_events`, không lưu lịch sử.
+- **Dị nguyên của trẻ.** FR-HEALTH-08, PR #108: ba action trong `HealthController`. `GET
+  /api/allergens` trả danh mục `[{ code, name }]` theo `sort_order`, tên đọc từ bảng `allergens`;
+  mở cho Y tế, Kế toán (form thực đơn FR-MENU-03), Giáo viên và Phụ huynh (đổi mã sang tên), Admin →
+  403. `GET /api/children/{childId}/allergens` dùng chung một route cho Y tế (mọi trẻ), Giáo viên
+  (lớp mình qua `TeacherScope`) và Phụ huynh (con mình qua `child_guardians`), rẽ nhánh bằng
+  `User.IsInRole`, nhánh còn lại là phụ huynh (`api-conventions.md` §7.2); phạm vi và dị nguyên đọc
+  trong cùng một câu SQL; trẻ không tồn tại hoặc ngoài phạm vi → 404 "Không tìm thấy trẻ.", trẻ chưa
+  có dị nguyên → `[]`; Kế toán, Admin → 403. `PUT` cùng route chỉ Y tế, gửi toàn bộ `{ allergenCodes
+  }`, rỗng là bỏ hết; DTO đánh `[JsonRequired]` nên thiếu trường là 400, không bị hiểu thành bỏ hết;
+  validator chạy trước nên `null`, mã ngoài danh mục (phân biệt hoa thường) hay trùng mã luôn 400 kể
+  cả khi trẻ không tồn tại, câu lỗi không chép mã client gửi.
+  `HealthRepository.ReplaceAllergensOfChildAsync` khóa dòng trẻ bằng `SELECT ... FOR UPDATE` qua `SqlQuery` trong
+  transaction (không có dòng → 404, không ghi gì), chỉ xóa mã bị bỏ và thêm mã mới, mã giữ nguyên thì
+  dòng giữ nguyên, bỏ khóa thì hai `PUT` đồng thời vấp khóa chính `(child_id, allergen_id)` và trả
+  500; 200 trả danh sách sau khi thay, cùng dạng `GET`. Không sinh thông báo, không ghi
+  `security_events`.
+- **Cảnh báo dị ứng và giáo viên xác nhận.** FR-HEALTH-09, PR #113: module riêng
+  `AllergyWarningsController` → `AllergyWarningService` → `AllergyWarningRepository`, controller đặt
+  `[Route("api")]`, `[Authorize]` ở mức class và `Roles` ở từng action; dùng bảng
+  `allergy_acknowledgements` có sẵn, không migration. Cảnh báo tính lúc đọc: tập dị nguyên của trẻ
+  giao tập dị nguyên của ngày trong thực đơn tuần chứa ngày đó, "hôm nay" theo `VietnamTime`, ngày
+  ISO 1–7 như thực đơn. `GET /api/homeroom-allergy-warnings` chỉ Giáo viên, trẻ lớp mình qua
+  `TeacherScope` (lớp hiện tại của trẻ), mỗi trẻ `childId`, `childFullName`, `matchedAllergenCodes`,
+  `menuDescription`, `isAcknowledged`, `latestAcknowledgement { allergenCodes,
+  acknowledgedByTeacherName, acknowledgedAtUtc }`, không kèm lớp; hôm nay chưa có thực đơn hay không
+  ai trùng → `[]`. `latestAcknowledgement` là lần gần nhất của hôm nay kể cả khi đã hết hiệu lực,
+  nên FE tô đỏ theo `isAcknowledged`. `POST /api/allergy-acknowledgements` chỉ Giáo viên, gửi `{
+  childId }`: kiểm phạm vi trước (404 "Không tìm thấy trẻ.", kể cả khi tài khoản không còn hồ sơ
+  `teachers`), rồi mới tới không có cảnh báo hôm nay (409); server đặt ngày, người xác nhận là hồ sơ
+  `teachers` của `sub` (D44 mục 2), chép tập dị nguyên đang trùng theo thứ tự danh mục; mỗi lần một
+  dòng, xác nhận lại vẫn thêm dòng; 201 trả `{ allergenCodes, acknowledgedByTeacherName,
+  acknowledgedAtUtc }`, không `Location`. Đã xác nhận khi lần gần nhất của ngày tạo sau
+  `menu_entries.updated_at` và gồm đủ dị nguyên đang trùng (`AllergyWarningService.IsAcknowledged`,
+  D39 mục 19). `GET /api/allergy-warnings?weekStartDate=` chỉ Y tế: thiếu tuần, không phải thứ Hai
+  hay sai định dạng → 400; mọi trẻ trong trường kể cả chưa xếp lớp, mỗi ngày có thực đơn một phần tử
+  `{ date, dayOfWeek, children }`, mỗi trẻ `{ childId, childFullName, matchedAllergenCodes,
+  isAcknowledged }`, không kèm lớp hay người xác nhận; ngày không ai trùng → `children: []`, tuần
+  chưa có thực đơn → 200 `[]`; ngày đã qua tính theo dị nguyên và thực đơn hiện tại. Không sinh
+  thông báo (món trùng đã báo ở FR-MENU-03), không ghi `security_events`.
 - **Ghi nhận sự cố.** FR-INCIDENT-01: module riêng `IncidentsController` → `IncidentService` →
   `IncidentRepository`, FR-INCIDENT-02/03 cũng nằm trong module này; controller đặt `[Route("api")]`
   vì có hai tài nguyên `incidents` và `children/{childId}/incidents`, `[Authorize]` ở mức class và

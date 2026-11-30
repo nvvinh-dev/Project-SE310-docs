@@ -341,7 +341,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Giáo viên mở cảnh báo hôm nay của lớp, xem trẻ nào trùng dị nguyên gì với món nào, xác nhận từng trẻ. Y tế xem cảnh báo cả tuần của toàn trường.
 - **Kết quả mong đợi:** Không trẻ nào bị cảnh báo mà giáo viên chưa xác nhận trước bữa ăn; mỗi lần xác nhận là bằng chứng ai đã xem cảnh báo, lúc nào.
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 19):** cảnh báo khi tập dị nguyên của trẻ giao tập dị nguyên của ngày thực đơn. Xác nhận chỉ cho hôm nay, mỗi lần một dòng chỉ ghi (người xác nhận, thời điểm, dị nguyên trùng); thực đơn của ngày bị sửa sau lần xác nhận thì cảnh báo về chưa xác nhận.
+- **Quy định (D39 mục 19):** cảnh báo khi tập dị nguyên của trẻ giao tập dị nguyên của ngày thực đơn. Xác nhận chỉ cho hôm nay, mỗi lần một dòng chỉ ghi (người xác nhận, thời điểm, dị nguyên trùng); thực đơn của ngày bị sửa sau lần xác nhận gần nhất, hoặc lần đó không gồm đủ các dị nguyên đang trùng (Y tế thêm dị nguyên cho trẻ sau khi xác nhận), thì cảnh báo về chưa xác nhận.
 - **Phân quyền & phạm vi:** Giáo viên xem và xác nhận trẻ lớp mình; ngoài phạm vi → 404; xác nhận cho trẻ không có cảnh báo hôm nay → 409. Y tế xem toàn trường, không xác nhận, không nhận lớp của trẻ (D40 mục 3). Kế toán, Admin, Phụ huynh → 403 (phụ huynh xem cảnh báo của con qua FR-MENU-02).
 ---
 
