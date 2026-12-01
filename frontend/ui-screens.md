@@ -1576,7 +1576,7 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 
 - **Mục đích:** Kế toán nhập thực đơn từng ngày của một tuần để phụ huynh xem.
 - **Route:** `/accountant/menu` · **Vai trò:** Kế toán
-- **Yêu cầu:** FR-MENU-01 · UC-MENU-01 · AC-MENU-01
+- **Yêu cầu:** FR-MENU-01, FR-MENU-03 · UC-MENU-01 · AC-MENU-01, AC-MENU-04
 - **Hiện trạng:** đã làm · API có: `GET /api/weekly-menus?weekStartDate=`, `POST /api/weekly-menus`,
   `PUT /api/weekly-menus/{id}`
 
@@ -1631,6 +1631,12 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
   thực đơn ở `allergenCodes`.
 - Câu nhắc trên form: "Chọn đủ dị nguyên có trong món. Trẻ dị ứng sẽ được cảnh báo và phụ huynh được
   báo khi lưu." Danh sách thực đơn hiện tên dị nguyên của từng ngày.
+- Chỉ hiện form khi đã tải xong danh mục dị nguyên (đang tải; lỗi kèm "Thử lại", bấm thì hiện lại đang
+  tải): thiếu danh mục mà vẫn Lưu thì `PUT` gửi rỗng và xóa dị nguyên đã lưu.
+- **Ngày có dị nguyên phải có món** (quy tắc chỉ ở client): ngày không có món thì không gửi lên nên dị
+  nguyên của ngày đó sẽ mất. Chặn Lưu, báo dưới nhóm ô "Thực đơn thứ 3 đã chọn dị nguyên nhưng chưa có
+  món: nhập món hoặc bỏ chọn dị nguyên."; nhập món hay bỏ chọn thì lỗi mất. Vì vậy muốn gỡ một ngày đã
+  có dị nguyên thì xóa món **và** bỏ chọn hết dị nguyên; câu nhắc ở thực đơn đã có ghi rõ điều này.
 
 **Quy tắc liên quan** — BR-MENU-01.
 
