@@ -1368,8 +1368,9 @@ sức khỏe vào (AUTH-RULE-07).
 
 - **Mục đích:** Kế toán đặt biểu phí chung, lập và sửa hóa đơn cho từng trẻ, và ghi nhận khi phụ huynh đã nộp tiền.
 - **Route:** `/accountant/tuition` · **Vai trò:** Kế toán
-- **Yêu cầu:** FR-TUITION-01, FR-TUITION-02, FR-TUITION-06 · UC-TUITION-01, UC-TUITION-02,
-  UC-TUITION-05 · AC-TUITION-01, AC-TUITION-02, AC-TUITION-06, AC-TUITION-08..17
+- **Yêu cầu:** FR-TUITION-01, FR-TUITION-02, FR-TUITION-06, FR-TUITION-10 · UC-TUITION-01, UC-TUITION-02,
+  UC-TUITION-05, UC-TUITION-09 · AC-TUITION-01, AC-TUITION-02, AC-TUITION-06, AC-TUITION-08..17,
+  AC-TUITION-28..30
 - **Hiện trạng:** đã làm · API có: `GET`, `POST`, `PUT /api/tuition-fees`;
   `GET /api/invoices?childId=&status=`, `GET /api/invoices/{id}`, `POST /api/invoices`,
   `PUT /api/invoices/{id}`, `POST /api/invoices/{id}/record-payment`; chọn trẻ qua
@@ -1434,6 +1435,10 @@ sức khỏe vào (AUTH-RULE-07).
 
 - Nút "Lập hàng loạt" mở hộp thoại: biểu phí (bắt buộc), mô tả kỳ thu (ví dụ "Học phí tháng
   12/2026"), số tiền (mặc định của biểu phí), phạm vi: một lớp, một khối hoặc toàn trường.
+- Lớp chọn từ `GET /api/classes` (Kế toán xem được danh sách lớp đang hoạt động, AC-TUITION-30); khối
+  suy từ các lớp đó, vì khối không có lớp đang hoạt động thì không có trẻ để lập. Chỉ tải danh sách lớp
+  khi chọn phạm vi lớp hoặc khối; tải lỗi thì hiện lỗi kèm "Thử lại" và khóa "Xem trước". Lập hay xem
+  trước gặp 404 (biểu phí, lớp hoặc khối không còn) thì tải lại biểu phí và danh sách lớp.
 - "Xem trước" → `POST /api/invoices/bulk/preview`: "Sẽ lập 28 hóa đơn. Bỏ qua 2 trẻ đã có hóa đơn
   cùng mô tả:" kèm danh sách họ tên. Chưa xem trước thì nút "Lập hóa đơn" bị khóa; đổi bất kỳ ô nào
   thì phải xem trước lại.
