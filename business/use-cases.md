@@ -824,7 +824,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Kế toán (X-403 với vai trò khác).
 - **Kiểm tra dữ liệu:** Biểu phí, lớp hoặc khối tồn tại; mô tả và số tiền theo quy tắc của hóa đơn (FR-TUITION-02).
 - **Luồng chính:**
-  1. Kế toán chọn biểu phí, nhập mô tả kỳ thu, sửa số tiền nếu cần, chọn phạm vi.
+  1. Kế toán chọn biểu phí, nhập mô tả kỳ thu, sửa số tiền nếu cần, chọn phạm vi (lớp chọn từ danh sách lớp đang hoạt động).
   2. Hệ thống trả bản xem trước: số trẻ sẽ lập và danh sách trẻ bị bỏ qua vì đã có hóa đơn cùng mô tả.
   3. Kế toán xác nhận.
   4. Hệ thống lập mọi hóa đơn trong một transaction, mỗi hóa đơn có mã thanh toán riêng, rồi gửi thông báo cho phụ huynh của từng trẻ.

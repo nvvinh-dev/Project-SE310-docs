@@ -489,7 +489,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Mỗi trẻ trong phạm vi chưa có hóa đơn cùng mô tả có một hóa đơn `unpaid` với mã thanh toán riêng; phụ huynh của từng trẻ nhận thông báo.
 - **Ưu tiên:** Cao
 - **Quy định (D39 mục 4, 21):** chỉ trẻ đang ở lớp chưa lưu trữ. Trẻ đã có hóa đơn cùng mô tả (so sau khi bỏ khoảng trắng hai đầu) bỏ qua và được báo lại. Lập trong một transaction. Mỗi hóa đơn theo đúng quy tắc của FR-TUITION-02; không ghi `security_events` (D50).
-- **Phân quyền & phạm vi:** Chỉ Kế toán; vai trò khác → 403. Biểu phí, lớp hoặc khối không tồn tại → 404; số tiền, mô tả sai hình dạng → 400; phạm vi không có trẻ nào để lập → 409. Kết quả chỉ kèm id, họ tên trẻ bị bỏ qua và lý do (D45).
+- **Phân quyền & phạm vi:** Chỉ Kế toán; vai trò khác → 403. Biểu phí, lớp hoặc khối không tồn tại → 404; số tiền, mô tả sai hình dạng → 400; phạm vi không có trẻ nào để lập → 409. Kết quả chỉ kèm id, họ tên trẻ bị bỏ qua và lý do (D45). Để chọn phạm vi một lớp, Kế toán xem được danh sách lớp đang hoạt động (`GET /api/classes`, như Admin); không xem trẻ thuộc lớp nào, không tạo hay sửa lớp.
 ---
 
 ## 14. Module: Quản lý Thực đơn tuần (FR-MENU)
