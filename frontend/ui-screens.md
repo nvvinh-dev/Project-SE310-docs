@@ -1373,8 +1373,10 @@ sức khỏe vào (AUTH-RULE-07).
   AC-TUITION-28..30
 - **Hiện trạng:** đã làm · API có: `GET`, `POST`, `PUT /api/tuition-fees`;
   `GET /api/invoices?childId=&status=`, `GET /api/invoices/{id}`, `POST /api/invoices`,
-  `PUT /api/invoices/{id}`, `POST /api/invoices/{id}/record-payment`; chọn trẻ qua
-  `GET /api/children`
+  `PUT /api/invoices/{id}`, `POST /api/invoices/{id}/record-payment`,
+  `POST /api/invoices/bulk/preview`, `POST /api/invoices/bulk`; chọn trẻ qua `GET /api/children`. Lập
+  hàng loạt (PR #50) chạy được với phạm vi toàn trường; phạm vi lớp và khối chờ backend cho Kế toán gọi
+  `GET /api/classes` (AC-TUITION-30), hiện Kế toán nhận 403
 
 **Bố cục**
 
@@ -1577,8 +1579,9 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 - **Mục đích:** Kế toán nhập thực đơn từng ngày của một tuần để phụ huynh xem.
 - **Route:** `/accountant/menu` · **Vai trò:** Kế toán
 - **Yêu cầu:** FR-MENU-01, FR-MENU-03 · UC-MENU-01 · AC-MENU-01, AC-MENU-04
-- **Hiện trạng:** đã làm · API có: `GET /api/weekly-menus?weekStartDate=`, `POST /api/weekly-menus`,
-  `PUT /api/weekly-menus/{id}`
+- **Hiện trạng:** đã làm, kể cả dị nguyên từng ngày (PR #50) · API có:
+  `GET /api/weekly-menus?weekStartDate=`, `POST /api/weekly-menus`, `PUT /api/weekly-menus/{id}`,
+  `GET /api/allergens`
 
 **Bố cục**
 
