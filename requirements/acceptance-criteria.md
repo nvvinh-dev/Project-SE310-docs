@@ -856,6 +856,12 @@ Quy ước:
 - **Thì:** Admin và Giáo viên nhận **403**; Kế toán nhận **404**; không hóa đơn nào được lập.
 - **Truy vết:** FR-TUITION-10 | BR-TUITION-17 | UC-TUITION-09 (E2) | NFR-SEC-12
 
+### AC-TUITION-30 — Kế toán xem danh sách lớp để chọn phạm vi lập hóa đơn hàng loạt
+- **Cho trước:** Một tài khoản Kế toán, một Giáo viên, một Y tế và một Phụ huynh đã xác thực; trường có lớp đang hoạt động và lớp đã lưu trữ.
+- **Khi:** Mỗi tài khoản gọi `GET /api/classes`; Kế toán gọi thêm `POST /api/classes`.
+- **Thì:** Kế toán nhận **200** với danh sách lớp đang hoạt động như Admin, không có lớp đã lưu trữ; Giáo viên, Y tế, Phụ huynh nhận **403**; `POST /api/classes` của Kế toán nhận **403**, không lớp nào được tạo.
+- **Truy vết:** FR-TUITION-10 | UC-TUITION-09 | NFR-SEC-12
+
 ---
 
 ## 12. Thực đơn tuần

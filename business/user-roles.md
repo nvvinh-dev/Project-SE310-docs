@@ -152,7 +152,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-MENU-03 | Kế toán gắn dị nguyên cho thực đơn tuần | Quản lý | Gắn dị nguyên của món cho từng ngày khi tạo hoặc sửa thực đơn, chọn trong danh mục cố định (D39 mục 19). Không xem dị nguyên của trẻ. |
 | FR-TUITION-06 | Kế toán ghi nhận thanh toán | Tạo | Hóa đơn `unpaid`; hình thức `Cash` hoặc `BankTransfer` (chuyển khoản có mã giao dịch). Số tiền = số tiền hóa đơn, thời điểm và người ghi nhận do server đặt; không sửa, không xóa sau khi ghi (D21). |
 | FR-TUITION-09 | Kế toán đối soát giao dịch ngân hàng | Xem / Sửa | Xem mọi giao dịch ngân hàng của tài khoản trường. Chỉ giao dịch `Unmatched`: gán vào hóa đơn `unpaid` cùng số tiền, hoặc đánh dấu đã xử lý ngoài hệ thống kèm ghi chú. Không hoàn tác, không xóa giao dịch (D21 mục 3). |
-| FR-TUITION-10 | Lập hóa đơn hàng loạt | Tạo | Trẻ đang ở một lớp, một khối hoặc toàn trường; xem trước rồi lập; trẻ đã có hóa đơn cùng mô tả bị bỏ qua (D39 mục 21). |
+| FR-TUITION-10 | Lập hóa đơn hàng loạt | Tạo | Trẻ đang ở một lớp, một khối hoặc toàn trường; xem trước rồi lập; trẻ đã có hóa đơn cùng mô tả bị bỏ qua (D39 mục 21). Xem danh sách lớp đang hoạt động để chọn phạm vi; không xem trẻ thuộc lớp nào, không tạo hay sửa lớp. |
 | FR-NOTI-03 | Kế toán phát thông báo nghỉ học | Tạo | Nội dung ≤ 500 ký tự; gửi mọi tài khoản Phụ huynh đang hoạt động; không sửa, không thu hồi (D39 mục 6). Kế toán không nhận thông báo. |
 
 **Vai trò này KHÔNG được phép:**
@@ -297,7 +297,7 @@ Chú thích: `–` = **bị cấm** (backend trả 403). *(lớp mình)* = chỉ
 | FR-TUITION-07 | Phụ huynh xem thông tin chuyển khoản | – | – | – | – | Xem (con mình, hóa đơn `unpaid`) |
 | FR-TUITION-08 | Tự động đối soát giao dịch ngân hàng | – | – | – | – | – |
 | FR-TUITION-09 | Kế toán đối soát giao dịch ngân hàng | – | – | Xem / Sửa (giao dịch `Unmatched`) | – | – |
-| FR-TUITION-10 | Lập hóa đơn hàng loạt | – | – | Tạo | – | – |
+| FR-TUITION-10 | Lập hóa đơn hàng loạt | – | – | Tạo (kèm xem danh sách lớp đang hoạt động để chọn phạm vi) | – | – |
 | FR-MENU-01 | Quản lý thực đơn tuần | – | – | Quản lý | – | – |
 | FR-MENU-02 | Phụ huynh xem thực đơn tuần | – | – | – | – | Xem (toàn trường) |
 | FR-MENU-03 | Kế toán gắn dị nguyên cho thực đơn tuần | – | – | Quản lý | – | – |
