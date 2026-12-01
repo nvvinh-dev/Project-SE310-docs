@@ -567,14 +567,14 @@ Quy ước:
 - **Thì:** (a) **201**, hai bản ghi, phụ huynh của A và của B mỗi người một thông báo; (b) **400**; (c) **404**; với (b), (c) không bản ghi nào được lưu.
 - **Truy vết:** FR-HEALTH-01 | BR-HEALTH-01 | UC-HEALTH-01 (A1)
 
-### AC-HEALTH-20 — Y tế ghi dị nguyên của trẻ
-- **Cho trước:** Y tế đã xác thực; trẻ A chưa có dị nguyên; phụ huynh P liên kết với A.
-- **Khi:** Y tế ghi cho A (a) [`Milk`, `Egg`]; (b) [`Milk`, `Milk`]; (c) [`Chocolate`]; rồi P xem dị nguyên của A; Kế toán gọi thẳng API xem dị nguyên của A.
+### AC-HEALTH-20 — Y tế ghi thành phần gây dị ứng của trẻ
+- **Cho trước:** Y tế đã xác thực; trẻ A chưa có thành phần gây dị ứng; phụ huynh P liên kết với A.
+- **Khi:** Y tế ghi cho A (a) [`Milk`, `Egg`]; (b) [`Milk`, `Milk`]; (c) [`Chocolate`]; rồi P xem thành phần gây dị ứng của A; Kế toán gọi thẳng API xem thành phần gây dị ứng của A.
 - **Thì:** (a) **200**; (b), (c) **400**, danh sách giữ [`Milk`, `Egg`]; P thấy Sữa bò và Trứng; Kế toán nhận **403**.
 - **Truy vết:** FR-HEALTH-08 | BR-HEALTH-09 | UC-HEALTH-07 (E1) | NFR-SEC-13
 
 ### AC-HEALTH-21 — Cảnh báo dị ứng hôm nay và giáo viên xác nhận
-- **Cho trước:** Trẻ A lớp Mầm 1 dị ứng `Milk`; thực đơn hôm nay có `Milk`; trẻ B cùng lớp không có dị nguyên; giáo viên T chủ nhiệm lớp Mầm 1.
+- **Cho trước:** Trẻ A lớp Mầm 1 dị ứng `Milk`; thực đơn hôm nay có `Milk`; trẻ B cùng lớp không có thành phần gây dị ứng; giáo viên T chủ nhiệm lớp Mầm 1.
 - **Khi:** T mở cảnh báo hôm nay, xác nhận A, rồi xác nhận B.
 - **Thì:** Trước khi xác nhận, A hiện chưa xác nhận kèm Sữa bò và mô tả thực đơn; B không có trong danh sách. Xác nhận A → **201**, A hiện đã xác nhận với họ tên T và thời điểm. Xác nhận B → **409**.
 - **Truy vết:** FR-HEALTH-09 | BR-HEALTH-10 | UC-HEALTH-08 (E1)
@@ -582,7 +582,7 @@ Quy ước:
 ### AC-HEALTH-22 — Thực đơn đổi sau khi xác nhận thì phải xác nhận lại
 - **Cho trước:** Trẻ A dị ứng `Milk` và `Egg`; thực đơn hôm nay có `Milk`; giáo viên T đã xác nhận A.
 - **Khi:** Kế toán sửa thực đơn hôm nay, bỏ `Milk`, thêm `Egg`; T mở lại cảnh báo.
-- **Thì:** A hiện chưa xác nhận với dị nguyên Trứng; lần xác nhận cũ vẫn còn trong dữ liệu với dị nguyên Sữa bò.
+- **Thì:** A hiện chưa xác nhận với thành phần gây dị ứng Trứng; lần xác nhận cũ vẫn còn trong dữ liệu với thành phần gây dị ứng Sữa bò.
 - **Truy vết:** FR-HEALTH-09 | BR-HEALTH-10 | UC-HEALTH-08 (A1)
 
 ### AC-HEALTH-23 — Phạm vi của cảnh báo dị ứng
@@ -590,6 +590,12 @@ Quy ước:
 - **Khi:** (a) T xác nhận cho C; (b) Y tế xem cảnh báo tuần này; (c) Admin gọi thẳng API cảnh báo.
 - **Thì:** (a) **404**, không ghi xác nhận; (b) có C theo ngày, không kèm lớp; (c) **403**.
 - **Truy vết:** FR-HEALTH-09 | BR-HEALTH-10, BR-SCOPE-02, BR-SCOPE-03 | UC-HEALTH-08 (A2) | NFR-SEC-12, NFR-SEC-13
+
+### AC-HEALTH-24 — Thêm thành phần gây dị ứng "Khác" vào danh mục
+- **Cho trước:** Y tế và Kế toán đã xác thực; danh mục chưa có "Đậu Hà Lan".
+- **Khi:** (a) Kế toán thêm "Đậu Hà Lan"; (b) Y tế thêm "đậu  hà lan"; (c) Y tế ghi cho trẻ A mã vừa thêm; (d) Giáo viên gọi thẳng API thêm mục.
+- **Thì:** (a) **201**, mục mới có trong danh mục cho mọi màn hình; (b) **409**, kèm mục "Đậu Hà Lan" đã có; (c) **200**, cảnh báo dị ứng so khớp mục này như mục có sẵn; (d) **403**.
+- **Truy vết:** FR-HEALTH-08 | BR-HEALTH-09 | UC-HEALTH-07 (A1)
 
 ---
 
@@ -887,7 +893,7 @@ Quy ước:
 
 ### AC-MENU-04 — Thực đơn trùng dị ứng được báo trước
 - **Cho trước:** Trẻ A dị ứng `Peanut`; phụ huynh P liên kết với A; có một tài khoản Y tế đang hoạt động.
-- **Khi:** Kế toán tạo thực đơn tuần sau có thứ Tư gắn `Peanut`; sau đó sửa mô tả thứ Hai mà không đổi dị nguyên nào.
+- **Khi:** Kế toán tạo thực đơn tuần sau có thứ Tư gắn `Peanut`; sau đó sửa mô tả thứ Hai mà không đổi thành phần gây dị ứng nào.
 - **Thì:** Khi tạo, P và Y tế nhận thông báo ghi họ tên A, thứ Tư và Đậu phộng. Khi sửa, không ai nhận thông báo mới.
 - **Truy vết:** FR-MENU-03 | BR-MENU-03 | UC-MENU-01 (A1)
 

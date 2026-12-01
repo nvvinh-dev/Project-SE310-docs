@@ -128,24 +128,26 @@ coi là chưa có và kiểm tra code trước.
   /{id}` gửi lại đủ các ngày: ngày đã có giữ dòng và sửa mô tả, ngày mới thì thêm, ngày không gửi bị
   gỡ — D40 mục 1; `MenuRepository.ReplaceEntriesAsync` khóa dòng thực đơn bằng `SELECT ... FOR
   UPDATE` viết qua `SqlQuery` trong transaction, bỏ khóa thì PUT đồng thời vấp unique
-  `(weekly_menu_id, day_of_week)` và trả 500; 1–7 ngày, mô tả ≤ 1000 ký tự sau Trim, `dayOfWeek`
-  theo ISO 1–7 chỉ do validator giữ chưa có CHECK; không có `DELETE` nên trả 405; không ghi
-  `security_events`. Tên ngày ("thứ Hai" … "Chủ nhật") lấy từ `DayNames.Of` ở
+  `(weekly_menu_id, day_of_week)` và trả 500; 1–5 ngày, mô tả ≤ 1000 ký tự sau Trim, `dayOfWeek`
+  theo ISO 1–5 (thứ Hai … thứ Sáu, hằng `MaxDays` trong `MenuRuleExtensions`) chỉ do validator giữ
+  chưa có CHECK; không có `DELETE` nên trả 405; không ghi `security_events`. Tên ngày lấy từ
+  `DayNames.Of` ở
   `NhaTre.Application/common/`, dùng cho cả message validator lẫn thông báo.
-- **Dị nguyên của thực đơn tuần.** FR-MENU-03, PR #95: mỗi ngày của `POST`/`PUT` có thêm
-  `allergenCodes` (mã trong `Allergens`); không gửi hoặc gửi rỗng là ngày đó không có dị nguyên, nên
-  khi sửa phải gửi lại đủ mã của mọi ngày. Mã ngoài danh mục, mã null hoặc trùng mã trong một ngày →
-  400. Dị nguyên lưu ở `menu_entry_allergens` cùng transaction với thực đơn; ngày bị gỡ thì xóa dị
-  nguyên của ngày đó trước (FK `Restrict`). `menu_entries.updated_at` chỉ đổi ở ngày có mô tả hoặc tập
-  dị nguyên thật sự đổi, gửi lại y hệt thì không ngày nào đổi (xác nhận của giáo viên FR-HEALTH-09
+- **Thành phần gây dị ứng của thực đơn tuần.** FR-MENU-03, PR #95: mỗi ngày của `POST`/`PUT` có thêm
+  `allergenCodes` (mã trong `Allergens`); không gửi hoặc gửi rỗng là ngày đó không có thành phần gây dị ứng, nên
+  khi sửa phải gửi lại đủ mã của mọi ngày. Mã sai dạng, mã null, trùng mã hay quá 30 mã trong một ngày
+  → 400 ở validator; mã `Other` + id đúng dạng nhưng chưa có trong bảng → 400 do `MenuService` đối chiếu
+  `allergens` trước khi ghi (`MenuSaveResult`), không để vấp khóa ngoại. Thành phần gây dị ứng lưu ở `menu_entry_allergens` cùng transaction với thực đơn; ngày bị gỡ thì xóa thành phần gây dị
+  ứng của ngày đó trước (FK `Restrict`). `menu_entries.updated_at` chỉ đổi ở ngày có mô tả hoặc tập
+  thành phần gây dị ứng thật sự đổi, gửi lại y hệt thì không ngày nào đổi (xác nhận của giáo viên FR-HEALTH-09
   không mất). `GET` trả `allergenCodes` mỗi ngày theo thứ tự danh mục, `matchedAllergenCodes` null;
   `GET ?weekStartDate=&childId=` chỉ Phụ huynh: mỗi ngày có `matchedAllergenCodes` (rỗng là không
   trùng), trẻ không phải con mình → 404 "Không tìm thấy trẻ." kiểm trước cả khi tuần chưa có thực
   đơn; Kế toán gửi `childId` → 403 (D39 mục 19), `childId` sai định dạng → 400. Thông báo: so tập
-  (ngày, dị nguyên) trùng của từng trẻ trước và sau khi lưu, xét mọi trẻ có dị nguyên kể cả chưa có
+  (ngày, thành phần gây dị ứng) trùng của từng trẻ trước và sau khi lưu, xét mọi trẻ có thành phần gây dị ứng kể cả chưa có
   lớp; trẻ mới bị trùng hoặc tập trùng khác trước thì phụ huynh của trẻ và mọi Y tế đang hoạt động
   nhận thông báo (Y tế nhận một thông báo cho mỗi trẻ) ghi họ tên trẻ và mọi ngày trùng của tuần, tên
-  dị nguyên nối bằng `" / "`; tập không đổi hoặc trẻ hết trùng thì không gửi (D39 mục 6). Gọi
+  thành phần gây dị ứng nối bằng `" / "`; tập không đổi hoặc trẻ hết trùng thì không gửi (D39 mục 6). Gọi
   `NotifyParentsOfChildAsync` và `NotifyActiveMedicalUsersAsync` sau khi commit; không ghi
   `security_events`.
 - **Điểm danh vào lớp.** FR-ATT-01: phạm vi giáo viên lọc ngay trong truy vấn qua `TeacherScope`
@@ -307,17 +309,24 @@ coi là chưa có và kiểm tra code trước.
   rỗng/whitespace/`null` → lưu `null`; repository đọc trẻ có theo dõi nên EF chỉ `UPDATE` cột
   `health_notes`; 200 trả trẻ đã sửa cùng dạng `school-children`; không sinh thông báo, không ghi
   `security_events`, không lưu lịch sử.
-- **Dị nguyên của trẻ.** FR-HEALTH-08, PR #108: ba action trong `HealthController`. `GET
-  /api/allergens` trả danh mục `[{ code, name }]` theo `sort_order`, tên đọc từ bảng `allergens`;
+- **Thành phần gây dị ứng của trẻ.** FR-HEALTH-08, PR #108: bốn action trong `HealthController`. `GET
+  /api/allergens` trả danh mục `[{ code, name }]` theo `sort_order` rồi `id`, tên đọc từ bảng `allergens`;
   mở cho Y tế, Kế toán (form thực đơn FR-MENU-03), Giáo viên và Phụ huynh (đổi mã sang tên), Admin →
-  403. `GET /api/children/{childId}/allergens` dùng chung một route cho Y tế (mọi trẻ), Giáo viên
+  403. `POST /api/allergens` (mục "Khác", D39 mục 19) chỉ Y tế và Kế toán, gửi `{ name }`: tên trống
+  hay quá 100 ký tự → 400; `HealthService` chuẩn hóa NFC, gộp khoảng trắng rồi so trùng bằng
+  `lower(name)` → 409 `data` là mục đã có; mục mới → 201. Cột `allergens.id` là identity bắt đầu ở 11,
+  `HealthRepository.AddAllergenAsync` xin trước `nextval` để ghi mã `Other` + id ngay trong lần thêm,
+  `sort_order` = id; unique index `ix_allergens_name_lower` trên `lower(name)` (tạo bằng SQL trong
+  migration `AllowCustomAllergens`) chặn hai người cùng thêm một tên, `23505` dịch thành 409.
+  `Allergens.ToId`/`FromId` đổi mã ↔ id cho cả mục "Khác" nên các repository không phải đọc bảng. `GET /api/children/{childId}/allergens` dùng chung một route cho Y tế (mọi trẻ), Giáo viên
   (lớp mình qua `TeacherScope`) và Phụ huynh (con mình qua `child_guardians`), rẽ nhánh bằng
-  `User.IsInRole`, nhánh còn lại là phụ huynh (`api-conventions.md` §7.2); phạm vi và dị nguyên đọc
+  `User.IsInRole`, nhánh còn lại là phụ huynh (`api-conventions.md` §7.2); phạm vi và thành phần gây dị ứng đọc
   trong cùng một câu SQL; trẻ không tồn tại hoặc ngoài phạm vi → 404 "Không tìm thấy trẻ.", trẻ chưa
-  có dị nguyên → `[]`; Kế toán, Admin → 403. `PUT` cùng route chỉ Y tế, gửi toàn bộ `{ allergenCodes
+  có thành phần gây dị ứng → `[]`; Kế toán, Admin → 403. `PUT` cùng route chỉ Y tế, gửi toàn bộ `{ allergenCodes
   }`, rỗng là bỏ hết; DTO đánh `[JsonRequired]` nên thiếu trường là 400, không bị hiểu thành bỏ hết;
-  validator chạy trước nên `null`, mã ngoài danh mục (phân biệt hoa thường) hay trùng mã luôn 400 kể
-  cả khi trẻ không tồn tại, câu lỗi không chép mã client gửi.
+  validator chạy trước nên `null`, mã sai dạng (phân biệt hoa thường), trùng mã hay quá 30 mã luôn 400
+  kể cả khi trẻ không tồn tại, câu lỗi không chép mã client gửi; mã `Other` + id chưa có trong bảng
+  cũng 400, `HealthService` đối chiếu trước khi tìm trẻ.
   `HealthRepository.ReplaceAllergensOfChildAsync` khóa dòng trẻ bằng `SELECT ... FOR UPDATE` qua `SqlQuery` trong
   transaction (không có dòng → 404, không ghi gì), chỉ xóa mã bị bỏ và thêm mã mới, mã giữ nguyên thì
   dòng giữ nguyên, bỏ khóa thì hai `PUT` đồng thời vấp khóa chính `(child_id, allergen_id)` và trả
@@ -326,9 +335,9 @@ coi là chưa có và kiểm tra code trước.
 - **Cảnh báo dị ứng và giáo viên xác nhận.** FR-HEALTH-09, PR #113: module riêng
   `AllergyWarningsController` → `AllergyWarningService` → `AllergyWarningRepository`, controller đặt
   `[Route("api")]`, `[Authorize]` ở mức class và `Roles` ở từng action; dùng bảng
-  `allergy_acknowledgements` có sẵn, không migration. Cảnh báo tính lúc đọc: tập dị nguyên của trẻ
-  giao tập dị nguyên của ngày trong thực đơn tuần chứa ngày đó, "hôm nay" theo `VietnamTime`, ngày
-  ISO 1–7 như thực đơn. `GET /api/homeroom-allergy-warnings` chỉ Giáo viên, trẻ lớp mình qua
+  `allergy_acknowledgements` có sẵn, không migration. Cảnh báo tính lúc đọc: tập thành phần gây dị ứng của trẻ
+  giao tập thành phần gây dị ứng của ngày trong thực đơn tuần chứa ngày đó, "hôm nay" theo `VietnamTime`, ngày
+  ISO 1–5 như thực đơn. `GET /api/homeroom-allergy-warnings` chỉ Giáo viên, trẻ lớp mình qua
   `TeacherScope` (lớp hiện tại của trẻ), mỗi trẻ `childId`, `childFullName`, `matchedAllergenCodes`,
   `menuDescription`, `isAcknowledged`, `latestAcknowledgement { allergenCodes,
   acknowledgedByTeacherName, acknowledgedAtUtc }`, không kèm lớp; hôm nay chưa có thực đơn hay không
@@ -336,15 +345,15 @@ coi là chưa có và kiểm tra code trước.
   nên FE tô đỏ theo `isAcknowledged`. `POST /api/allergy-acknowledgements` chỉ Giáo viên, gửi `{
   childId }`: kiểm phạm vi trước (404 "Không tìm thấy trẻ.", kể cả khi tài khoản không còn hồ sơ
   `teachers`), rồi mới tới không có cảnh báo hôm nay (409); server đặt ngày, người xác nhận là hồ sơ
-  `teachers` của `sub` (D44 mục 2), chép tập dị nguyên đang trùng theo thứ tự danh mục; mỗi lần một
+  `teachers` của `sub` (D44 mục 2), chép tập thành phần gây dị ứng đang trùng theo thứ tự danh mục; mỗi lần một
   dòng, xác nhận lại vẫn thêm dòng; 201 trả `{ allergenCodes, acknowledgedByTeacherName,
   acknowledgedAtUtc }`, không `Location`. Đã xác nhận khi lần gần nhất của ngày tạo sau
-  `menu_entries.updated_at` và gồm đủ dị nguyên đang trùng (`AllergyWarningService.IsAcknowledged`,
+  `menu_entries.updated_at` và gồm đủ thành phần gây dị ứng đang trùng (`AllergyWarningService.IsAcknowledged`,
   D39 mục 19). `GET /api/allergy-warnings?weekStartDate=` chỉ Y tế: thiếu tuần, không phải thứ Hai
   hay sai định dạng → 400; mọi trẻ trong trường kể cả chưa xếp lớp, mỗi ngày có thực đơn một phần tử
   `{ date, dayOfWeek, children }`, mỗi trẻ `{ childId, childFullName, matchedAllergenCodes,
   isAcknowledged }`, không kèm lớp hay người xác nhận; ngày không ai trùng → `children: []`, tuần
-  chưa có thực đơn → 200 `[]`; ngày đã qua tính theo dị nguyên và thực đơn hiện tại. Không sinh
+  chưa có thực đơn → 200 `[]`; ngày đã qua tính theo thành phần gây dị ứng và thực đơn hiện tại. Không sinh
   thông báo (món trùng đã báo ở FR-MENU-03), không ghi `security_events`.
 - **Ghi nhận sự cố.** FR-INCIDENT-01: module riêng `IncidentsController` → `IncidentService` →
   `IncidentRepository`, FR-INCIDENT-02/03 cũng nằm trong module này; controller đặt `[Route("api")]`

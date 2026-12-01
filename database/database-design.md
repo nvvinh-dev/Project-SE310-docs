@@ -52,7 +52,7 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 | FR-HEALTH-05, BR-HEALTH-06, BR-SCOPE-01 | Phụ huynh đọc `children.health_notes` và hai danh sách `quick_health_statuses`, `growth_measurements` của con mình. Cả ba truy vấn lọc `child_guardians.guardian_user_id` theo `sub`, không phụ thuộc lớp; không gộp `incidents` (FR-INCIDENT-03 riêng). Dùng schema hiện có, không thêm migration (D39 mục 10, D45). |
 | FR-HEALTH-06, FR-HEALTH-07, BR-HEALTH-07, BR-HEALTH-08 | Cột `children.health_notes` (cho phép rỗng, tối đa 1000 ký tự); không cần bảng riêng vì mỗi trẻ chỉ có một nội dung lưu ý hiện hành (D39 mục 14). Y tế ghi bằng `PUT /api/children/{childId}/health-notes`, chỉ cập nhật cột này; không lưu lịch sử các lần sửa. Giáo viên đọc qua phạm vi `children.class_id`. |
 | FR-HEALTH-08, BR-HEALTH-09 | Bảng tra cứu `allergens` (10 dòng cố định) và bảng nối `child_allergens`. |
-| FR-HEALTH-09, BR-HEALTH-10 | Bảng `allergy_acknowledgements` (chỉ ghi); cảnh báo tính lúc đọc từ `child_allergens` và `menu_entry_allergens`, không lưu. Lần xác nhận gần nhất còn hiệu lực khi tạo sau `menu_entries.updated_at` và gồm đủ dị nguyên đang trùng. |
+| FR-HEALTH-09, BR-HEALTH-10 | Bảng `allergy_acknowledgements` (chỉ ghi); cảnh báo tính lúc đọc từ `child_allergens` và `menu_entry_allergens`, không lưu. Lần xác nhận gần nhất còn hiệu lực khi tạo sau `menu_entries.updated_at` và gồm đủ thành phần gây dị ứng đang trùng. |
 | FR-INCIDENT-01, BR-INCIDENT-01, BR-INCIDENT-02 | Bảng `incidents`; khóa ngoại tới `children`, `teachers`. |
 | FR-INCIDENT-02, FR-INCIDENT-03, BR-INCIDENT-03, BR-INCIDENT-05, BR-INCIDENT-06 | Bảng `incident_photos`; khóa ngoại tới `incidents`; đính kèm là tùy chọn. Giới hạn upload do backend kiểm tra (D39 mục 5). |
 | BR-INCIDENT-04 | Y tế và phụ huynh của trẻ xem được sự cố qua chính bảng `incidents`; khác nhau ở phạm vi lọc. |
@@ -229,20 +229,20 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 - **Thuộc tính:** ngày bắt đầu tuần; mô tả theo từng ngày
 - **Quan hệ:** một WeeklyMenu → nhiều MenuEntry
 - **Quy tắc nghiệp vụ:** BR-MENU-01, BR-MENU-02, BR-MENU-03
-- **Đã chốt:** chỉ Kế toán tạo và sửa; phụ huynh xem được ở dạng chỉ đọc (D39). Mỗi ngày có thể gắn nhiều dị nguyên (MenuEntryAllergen)
+- **Đã chốt:** chỉ Kế toán tạo và sửa; phụ huynh xem được ở dạng chỉ đọc (D39). Mỗi ngày có thể gắn nhiều thành phần gây dị ứng (MenuEntryAllergen)
 
 ### Allergen / ChildAllergen / MenuEntryAllergen
-- **Mục đích:** Danh mục dị nguyên cố định, dị nguyên của từng trẻ và dị nguyên của từng ngày thực đơn, để đối chiếu dị ứng (D39 mục 19).
+- **Mục đích:** Danh mục thành phần gây dị ứng cố định, thành phần gây dị ứng của từng trẻ và thành phần gây dị ứng của từng ngày thực đơn, để đối chiếu dị ứng (D39 mục 19).
 - **Khóa:** Allergen: id; hai bảng nối: cặp khóa ngoại
 - **Thuộc tính:** Allergen: mã, tên, thứ tự hiển thị
 - **Quan hệ:** nhiều Child ↔ nhiều Allergen qua ChildAllergen; nhiều MenuEntry ↔ nhiều Allergen qua MenuEntryAllergen
 - **Quy tắc nghiệp vụ:** BR-HEALTH-09, BR-MENU-03
-- **Đã chốt:** 10 dị nguyên cố định, không tạo hay sửa; chỉ Y tế ghi dị nguyên của trẻ, chỉ Kế toán ghi dị nguyên của thực đơn
+- **Đã chốt:** 10 thành phần phổ biến tạo sẵn, Y tế hoặc Kế toán thêm được mục "Khác"; không sửa, không xóa mục nào; chỉ Y tế ghi thành phần gây dị ứng của trẻ, chỉ Kế toán ghi thành phần gây dị ứng của thực đơn
 
 ### AllergyAcknowledgement
 - **Mục đích:** Bằng chứng giáo viên đã xem cảnh báo dị ứng của một trẻ trong ngày.
 - **Khóa:** id
-- **Thuộc tính:** ngày, dị nguyên trùng lúc xác nhận, thời điểm
+- **Thuộc tính:** ngày, thành phần gây dị ứng trùng lúc xác nhận, thời điểm
 - **Quan hệ:** nhiều AllergyAcknowledgement → một Child; nhiều AllergyAcknowledgement → một Teacher (người xác nhận)
 - **Quy tắc nghiệp vụ:** BR-HEALTH-10
 - **Đã chốt:** chỉ ghi, không sửa, không xóa
@@ -430,15 +430,16 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 ### `menu_entries`
 - Khóa chính: `id`
 - Khóa ngoại: `weekly_menu_id` → `weekly_menus.id` **not null**
-- Trường: `day_of_week` smallint **not null**; `description` text **not null**; `updated_at` timestamptz **not null** (server đặt khi tạo, đổi khi mô tả hoặc dị nguyên của ngày đổi)
+- Trường: `day_of_week` smallint **not null**; `description` text **not null**; `updated_at` timestamptz **not null** (server đặt khi tạo, đổi khi mô tả hoặc thành phần gây dị ứng của ngày đổi)
 - Duy nhất: (`weekly_menu_id`, `day_of_week`)
-- **Ghi chú (D39 mục 13):** `weekly_menus.week_start_date` luôn là thứ Hai. `day_of_week` theo ISO 8601 (1 = thứ Hai … 7 = Chủ nhật) và `description` tối đa 1000 ký tự sau khi cắt khoảng trắng hai đầu; hai giới hạn này do validator giữ, database chưa có CHECK. Sửa thực đơn xóa dòng `menu_entries` của ngày không còn trong danh sách gửi lại; dòng `weekly_menus` không bị xóa.
+- **Ghi chú (D39 mục 13):** `weekly_menus.week_start_date` luôn là thứ Hai. `day_of_week` theo ISO 8601, chỉ 1 = thứ Hai … 5 = thứ Sáu và `description` tối đa 1000 ký tự sau khi cắt khoảng trắng hai đầu; hai giới hạn này do validator giữ, database chưa có CHECK. Sửa thực đơn xóa dòng `menu_entries` của ngày không còn trong danh sách gửi lại; dòng `weekly_menus` không bị xóa.
 
 ### `allergens`
-- Khóa chính: `id` (smallint)
-- Trường: `code` text **not null**; `name` text **not null**; `sort_order` smallint **not null**
-- Duy nhất: `code`
-- Dữ liệu khởi tạo: 10 dị nguyên của D39 mục 19. Không có API tạo hay sửa.
+- Khóa chính: `id` (smallint, identity `GENERATED BY DEFAULT` bắt đầu từ 11)
+- Trường: `code` varchar(20) **not null**; `name` varchar(100) **not null**; `sort_order` smallint **not null**
+- Duy nhất: `code`; `lower(name)` (index `ix_allergens_name_lower`)
+- Dữ liệu khởi tạo: 10 thành phần phổ biến của D39 mục 19, id 1–10.
+- **Ghi chú (D39 mục 19):** mục "Khác" thêm qua `POST /api/allergens` có id từ 11, `code` = `Other` + id, `sort_order` = id. Không có API sửa hay xóa.
 
 ### `child_allergens`
 - Khóa chính: (`child_id`, `allergen_id`)
@@ -453,7 +454,7 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 ### `allergy_acknowledgements`
 - Khóa chính: `id`
 - Khóa ngoại: `child_id` → `children.id` **not null**; `acknowledged_by_teacher_id` → `teachers.id` **not null** (`ON DELETE RESTRICT` — D37)
-- Trường: `ack_date` date **not null** (server đặt, hôm nay theo giờ Việt Nam); `allergen_codes` text[] **not null** (dị nguyên trùng lúc xác nhận); `acknowledged_at` timestamptz **not null**
+- Trường: `ack_date` date **not null** (server đặt, hôm nay theo giờ Việt Nam); `allergen_codes` text[] **not null** (thành phần gây dị ứng trùng lúc xác nhận); `acknowledged_at` timestamptz **not null**
 - Index: (`child_id`, `ack_date`)
 - (Chỉ ghi — không sửa, không xóa.)
 
@@ -517,7 +518,7 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 | Giao dịch ngân hàng ↔ Hóa đơn | `bank_transactions.invoice_id` → `invoices.id` (nhiều-một, cho phép rỗng) | Có khi và chỉ khi giao dịch `Matched`. |
 | Giao dịch ngân hàng ↔ Kế toán xử lý | `bank_transactions.resolved_by_user_id` → `users.id` (nhiều-một, cho phép rỗng) | Có khi Kế toán gán hoặc đánh dấu (D21 mục 3). |
 | Thực đơn tuần | `weekly_menus` + `menu_entries` (một-nhiều) | Cấu trúc tối thiểu. |
-| Trẻ ↔ Dị nguyên, Ngày thực đơn ↔ Dị nguyên | `child_allergens`, `menu_entry_allergens` (nhiều-nhiều) | Nguồn của cảnh báo dị ứng (D39 mục 19). |
+| Trẻ ↔ Thành phần gây dị ứng, Ngày thực đơn ↔ Thành phần gây dị ứng | `child_allergens`, `menu_entry_allergens` (nhiều-nhiều) | Nguồn của cảnh báo dị ứng (D39 mục 19). |
 | Xác nhận dị ứng ↔ Trẻ, Giáo viên | `allergy_acknowledgements.child_id`, `acknowledged_by_teacher_id` (nhiều-một) | Người xác nhận lấy từ phiên đăng nhập (D44 mục 2). |
 | Liên hệ vắng không phép ↔ Điểm danh, Giáo viên | `absence_follow_ups.attendance_id`, `recorded_by_teacher_id` (nhiều-một) | Chỉ cho bản `AbsentUnexcused` (D39 mục 20). |
 | Phụ huynh ↔ Trẻ | `child_guardians` (nhiều-nhiều) | Thuộc tính loại quan hệ cố ý không mô hình hóa (D24). Nguồn cho phạm vi phụ huynh (D39 mục 10). |

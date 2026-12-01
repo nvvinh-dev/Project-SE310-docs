@@ -171,9 +171,9 @@ khi** file tới `IFileStorageService`.
    Nội dung ghi họ tên phụ huynh và họ tên trẻ, không chép nội dung phản ánh.
 6. Ban giám hiệu xử lý xong một phản ánh (FR-COMPLAINT-02) → gửi phụ huynh đã gửi phản
    ánh đó.
-7. Kế toán tạo hoặc sửa thực đơn tuần mà có ngày trùng dị nguyên của trẻ (FR-MENU-03, mục 19)
+7. Kế toán tạo hoặc sửa thực đơn tuần mà có ngày trùng thành phần gây dị ứng của trẻ (FR-MENU-03, mục 19)
    → gửi phụ huynh của từng trẻ bị trùng và mọi tài khoản Y tế đang hoạt động. Nội dung ghi họ
-   tên trẻ, ngày và tên dị nguyên trùng. Sửa thực đơn mà tập (trẻ, ngày, dị nguyên) bị trùng
+   tên trẻ, ngày và tên thành phần gây dị ứng trùng. Sửa thực đơn mà tập (trẻ, ngày, thành phần gây dị ứng) bị trùng
    không đổi thì không gửi lại.
 8. Trẻ bị điểm danh vắng không phép (FR-ATT-01) → gửi phụ huynh của trẻ. Giáo viên ghi kết quả
    liên hệ "không liên lạc được" (FR-ATT-04, mục 20) → gửi mọi tài khoản Admin đang hoạt động,
@@ -345,13 +345,14 @@ Khi tính thống kê điểm danh phải lọc `status = 'Present'` trước �
 - **FR-MENU:** Kế toán là vai trò duy nhất tạo và sửa thực đơn tuần, và xem được thực
   đơn của mọi tuần. Phụ huynh xem được thực đơn tuần của nhà trường ở dạng chỉ đọc.
   - Mỗi tuần có tối đa một thực đơn, tìm theo `week_start_date` là **thứ Hai** của tuần.
-    Thực đơn có 1–7 ngày, chỉ gồm những ngày có thực đơn; `day_of_week` theo ISO 8601
-    (1 = thứ Hai … 7 = Chủ nhật). Mô tả mỗi ngày không trống, tối đa 1000 ký tự sau khi
-    cắt khoảng trắng hai đầu.
-  - Mỗi ngày có thêm danh sách dị nguyên của món (`allergenCodes`, mục 19); không gửi hay gửi
-    rỗng là ngày đó không có dị nguyên trong danh mục.
+    Nhà trường chỉ tổ chức bữa ăn từ thứ Hai đến thứ Sáu, nên thực đơn có 1–5 ngày, chỉ gồm
+    những ngày có thực đơn; `day_of_week` theo ISO 8601 (1 = thứ Hai … 5 = thứ Sáu), ngày 6, 7
+    hay quá 5 ngày → 400. Mô tả mỗi ngày không trống, tối đa 1000 ký tự sau khi cắt khoảng
+    trắng hai đầu.
+  - Mỗi ngày có thêm danh sách thành phần gây dị ứng của món (`allergenCodes`, mục 19); không gửi hay gửi
+    rỗng là ngày đó không có thành phần gây dị ứng nào trong danh mục.
   - Tạo cho tuần đã có thực đơn → 409. **Sửa** là gửi lại đủ các ngày của tuần: ngày đã có
-    thì sửa mô tả và dị nguyên, ngày mới thì thêm, ngày không gửi bị gỡ khỏi thực đơn. Không đổi được tuần
+    thì sửa mô tả và thành phần gây dị ứng, ngày mới thì thêm, ngày không gửi bị gỡ khỏi thực đơn. Không đổi được tuần
     của một thực đơn. Hai Kế toán sửa cùng lúc thì lần sau ghi đè lần trước.
   - Tuần chưa có thực đơn → 404, không tạo bản ghi rỗng. Tạo và sửa thực đơn chỉ sinh thông báo
     trùng dị ứng (mục 6, sự kiện 7), không ghi `security_events`.
@@ -362,7 +363,7 @@ Cột `children.health_notes` ghi dị ứng (thức ăn, thuốc), bệnh nền
 chú ý khi chăm sóc trẻ.
 
 - Văn bản tự do, cho phép rỗng, tối đa 1000 ký tự. Hệ thống không đối chiếu văn bản này với
-  thực đơn; dị ứng thức ăn nằm trong danh mục thì Y tế chọn thêm ở danh sách dị nguyên của trẻ
+  thực đơn; dị ứng thức ăn nằm trong danh mục thì Y tế chọn thêm ở danh sách thành phần gây dị ứng của trẻ
   (mục 19), phần này mới được đối chiếu. Lưu ý vẫn ghi dị ứng thuốc, bệnh nền và dị ứng ngoài
   danh mục.
 - Backend bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu; còn rỗng thì lưu `null`.
@@ -481,13 +482,21 @@ người có thẩm quyền với giáo viên là Ban giám hiệu. Giáo viên 
 huynh không e ngại khi gửi. Trạng thái và kết quả trên hệ thống cho phụ huynh biết phản ánh đã
 được xử lý, và cho nhà trường bằng chứng đã xử lý.
 
-### 19. Dị nguyên và cảnh báo dị ứng (FR-HEALTH-08, FR-HEALTH-09, FR-MENU-03)
+### 19. Thành phần gây dị ứng và cảnh báo dị ứng (FR-HEALTH-08, FR-HEALTH-09, FR-MENU-03)
 
-**Danh mục.** Bảng `allergens` có đúng 10 dị nguyên, tạo sẵn bằng migration với id cố định; không
-có API tạo, sửa hay xóa. Mã lưu bằng chuỗi tiếng Anh, hằng số trong
-`NhaTre.Domain.Constants.Allergens`, frontend hiển thị tiếng Việt. Danh mục đọc qua
-`GET /api/allergens` (`[{ code, name }]` theo thứ tự dưới đây), mở cho Y tế, Kế toán, Giáo viên và
-Phụ huynh vì không chứa dữ liệu của trẻ nào; Admin không có màn hình dùng tới nên nhận 403.
+**Danh mục.** Bảng `allergens` gồm 10 thành phần phổ biến tạo sẵn bằng migration với id cố định 1–10
+(bảng dưới), cộng các mục "Khác" do Y tế hoặc Kế toán thêm. Mã của 10 mục cố định là hằng số tiếng Anh
+trong `NhaTre.Domain.Constants.Allergens`; mục "Khác" có id từ 11 trở đi và mã `Other` + id (ví dụ
+`Other11`). Tên tiếng Việt lưu trong bảng. Danh mục đọc qua `GET /api/allergens` (`[{ code, name }]`,
+10 mục cố định theo thứ tự dưới đây rồi các mục "Khác" theo thứ tự thêm), mở cho Y tế, Kế toán, Giáo
+viên và Phụ huynh vì không chứa dữ liệu của trẻ nào; Admin không có màn hình dùng tới nên nhận 403.
+
+**Thêm mục "Khác".** Khi món ăn hay dị ứng của trẻ có thành phần ngoài danh mục, Y tế hoặc Kế toán thêm
+bằng `POST /api/allergens` gửi `{ name }` → 201 `{ code, name }`. Tên không trống, tối đa 100 ký tự;
+server cắt khoảng trắng hai đầu, gộp khoảng trắng liền nhau và chuẩn hóa Unicode trước khi lưu. Tên
+trùng một mục đã có, không phân biệt hoa thường → 409, `data` là mục đã có để màn hình chọn luôn mục
+đó. Mục đã thêm dùng chung cho mọi thực đơn và mọi trẻ; không có API sửa hay xóa mục, kể cả mục "Khác".
+Vai trò khác → 403.
 
 | `code` | Hiển thị |
 | :---- | :---- |
@@ -502,46 +511,47 @@ Phụ huynh vì không chứa dữ liệu của trẻ nào; Admin không có mà
 | `Mollusc` | Nhuyễn thể (mực, nghêu, sò) |
 | `Sesame` | Mè |
 
-**Dị nguyên của trẻ (FR-HEALTH-08).** Chỉ Y tế ghi, theo thông tin phụ huynh cung cấp, bằng
+**Thành phần gây dị ứng của trẻ (FR-HEALTH-08).** Chỉ Y tế ghi, theo thông tin phụ huynh cung cấp, bằng
 `PUT /api/children/{childId}/allergens` gửi **toàn bộ** danh sách `{ allergenCodes }`; rỗng là bỏ
-hết. Mã ngoài danh mục hay trùng mã → 400. Người xem như lưu ý sức khỏe (mục 14): Y tế mọi trẻ,
+hết. Mã ngoài danh mục (kể cả mã `Other` + id chưa có), trùng mã hay quá 30 mã → 400. Người xem như lưu ý sức khỏe (mục 14): Y tế mọi trẻ,
 Giáo viên trẻ lớp mình, Phụ huynh con mình (`GET /api/children/{childId}/allergens`). Kế toán và
 Admin không nhận.
 
-**Dị nguyên của thực đơn (FR-MENU-03).** Kế toán gắn cho từng ngày khi tạo hoặc sửa thực đơn tuần
-(mục 13). Mỗi ngày thực đơn lưu thời điểm sửa sau cùng (`menu_entries.updated_at`), đổi khi mô tả
-hoặc dị nguyên của ngày đó đổi.
+**Thành phần gây dị ứng của thực đơn (FR-MENU-03).** Kế toán gắn cho từng ngày khi tạo hoặc sửa thực đơn tuần
+(mục 13); mã ngoài danh mục, trùng mã trong một ngày hay quá 30 mã một ngày → 400. Mỗi ngày thực đơn lưu thời điểm sửa sau cùng (`menu_entries.updated_at`), đổi khi mô tả
+hoặc thành phần gây dị ứng của ngày đó đổi.
 
-**Cảnh báo.** Trẻ có cảnh báo ở ngày D khi tập dị nguyên của trẻ giao với tập dị nguyên của ngày D
+**Cảnh báo.** Trẻ có cảnh báo ở ngày D khi tập thành phần gây dị ứng của trẻ giao với tập thành phần gây dị ứng của ngày D
 trong thực đơn tuần chứa D. Cảnh báo tính lúc đọc, không lưu thành bảng.
 
 | Người xem | Nội dung | API |
 | :---- | :---- | :---- |
-| Giáo viên | Trẻ lớp mình có cảnh báo hôm nay, dị nguyên trùng, trạng thái xác nhận | `GET /api/homeroom-allergy-warnings` |
+| Giáo viên | Trẻ lớp mình có cảnh báo hôm nay, thành phần gây dị ứng trùng, trạng thái xác nhận | `GET /api/homeroom-allergy-warnings` |
 | Y tế | Mọi trẻ có cảnh báo trong một tuần, theo ngày | `GET /api/allergy-warnings?weekStartDate=` |
-| Phụ huynh | Ngày nào trong tuần trùng dị nguyên của con | `GET /api/weekly-menus?weekStartDate=&childId=` |
+| Phụ huynh | Ngày nào trong tuần trùng thành phần gây dị ứng của con | `GET /api/weekly-menus?weekStartDate=&childId=` |
 
 **Xác nhận của giáo viên (FR-HEALTH-09).** Trước bữa ăn, GVCN hoặc giáo viên phụ xác nhận từng
 trẻ bị cảnh báo bằng `POST /api/allergy-acknowledgements` gửi `{ childId }`. Server đặt ngày là
 hôm nay theo giờ Việt Nam, người xác nhận là hồ sơ `teachers` của `sub` (D44 mục 2), và chép tập
-dị nguyên đang trùng vào bản ghi. Mỗi lần xác nhận là một dòng `allergy_acknowledgements`, không
+thành phần gây dị ứng đang trùng vào bản ghi. Mỗi lần xác nhận là một dòng `allergy_acknowledgements`, không
 sửa, không xóa. Trẻ ngoài lớp mình → 404; trẻ không có cảnh báo hôm nay → 409.
 
 Cảnh báo được coi là **đã xác nhận** khi lần xác nhận gần nhất của hôm nay tạo sau
-`menu_entries.updated_at` của ngày đó và gồm đủ các dị nguyên đang trùng. Kế toán sửa thực đơn của
-hôm nay sau lần xác nhận, hoặc Y tế thêm cho trẻ một dị nguyên có trong món hôm nay, thì cảnh báo
-về chưa xác nhận và giáo viên phải xác nhận lại; trẻ bớt dị nguyên thì vẫn là đã xác nhận. Điều
-kiện thứ hai cần vì Y tế đổi dị nguyên của trẻ không làm đổi `updated_at` của thực đơn và không sinh
+`menu_entries.updated_at` của ngày đó và gồm đủ các thành phần gây dị ứng đang trùng. Kế toán sửa thực đơn của
+hôm nay sau lần xác nhận, hoặc Y tế thêm cho trẻ một thành phần gây dị ứng có trong món hôm nay, thì cảnh báo
+về chưa xác nhận và giáo viên phải xác nhận lại; trẻ bớt thành phần gây dị ứng thì vẫn là đã xác nhận. Điều
+kiện thứ hai cần vì Y tế đổi thành phần gây dị ứng của trẻ không làm đổi `updated_at` của thực đơn và không sinh
 thông báo. Màn hình lớp hiện đỏ trẻ chưa xác nhận.
 
-**Phân định trách nhiệm.** Y tế chịu trách nhiệm nhập đúng dị nguyên theo thông tin phụ huynh, và
-phụ huynh xem được danh sách để kiểm lại. Kế toán chịu trách nhiệm gắn đúng dị nguyên cho món.
+**Phân định trách nhiệm.** Y tế chịu trách nhiệm nhập đúng thành phần gây dị ứng theo thông tin phụ huynh, và
+phụ huynh xem được danh sách để kiểm lại. Kế toán chịu trách nhiệm gắn đúng thành phần gây dị ứng cho món.
 Giáo viên chịu trách nhiệm xác nhận trước bữa ăn. Hệ thống lưu bằng chứng ai đã thấy cảnh báo và
 lúc nào; việc trông trẻ khi ăn và xử lý khi trẻ bị dị ứng vẫn theo mục 15.
 
 **Reason:** Lưu ý văn bản tự do không đối chiếu được với thực đơn, nên trước đây việc phát hiện
-món trùng dị ứng hoàn toàn dựa vào trí nhớ của giáo viên. Danh mục cố định cho phép so khớp chính
-xác giữa trẻ và món. Xác nhận theo từng trẻ, từng ngày tạo bằng chứng giáo viên đã thấy cảnh báo
+món trùng dị ứng hoàn toàn dựa vào trí nhớ của giáo viên. Danh mục chung cho phép so khớp chính
+xác giữa trẻ và món; thành phần ngoài 10 mục phổ biến được thêm vào chính danh mục đó thay vì ghi
+thành văn bản tự do, nên cũng được so khớp như các mục cố định. Xác nhận theo từng trẻ, từng ngày tạo bằng chứng giáo viên đã thấy cảnh báo
 trước bữa ăn; khi có sự cố, nhà trường biết khâu nào đã làm và khâu nào chưa.
 
 ### 20. Theo dõi vắng không phép (FR-ATT-04)
@@ -1509,8 +1519,8 @@ chữ ký nội dung file.
    | Dashboard Admin (FR-DASH) | Số liệu tổng hợp; không danh sách hay tên trẻ |
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |
    | Admin quản lý lớp và phân công giáo viên (FR-CLASS-01 … FR-CLASS-04) | Mỗi lớp đang hoạt động: id, tên, khối (id, tên), khoảng tuổi của khối, `minCapacity`, `maxCapacity`, số trẻ hiện có, giáo viên chủ nhiệm và danh sách giáo viên phụ (id tài khoản, họ tên); không kèm danh sách hay dữ liệu từng trẻ |
-   | Giáo viên xem cảnh báo dị ứng (FR-HEALTH-09) | Mỗi trẻ có cảnh báo hôm nay: id, họ tên, mã dị nguyên trùng, mô tả thực đơn của ngày, đã xác nhận hay chưa, họ tên người xác nhận gần nhất và thời điểm; không kèm dữ liệu sức khỏe khác |
-   | Y tế xem cảnh báo dị ứng của tuần (FR-HEALTH-09) | Theo ngày: id, họ tên trẻ, mã dị nguyên trùng, đã xác nhận hay chưa; không kèm lớp hay điểm danh (D40 mục 3) |
+   | Giáo viên xem cảnh báo dị ứng (FR-HEALTH-09) | Mỗi trẻ có cảnh báo hôm nay: id, họ tên, mã thành phần gây dị ứng trùng, mô tả thực đơn của ngày, đã xác nhận hay chưa, họ tên người xác nhận gần nhất và thời điểm; không kèm dữ liệu sức khỏe khác |
+   | Y tế xem cảnh báo dị ứng của tuần (FR-HEALTH-09) | Theo ngày: id, họ tên trẻ, mã thành phần gây dị ứng trùng, đã xác nhận hay chưa; không kèm lớp hay điểm danh (D40 mục 3) |
    | Giáo viên theo dõi vắng không phép (FR-ATT-04) | Mỗi trẻ: id bản điểm danh, họ tên trẻ, họ tên, mối liên hệ, số điện thoại của người đón chính và dự phòng, các lần liên hệ (kết quả, ghi chú, họ tên giáo viên, thời điểm); không kèm số CCCD hay ảnh khuôn mặt |
    | Admin xem vắng không phép cần xử lý (FR-ATT-04) | Họ tên trẻ, tên lớp, các lần liên hệ; không kèm id trẻ, người đón hay dữ liệu khác của trẻ |
    | Kế toán lập hóa đơn hàng loạt (FR-TUITION-10) | Số trẻ sẽ lập hoặc đã lập; danh sách bị bỏ qua chỉ có id, họ tên trẻ và lý do |

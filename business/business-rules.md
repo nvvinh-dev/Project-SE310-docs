@@ -46,7 +46,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ## 2. BR-SCOPE — Phạm vi dữ liệu
 
 ### BR-SCOPE-01 — Phụ huynh chỉ thao tác trên dữ liệu con mình
-- **Quy tắc:** Phụ huynh chỉ được xem lịch sử điểm danh, xem lưu ý sức khỏe, bản ghi sức khỏe nhanh và số đo tăng trưởng, xem dị nguyên và cảnh báo dị ứng, xem sự cố và ảnh sự cố, xem ảnh hoạt động, xem hóa đơn, quản lý người đón — của **trẻ có liên kết với mình** (`child_guardians`). Ảnh hoạt động giới hạn ở lớp mà các trẻ đó đang thuộc. Thông báo chỉ là thông báo gửi cho chính mình. Thực đơn tuần là ngoại lệ duy nhất, xem được không qua phạm vi này (BR-MENU-02).
+- **Quy tắc:** Phụ huynh chỉ được xem lịch sử điểm danh, xem lưu ý sức khỏe, bản ghi sức khỏe nhanh và số đo tăng trưởng, xem thành phần gây dị ứng và cảnh báo dị ứng, xem sự cố và ảnh sự cố, xem ảnh hoạt động, xem hóa đơn, quản lý người đón — của **trẻ có liên kết với mình** (`child_guardians`). Ảnh hoạt động giới hạn ở lớp mà các trẻ đó đang thuộc. Thông báo chỉ là thông báo gửi cho chính mình. Thực đơn tuần là ngoại lệ duy nhất, xem được không qua phạm vi này (BR-MENU-02).
 - **Áp dụng cho:** Phụ huynh.
 
 ### BR-SCOPE-02 — Giáo viên chỉ thao tác trên trẻ lớp mình
@@ -257,18 +257,18 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ### BR-HEALTH-07 — Y tế ghi lưu ý sức khỏe của trẻ
 - **Quy tắc:** Chỉ Y tế được ghi và sửa lưu ý sức khỏe của trẻ — dị ứng (thức ăn, thuốc), bệnh nền và những điều cần chú ý khi chăm sóc — theo thông tin phụ huynh cung cấp. Lưu ý là văn bản tự do, cho phép rỗng, tối đa 1000 ký tự; trẻ không còn lưu ý thì Y tế xóa trắng nội dung.
 - **Áp dụng cho:** Y tế.
-- **Ghi chú:** Hệ thống không đối chiếu văn bản lưu ý với thực đơn tuần; chỉ dị nguyên trong danh mục (BR-HEALTH-09) mới được đối chiếu.
+- **Ghi chú:** Hệ thống không đối chiếu văn bản lưu ý với thực đơn tuần; chỉ thành phần gây dị ứng trong danh mục (BR-HEALTH-09) mới được đối chiếu.
 
 ### BR-HEALTH-08 — Giáo viên thấy lưu ý sức khỏe của trẻ lớp mình
 - **Quy tắc:** Giáo viên xem được lưu ý sức khỏe của trẻ lớp mình (BR-SCOPE-02) ngay trong danh sách trẻ của lớp, ở dạng chỉ đọc. Giáo viên không sửa lưu ý và không vì thế mà xem được lịch sử sức khỏe gộp (BR-HEALTH-04).
 - **Áp dụng cho:** Giáo viên.
 
-### BR-HEALTH-09 — Y tế ghi dị nguyên của trẻ theo danh mục cố định
-- **Quy tắc:** Chỉ Y tế ghi danh sách dị nguyên của trẻ, chọn trong danh mục 10 dị nguyên cố định, theo thông tin phụ huynh cung cấp; gửi lại toàn bộ danh sách mỗi lần sửa, rỗng là bỏ hết. Danh mục không tạo, sửa hay xóa được. Giáo viên xem dị nguyên của trẻ lớp mình, phụ huynh xem của con mình để kiểm lại; Kế toán và Admin không xem (D39 mục 19).
+### BR-HEALTH-09 — Y tế ghi thành phần gây dị ứng của trẻ theo danh mục
+- **Quy tắc:** Chỉ Y tế ghi danh sách thành phần gây dị ứng của trẻ, chọn trong danh mục chung, theo thông tin phụ huynh cung cấp; gửi lại toàn bộ danh sách mỗi lần sửa, rỗng là bỏ hết. Danh mục có sẵn 10 thành phần phổ biến; thành phần chưa có thì Y tế hoặc Kế toán thêm vào danh mục dưới mục "Khác", tên không trùng mục đã có (không phân biệt hoa thường). Không sửa hay xóa được mục nào của danh mục. Giáo viên xem thành phần gây dị ứng của trẻ lớp mình, phụ huynh xem của con mình để kiểm lại; Kế toán và Admin không xem (D39 mục 19).
 - **Áp dụng cho:** Y tế; Giáo viên, Phụ huynh (xem).
 
 ### BR-HEALTH-10 — Cảnh báo dị ứng và giáo viên xác nhận trước bữa ăn
-- **Quy tắc:** Trẻ có dị nguyên trùng với dị nguyên của món trong ngày thì có cảnh báo dị ứng của ngày đó. Giáo viên chủ nhiệm hoặc giáo viên phụ xác nhận từng trẻ bị cảnh báo trong ngày hôm nay; mỗi lần xác nhận lưu người xác nhận, thời điểm và dị nguyên trùng, không sửa, không xóa. Thực đơn của ngày bị sửa sau lần xác nhận gần nhất, hoặc lần đó không gồm đủ các dị nguyên đang trùng (Y tế thêm dị nguyên cho trẻ sau khi xác nhận), thì cảnh báo về chưa xác nhận. Xác nhận cho trẻ không có cảnh báo bị từ chối (409) (D39 mục 19).
+- **Quy tắc:** Trẻ có thành phần gây dị ứng trùng với thành phần gây dị ứng của món trong ngày thì có cảnh báo dị ứng của ngày đó. Giáo viên chủ nhiệm hoặc giáo viên phụ xác nhận từng trẻ bị cảnh báo trong ngày hôm nay; mỗi lần xác nhận lưu người xác nhận, thời điểm và thành phần gây dị ứng trùng, không sửa, không xóa. Thực đơn của ngày bị sửa sau lần xác nhận gần nhất, hoặc lần đó không gồm đủ các thành phần gây dị ứng đang trùng (Y tế thêm thành phần gây dị ứng cho trẻ sau khi xác nhận), thì cảnh báo về chưa xác nhận. Xác nhận cho trẻ không có cảnh báo bị từ chối (409) (D39 mục 19).
 - **Áp dụng cho:** Giáo viên; Y tế (xem cảnh báo toàn trường).
 
 ---
@@ -398,11 +398,11 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ## 13. BR-MENU — Thực đơn tuần
 
 ### BR-MENU-01 — Kế toán quản lý thực đơn tuần
-- **Quy tắc:** Chỉ Kế toán / Văn phòng được tạo và sửa thực đơn tuần. Mỗi tuần (tính từ thứ Hai) có tối đa một thực đơn gồm 1–7 ngày, mỗi ngày một mô tả không trống và tối đa 1000 ký tự; tuần đã có thực đơn thì không tạo lại mà sửa. Sửa là gửi lại đủ các ngày của tuần, ngày không gửi bị gỡ khỏi thực đơn, và không đổi được tuần (D39 mục 13). Không có thao tác xóa.
+- **Quy tắc:** Chỉ Kế toán / Văn phòng được tạo và sửa thực đơn tuần. Mỗi tuần (tính từ thứ Hai) có tối đa một thực đơn gồm 1–5 ngày, chỉ từ thứ Hai đến thứ Sáu, mỗi ngày một mô tả không trống và tối đa 1000 ký tự; tuần đã có thực đơn thì không tạo lại mà sửa. Sửa là gửi lại đủ các ngày của tuần, ngày không gửi bị gỡ khỏi thực đơn, và không đổi được tuần (D39 mục 13). Không có thao tác xóa.
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
-### BR-MENU-03 — Kế toán gắn dị nguyên cho từng ngày thực đơn
-- **Quy tắc:** Khi tạo hoặc sửa thực đơn tuần, Kế toán gắn cho mỗi ngày các dị nguyên có trong món, chọn trong danh mục cố định (BR-HEALTH-09). Thực đơn có ngày trùng dị nguyên của trẻ thì phụ huynh của trẻ đó và mọi Y tế đang hoạt động nhận thông báo; sửa mà tập trẻ, ngày, dị nguyên bị trùng không đổi thì không gửi lại (D39 mục 19).
+### BR-MENU-03 — Kế toán gắn thành phần gây dị ứng cho từng ngày thực đơn
+- **Quy tắc:** Khi tạo hoặc sửa thực đơn tuần, Kế toán gắn cho mỗi ngày các thành phần gây dị ứng có trong món, chọn trong danh mục chung hoặc thêm mục "Khác" (BR-HEALTH-09). Thực đơn có ngày trùng thành phần gây dị ứng của trẻ thì phụ huynh của trẻ đó và mọi Y tế đang hoạt động nhận thông báo; sửa mà tập trẻ, ngày, thành phần gây dị ứng bị trùng không đổi thì không gửi lại (D39 mục 19).
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
 ### BR-MENU-02 — Phụ huynh xem thực đơn tuần
@@ -476,7 +476,7 @@ Các trạng thái nghiệp vụ của hệ thống và những chuyển đổi 
 | Lớp (`classes.archived_at_utc`) | đang hoạt động → đã lưu trữ | Admin tạo lớp đang hoạt động; sửa tên, sĩ số; đổi khối khi lớp chưa có trẻ; lưu trữ khi lớp không còn trẻ | Xóa lớp; mở lại lớp đã lưu trữ; lưu trữ lớp còn trẻ; đổi khối lớp còn trẻ; trùng tên lớp khác; sửa hay xếp trẻ vào lớp đã lưu trữ (409) | BR-CLASS-05, BR-CLASS-06 |
 | Điểm danh | (chưa có) → đã ghi nhận với 1 trong 3 trạng thái | Tạo một lần/trẻ/ngày, trẻ lớp mình | Tạo lần 2 cùng ngày; đổi trạng thái sau khi tạo; ghi cho trẻ chưa xếp lớp; ghi cho ngày khác hôm nay | BR-ATTENDANCE-02, 04, 05, 06 |
 | Liên hệ khi vắng không phép (`absence_follow_ups`) | (chưa liên hệ) → `Reached` hoặc `Unreachable`, ghi thêm được nhiều lần | Giáo viên lớp mình ghi cho bản điểm danh vắng không phép của hôm nay; kết quả là lần sau cùng; `Unreachable` báo Admin | Ghi cho bản điểm danh khác `AbsentUnexcused` hoặc ngày khác (409); `Reached` không kèm ghi chú; sửa, xóa lần đã ghi | BR-ATTENDANCE-07, BR-ATTENDANCE-08 |
-| Cảnh báo dị ứng trong ngày | chưa xác nhận → đã xác nhận → (thực đơn đổi hoặc trẻ thêm dị nguyên trùng) chưa xác nhận | Giáo viên lớp mình xác nhận trẻ đang có cảnh báo hôm nay | Xác nhận cho trẻ không có cảnh báo (409), cho ngày khác; sửa, xóa lần xác nhận | BR-HEALTH-10 |
+| Cảnh báo dị ứng trong ngày | chưa xác nhận → đã xác nhận → (thực đơn đổi hoặc trẻ thêm thành phần gây dị ứng trùng) chưa xác nhận | Giáo viên lớp mình xác nhận trẻ đang có cảnh báo hôm nay | Xác nhận cho trẻ không có cảnh báo (409), cho ngày khác; sửa, xóa lần xác nhận | BR-HEALTH-10 |
 | Đón về | (chưa có) → đã đón (`Primary` / `Backup` / `PhoneConfirmed`) | Có bản điểm danh trong ngày → tạo một lần: người đến đón khớp người chính hoặc dự phòng, hoặc được một trong hai xác nhận qua điện thoại | Tạo lần 2; người đón của trẻ khác; người lạ chưa được xác nhận; trẻ chưa có người đón chính; trẻ vắng | BR-PICKUP-04, 05, 06, 11 |
 | Người đón đã đăng ký | chưa có → có người chính → (có thêm người dự phòng) | Thêm người chính trước; thay thông tin bất kỳ lúc nào; thêm hoặc xóa người dự phòng | Xóa người chính; thêm người dự phòng khi chưa có người chính; thêm người thứ ba; người dự phòng trùng CCCD người chính | BR-PICKUP-03, 07, 08 |
 | Lưu ý sức khỏe (`children.health_notes`) | rỗng ↔ có nội dung | Y tế ghi, sửa hoặc xóa trắng | Vai trò khác ghi hoặc sửa; nội dung quá 1000 ký tự | BR-HEALTH-07 |

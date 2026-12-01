@@ -518,42 +518,43 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Hậu điều kiện:** Không thay đổi dữ liệu.
 - **Mã FR liên quan:** FR-HEALTH-07
 
-### UC-HEALTH-07 — Ghi dị nguyên của trẻ
+### UC-HEALTH-07 — Ghi thành phần gây dị ứng của trẻ
 - **Tác nhân chính:** Y tế
 - **Tác nhân hỗ trợ:** Phụ huynh (xem để kiểm lại).
-- **Mục tiêu:** Trẻ có danh sách dị nguyên đúng theo danh mục để hệ thống đối chiếu với thực đơn tuần.
+- **Mục tiêu:** Trẻ có danh sách thành phần gây dị ứng đúng theo danh mục để hệ thống đối chiếu với thực đơn tuần.
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Y tế; trẻ đã có hồ sơ nhập học (UC-STU-01).
 - **Xác thực / Phân quyền:** Bắt buộc / Y tế ghi; Giáo viên (lớp mình), Phụ huynh (con mình) xem (X-403 với vai trò khác).
-- **Kiểm tra dữ liệu:** Mỗi mã thuộc danh mục 10 dị nguyên, không trùng nhau; body phải có `allergenCodes` (D39 mục 19).
+- **Kiểm tra dữ liệu:** Mỗi mã thuộc danh mục thành phần gây dị ứng, không trùng nhau, tối đa 30 mã; body phải có `allergenCodes`. Tên mục "Khác" không trống, tối đa 100 ký tự, không trùng tên đã có (D39 mục 19).
 - **Luồng chính:**
   1. Phụ huynh báo cho nhà trường các dị ứng thức ăn của trẻ.
-  2. Y tế chọn trẻ, chọn các dị nguyên tương ứng trong danh mục, lưu toàn bộ danh sách.
-  3. Hệ thống thay danh sách dị nguyên của trẻ; từ request kế tiếp cảnh báo dị ứng (UC-HEALTH-08) dùng danh sách mới.
-  4. Phụ huynh xem danh sách dị nguyên của con và báo Y tế nếu sai.
-- **Dữ liệu trả về:** Mã và tên dị nguyên của trẻ; không kèm lớp (D45).
+  2. Y tế chọn trẻ, chọn các thành phần gây dị ứng tương ứng trong danh mục, lưu toàn bộ danh sách.
+  3. Hệ thống thay danh sách thành phần gây dị ứng của trẻ; từ request kế tiếp cảnh báo dị ứng (UC-HEALTH-08) dùng danh sách mới.
+  4. Phụ huynh xem danh sách thành phần gây dị ứng của con và báo Y tế nếu sai.
+- **Dữ liệu trả về:** Mã và tên thành phần gây dị ứng của trẻ; không kèm lớp (D45).
 - **Luồng thay thế / ngoại lệ:**
+  - **A1 — Thành phần chưa có trong danh mục:** Y tế nhập tên ở mục "Khác"; hệ thống thêm vào danh mục chung rồi Y tế chọn mục đó cho trẻ. Tên trùng mục đã có (không phân biệt hoa thường) → X-409 kèm mục đã có, Y tế chọn mục đó.
   - **E1 — Mã ngoài danh mục, trùng mã, thiếu trường:** X-400, danh sách cũ giữ nguyên.
   - **E2 — Trẻ không tồn tại, hoặc phụ huynh xem trẻ không liên kết:** X-404.
   - **E3 — Dị ứng không có trong danh mục:** Y tế ghi vào lưu ý sức khỏe (UC-HEALTH-05); phần này không được đối chiếu với thực đơn.
-- **Hậu điều kiện:** Trẻ mang danh sách dị nguyên mới nhất.
+- **Hậu điều kiện:** Trẻ mang danh sách thành phần gây dị ứng mới nhất.
 - **Mã FR liên quan:** FR-HEALTH-08
 
 ### UC-HEALTH-08 — Xác nhận cảnh báo dị ứng trước bữa ăn
 - **Tác nhân chính:** Giáo viên
 - **Tác nhân hỗ trợ:** Y tế (xem cảnh báo toàn trường).
-- **Mục tiêu:** Không trẻ nào ăn món trùng dị nguyên của mình mà giáo viên chưa biết; nhà trường có bằng chứng ai đã xem cảnh báo, lúc nào.
-- **Điều kiện tiên quyết:** Thực đơn tuần có dị nguyên (UC-MENU-01) và trẻ có dị nguyên (UC-HEALTH-07).
+- **Mục tiêu:** Không trẻ nào ăn món trùng thành phần gây dị ứng của mình mà giáo viên chưa biết; nhà trường có bằng chứng ai đã xem cảnh báo, lúc nào.
+- **Điều kiện tiên quyết:** Thực đơn tuần có thành phần gây dị ứng (UC-MENU-01) và trẻ có thành phần gây dị ứng (UC-HEALTH-07).
 - **Xác thực / Phân quyền:** Bắt buộc / Giáo viên xem và xác nhận; Y tế chỉ xem (X-403 với vai trò khác).
 - **Phạm vi:** Giáo viên: trẻ lớp mình (BR-SCOPE-02), ngoài phạm vi → X-404. Y tế: toàn trường, không kèm lớp (D40 mục 3).
 - **Luồng chính:**
-  1. Trước bữa ăn, giáo viên mở cảnh báo hôm nay của lớp; trẻ chưa xác nhận hiện đỏ, kèm dị nguyên trùng và mô tả thực đơn.
+  1. Trước bữa ăn, giáo viên mở cảnh báo hôm nay của lớp; trẻ chưa xác nhận hiện đỏ, kèm thành phần gây dị ứng trùng và mô tả thực đơn.
   2. Giáo viên kiểm tra phần ăn của từng trẻ và xác nhận từng trẻ.
-  3. Hệ thống ghi lần xác nhận với người xác nhận, thời điểm và dị nguyên trùng.
-- **Dữ liệu trả về:** Mỗi trẻ có cảnh báo: id, họ tên, dị nguyên trùng, mô tả thực đơn của ngày, đã xác nhận hay chưa, người và thời điểm xác nhận gần nhất (D45).
+  3. Hệ thống ghi lần xác nhận với người xác nhận, thời điểm và thành phần gây dị ứng trùng.
+- **Dữ liệu trả về:** Mỗi trẻ có cảnh báo: id, họ tên, thành phần gây dị ứng trùng, mô tả thực đơn của ngày, đã xác nhận hay chưa, người và thời điểm xác nhận gần nhất (D45).
 - **Luồng thay thế / ngoại lệ:**
   - **A1 — Thực đơn hôm nay bị sửa sau khi đã xác nhận:** Cảnh báo về chưa xác nhận; giáo viên xác nhận lại.
   - **A2 — Y tế xem cảnh báo cả tuần:** Y tế chọn tuần, xem trẻ có cảnh báo theo từng ngày.
-  - **A5 — Y tế thêm dị nguyên trùng cho trẻ sau khi đã xác nhận:** Thực đơn không đổi nhưng lần xác nhận gần nhất thiếu dị nguyên mới, nên cảnh báo về chưa xác nhận; giáo viên xác nhận lại.
+  - **A5 — Y tế thêm thành phần gây dị ứng trùng cho trẻ sau khi đã xác nhận:** Thực đơn không đổi nhưng lần xác nhận gần nhất thiếu thành phần gây dị ứng mới, nên cảnh báo về chưa xác nhận; giáo viên xác nhận lại.
   - **E1 — Xác nhận cho trẻ không có cảnh báo hôm nay:** X-409.
 - **Luồng lạm dụng:**
   - **A3 — Xác nhận cho ngày khác hôm nay:** Không có tham số ngày; ngày do server đặt (D44 mục 2).
@@ -854,11 +855,11 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   2. Kế toán tạo thực đơn cho tuần chưa có, hoặc cập nhật thực đơn đã có bằng cách gửi lại đủ các ngày của tuần.
   3. Hệ thống lưu thực đơn tuần.
 - **Luồng thay thế / ngoại lệ:**
-  - **E1 — Dữ liệu không hợp lệ:** Ngày bắt đầu tuần không phải thứ Hai, thực đơn không có ngày nào hoặc quá 7 ngày, ngày ngoài 1–7 hoặc nhập trùng, mô tả trống hoặc quá 1000 ký tự → X-400, thực đơn giữ nguyên (D39 mục 13).
+  - **E1 — Dữ liệu không hợp lệ:** Ngày bắt đầu tuần không phải thứ Hai, thực đơn không có ngày nào hoặc quá 5 ngày, ngày ngoài 1–5 (thứ Hai … thứ Sáu) hoặc nhập trùng, mô tả trống hoặc quá 1000 ký tự → X-400, thực đơn giữ nguyên (D39 mục 13).
   - **E2 — Tạo thực đơn cho tuần đã có thực đơn:** X-409, thực đơn đã có giữ nguyên.
   - **E3 — Sửa thực đơn không tồn tại:** X-404.
   - Sửa thực đơn không đổi được tuần; ngày không có trong danh sách gửi lại bị gỡ khỏi thực đơn (D39 mục 13). Không có thao tác xóa thực đơn (D40 mục 1).
-  - **A1 — Gắn dị nguyên cho từng ngày:** Kế toán chọn dị nguyên của món trong danh mục; mã ngoài danh mục hoặc trùng → X-400. Có ngày trùng dị nguyên của trẻ thì phụ huynh của trẻ và mọi Y tế đang hoạt động nhận thông báo (D39 mục 19).
+  - **A1 — Gắn thành phần gây dị ứng cho từng ngày:** Kế toán chọn thành phần gây dị ứng của món trong danh mục; mã ngoài danh mục hoặc trùng → X-400. Có ngày trùng thành phần gây dị ứng của trẻ thì phụ huynh của trẻ và mọi Y tế đang hoạt động nhận thông báo (D39 mục 19).
 - **Hậu điều kiện:** Nhà trường có một thực đơn tuần.
 - **Mã FR liên quan:** FR-MENU-01, FR-MENU-03
 
@@ -893,7 +894,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Phụ huynh, Y tế và Admin xem thông báo (X-403 với vai trò khác).
 - **Phạm vi:** Chỉ thông báo có người nhận là người đang đăng nhập (BR-NOTIFICATION-02).
 - **Luồng chính:**
-  1. Một trong 8 sự kiện đã chốt xảy ra: có hóa đơn mới hoặc hóa đơn chưa thanh toán được sửa, có bản ghi sự cố/sức khỏe nhanh mới, Kế toán phát thông báo nghỉ học (UC-NOTI-02), có ảnh hoạt động mới của lớp con, có phản ánh mới (UC-COMPLAINT-01), một phản ánh được xử lý xong (UC-COMPLAINT-02), thực đơn tuần trùng dị nguyên của trẻ (UC-MENU-01), hoặc trẻ vắng không phép và không liên lạc được với người đón (UC-ATT-01, UC-ATT-04) (D39 mục 6).
+  1. Một trong 8 sự kiện đã chốt xảy ra: có hóa đơn mới hoặc hóa đơn chưa thanh toán được sửa, có bản ghi sự cố/sức khỏe nhanh mới, Kế toán phát thông báo nghỉ học (UC-NOTI-02), có ảnh hoạt động mới của lớp con, có phản ánh mới (UC-COMPLAINT-01), một phản ánh được xử lý xong (UC-COMPLAINT-02), thực đơn tuần trùng thành phần gây dị ứng của trẻ (UC-MENU-01), hoặc trẻ vắng không phép và không liên lạc được với người đón (UC-ATT-01, UC-ATT-04) (D39 mục 6).
   2. Hệ thống tự sinh thông báo cho đúng phụ huynh liên quan. Nếu sự kiện là sự cố, hệ thống sinh thêm một thông báo cho mỗi tài khoản Y tế đang hoạt động. Nếu sự kiện là phản ánh mới, hệ thống sinh một thông báo cho mỗi tài khoản Admin đang hoạt động thay vì phụ huynh; phản ánh xử lý xong chỉ báo phụ huynh đã gửi. Thực đơn trùng dị ứng báo phụ huynh của trẻ và mọi Y tế đang hoạt động; vắng không phép báo phụ huynh, không liên lạc được báo mọi Admin đang hoạt động. Người nhận và nội dung do hệ thống quyết định (D25, D44).
   3. Người nhận xem danh sách thông báo của mình trong ứng dụng.
 - **Dữ liệu trả về:** Nội dung và thời điểm tạo của thông báo gửi cho chính người gọi. Thông báo sự cố gửi phụ huynh và Y tế cùng một nội dung: họ tên trẻ, thời điểm sự cố và mô tả, không ghi lớp (D40 mục 3).
@@ -1017,7 +1018,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 | UC-HEALTH-04 | Phụ huynh xem sức khỏe của con | Phụ huynh | Con mình | Cao | FR-HEALTH-05 |
 | UC-HEALTH-05 | Ghi lưu ý sức khỏe của trẻ | Y tế | Toàn trường | Cao | FR-HEALTH-06 |
 | UC-HEALTH-06 | Giáo viên xem lưu ý sức khỏe của trẻ lớp mình | Giáo viên | Lớp mình | Cao | FR-HEALTH-07 |
-| UC-HEALTH-07 | Ghi dị nguyên của trẻ | Y tế; Giáo viên, Phụ huynh (xem) | Toàn trường | Cao | FR-HEALTH-08 |
+| UC-HEALTH-07 | Ghi thành phần gây dị ứng của trẻ | Y tế; Giáo viên, Phụ huynh (xem) | Toàn trường | Cao | FR-HEALTH-08 |
 | UC-HEALTH-08 | Xác nhận cảnh báo dị ứng trước bữa ăn | Giáo viên; Y tế (xem) | Lớp mình; Y tế xem toàn trường | Cao | FR-HEALTH-09 |
 | UC-INCIDENT-01 | Ghi nhận sự cố / tai nạn | Giáo viên | Lớp mình | Cao | FR-INCIDENT-01, FR-INCIDENT-02 |
 | UC-INCIDENT-02 | Phụ huynh xem sự cố của con | Phụ huynh | Con mình | Cao | FR-INCIDENT-03 |

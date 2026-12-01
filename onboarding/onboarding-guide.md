@@ -669,7 +669,7 @@ Cả nhóm **kết nối vào đúng 1 database Supabase duy nhất**. Không c�
 Hệ quả:
 
 - ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`) khi chưa hỏi Lead. Database
-  đã có 23 trong 30 bảng của `database-design.md` (còn chờ migration `bank_transactions`, `grade_levels` và migration dị nguyên, vắng không phép); các
+  đã có 23 trong 30 bảng của `database-design.md` (còn chờ migration `bank_transactions`, `grade_levels` và migration thành phần gây dị ứng, vắng không phép); các
   migration khác trong danh sách đã duyệt ở `trello-board.md` §7 đều đã chạy.
   Thấy thiếu cột ngoài danh sách đó là dấu hiệu cần bàn lại thiết kế, không phải tự thêm.
 - ⛔ **Tuyệt đối không** chạy `dotnet ef database drop`, không `database update` về migration
@@ -763,7 +763,7 @@ Push sớm và push thường xuyên: code chỉ thực sự an toàn khi đã n
 - **Giang** — Kế toán/Văn phòng + Phụ huynh + Admin (trừ dashboard): `children`, `child_guardians`, `classes`,
   `teachers`, `tuition_fees`, `invoices`, `payments`, `weekly_menus`, `menu_entries`, `menu_entry_allergens`,
   `notifications`, `users` (quản lý)
-- **Lead** — migration dị nguyên và vắng không phép, `absence_follow_ups` (FR-ATT-04), route điểm danh và
+- **Lead** — migration thành phần gây dị ứng và vắng không phép, `absence_follow_ups` (FR-ATT-04), route điểm danh và
   sức khỏe nhanh hàng loạt; các phần này nằm trong module của Đức nên Đức review
 
 ### 8.2 Frontend
@@ -840,7 +840,7 @@ Năm điểm dễ làm sai, đọc kỹ trước khi code:
 | :---- | :---- |
 | `DECISIONS.md` | Mọi quyết định kỹ thuật của hệ thống — đặc biệt **D20/D48** (xác thực), **D35** (không tự thêm công nghệ), **D37** (delete behavior của khóa ngoại), **D38** (khuôn response), **D43/D44** (phân quyền và dữ liệu từ client) |
 | `docs/api/api-conventions.md` | **Quy ước viết API — bắt buộc đọc trước khi viết Controller đầu tiên** |
-| `docs/database/database-design.md` | Toàn bộ 30 bảng (database hiện có 23, chờ migration `bank_transactions`, `grade_levels` và migration dị nguyên, vắng không phép), traceability về Business Rules |
+| `docs/database/database-design.md` | Toàn bộ 30 bảng (database hiện có 23, chờ migration `bank_transactions`, `grade_levels` và migration thành phần gây dị ứng, vắng không phép), traceability về Business Rules |
 | `docs/architecture/architecture.md` | Kiến trúc 4 lớp, error handling, logging, ranh giới media/payment |
 | `docs/business/business-rules.md` | Nghiệp vụ chi tiết từng module |
 | `docs/business/user-roles.md` | Ma trận vai trò – quyền, dùng để quyết định `[Authorize(Roles = ...)]` |
