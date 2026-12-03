@@ -179,7 +179,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | **[Test] Dựng Postman Collection dùng chung** | **Làm ngay, không phụ thuộc ai.** Bắt đầu từ 2 request Auth đã chạy được |
 | [Test] Kịch bản người dùng — Y tế / Phụ huynh | Chạy song song khi Đức và Giang xong từng module. Nhớ test cả 3 luồng phụ huynh xem trẻ khác → phải ra **404**. Với lưu ý sức khỏe: Kế toán không thấy, giáo viên lớp khác ra **404**, chỉ Y tế sửa được; tạo sự cố thì Y tế đang hoạt động nhận thông báo, Y tế bị vô hiệu hóa thì không |
 | [FE][FR-MENU-03] Thực đơn tuần có dị nguyên | SCR-ACC-06. **Hạn 29/11.** Chờ `[FR-MENU-03]` vào `develop` (27/11); dựng trước bằng dữ liệu giả từ 24/11 |
-| [FE][FR-TUITION-10] Lập hóa đơn hàng loạt | SCR-ACC-02. **Hạn 29/11.** Chờ `[FR-TUITION-10]` vào `develop` (27/11); dựng trước bằng dữ liệu giả từ 24/11. Phạm vi lớp và khối còn chờ thẻ SE347 `[FR-TUITION-10] Kế toán xem danh sách lớp để chọn phạm vi lập hóa đơn hàng loạt` (AC-TUITION-30) |
+| [FE][FR-TUITION-10] Lập hóa đơn hàng loạt | SCR-ACC-02. **Hạn 29/11.** Chờ `[FR-TUITION-10]` vào `develop` (27/11); dựng trước bằng dữ liệu giả từ 24/11. Danh sách lớp để chọn phạm vi lấy từ `GET /api/classes` (AC-TUITION-30) |
 
 ### 🔵 Đức — Backend Giáo viên + Y tế, webhook thanh toán, quản lý lớp theo khối, dị ứng, kiểm thử (**38 thẻ**)
 
