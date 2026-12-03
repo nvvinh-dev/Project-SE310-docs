@@ -100,7 +100,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-PICKUP-02 | Hỗ trợ người đón đã đăng ký trước | Xem | Trẻ lớp mình. Xem họ tên, mối liên hệ, số điện thoại, số CCCD và ảnh khuôn mặt (URL ký 60 phút) của người đón chính và dự phòng để xác minh (D24); xem bản ghi đón về của lớp mình trong một ngày để biết trẻ nào đã được đón. Không tạo, sửa, xóa người đón. |
 | FR-HEALTH-01 | Giáo viên ghi nhận sức khỏe nhanh | Tạo | Trẻ lớp mình. 3 trường: `mood` (4 giá trị), `temperature_celsius` (tùy chọn), `notes` ≤ 1000 ký tự (D39 mục 1). |
 | FR-HEALTH-07 | Giáo viên xem lưu ý sức khỏe của trẻ lớp mình | Xem | Trẻ lớp mình; hiện trong danh sách trẻ của lớp. Chỉ id, họ tên và lưu ý, không kèm lịch sử sức khỏe (D39 mục 14, D45). |
-| FR-HEALTH-08 | Y tế ghi dị nguyên của trẻ | Xem | Dị nguyên của trẻ lớp mình, chỉ đọc. |
+| FR-HEALTH-08 | Y tế ghi thành phần gây dị ứng của trẻ | Xem | Thành phần gây dị ứng của trẻ lớp mình, chỉ đọc. |
 | FR-HEALTH-09 | Cảnh báo dị ứng theo thực đơn và giáo viên xác nhận | Tạo / Xem | Trẻ lớp mình có cảnh báo hôm nay; xác nhận từng trẻ, không sửa, không xóa lần xác nhận (D39 mục 19). |
 | FR-INCIDENT-01 | Ghi nhận sự cố / tai nạn | Tạo | Trẻ lớp mình. 2 trường: thời điểm xảy ra (ghi rõ múi giờ, không sau hiện tại), mô tả ≤ 1000 ký tự (D39 mục 17). Ghi sau khi nhà trường đã xử lý theo quy trình khẩn cấp; sự việc ảnh hưởng nhiều trẻ ghi một sự cố cho mỗi trẻ (D39 mục 15). |
 | FR-INCIDENT-02 | Đính kèm ảnh sự cố | Tạo / Sửa | "Sửa" ở đây là **đính thêm ảnh** vào sự cố đã có, không phải sửa mô tả sự cố. Sự cố của trẻ lớp mình; ≤ 5 ảnh/lần, ≤ 5 MB/ảnh, JPEG/PNG (D39 mục 5). |
@@ -149,7 +149,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-TUITION-03 | Báo cáo doanh thu | Tạo / Xem | "Sinh" báo cáo theo tháng hiện tại: tổng thu trong tháng + số hóa đơn chưa thanh toán (D39 mục 12). |
 | FR-TUITION-04 | Xuất báo cáo (Excel/PDF) | Tạo | Chỉ báo cáo doanh thu hỗ trợ xuất Excel/PDF (D39 mục 8). |
 | FR-MENU-01 | Quản lý thực đơn tuần | Quản lý | Kế toán là vai trò duy nhất tạo và sửa, và xem được thực đơn của mọi tuần; phụ huynh xem được ở dạng chỉ đọc (FR-MENU-02). Sửa là gửi lại đủ các ngày của tuần, ngày không gửi bị gỡ khỏi thực đơn (D39 mục 13). Không có thao tác xóa (D40 mục 1). |
-| FR-MENU-03 | Kế toán gắn dị nguyên cho thực đơn tuần | Quản lý | Gắn dị nguyên của món cho từng ngày khi tạo hoặc sửa thực đơn, chọn trong danh mục cố định (D39 mục 19). Không xem dị nguyên của trẻ. |
+| FR-MENU-03 | Kế toán gắn thành phần gây dị ứng cho thực đơn tuần | Quản lý | Gắn thành phần gây dị ứng của món cho từng ngày khi tạo hoặc sửa thực đơn, chọn trong danh mục hoặc thêm mục "Khác" vào danh mục (D39 mục 19). Không xem thành phần gây dị ứng của trẻ. |
 | FR-TUITION-06 | Kế toán ghi nhận thanh toán | Tạo | Hóa đơn `unpaid`; hình thức `Cash` hoặc `BankTransfer` (chuyển khoản có mã giao dịch). Số tiền = số tiền hóa đơn, thời điểm và người ghi nhận do server đặt; không sửa, không xóa sau khi ghi (D21). |
 | FR-TUITION-09 | Kế toán đối soát giao dịch ngân hàng | Xem / Sửa | Xem mọi giao dịch ngân hàng của tài khoản trường. Chỉ giao dịch `Unmatched`: gán vào hóa đơn `unpaid` cùng số tiền, hoặc đánh dấu đã xử lý ngoài hệ thống kèm ghi chú. Không hoàn tác, không xóa giao dịch (D21 mục 3). |
 | FR-TUITION-10 | Lập hóa đơn hàng loạt | Tạo | Trẻ đang ở một lớp, một khối hoặc toàn trường; xem trước rồi lập; trẻ đã có hóa đơn cùng mô tả bị bỏ qua (D39 mục 21). Xem danh sách lớp đang hoạt động để chọn phạm vi; không xem trẻ thuộc lớp nào, không tạo hay sửa lớp. |
@@ -187,7 +187,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-HEALTH-03 | Theo dõi cân nặng | Tạo / Xem | Như trên. Mỗi lần đo phải có ít nhất chiều cao hoặc cân nặng. |
 | FR-HEALTH-04 | Xem lịch sử sức khỏe / sự cố | Xem | Gộp `incidents`, `growth_measurements`, `quick_health_statuses` (D39 mục 9). Khi chọn trẻ, kèm lưu ý sức khỏe. Mở từng sự cố để xem ảnh qua URL ký hạn 60 phút (D53); sự cố của mọi trẻ trong trường. |
 | FR-HEALTH-06 | Y tế ghi lưu ý sức khỏe của trẻ | Tạo / Sửa / Xem | Mọi trẻ trong trường. Văn bản tự do ≤ 1000 ký tự, cho phép xóa trắng (D39 mục 14). Chỉ sửa `health_notes`, không sửa trường khác của hồ sơ trẻ. |
-| FR-HEALTH-08 | Y tế ghi dị nguyên của trẻ | Tạo / Sửa / Xem | Mọi trẻ trong trường; chọn trong danh mục 10 dị nguyên cố định, gửi toàn bộ danh sách (D39 mục 19). |
+| FR-HEALTH-08 | Y tế ghi thành phần gây dị ứng của trẻ | Tạo / Sửa / Xem | Mọi trẻ trong trường; chọn trong danh mục (10 thành phần phổ biến và các mục "Khác"), thêm được mục "Khác", gửi toàn bộ danh sách (D39 mục 19). |
 | FR-HEALTH-09 | Cảnh báo dị ứng theo thực đơn và giáo viên xác nhận | Xem | Cảnh báo cả tuần của toàn trường, không kèm lớp; không xác nhận thay giáo viên. Nhận thông báo khi thực đơn trùng dị ứng của trẻ. |
 | FR-NOTI-02 | Y tế nhận thông báo sự cố | Xem | Chỉ thông báo gửi cho chính mình; chỉ sinh khi có sự cố mới, không sinh khi có sức khỏe nhanh (D39 mục 6). |
 
@@ -196,7 +196,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Tạo hoặc sửa bản ghi sức khỏe nhanh hay sự cố, đính ảnh sự cố (thuộc Giáo viên); sửa số đo đã ghi (chỉ có Tạo/Xem).
 - Sửa họ tên, ngày sinh, ngày nhập học (thuộc Kế toán) hay lớp của trẻ (thuộc Admin).
 - Xem hóa đơn, ảnh hoạt động, thông báo gửi cho người khác, dashboard, phản ánh của phụ huynh (BR-COMPLAINT-03); quản lý người dùng.
-- Mọi chức năng ngoài theo dõi chiều cao/cân nặng, ghi lưu ý sức khỏe và dị nguyên, xem cảnh báo dị ứng, nhận thông báo sự cố và thông báo trùng dị ứng, xem lịch sử sức khỏe/sự cố.
+- Mọi chức năng ngoài theo dõi chiều cao/cân nặng, ghi lưu ý sức khỏe và thành phần gây dị ứng, xem cảnh báo dị ứng, nhận thông báo sự cố và thông báo trùng dị ứng, xem lịch sử sức khỏe/sự cố.
 
 ---
 
@@ -227,7 +227,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-ATT-02 | Phụ huynh xem lịch sử điểm danh | Xem | Con mình (căn cứ chữ "của con" — FR-ATT-02; D39 mục 10). |
 | FR-PICKUP-03 | Quản lý người đón đã đăng ký | Quản lý | Con mình. Một người đón chính và tối đa một người dự phòng, mỗi người đủ họ tên, mối liên hệ, số điện thoại, số CCCD, ảnh khuôn mặt, và phải đánh dấu ô xác nhận đồng ý ở mỗi lần lưu (D24). **Ngoại lệ Xóa:** được xóa người dự phòng; người đón chính chỉ thay được (D40 mục 1). |
 | FR-HEALTH-05 | Phụ huynh xem sức khỏe của con | Xem | Lưu ý sức khỏe, bản ghi sức khỏe nhanh và số đo chiều cao/cân nặng của con mình; chỉ đọc (BR-HEALTH-06). Lưu ý sai thì báo Y tế sửa. |
-| FR-HEALTH-08 | Y tế ghi dị nguyên của trẻ | Xem | Dị nguyên của con mình, chỉ đọc, để kiểm lại thông tin đã cung cấp; sai thì báo Y tế. |
+| FR-HEALTH-08 | Y tế ghi thành phần gây dị ứng của trẻ | Xem | Thành phần gây dị ứng của con mình, chỉ đọc, để kiểm lại thông tin đã cung cấp; sai thì báo Y tế. |
 | FR-INCIDENT-03 | Phụ huynh xem sự cố của con | Xem | Bản ghi sự cố và ảnh sự cố của con mình; chỉ đọc. Ảnh mở qua URL ký hạn 60 phút do backend cấp (D53). |
 | FR-MEDIA-02 | Xem ảnh hoạt động | Xem | Ảnh của lớp mà con mình đang thuộc (D39 mục 10). Chỉ ảnh, không video (D22). |
 | FR-NOTI-01 | Phụ huynh nhận thông báo | Xem | Chỉ thông báo gửi cho chính mình; in-app, 7 sự kiện kích hoạt (D25 + D39 mục 6). |
@@ -281,7 +281,7 @@ Chú thích: `–` = **bị cấm** (backend trả 403). *(lớp mình)* = chỉ
 | FR-HEALTH-05 | Phụ huynh xem sức khỏe của con | – | – | – | – | Xem (con mình) |
 | FR-HEALTH-06 | Y tế ghi lưu ý sức khỏe của trẻ | – | – | – | Tạo / Sửa / Xem | – |
 | FR-HEALTH-07 | Giáo viên xem lưu ý sức khỏe của trẻ lớp mình | – | Xem (lớp mình) | – | – | – |
-| FR-HEALTH-08 | Y tế ghi dị nguyên của trẻ | – | Xem (lớp mình) | – | Tạo / Sửa / Xem | Xem (con mình) |
+| FR-HEALTH-08 | Y tế ghi thành phần gây dị ứng của trẻ | – | Xem (lớp mình) | – | Tạo / Sửa / Xem | Xem (con mình) |
 | FR-HEALTH-09 | Cảnh báo dị ứng theo thực đơn và giáo viên xác nhận | – | Tạo / Xem (lớp mình) | – | Xem (toàn trường) | – |
 | FR-INCIDENT-01 | Ghi nhận sự cố / tai nạn | – | Tạo (lớp mình) | – | – | – |
 | FR-INCIDENT-02 | Đính kèm ảnh sự cố | – | Tạo / đính thêm (lớp mình) | – | – | – |
@@ -300,7 +300,7 @@ Chú thích: `–` = **bị cấm** (backend trả 403). *(lớp mình)* = chỉ
 | FR-TUITION-10 | Lập hóa đơn hàng loạt | – | – | Tạo (kèm xem danh sách lớp đang hoạt động để chọn phạm vi) | – | – |
 | FR-MENU-01 | Quản lý thực đơn tuần | – | – | Quản lý | – | – |
 | FR-MENU-02 | Phụ huynh xem thực đơn tuần | – | – | – | – | Xem (toàn trường) |
-| FR-MENU-03 | Kế toán gắn dị nguyên cho thực đơn tuần | – | – | Quản lý | – | – |
+| FR-MENU-03 | Kế toán gắn thành phần gây dị ứng cho thực đơn tuần | – | – | Quản lý | – | – |
 | FR-NOTI-01 | Phụ huynh nhận thông báo | – | – | – | – | Xem (của chính mình) |
 | FR-NOTI-02 | Y tế nhận thông báo sự cố | – | – | – | Xem (của chính mình) | – |
 | FR-NOTI-03 | Kế toán phát thông báo nghỉ học | – | – | Tạo | – | – |

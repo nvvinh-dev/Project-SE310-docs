@@ -350,8 +350,8 @@ migration chạy lên database (Lead, 01/12) → hai thẻ giao diện lớp và
 04/12). Kiệt không làm giao diện Admin nên kiểm thử kịch bản được khách quan.
 
 **Thứ tự thẻ dị ứng, vắng không phép và hàng loạt** (D39 mục 19–21; hạn chung 10/12): migration cùng
-phần vắng không phép, hàng loạt, thực đơn có dị nguyên, lập hóa đơn hàng loạt vào `develop` và chạy
-lên database (Lead, 27/11) → phần dị nguyên, cảnh báo dị ứng, xếp nhiều trẻ (Lead, 02/12) → giao diện
+phần vắng không phép, hàng loạt, thực đơn có thành phần gây dị ứng, lập hóa đơn hàng loạt vào `develop` và chạy
+lên database (Lead, 27/11) → phần thành phần gây dị ứng, cảnh báo dị ứng, xếp nhiều trẻ (Lead, 02/12) → giao diện
 (29/11 cho phần vào `develop` ngày 27/11, 03/12 cho phần còn lại; dựng bằng dữ liệu giả từ 24/11) →
 Postman (Đức, 03/12) → kịch bản (Kiệt, 04/12). Khung đăng nhập mới và logo của Giang (24/11) không
 phụ thuộc backend.
@@ -394,7 +394,7 @@ Cách một thẻ đi qua các cột trong một vòng làm việc, kèm lệnh 
   `SeedClasses` (thẻ FR-CLASS-01 của Giang, chỉ thêm dữ liệu), migration `payments`
   (thẻ FR-TUITION-06 của Giang), bảng `class_teachers` (thẻ FR-CLASS-02 của Lead), bảng
   `complaints` (thẻ FR-COMPLAINT-01, FR-COMPLAINT-02 của Lead) và migration khối lớp và lưu trữ lớp
-  (thẻ `[KT]` của Đức, chỉ thêm bảng và cột, giữ id 3 lớp có sẵn), và migration dị nguyên và theo dõi
+  (thẻ `[KT]` của Đức, chỉ thêm bảng và cột, giữ id 3 lớp có sẵn), và migration thành phần gây dị ứng và theo dõi
   vắng không phép (thẻ `[KT]` của Lead, chỉ thêm bảng và cột).
 - **Thẻ bị chặn quá 3 ngày** → chuyển sang "Chờ quyết định" và báo Lead trong group.
 - Mỗi thẻ khi làm xong ghi số PR vào phần bình luận để truy vết lúc báo cáo.

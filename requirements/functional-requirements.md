@@ -312,7 +312,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Y tế chọn trẻ, nhập hoặc sửa lưu ý theo thông tin phụ huynh cung cấp, rồi lưu.
 - **Kết quả mong đợi:** Lưu ý hiện cho giáo viên phụ trách lớp của trẻ (FR-HEALTH-07) và phụ huynh của trẻ (FR-HEALTH-05).
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 14):** Một trường văn bản tự do `children.health_notes`, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục dị nguyên; hệ thống không tự đối chiếu lưu ý với thực đơn tuần. Trẻ không còn lưu ý thì Y tế xóa trắng nội dung. Backend bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu; còn rỗng thì lưu `null`.
+- **Quy định (D39 mục 14):** Một trường văn bản tự do `children.health_notes`, cho phép rỗng, tối đa 1000 ký tự. Không có danh mục thành phần gây dị ứng; hệ thống không tự đối chiếu lưu ý với thực đơn tuần. Trẻ không còn lưu ý thì Y tế xóa trắng nội dung. Backend bỏ khoảng trắng hai đầu rồi mới đo độ dài và lưu; còn rỗng thì lưu `null`.
 - **Phân quyền & phạm vi:** Chỉ Y tế ghi và sửa; vai trò khác → 403. Y tế không bị giới hạn theo lớp (D43 mục 2). Trẻ không tồn tại → 404. Nội dung quá 1000 ký tự → 400. Endpoint chỉ nhận `health_notes`, không sửa được họ tên, ngày sinh hay lớp của trẻ.
 - **API đã triển khai:** `PUT /api/children/{childId}/health-notes`, chỉ Y tế, body `{ "healthNotes": ... }`, ghi đè toàn bộ lưu ý. Trường `healthNotes` phải có mặt: thiếu hoặc gõ sai tên trường → 400, không bị hiểu thành xóa trắng; `null`, chuỗi rỗng hay chỉ khoảng trắng là xóa trắng. 200 trả trẻ đã sửa gồm `id`, `fullName`, `dateOfBirth`, `healthNotes`, cùng dạng danh sách Y tế chọn trẻ (`GET /api/school-children`). Không sinh thông báo, không lưu lịch sử các lần sửa.
 
@@ -326,22 +326,22 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Phân quyền & phạm vi:** Giáo viên chỉ **xem**, không sửa. Phạm vi tính từ `classes.homeroom_teacher_id` và `class_teachers`; trẻ lớp khác → 404 (D40 mục 2). Giáo viên chỉ nhận id, họ tên trẻ và lưu ý, không nhận lịch sử sức khỏe gộp (FR-HEALTH-04) (D45). Trẻ không có lưu ý thì lưu ý trả về là `null`.
 
 
-### FR-HEALTH-08 — Y tế ghi dị nguyên của trẻ
+### FR-HEALTH-08 — Y tế ghi thành phần gây dị ứng của trẻ
 - **Tác nhân:** Y tế; Giáo viên, Phụ huynh (xem)
-- **Mô tả:** Y tế chọn các dị nguyên của trẻ trong danh mục cố định, để hệ thống đối chiếu với thực đơn tuần.
-- **Luồng chính:** Y tế mở trẻ, chọn các dị nguyên theo thông tin phụ huynh cung cấp, lưu. Phụ huynh xem danh sách dị nguyên của con để kiểm lại.
-- **Kết quả mong đợi:** Trẻ có danh sách dị nguyên đúng với thông tin phụ huynh, dùng được cho cảnh báo dị ứng (FR-HEALTH-09).
+- **Mô tả:** Y tế chọn các thành phần gây dị ứng của trẻ trong danh mục chung, để hệ thống đối chiếu với thực đơn tuần.
+- **Luồng chính:** Y tế mở trẻ, chọn các thành phần gây dị ứng theo thông tin phụ huynh cung cấp, lưu. Phụ huynh xem danh sách thành phần gây dị ứng của con để kiểm lại.
+- **Kết quả mong đợi:** Trẻ có danh sách thành phần gây dị ứng đúng với thông tin phụ huynh, dùng được cho cảnh báo dị ứng (FR-HEALTH-09).
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 19):** danh mục 10 dị nguyên cố định, không tạo, sửa, xóa. Y tế gửi toàn bộ danh sách mã; rỗng là bỏ hết. Lưu ý sức khỏe văn bản (FR-HEALTH-06) vẫn giữ cho dị ứng thuốc, bệnh nền và dị ứng ngoài danh mục.
-- **Phân quyền & phạm vi:** Chỉ Y tế ghi, cho mọi trẻ; trẻ không tồn tại → 404. Mã ngoài danh mục, trùng mã hoặc thiếu trường → 400. Giáo viên xem trẻ lớp mình, Phụ huynh xem con mình; ngoài phạm vi → 404. Kế toán, Admin → 403.
+- **Quy định (D39 mục 19):** danh mục có sẵn 10 thành phần phổ biến. Thành phần chưa có thì Y tế hoặc Kế toán thêm vào danh mục dưới mục "Khác" (tên không trống, tối đa 100 ký tự, không trùng tên đã có, không phân biệt hoa thường); mục đã thêm dùng chung cho mọi trẻ và mọi thực đơn, không sửa, không xóa. Y tế gửi toàn bộ danh sách mã, tối đa 30 mã; rỗng là bỏ hết. Lưu ý sức khỏe văn bản (FR-HEALTH-06) vẫn giữ cho dị ứng thuốc và bệnh nền.
+- **Phân quyền & phạm vi:** Chỉ Y tế ghi, cho mọi trẻ; trẻ không tồn tại → 404. Mã ngoài danh mục, trùng mã, quá 30 mã hoặc thiếu trường → 400. Thêm mục "Khác" trùng tên → 409; vai trò khác Y tế và Kế toán thêm mục → 403. Giáo viên xem trẻ lớp mình, Phụ huynh xem con mình; ngoài phạm vi → 404. Kế toán, Admin → 403.
 
 ### FR-HEALTH-09 — Cảnh báo dị ứng theo thực đơn và giáo viên xác nhận
 - **Tác nhân:** Giáo viên; Y tế (xem)
-- **Mô tả:** Hệ thống cảnh báo trẻ có dị nguyên trùng với món trong ngày; giáo viên xác nhận đã xem trước bữa ăn.
-- **Luồng chính:** Giáo viên mở cảnh báo hôm nay của lớp, xem trẻ nào trùng dị nguyên gì với món nào, xác nhận từng trẻ. Y tế xem cảnh báo cả tuần của toàn trường.
+- **Mô tả:** Hệ thống cảnh báo trẻ có thành phần gây dị ứng trùng với món trong ngày; giáo viên xác nhận đã xem trước bữa ăn.
+- **Luồng chính:** Giáo viên mở cảnh báo hôm nay của lớp, xem trẻ nào trùng thành phần gây dị ứng gì với món nào, xác nhận từng trẻ. Y tế xem cảnh báo cả tuần của toàn trường.
 - **Kết quả mong đợi:** Không trẻ nào bị cảnh báo mà giáo viên chưa xác nhận trước bữa ăn; mỗi lần xác nhận là bằng chứng ai đã xem cảnh báo, lúc nào.
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 19):** cảnh báo khi tập dị nguyên của trẻ giao tập dị nguyên của ngày thực đơn. Xác nhận chỉ cho hôm nay, mỗi lần một dòng chỉ ghi (người xác nhận, thời điểm, dị nguyên trùng); thực đơn của ngày bị sửa sau lần xác nhận gần nhất, hoặc lần đó không gồm đủ các dị nguyên đang trùng (Y tế thêm dị nguyên cho trẻ sau khi xác nhận), thì cảnh báo về chưa xác nhận.
+- **Quy định (D39 mục 19):** cảnh báo khi tập thành phần gây dị ứng của trẻ giao tập thành phần gây dị ứng của ngày thực đơn. Xác nhận chỉ cho hôm nay, mỗi lần một dòng chỉ ghi (người xác nhận, thời điểm, thành phần gây dị ứng trùng); thực đơn của ngày bị sửa sau lần xác nhận gần nhất, hoặc lần đó không gồm đủ các thành phần gây dị ứng đang trùng (Y tế thêm thành phần gây dị ứng cho trẻ sau khi xác nhận), thì cảnh báo về chưa xác nhận.
 - **Phân quyền & phạm vi:** Giáo viên xem và xác nhận trẻ lớp mình; ngoài phạm vi → 404; xác nhận cho trẻ không có cảnh báo hôm nay → 409. Y tế xem toàn trường, không xác nhận, không nhận lớp của trẻ (D40 mục 3). Kế toán, Admin, Phụ huynh → 403 (phụ huynh xem cảnh báo của con qua FR-MENU-02).
 ---
 
@@ -499,23 +499,23 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Kế toán quản lý thực đơn tuần.
 - **Kết quả mong đợi:** Nhà trường có một thực đơn tuần.
 - **Ưu tiên:** Trung bình
-- **Quy định:** Kế toán là vai trò duy nhất tạo và sửa thực đơn tuần, và xem được thực đơn của mọi tuần. Mỗi tuần một thực đơn, 1–7 ngày; sửa là gửi lại đủ các ngày của tuần, ngày không gửi bị gỡ khỏi thực đơn (D39 mục 13). Không có thao tác xóa (D40 mục 1).
+- **Quy định:** Kế toán là vai trò duy nhất tạo và sửa thực đơn tuần, và xem được thực đơn của mọi tuần. Mỗi tuần một thực đơn, 1–5 ngày từ thứ Hai đến thứ Sáu; sửa là gửi lại đủ các ngày của tuần, ngày không gửi bị gỡ khỏi thực đơn (D39 mục 13). Không có thao tác xóa (D40 mục 1).
 
 ### FR-MENU-02 — Phụ huynh xem thực đơn tuần
 - **Tác nhân:** Phụ huynh
 - **Mô tả:** Phụ huynh xem thực đơn tuần của nhà trường.
 - **Kết quả mong đợi:** Phụ huynh biết các bữa ăn trong tuần của trẻ.
 - **Ưu tiên:** Trung bình
-- **Quy định:** Chỉ đọc, không sửa. Thực đơn áp dụng chung cho toàn trường nên không lọc theo trẻ hay theo lớp; đây là dữ liệu duy nhất phụ huynh xem được mà không giới hạn theo phạm vi "con mình". Mỗi ngày kèm dị nguyên của món; khi phụ huynh chọn một con, thực đơn đánh dấu ngày trùng dị nguyên của con đó (D39 mục 19). Con không liên kết với mình → 404.
+- **Quy định:** Chỉ đọc, không sửa. Thực đơn áp dụng chung cho toàn trường nên không lọc theo trẻ hay theo lớp; đây là dữ liệu duy nhất phụ huynh xem được mà không giới hạn theo phạm vi "con mình". Mỗi ngày kèm thành phần gây dị ứng của món; khi phụ huynh chọn một con, thực đơn đánh dấu ngày trùng thành phần gây dị ứng của con đó (D39 mục 19). Con không liên kết với mình → 404.
 
 
-### FR-MENU-03 — Kế toán gắn dị nguyên cho thực đơn tuần
+### FR-MENU-03 — Kế toán gắn thành phần gây dị ứng cho thực đơn tuần
 - **Tác nhân:** Kế toán / Văn phòng
-- **Mô tả:** Khi lập hoặc sửa thực đơn tuần, Kế toán gắn cho từng ngày các dị nguyên có trong món.
-- **Luồng chính:** Trong form thực đơn tuần, mỗi ngày có ô chọn dị nguyên từ danh mục cố định; lưu cùng thực đơn.
+- **Mô tả:** Khi lập hoặc sửa thực đơn tuần, Kế toán gắn cho từng ngày các thành phần gây dị ứng có trong món.
+- **Luồng chính:** Trong form thực đơn tuần, mỗi ngày có ô chọn thành phần gây dị ứng từ danh mục; thành phần chưa có thì Kế toán nhập tên ở mục "Khác" để thêm vào danh mục và chọn luôn cho ngày đó; lưu cùng thực đơn.
 - **Kết quả mong đợi:** Thực đơn đủ thông tin để hệ thống cảnh báo dị ứng (FR-HEALTH-09); phụ huynh và Y tế biết trước tuần nào có món trùng dị ứng của trẻ.
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 13, 19):** mã ngoài danh mục hoặc trùng mã trong một ngày → 400. Tạo hoặc sửa thực đơn có ngày trùng dị nguyên của trẻ thì gửi thông báo cho phụ huynh của trẻ đó và mọi Y tế đang hoạt động; sửa mà tập trẻ, ngày, dị nguyên bị trùng không đổi thì không gửi lại (D39 mục 6).
+- **Quy định (D39 mục 13, 19):** mã ngoài danh mục, trùng mã hoặc quá 30 mã trong một ngày → 400. Tạo hoặc sửa thực đơn có ngày trùng thành phần gây dị ứng của trẻ thì gửi thông báo cho phụ huynh của trẻ đó và mọi Y tế đang hoạt động; sửa mà tập trẻ, ngày, thành phần gây dị ứng bị trùng không đổi thì không gửi lại (D39 mục 6).
 - **Phân quyền & phạm vi:** Như FR-MENU-01: chỉ Kế toán; vai trò khác → 403.
 ---
 
@@ -526,7 +526,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Mô tả:** Phụ huynh nhận thông báo từ hệ thống.
 - **Kết quả mong đợi:** Phụ huynh được thông tin về các sự kiện liên quan qua thông báo.
 - **Ưu tiên:** Trung bình
-- **Quy định:** Kênh gửi **chỉ in-app**, không đánh dấu đã đọc (D25). Đúng **7 sự kiện** kích hoạt thông báo cho phụ huynh: hóa đơn mới hoặc hóa đơn chưa thanh toán được sửa, sự cố/sức khỏe nhanh mới (số đo chiều cao, cân nặng không sinh thông báo), thông báo nghỉ học do Kế toán phát (FR-NOTI-03), ảnh hoạt động mới, phản ánh của mình đã được xử lý xong (FR-COMPLAINT-02), thực đơn tuần trùng dị nguyên của con (FR-MENU-03) và con bị điểm danh vắng không phép (FR-ATT-01) (D39 mục 6). Ngoài Phụ huynh, chỉ Y tế nhận thông báo khi có sự cố hoặc thực đơn trùng dị ứng của trẻ (FR-NOTI-02) và Admin nhận thông báo khi có phản ánh mới hoặc không liên lạc được với người đón của trẻ vắng không phép (FR-NOTI-04); Giáo viên, Kế toán không nhận thông báo.
+- **Quy định:** Kênh gửi **chỉ in-app**, không đánh dấu đã đọc (D25). Đúng **7 sự kiện** kích hoạt thông báo cho phụ huynh: hóa đơn mới hoặc hóa đơn chưa thanh toán được sửa, sự cố/sức khỏe nhanh mới (số đo chiều cao, cân nặng không sinh thông báo), thông báo nghỉ học do Kế toán phát (FR-NOTI-03), ảnh hoạt động mới, phản ánh của mình đã được xử lý xong (FR-COMPLAINT-02), thực đơn tuần trùng thành phần gây dị ứng của con (FR-MENU-03) và con bị điểm danh vắng không phép (FR-ATT-01) (D39 mục 6). Ngoài Phụ huynh, chỉ Y tế nhận thông báo khi có sự cố hoặc thực đơn trùng dị ứng của trẻ (FR-NOTI-02) và Admin nhận thông báo khi có phản ánh mới hoặc không liên lạc được với người đón của trẻ vắng không phép (FR-NOTI-04); Giáo viên, Kế toán không nhận thông báo.
 - **Phân quyền & phạm vi:** Phụ huynh chỉ **xem** thông báo có người nhận là chính mình. Thông báo do backend sinh khi xảy ra sự kiện; người nhận và nội dung không do client quyết định (D25, D44).
 
 ### FR-NOTI-02 — Y tế nhận thông báo sự cố
@@ -536,7 +536,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Hệ thống sinh một thông báo cho mỗi tài khoản Y tế đang hoạt động; Y tế mở danh sách thông báo của mình, rồi xem chi tiết sự cố trong lịch sử của trẻ (FR-HEALTH-04).
 - **Kết quả mong đợi:** Y tế biết có sự cố ngay, không phải tự mở lịch sử để kiểm tra.
 - **Ưu tiên:** Trung bình
-- **Quy định (D39 mục 6, D25):** Sự cố, và thực đơn tuần có ngày trùng dị nguyên của trẻ (FR-MENU-03); bản ghi sức khỏe nhanh không sinh thông báo cho Y tế. Cùng kênh in-app, không đánh dấu đã đọc, nên thông báo không thay thế việc gọi điện báo Y tế khi khẩn cấp (D39 mục 15). Nội dung ghi họ tên trẻ, thời điểm xảy ra sự cố và mô tả, không ghi lớp (D40 mục 3); phụ huynh của trẻ nhận cùng nội dung này.
+- **Quy định (D39 mục 6, D25):** Sự cố, và thực đơn tuần có ngày trùng thành phần gây dị ứng của trẻ (FR-MENU-03); bản ghi sức khỏe nhanh không sinh thông báo cho Y tế. Cùng kênh in-app, không đánh dấu đã đọc, nên thông báo không thay thế việc gọi điện báo Y tế khi khẩn cấp (D39 mục 15). Nội dung ghi họ tên trẻ, thời điểm xảy ra sự cố và mô tả, không ghi lớp (D40 mục 3); phụ huynh của trẻ nhận cùng nội dung này.
 - **Phân quyền & phạm vi:** Y tế chỉ **xem** thông báo có người nhận là chính mình. Người nhận do backend xác định từ các tài khoản Y tế có `is_active = true` lúc tạo sự cố, không do client gửi (D44).
 
 ### FR-NOTI-03 — Kế toán phát thông báo nghỉ học
