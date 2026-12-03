@@ -102,7 +102,10 @@ coi là chưa có và kiểm tra code trước.
   có unique `(child_id, description)`, nên hóa đơn lập từng trẻ không bị chặn trùng mô tả. Mã thanh toán
   trùng nhau trong lô thì sinh lại; trùng với hóa đơn đã có thì UNIQUE chặn, cả lô rollback → 500.
   Commit xong gửi `NotifyParentsOfChildAsync` lần lượt từng hóa đơn: lỗi giữa vòng lặp thì trả 500
-  dù hóa đơn đã lưu. Không ghi `security_events` (D50).
+  dù hóa đơn đã lưu. Không ghi `security_events` (D50). Để chọn phạm vi lớp, Kế toán gọi `GET
+  /api/classes` (AC-TUITION-30, PR #117): `ClassesController` bỏ `[Authorize]` ở mức class, gắn quyền
+  từng action; chỉ `GET /api/classes` cho Admin và Kế toán, response như của Admin, mọi action khác
+  (kể cả `GET /api/grade-levels`) giữ chỉ Admin.
 - **Ngân hàng giả lập.** D57, PR #97: `POST /api/mock-bank/transfers` trong `MockBankController`, chỉ
   Phụ huynh, body `{ amount, content }`. `MockBankTransferRequestValidator`: `amount > 0`, số nguyên,
   tối đa 9.999.999.999; `content` không rỗng/toàn khoảng trắng, ≤ 500 ký tự (nằm trong giới hạn của
@@ -215,7 +218,8 @@ coi là chưa có và kiểm tra code trước.
   giáo viên phụ có cùng phạm vi với GVCN qua `TeacherScope`, PR #69.
 - **Tạo, sửa, lưu trữ lớp theo khối.** FR-CLASS-03, PR #103: `GET /api/grade-levels` (theo
   `sort_order`), `POST /api/classes` (201, không `Location`), `PUT /api/classes/{id}`, `POST
-  /api/classes/{id}/archive` (200) trong `ClassesController`, chỉ Admin. Body tạo và sửa chung
+  /api/classes/{id}/archive` (200) trong `ClassesController`, chỉ Admin (riêng `GET /api/classes`
+  mở thêm cho Kế toán, xem FR-TUITION-10). Body tạo và sửa chung
   `SaveClassRequest { gradeLevelId, name, minCapacity, maxCapacity }`, cả 4 trường `[JsonRequired]`,
   sĩ số `null` là không giới hạn; `PUT` ghi đè cả 4 trường. Tên trim, so đúng chuỗi như unique index
   (phân biệt hoa thường), trùng kể cả lớp đã lưu trữ → 409, lỗi `23505` lúc ghi cũng 409. Lớp không
