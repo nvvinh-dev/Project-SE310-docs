@@ -122,6 +122,9 @@ Gán tông cho các giá trị liệt kê ở `ui-screens.md` §4.4:
 | Đã đón | Tích cực |
 | Hóa đơn `paid` (Đã thanh toán) | Tích cực |
 | Hóa đơn `unpaid` (Chưa thanh toán) | Cảnh báo |
+| Giao dịch ngân hàng `Matched` (Đã khớp) | Tích cực |
+| Giao dịch ngân hàng `Unmatched` (Chưa khớp) | Cảnh báo |
+| Giao dịch ngân hàng `Dismissed` (Đã xử lý ngoài) | Trung tính |
 | Tài khoản đang hoạt động | Tích cực |
 | Tài khoản đã vô hiệu hóa | Trung tính |
 | Vai trò | Thông tin; riêng Quản trị viên dùng `bg-primary-fixed/70 text-on-primary-fixed` (`RoleBadge`) |
