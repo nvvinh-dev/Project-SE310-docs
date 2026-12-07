@@ -1321,7 +1321,7 @@ ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 - **Mục đích:** Y tế xem trẻ nào trùng dị nguyên với thực đơn theo từng ngày của tuần, và giáo viên đã xác nhận chưa.
 - **Route:** `/medical/allergy-warnings` · **Vai trò:** Y tế
 - **Yêu cầu:** FR-HEALTH-09 · UC-HEALTH-08 · AC-HEALTH-23
-- **Hiện trạng:** chưa có trang · API sắp có: `GET /api/allergy-warnings?weekStartDate=`
+- **Hiện trạng:** đã làm · API có: `GET /api/allergy-warnings?weekStartDate=`
 
 **Bố cục**
 
@@ -1794,7 +1794,7 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 - **Route:** `/parent/health` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-HEALTH-05, FR-INCIDENT-03 · UC-HEALTH-04, UC-INCIDENT-02 · AC-HEALTH-10,
   AC-HEALTH-11, AC-HEALTH-12, AC-INCIDENT-07, AC-INCIDENT-08
-- **Hiện trạng:** khung · API có: `GET /api/children/mine`, `GET /api/children/{childId}/health`
+- **Hiện trạng:** đã làm · API có: `GET /api/children/mine`, `GET /api/children/{childId}/health`
   (lưu ý, sức khỏe nhanh, số đo; hợp đồng ở `api/parent-health.md`); `GET /api/children/{childId}/incidents`,
   `GET /api/children/{childId}/incidents/{incidentId}` (sự cố và ảnh sự cố)
 
@@ -1841,7 +1841,7 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 - **Route:** `/parent/pickup` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-PICKUP-03 · UC-PICKUP-02 · AC-PICKUP-03, AC-PICKUP-07, AC-PICKUP-08,
   AC-PICKUP-10, AC-PICKUP-11, AC-PICKUP-15
-- **Hiện trạng:** khung · API có: `GET /api/children/mine`,
+- **Hiện trạng:** đã làm · API có: `GET /api/children/mine`,
   `GET`/`POST /api/children/{childId}/pickup-persons`,
   `PUT`/`DELETE /api/children/{childId}/pickup-persons/{id}`
 
@@ -1908,7 +1908,7 @@ API đã có (ví dụ danh sách con, vài thông báo mới nhất).
 - **Mục đích:** Phụ huynh xem ảnh hoạt động của lớp con đang học.
 - **Route:** `/parent/activities` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-MEDIA-02 · UC-MEDIA-02 · AC-MEDIA-02, AC-MEDIA-04, AC-SEC-12
-- **Hiện trạng:** khung · API có: `GET /api/children/mine`,
+- **Hiện trạng:** đã làm · API có: `GET /api/children/mine`,
   `GET /api/children/{childId}/activity-photos?page=&pageSize=`
 
 **Bố cục**
@@ -1945,8 +1945,7 @@ hiện cùng câu này.
 - **Route:** `/parent/tuition` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-TUITION-05, FR-TUITION-07 · UC-TUITION-04, UC-TUITION-06 · AC-TUITION-05..07,
   AC-TUITION-18, AC-TUITION-19
-- **Hiện trạng:** khung trên `develop` (bản xem hóa đơn nằm ở `feature/fe-parent`, chưa merge) · API
-  có: `GET /api/children/mine`, `GET /api/children/{childId}/invoices`; chờ:
+- **Hiện trạng:** đã làm · API có: `GET /api/children/mine`, `GET /api/children/{childId}/invoices`,
   `GET /api/children/{childId}/invoices/{invoiceId}/payment-instruction`
 
 **Bố cục**
@@ -2045,7 +2044,7 @@ phụ thuộc trẻ nào phụ huynh liên kết.
 - **Mục đích:** Phụ huynh xem thông báo nhà trường gửi: hóa đơn, sự cố, sức khỏe, ảnh hoạt động, nghỉ học, kết quả phản ánh.
 - **Route:** `/parent/notifications` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-NOTI-01 · UC-NOTI-01 · AC-NOTI-01, AC-NOTI-02
-- **Hiện trạng:** khung · API có: `GET /api/notifications?page=&pageSize=`
+- **Hiện trạng:** đã làm · API có: `GET /api/notifications?page=&pageSize=`
 
 **Bố cục**
 
@@ -2080,7 +2079,7 @@ phụ thuộc trẻ nào phụ huynh liên kết.
 - **Mục đích:** Phụ huynh gửi phản ánh về con tới Ban giám hiệu mà không qua giáo viên, rồi theo dõi kết quả xử lý.
 - **Route:** `/parent/complaints` · **Vai trò:** Phụ huynh
 - **Yêu cầu:** FR-COMPLAINT-01 · UC-COMPLAINT-01 · AC-COMPLAINT-01, AC-COMPLAINT-02
-- **Hiện trạng:** chưa có trang · API có: `GET /api/children/mine`, `POST` và
+- **Hiện trạng:** đã làm · API có: `GET /api/children/mine`, `POST` và
   `GET /api/children/{childId}/complaints` (thẻ FR-COMPLAINT-01, FR-COMPLAINT-02)
 
 **Bố cục**
@@ -2130,7 +2129,7 @@ phụ thuộc trẻ nào phụ huynh liên kết.
 - **Mục đích:** Công cụ demo đóng vai app ngân hàng của phụ huynh: chuyển khoản vào tài khoản của trường để hệ thống nhận giao dịch qua webhook.
 - **Route:** `/parent/mock-bank` · **Vai trò:** Phụ huynh · chỉ khi `NEXT_PUBLIC_MOCK_BANK_ENABLED=true`
 - **Yêu cầu:** D57 · UC-TUITION-07 · AC-TUITION-27
-- **Hiện trạng:** chưa làm · API chờ: `POST /api/mock-bank/transfers` gửi `{ amount, content }`
+- **Hiện trạng:** đã làm · API có: `POST /api/mock-bank/transfers` gửi `{ amount, content }`
 
 **Bố cục**
 
