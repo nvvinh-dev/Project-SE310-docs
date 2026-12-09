@@ -158,7 +158,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Mỗi khối có đủ lớp cho số trẻ nhập học, mỗi lớp có sĩ số phù hợp.
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Admin. Ba khối Mầm, Chồi, Lá có sẵn (D39 mục 3).
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Admin (X-403 với vai trò khác).
-- **Kiểm tra dữ liệu:** Khối tồn tại; tên lớp không trống, tối đa 100 ký tự, không trùng tên lớp khác kể cả lớp đã lưu trữ; sĩ số nếu có thì từ 1 trở lên và tối thiểu không lớn hơn tối đa; lớp đang sửa hay lưu trữ chưa bị lưu trữ (BR-CLASS-05, BR-CLASS-06).
+- **Kiểm tra dữ liệu:** Khối tồn tại; tên lớp không trống, tối đa 100 ký tự, không trùng tên lớp khác kể cả lớp đã lưu trữ, so không phân biệt hoa thường; sĩ số nếu có thì từ 1 trở lên và tối thiểu không lớn hơn tối đa; lớp đang sửa hay lưu trữ chưa bị lưu trữ (BR-CLASS-05, BR-CLASS-06).
 - **Luồng chính:**
   1. Admin mở danh sách lớp, nhóm theo khối, mỗi lớp kèm số trẻ hiện có và sĩ số.
   2. Admin tạo lớp: chọn khối, nhập tên và (tùy chọn) sĩ số tối thiểu, tối đa.
@@ -170,7 +170,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   - **A3 — Lớp dưới sĩ số tối thiểu:** Danh sách lớp hiện cảnh báo; Admin vẫn xếp, chuyển hay gỡ trẻ bình thường.
   - **E1 — Dữ liệu sai hình dạng** (tên trống hoặc quá dài, sĩ số nhỏ hơn 1, tối thiểu lớn hơn tối đa): X-400.
   - **E2 — Lớp hoặc khối không tồn tại:** X-404.
-  - **E3 — Tên trùng lớp khác:** Từ chối, không tạo hay đổi tên (X-409).
+  - **E3 — Tên trùng lớp khác, kể cả chỉ khác hoa thường:** Từ chối, không tạo hay đổi tên (X-409).
   - **E4 — Đổi khối hoặc lưu trữ lớp còn trẻ:** Từ chối, lớp giữ nguyên (X-409).
   - **E5 — Hạ sĩ số tối đa xuống dưới số trẻ đang có:** Từ chối, sĩ số cũ giữ nguyên (X-409).
   - **E6 — Sửa hoặc lưu trữ lớp đã lưu trữ:** X-409.

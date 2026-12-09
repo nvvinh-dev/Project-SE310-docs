@@ -106,7 +106,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Admin / Ban giám hiệu (phân công); Giáo viên (bị ảnh hưởng).
 
 ### BR-CLASS-05 — Lớp do Admin tạo, chỉ lưu trữ, không xóa
-- **Quy tắc:** Chỉ Admin tạo lớp trong một khối, đổi tên lớp và lưu trữ lớp. Tên lớp không trùng tên lớp nào khác, kể cả lớp đã lưu trữ. Chỉ đổi khối khi lớp chưa có trẻ. Lớp không bị xóa; lưu trữ là một chiều và chỉ làm được khi lớp không còn trẻ. Lưu trữ gỡ giáo viên chủ nhiệm và mọi giáo viên phụ của lớp; sau đó lớp không còn ở danh sách xếp lớp, phân công và dashboard, và không thao tác nào trên lớp được chấp nhận. Ảnh hoạt động của lớp được giữ nguyên (D39 mục 3). Vi phạm → từ chối (409), lớp giữ nguyên.
+- **Quy tắc:** Chỉ Admin tạo lớp trong một khối, đổi tên lớp và lưu trữ lớp. Tên lớp không trùng tên lớp nào khác, kể cả lớp đã lưu trữ, so không phân biệt hoa thường. Chỉ đổi khối khi lớp chưa có trẻ. Lớp không bị xóa; lưu trữ là một chiều và chỉ làm được khi lớp không còn trẻ. Lưu trữ gỡ giáo viên chủ nhiệm và mọi giáo viên phụ của lớp; sau đó lớp không còn ở danh sách xếp lớp, phân công và dashboard, và không thao tác nào trên lớp được chấp nhận. Ảnh hoạt động của lớp được giữ nguyên (D39 mục 3). Vi phạm → từ chối (409), lớp giữ nguyên.
 - **Áp dụng cho:** Admin / Ban giám hiệu; Giáo viên (mất phân công khi lớp bị lưu trữ).
 
 ### BR-CLASS-06 — Sĩ số tối thiểu và tối đa của lớp

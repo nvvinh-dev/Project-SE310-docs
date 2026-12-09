@@ -88,7 +88,9 @@ mỗi mốc chỉ thuộc một khối: trẻ đúng 48 tháng vào khối Chồ
 **Quản lý lớp (FR-CLASS-03).** Chỉ Admin tạo, sửa và lưu trữ lớp:
 
 - **Tạo lớp:** chọn khối và nhập tên. Tên bỏ khoảng trắng hai đầu, không trống, tối đa 100 ký tự,
-  và không trùng tên lớp nào khác kể cả lớp đã lưu trữ (`classes.name` UNIQUE); trùng → 409.
+  và không trùng tên lớp nào khác kể cả lớp đã lưu trữ, so không phân biệt hoa thường ("chồi 1"
+  trùng "Chồi 1"); trùng → 409. Backend kiểm trước khi ghi; `classes.name` UNIQUE chặn thêm trùng y
+  hệt.
 - **Sửa lớp:** đổi tên theo cùng quy tắc. Chỉ đổi khối khi lớp chưa có trẻ; lớp còn trẻ → 409.
 - **Lưu trữ lớp:** không có xóa cứng. Lưu trữ đặt `classes.archived_at_utc`, một chiều, không có
   API mở lại. Lớp còn trẻ → 409, Admin phải chuyển hoặc gỡ hết trẻ trước. Lưu trữ gỡ giáo viên

@@ -181,7 +181,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-MENU-03] Thực đơn tuần có dị nguyên | SCR-ACC-06. **Hạn 29/11.** Chờ `[FR-MENU-03]` vào `develop` (27/11); dựng trước bằng dữ liệu giả từ 24/11 |
 | [FE][FR-TUITION-10] Lập hóa đơn hàng loạt | SCR-ACC-02. **Hạn 29/11.** Chờ `[FR-TUITION-10]` vào `develop` (27/11); dựng trước bằng dữ liệu giả từ 24/11. Danh sách lớp để chọn phạm vi lấy từ `GET /api/classes` (AC-TUITION-30) |
 
-### 🔵 Đức — Backend Giáo viên + Y tế, webhook thanh toán, quản lý lớp theo khối, dị ứng, kiểm thử (**38 thẻ**)
+### 🔵 Đức — Backend Giáo viên + Y tế, webhook thanh toán, quản lý lớp theo khối, dị ứng, kiểm thử (**39 thẻ**)
 
 #### Backend
 
@@ -218,6 +218,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FR-HEALTH-08] Y tế ghi thành phần gây dị ứng của trẻ, phụ huynh xem | AC-HEALTH-20 | **Hạn 02/12.** Y tế thay toàn bộ danh sách thành phần gây dị ứng của trẻ; giáo viên, phụ huynh xem (D39 mục 19) |
 | [FR-HEALTH-09] Cảnh báo dị ứng và giáo viên xác nhận | AC-HEALTH-21, AC-HEALTH-22, AC-HEALTH-23 | **Hạn 02/12.** Cảnh báo hôm nay của lớp, xác nhận từng trẻ, xác nhận cũ hết hiệu lực khi thực đơn của ngày đổi; Y tế xem cảnh báo tuần không kèm lớp (D39 mục 19) |
 | [KT] Xếp nhiều trẻ vào một lớp | AC-CLASS-13 | **Hạn 02/12.** `PUT /api/class-placements/batch`, tất cả hoặc không theo tuổi và sĩ số (D39 mục 21) |
+| [FR-CLASS-03] Tên lớp trùng không phân biệt hoa thường | AC-CLASS-07 | **Hạn 10/12.** Tạo và đổi tên lớp so trùng tên không phân biệt hoa thường, kể cả lớp đã lưu trữ → **409**; đổi tên chỉ khác hoa thường so với tên cũ của chính lớp đó → **200**. Không migration (D39 mục 3) |
 
 #### Kiểm thử
 
@@ -327,10 +328,10 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | Người | Số thẻ | Cập nhật backend | Làm trên repo này |
 | :---- | ----: | ----: | ----: |
 | Lead 🔴 | 31 | 14 | 17 |
-| Đức 🔵 | 38 | 31 | 7 |
+| Đức 🔵 | 39 | 32 | 7 |
 | Giang 🟢 | 41 | 24 | 17 |
 | Kiệt 🟡 | 31 | 0 | 31 |
-| **Tổng** | **141** | **69** | **72** |
+| **Tổng** | **142** | **70** | **72** |
 
 Thẻ cập nhật backend sang Done khi code vào `develop` (§3.4). Việc làm trên repo này tập trung ở
 giao diện và kiểm thử: Kiệt 29 thẻ giao diện và 2 thẻ kiểm thử; Lead 5 thẻ dựng dự án, 9 thẻ giao diện Kế
