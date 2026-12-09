@@ -162,8 +162,8 @@ Quy ước:
 
 ### AC-CLASS-07 — Tên lớp không trùng
 - **Cho trước:** Admin đã xác thực; đã có lớp Chồi 1 và một lớp đã lưu trữ tên Chồi 9.
-- **Khi:** Admin tạo lớp mới trong khối Chồi tên (a) "Chồi 1"; (b) "Chồi 9"; (c) "Chồi 2".
-- **Thì:** (a), (b) **409**, không tạo lớp mới; (c) **201**, lớp Chồi 2 thuộc khối Chồi, chưa có trẻ và giáo viên.
+- **Khi:** Admin tạo lớp mới trong khối Chồi tên (a) "Chồi 1"; (b) "Chồi 9"; (c) "chồi 1"; (d) "Chồi 2"; rồi (e) đổi tên lớp Chồi 1 thành "CHỒI 1".
+- **Thì:** (a), (b), (c) **409**, không tạo lớp mới; (d) **201**, lớp Chồi 2 thuộc khối Chồi, chưa có trẻ và giáo viên; (e) **200**, tên lớp là "CHỒI 1".
 - **Truy vết:** FR-CLASS-03 | BR-CLASS-05 | UC-CLASS-03 (E3)
 
 ### AC-CLASS-08 — Không lưu trữ lớp còn trẻ

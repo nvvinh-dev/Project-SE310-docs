@@ -120,7 +120,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Admin chọn khối và nhập tên để tạo lớp; sửa tên hoặc khối; lưu trữ lớp đã chuyển hết trẻ.
 - **Kết quả mong đợi:** Mỗi khối có đúng số lớp nhà trường cần; lớp đã lưu trữ không còn dùng cho xếp lớp, phân công và dashboard, ảnh hoạt động của lớp vẫn còn.
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 3, D40 mục 1):** khối là danh mục cố định, không tạo hay sửa. Tên lớp bỏ khoảng trắng hai đầu, không trống, tối đa 100 ký tự, không trùng tên lớp khác kể cả lớp đã lưu trữ. Chỉ đổi khối khi lớp chưa có trẻ. Không có xóa lớp; lưu trữ là một chiều, chỉ khi lớp không còn trẻ, và gỡ giáo viên chủ nhiệm cùng mọi giáo viên phụ của lớp.
+- **Quy định (D39 mục 3, D40 mục 1):** khối là danh mục cố định, không tạo hay sửa. Tên lớp bỏ khoảng trắng hai đầu, không trống, tối đa 100 ký tự, không trùng tên lớp khác kể cả lớp đã lưu trữ, so không phân biệt hoa thường. Chỉ đổi khối khi lớp chưa có trẻ. Không có xóa lớp; lưu trữ là một chiều, chỉ khi lớp không còn trẻ, và gỡ giáo viên chủ nhiệm cùng mọi giáo viên phụ của lớp.
 - **Phân quyền & phạm vi:** Chỉ Admin; vai trò khác → 403. Dữ liệu sai hình dạng → 400; lớp hoặc khối không tồn tại → 404; trùng tên, đổi khối hay lưu trữ lớp còn trẻ, thao tác trên lớp đã lưu trữ → 409, lớp giữ nguyên (BR-CLASS-05). Response chỉ kèm thông tin lớp, số trẻ hiện có và giáo viên, không kèm dữ liệu từng trẻ (D45). Không ghi `security_events` (D50).
 
 ### FR-CLASS-04 — Sĩ số tối thiểu và tối đa của lớp

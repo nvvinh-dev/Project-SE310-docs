@@ -136,7 +136,7 @@ endpoint khác không cần (D54).
 | [KT] Điểm danh và sức khỏe nhanh hàng loạt | AC-ATT-11, AC-HEALTH-19 | Chờ migration. Hạn 25/11. Đức review. `POST /api/attendances/batch` và `POST /api/quick-health-statuses/batch` theo `api-conventions.md` §2.3: tối đa 50 dòng, kiểm phạm vi mọi dòng trước khi ghi, một transaction. Điểm danh bỏ qua trẻ đã có bản ghi hôm nay, trả kết quả từng trẻ; sức khỏe nhanh một dòng sai → **400** cả lô. Mỗi bản ghi một thông báo như route từng bản ghi (D39 mục 21) |
 | [Test] Kịch bản Admin: vắng không phép, xếp lớp hàng loạt | AC-ATT-13, AC-ATT-14, AC-CLASS-13 | Chờ giao diện Admin của Tiên. Hạn 04/12. Gồm: thông báo không liên lạc được, danh sách cần xử lý trước và sau 10:00 chỉ có họ tên, lớp và lần liên hệ, xếp nhiều trẻ vượt sĩ số → **409** không trẻ nào được xếp |
 
-### 🔵 Đức — Backend Giáo viên + Y tế, webhook thanh toán, quản lý lớp theo khối, dị ứng (**31 thẻ**)
+### 🔵 Đức — Backend Giáo viên + Y tế, webhook thanh toán, quản lý lớp theo khối, dị ứng (**32 thẻ**)
 
 | Thẻ | AC liên quan | Ghi chú |
 | :---- | :---- | :---- |
@@ -170,6 +170,7 @@ endpoint khác không cần (D54).
 | [FR-CLASS-04] Sĩ số tối thiểu, tối đa của lớp | AC-CLASS-10, AC-CLASS-11, AC-CLASS-12 | Chờ `[FR-CLASS-03]`. Hạn 30/11. `PUT /api/class-placements/{childId}` khóa dòng lớp đích bằng `SELECT ... FOR UPDATE` trong transaction rồi đếm trẻ; đủ `maxCapacity` → **409** (trẻ đã ở lớp đó không tính thêm). Hạ `maxCapacity` dưới số trẻ đang có → **409**. Sĩ số nhỏ hơn 1 hoặc tối thiểu lớn hơn tối đa → **400**. Tối thiểu không chặn gì, chỉ trả số liệu để giao diện cảnh báo. Nếu trễ hạn: làm chặn tối đa trước, cảnh báo tối thiểu sau cùng |
 | [FR-HEALTH-08] Y tế ghi thành phần gây dị ứng của trẻ, phụ huynh xem | AC-HEALTH-20 | Chờ migration của Lead. Hạn 30/11, sau ba thẻ khối lớp. `GET /api/allergens`; `PUT /api/children/{childId}/allergens` (Y tế, gửi toàn bộ `{ allergenCodes }`, rỗng là bỏ hết, mã ngoài danh mục hoặc trùng → **400**); `GET /api/children/{childId}/allergens` cho Giáo viên (lớp mình), Phụ huynh (con mình), Y tế. Kế toán, Admin → **403** (D39 mục 19) |
 | [FR-HEALTH-09] Cảnh báo dị ứng và giáo viên xác nhận | AC-HEALTH-21, AC-HEALTH-22, AC-HEALTH-23 | Chờ `[FR-HEALTH-08]` và `[FR-MENU-03]` của Giang. Hạn 01/12. `GET /api/homeroom-allergy-warnings` (Giáo viên, hôm nay); `POST /api/allergy-acknowledgements` gửi `{ childId }`, server đặt ngày và người xác nhận, chép thành phần gây dị ứng trùng; không có cảnh báo → **409**. Đã xác nhận khi lần gần nhất của hôm nay mới hơn `menu_entries.updated_at` và gồm đủ thành phần gây dị ứng đang trùng. `GET /api/allergy-warnings?weekStartDate=` (Y tế, toàn trường, không kèm lớp). Cảnh báo tính lúc đọc, không lưu (D39 mục 19) |
+| [FR-CLASS-03] Tên lớp trùng không phân biệt hoa thường | AC-CLASS-07 | Hạn 12/12. Phát hiện khi chạy `[Test] Kịch bản Admin: khối, lớp, sĩ số` (09/12): đã có lớp "[TEST] Mầm A 116" mà `POST /api/classes` tên "[test] mầm a 116" vẫn **201**. `ClassService` đã trim tên, nhưng `ClassRepository.NameExistsAsync` so `c.Name == name` nên phân biệt hoa thường; unique index `classes.name` cũng vậy. Sửa `NameExistsAsync` so không phân biệt hoa thường (`c.Name.ToLower() == name.ToLower()`, EF dịch thành `lower()`), dùng chung cho tạo lớp (`POST /api/classes`) và đổi tên (`PUT /api/classes/{id}`, vẫn bỏ qua chính lớp đang sửa). Trùng tên khác hoa thường, kể cả với lớp đã lưu trữ → **409** cùng message hiện có. Đổi tên lớp chỉ khác hoa thường so với tên cũ của chính nó (ví dụ "Chồi 1" → "CHỒI 1") vẫn **200**. **Không migration**: giữ unique index hiện có; DB đang có đúng một cặp trùng khác hoa thường là hai lớp test đã lưu trữ ("[TEST] Mầm A 116", "[test] mầm a 116"), nên index trên `lower(name)` sẽ không tạo được nếu sau này cần. Nhánh `feature/grade-level` |
 | [KT] Xếp nhiều trẻ vào một lớp | AC-CLASS-13 | Chờ `[FR-CLASS-04]` của chính Đức. Hạn 01/12. `PUT /api/class-placements/batch` gửi `{ classId, childIds }`, tối đa 50; khóa dòng lớp đích như `[FR-CLASS-04]`, tất cả hoặc không: một trẻ sai tuổi → **400**, lớp đã lưu trữ hoặc không đủ chỗ cho cả lô → **409**. Nếu khối lớp trễ thì Lead nhận thẻ này. Nhánh `feature/grade-level` |
 
 ### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, thanh toán chuyển khoản (**25 thẻ**)
@@ -283,12 +284,12 @@ endpoint khác không cần (D54).
 | Người | Số thẻ | Bắt đầu được ngay | Chờ người khác |
 | :---- | ----: | ----: | ----: |
 | Lead ⚫ | 19 | 10 | 9 |
-| Đức 🔵 | 31 | 19 | 12 |
+| Đức 🔵 | 32 | 20 | 12 |
 | Giang 🟢 | 25 | 20 | 5 |
 | Tiền 🟡 | 16 | 3 | 13 |
 | Trang 🔴 | 20 | 2 | 18 |
 | Tiên 🟣 | 23 | 5 | 18 |
-| **Tổng** | **134** | **59** | **75** |
+| **Tổng** | **135** | **60** | **75** |
 
 Lead có 3 thẻ `[Done]`, 2 thẻ chờ `[KT] Migration bảo mật gộp`, 1 thẻ chờ `[FR-CLASS-02]`, 1 thẻ kiểm thử chờ giao diện Admin của Tiên, 2 thẻ kiểm thử khối lớp chờ Đức và Tiên, 3 thẻ đợt dị ứng và vắng không phép chờ migration của chính Lead hoặc giao diện của Tiên. Đức có 11 thẻ chờ:
 hai thẻ lưu ý sức khỏe chờ cột `children.health_notes` của Giang; FR-HEALTH-01, FR-INCIDENT-01 và

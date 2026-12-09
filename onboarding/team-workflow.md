@@ -122,7 +122,7 @@ chưa xong của người kia.
 | `feature/health` | Đức | `[FR-HEALTH-01]` tới `[FR-HEALTH-09]`, `[KT] API danh sách trẻ cho Y tế chọn`, `[FR-INCIDENT-01]`, `[FR-INCIDENT-02]`, `[FR-INCIDENT-03]` |
 | `feature/media` | Đức | `[KT] Dựng IFileStorageService`, `[FR-MEDIA-01]`, `[KT] API lớp phụ trách của giáo viên`, `[FR-MEDIA-02]` |
 | `feature/bank-webhook` | Đức | `[FR-TUITION-08] Webhook`, `[KT][D57] Ngân hàng giả lập` |
-| `feature/grade-level` | Đức | `[KT] Migration khối lớp và lưu trữ lớp`, `[FR-CLASS-03]`, `[FR-CLASS-04]`, `[KT] Xếp nhiều trẻ vào một lớp` |
+| `feature/grade-level` | Đức | `[KT] Migration khối lớp và lưu trữ lớp`, `[FR-CLASS-03]`, `[FR-CLASS-04]`, `[KT] Xếp nhiều trẻ vào một lớp`, `[FR-CLASS-03] Tên lớp trùng không phân biệt hoa thường` |
 | `feature/alerts` | Lead | `[KT] Migration thành phần gây dị ứng và theo dõi vắng không phép`, `[FR-ATT-04]`, `[KT] Điểm danh và sức khỏe nhanh hàng loạt` |
 | `feature/fe-teacher` | Tiền | `[FE] Layout + menu điều hướng cho vai trò Giáo viên và Y tế`, `[FE][FR-ATT-01]`, `[FE][FR-ATT-03]`, `[FE][FR-HEALTH-01, FR-INCIDENT-01/02]`, `[FE][FR-PICKUP-01/02]`, `[FE][FR-HEALTH-07]`, `[FE][FR-MEDIA-01]`, `[FE][FR-ATT-04] Giáo viên liên hệ trẻ vắng không phép`, `[FE] Điểm danh và sức khỏe nhanh hàng loạt`, `[FE][FR-HEALTH-09]` |
 | `feature/fe-medical` | Tiền | `[FE] Chuyển trang đăng nhập sang React Hook Form`, `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên`, `[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]`, `[FE][FR-HEALTH-08] Y tế ghi thành phần gây dị ứng và xem cảnh báo tuần` |
