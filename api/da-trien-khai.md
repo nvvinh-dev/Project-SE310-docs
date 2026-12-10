@@ -221,8 +221,9 @@ coi là chưa có và kiểm tra code trước.
   /api/classes/{id}/archive` (200) trong `ClassesController`, chỉ Admin (riêng `GET /api/classes`
   mở thêm cho Kế toán, xem FR-TUITION-10). Body tạo và sửa chung
   `SaveClassRequest { gradeLevelId, name, minCapacity, maxCapacity }`, cả 4 trường `[JsonRequired]`,
-  sĩ số `null` là không giới hạn; `PUT` ghi đè cả 4 trường. Tên trim, so đúng chuỗi như unique index
-  (phân biệt hoa thường), trùng kể cả lớp đã lưu trữ → 409, lỗi `23505` lúc ghi cũng 409. Lớp không
+  sĩ số `null` là không giới hạn; `PUT` ghi đè cả 4 trường. Tên trim, so không phân biệt hoa thường
+  (`lower(name)`; unique index chỉ chặn tên giống hệt), trùng kể cả lớp đã lưu trữ → 409; đổi tên
+  chỉ khác hoa thường so với tên cũ của chính lớp đó vẫn 200; lỗi `23505` lúc ghi cũng 409. Lớp không
   tồn tại hay khối không tồn tại → 404; đổi khối khi lớp còn trẻ, hạ sĩ số tối đa dưới số trẻ
   (AC-CLASS-11), lưu trữ lớp còn trẻ, thao tác trên lớp đã lưu trữ → 409. Lưu trữ một chiều, trong
   một transaction: xóa `class_teachers`, bỏ GVCN, đặt `archived_at_utc`; ảnh giữ nguyên. Mọi thao tác
