@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Nhà Trẻ API — Collection dùng chung",
-    "description": "Collection dùng chung của nhóm (D30) cho các API: Auth, hồ sơ trẻ, biểu phí, hóa đơn, thống kê của dashboard Admin; các module còn lại mới có ca vai trò và phạm vi (nhóm R).\n\nCÁCH CHẠY\n1. Chạy backend: dotnet run --project backend/NhaTre.API (http://localhost:5015).\n2. Chạy cả collection bằng Collection Runner, giữ nguyên thứ tự. Mất khoảng 1–2 phút vì phải chờ rate limit đăng nhập hồi lượt (script cấp collection tự chờ).\n   Chạy bằng dòng lệnh: npx newman run docs/testing/NhaTre.postman_collection.json\n3. Muốn chạy riêng một nhóm thì chạy nhóm 0 trước để lấy token (token hạn 10 giờ).\n\nTÀI KHOẢN TEST\nCả nhóm dùng chung database nên dùng chung 5 tài khoản trong biến của collection (adminEmail/adminPassword, teacherEmail, accountantEmail, medicalEmail, parentEmail). Không vô hiệu hóa, đổi vai trò hay đặt lại mật khẩu các tài khoản này. Cần tài khoản để thử các thao tác đó thì tạo tài khoản riêng, tên bắt đầu bằng [TEST].\n\nCÁC NHÓM\n- 0: đăng nhập 5 vai trò, lưu token.\n- A: ca lỗi đăng nhập và chuẩn hóa email.\n- B, C, D: token, mã lỗi do framework sinh, CORS.\n- S, T, I: hồ sơ trẻ, biểu phí, hóa đơn — chỉ các ca không ghi DB.\n- Q: thống kê số trẻ, tỷ lệ có mặt và doanh thu của dashboard Admin (FR-DASH-02, FR-DASH-03, FR-DASH-04), chỉ đọc.\n- R: mọi endpoint còn lại — ca không token (401), sai vai trò (403), và với GET thêm một ca đúng vai trò (200, 404 ngoài phạm vi hoặc 400 thiếu tham số). Không ghi DB.\n- W: GHI DỮ LIỆU THẬT (trẻ \"[TEST] Bé Postman\", hóa đơn của trẻ đó, biểu phí nếu trường chưa có). Chạy lại thì dùng lại dữ liệu cũ.\n- F: đăng xuất tài khoản Phụ huynh test — mọi token Phụ huynh test của cả nhóm hết hiệu lực.\n- E: rate limit, chạy cuối.\n\nKIỂM TRA CHUNG (script cấp collection)\nMọi response phải có header X-Content-Type-Options: nosniff và X-Frame-Options: DENY (D55), và body (trừ preflight CORS) đúng khuôn ApiResponse { success, data, message, errors } (D38).\n\nTHÊM REQUEST CHO MODULE MỚI\nThêm một nhóm theo module, tối thiểu 1 ca thành công, 1 ca validate lỗi, 1 ca sai vai trò (checklist PR ở api-conventions.md). Ca ghi DB đặt vào nhóm W, đặt tên dữ liệu bắt đầu bằng [TEST] và dùng lại bản ghi đã có thay vì tạo mới mỗi lần chạy.\n\nCHƯA TEST ĐƯỢC\nCa ghi dữ liệu đúng vai trò và ca dữ liệu sai của các module ở nhóm R — chưa viết. Sửa hóa đơn đã thanh toán (409), tài khoản bị vô hiệu hóa hoặc đổi vai trò (401) — API đã có, chưa viết ca. Token hết hạn — phải chờ 10 giờ.",
+    "description": "Collection dùng chung của nhóm (D30) cho các API: Auth, hồ sơ trẻ, biểu phí, hóa đơn, thống kê của dashboard Admin; các module còn lại mới có ca vai trò và phạm vi (nhóm R).\n\nCÁCH CHẠY\n1. Chạy backend: dotnet run --project backend/NhaTre.API (http://localhost:5015).\n2. Chạy cả collection bằng Collection Runner, giữ nguyên thứ tự. Mất khoảng 1–2 phút vì phải chờ rate limit đăng nhập hồi lượt (script cấp collection tự chờ).\n   Chạy bằng dòng lệnh: npx newman run docs/testing/NhaTre.postman_collection.json\n3. Muốn chạy riêng một nhóm thì chạy nhóm 0 trước để lấy token (token hạn 10 giờ).\n\nTÀI KHOẢN\nCollection đăng nhập bằng Admin seed và 4 tài khoản demo trong biến của collection (adminEmail/adminPassword, teacherEmail, accountantEmail, medicalEmail, parentEmail): Giáo viên Nguyễn Thị Lan, Kế toán Lê Thị Mai, Y tế Phạm Văn Minh, Phụ huynh Võ Thị Thu, mật khẩu Demo@123456 (Kich-ban-demo-SE310.docx mục 3.1). Không vô hiệu hóa, đổi vai trò hay đặt lại mật khẩu các tài khoản này. Nhóm W và F ghi vào dữ liệu demo: không chạy hai nhóm này trong ngày demo. Cần tài khoản để thử các thao tác đó thì tạo tài khoản riêng, tên bắt đầu bằng [TEST].\n\nCÁC NHÓM\n- 0: đăng nhập 5 vai trò, lưu token.\n- A: ca lỗi đăng nhập và chuẩn hóa email.\n- B, C, D: token, mã lỗi do framework sinh, CORS.\n- S, T, I: hồ sơ trẻ, biểu phí, hóa đơn — chỉ các ca không ghi DB.\n- Q: thống kê số trẻ, tỷ lệ có mặt và doanh thu của dashboard Admin (FR-DASH-02, FR-DASH-03, FR-DASH-04), chỉ đọc.\n- R: mọi endpoint còn lại — ca không token (401), sai vai trò (403), và với GET thêm một ca đúng vai trò (200, 404 ngoài phạm vi hoặc 400 thiếu tham số). Không ghi DB.\n- W: GHI DỮ LIỆU THẬT (trẻ \"[TEST] Bé Postman\", hóa đơn của trẻ đó, biểu phí nếu trường chưa có). Chạy lại thì dùng lại dữ liệu cũ.\n- F: đăng xuất tài khoản Phụ huynh (Võ Thị Thu) — mọi token của tài khoản này, kể cả của người khác trong nhóm, hết hiệu lực.\n- E: rate limit, chạy cuối.\n\nKIỂM TRA CHUNG (script cấp collection)\nMọi response phải có header X-Content-Type-Options: nosniff và X-Frame-Options: DENY (D55), và body (trừ preflight CORS) đúng khuôn ApiResponse { success, data, message, errors } (D38).\n\nTHÊM REQUEST CHO MODULE MỚI\nThêm một nhóm theo module, tối thiểu 1 ca thành công, 1 ca validate lỗi, 1 ca sai vai trò (checklist PR ở api-conventions.md). Ca ghi DB đặt vào nhóm W, đặt tên dữ liệu bắt đầu bằng [TEST] và dùng lại bản ghi đã có thay vì tạo mới mỗi lần chạy.\n\nCHƯA TEST ĐƯỢC\nCa ghi dữ liệu đúng vai trò và ca dữ liệu sai của các module ở nhóm R — chưa viết. Sửa hóa đơn đã thanh toán (409), tài khoản bị vô hiệu hóa hoặc đổi vai trò (401) — API đã có, chưa viết ca. Token hết hạn — phải chờ 10 giờ.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -83,42 +83,42 @@
     },
     {
       "key": "teacherEmail",
-      "value": "giaovien.test@nhatre.local",
+      "value": "lan.gv@demo.nhatre.local",
       "type": "string"
     },
     {
       "key": "teacherPassword",
-      "value": "GiaoVien@123456",
+      "value": "Demo@123456",
       "type": "string"
     },
     {
       "key": "accountantEmail",
-      "value": "ketoan.test@nhatre.local",
+      "value": "mai.ketoan@demo.nhatre.local",
       "type": "string"
     },
     {
       "key": "accountantPassword",
-      "value": "KeToan@123456",
+      "value": "Demo@123456",
       "type": "string"
     },
     {
       "key": "medicalEmail",
-      "value": "yte.test@nhatre.local",
+      "value": "minh.yte@demo.nhatre.local",
       "type": "string"
     },
     {
       "key": "medicalPassword",
-      "value": "YTe@123456",
+      "value": "Demo@123456",
       "type": "string"
     },
     {
       "key": "parentEmail",
-      "value": "phuhuynh.test@nhatre.local",
+      "value": "thu.ph@demo.nhatre.local",
       "type": "string"
     },
     {
       "key": "parentPassword",
-      "value": "PhuHuynh@123456",
+      "value": "Demo@123456",
       "type": "string"
     },
     {
@@ -9760,7 +9760,7 @@
     },
     {
       "name": "F — Đăng xuất (dùng tài khoản Phụ huynh test)",
-      "description": "Đăng xuất tăng users.token_version (D48): MỌI token của tài khoản Phụ huynh test đều hết hiệu lực, kể cả token người khác trong nhóm đang dùng. Chạy lại nhóm 0 để có token mới. Ghi một dòng logout vào security_events (D50).",
+      "description": "Đăng xuất tăng users.token_version (D48): MỌI token của tài khoản Phụ huynh (Võ Thị Thu) đều hết hiệu lực, kể cả token người khác trong nhóm đang dùng. Chạy lại nhóm 0 để có token mới. Ghi một dòng logout vào security_events (D50).",
       "item": [
         {
           "name": "F1 - Đăng xuất (200)",

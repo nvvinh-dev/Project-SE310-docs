@@ -334,6 +334,17 @@ không theo giờ của máy đang dùng.
 **Tiền.** `amount`, `totalCollected` hiển thị theo định dạng `vi-VN`, đơn vị đồng, ví dụ
 `1.500.000 ₫`.
 
+**Sắp theo tên.** Danh sách trẻ ghi "sắp theo tên" được sắp ở client theo tên (chữ cuối của họ
+tên) từ A đến Z, trùng tên thì theo cả họ tên, so sánh theo tiếng Việt (`Intl.Collator("vi")`:
+A < Ă < Â, D < Đ). Sắp trước khi tìm, lọc và phân trang; đang tìm vẫn giữ thứ tự này. Hàm dùng
+chung: `compareVietnameseName`.
+
+**Bản ghi `[TEST]`.** Dữ liệu kiểm thử trên database dùng chung đặt tên bắt đầu bằng `[TEST]`
+(`testing/testing-strategy.md` §0.3). SCR-ADM-02, SCR-ADM-03, SCR-ACC-04 và SCR-ACC-05 ẩn tài
+khoản, giáo viên và trẻ như vậy ngay sau khi nhận response, trước khi tìm, lọc và phân trang; chỉ
+ẩn trên giao diện, không đổi dữ liệu, số đếm do backend tính (sĩ số lớp, dashboard) vẫn gồm cả bản
+ghi `[TEST]`. Hàm dùng chung: `isTestName`.
+
 **Văn bản người dùng nhập** (ghi chú, mô tả, lưu ý, thông báo) hiển thị dạng văn bản thuần, giữ
 xuống dòng, không render HTML. `message` của thông báo do backend soạn sẵn; frontend hiển thị
 nguyên văn, không ghép chuỗi (D25).
@@ -566,7 +577,7 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
 | 1 | Lớp theo khối | 3 khối xếp Mầm, Chồi, Lá với khoảng tuổi của khối, kể cả khối chưa có lớp. Mỗi lớp đang hoạt động: `name`, số trẻ, sĩ số tối thiểu và tối đa (trống là không giới hạn), cảnh báo khi số trẻ dưới sĩ số tối thiểu, `homeroomTeacher.fullName` hoặc "Chưa có", `assistantTeachers[].fullName` theo thứ tự backend trả hoặc "Chưa có". Lớp đã lưu trữ không hiện. Không có nút xóa lớp hay sửa khối (D39 mục 3) | `GET /api/grade-levels`, `GET /api/classes` |
-| 2 | Danh sách trẻ | Chỉ `fullName`, `dateOfBirth`, `className` (D45, AC-CLASS-04). Tìm và lọc ở client | `GET /api/class-placements` |
+| 2 | Danh sách trẻ | Chỉ `fullName`, `dateOfBirth`, `className` (D45, AC-CLASS-04). Sắp theo tên, ẩn trẻ `[TEST]` (§4.4). Tìm và lọc ở client | `GET /api/class-placements` |
 | 3 | Hộp thoại giáo viên phụ | Tài khoản vai trò Giáo viên đang hoạt động, lọc từ `GET /api/users`, tìm ở client. Giáo viên phụ hiện tại đánh dấu sẵn. Giáo viên chủ nhiệm của chính lớp đó có trong danh sách nhưng không chọn được | `PUT /api/classes/{id}/assistant-teachers` (chờ) |
 | 4 | Tạo lớp, sửa lớp | Khối (bắt buộc, chọn 1 trong 3; khi sửa thì khóa nếu lớp còn trẻ), Tên lớp (bắt buộc, ≤ 100 ký tự), Sĩ số tối thiểu và tối đa (tùy chọn, số nguyên từ 1, tối thiểu không lớn hơn tối đa) | `POST /api/classes`, `PUT /api/classes/{id}` |
 
@@ -591,9 +602,16 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
    GVCN của lớp) → hiện message của backend, tải lại `GET /api/classes`; danh sách giáo viên phụ cũ
    giữ nguyên. 404 → tải lại.
 5. **Xếp hoặc chuyển lớp:** chọn lớp, danh sách lớp nhóm theo khối → `PUT /api/class-placements/{childId}`
-   gửi `{ classId }`. Sai nhóm tuổi → 400, hiện nguyên message của backend (AC-CLASS-03). Ngày sinh
-   của trẻ vừa bị Kế toán sửa, lớp vừa đủ sĩ số tối đa hoặc vừa bị lưu trữ → 409, hiện message và
-   tải lại danh sách.
+   gửi `{ classId }`. Hộp thoại hiện tuổi của trẻ cạnh ngày sinh ("Ngày sinh 05/04/2022 · 56 tháng
+   tuổi"), tính ở client từ `dateOfBirth` và ngày hôm nay theo giờ Việt Nam, cùng cách tính với
+   backend (số tháng tròn; sinh ngày 31 hay 29/2 thì đủ tháng vào ngày cuối tháng). Mỗi nhóm khối
+   ghi "hợp tuổi" hoặc "không hợp tuổi" theo khoảng nửa mở của BR-CLASS-03; lớp thuộc khối không hợp
+   tuổi và lớp hiện tại của trẻ bị khóa. Không khối nào hợp tuổi thì hiện cảnh báo "Chưa có lớp nào
+   thuộc khối hợp với tuổi của trẻ (N tháng). Hãy tạo lớp ở khối phù hợp, hoặc nhờ Kế toán kiểm tra
+   lại ngày sinh trong hồ sơ trẻ." Tuổi ở client chỉ để gợi ý; backend vẫn tự tính từ ngày sinh đã
+   lưu. Sai nhóm tuổi → 400, hiện nguyên message của backend (AC-CLASS-03). Ngày sinh của trẻ vừa bị
+   Kế toán sửa, lớp vừa đủ sĩ số tối đa hoặc vừa bị lưu trữ → 409, hiện message và tải lại danh
+   sách.
 6. **Gỡ lớp:** hộp thoại xác nhận → gửi `{ classId: null }`. Lớp dưới sĩ số tối thiểu không chặn
    xếp, chuyển hay gỡ trẻ (AC-CLASS-12).
 7. Hộp thoại xác nhận nói rõ hậu quả. Gán hay bỏ GVCN, thêm hay gỡ giáo viên phụ quyết định giáo
@@ -615,6 +633,10 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
 - Danh sách trẻ [2] có ô chọn ở mỗi dòng; chọn nhiều trẻ thì hiện thanh "Đã chọn 5 trẻ · Xếp vào lớp
   ▾". Chọn lớp → hộp thoại xác nhận → `PUT /api/class-placements/batch` gửi `{ classId, childIds }`,
   tối đa 50.
+- Hộp thoại hiện tuổi (tháng) dưới tên từng trẻ đã chọn, tính như hành vi 5. Mỗi nhóm khối ghi "hợp
+  tuổi cả nhóm" hoặc "N trẻ không hợp tuổi"; khối có trẻ không hợp tuổi thì khóa các lớp của khối đó,
+  vì backend sẽ từ chối cả lô. Không khối nào nhận được cả nhóm thì hiện "Không có khối nào chứa
+  tuổi của tất cả trẻ đã chọn. Hãy bỏ bớt trẻ khác khối tuổi rồi xếp từng nhóm."
 - Tất cả hoặc không: 400 (một trẻ sai tuổi) hay 409 (không đủ chỗ, lớp vừa lưu trữ) → hiện nguyên
   message, không trẻ nào được xếp, giữ lựa chọn để sửa.
 
@@ -1153,8 +1175,8 @@ Y tế xem trẻ toàn trường, không bị giới hạn theo lớp (D43 mục
 danh của trẻ (D40 mục 3, D45). SCR-MED-01, SCR-MED-02 và SCR-MED-03 cùng cần một ô chọn trẻ toàn
 trường, tìm theo họ tên. Danh sách lấy từ `GET /api/school-children`: trẻ toàn trường kể cả trẻ chưa
 xếp lớp, xếp theo họ tên, không phân trang; mỗi trẻ có `id`, `fullName`, `dateOfBirth`,
-`healthNotes` (`null` khi không có lưu ý), không kèm lớp. Ô chọn lọc theo họ tên ở client và hiện
-ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
+`healthNotes` (`null` khi không có lưu ý), không kèm lớp. Ô chọn sắp lại theo tên (§4.4), lọc theo
+họ tên ở client và hiện ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 
 ### SCR-MED-01 — Chiều cao, cân nặng
 

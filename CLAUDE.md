@@ -41,11 +41,12 @@ npm run lint     # không nằm trong DoD; hiện đang sạch, file mình sửa
 - **Chưa có project test tự động.** API được kiểm bằng Swagger, Postman hoặc
   `backend/NhaTre.API/NhaTre.API.http`. Tài khoản seed: `admin@nhatre.local` / `Admin@123456`.
 - Postman Collection dùng chung: `docs/testing/NhaTre.postman_collection.json`, chạy bằng
-  `npx newman run <file>` khi backend đang chạy. Biến của collection có 4 tài khoản test trong DB
-  dùng chung (`giaovien.test@`, `ketoan.test@`, `yte.test@`, `phuhuynh.test@` + `nhatre.local`, mật
-  khẩu cùng khuôn Admin, ví dụ `KeToan@123456`); không vô hiệu hóa, đổi vai trò hay đặt lại mật
-  khẩu của chúng. Nhóm W ghi dữ liệu thật (trẻ `[TEST] Bé Postman`), nhóm F đăng xuất tài khoản
-  Phụ huynh test. Thêm endpoint mới thì thêm request vào collection.
+  `npx newman run <file>` khi backend đang chạy. Biến của collection là Admin seed và 4 tài khoản
+  demo trong DB dùng chung (`lan.gv@`, `mai.ketoan@`, `minh.yte@`, `thu.ph@` + `demo.nhatre.local`,
+  mật khẩu `Demo@123456`, danh sách ở `Kich-ban-demo-SE310.docx` mục 3.1); không vô hiệu hóa, đổi
+  vai trò hay đặt lại mật khẩu của chúng. Nhóm W ghi dữ liệu thật (trẻ `[TEST] Bé Postman`), nhóm F
+  đăng xuất tài khoản Phụ huynh Võ Thị Thu; không chạy hai nhóm này trong ngày demo. Thêm endpoint
+  mới thì thêm request vào collection.
 - `POST /api/auth/login` giới hạn 5 lần/phút theo IP, kể cả lần sai mật khẩu; gặp 429 thì chờ hết
   phút.
 - `dotnet run` kết nối thẳng vào DB dùng chung. App không tự chạy migration, chỉ seed Admin khi
