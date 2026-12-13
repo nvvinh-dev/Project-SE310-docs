@@ -123,15 +123,13 @@ Có phiên? ── không ──▶ /login (SCR-AUTH-01) ── đăng nhập th
 | `Admin` | Quản trị viên | Cổng Quản Trị | chuyển tới `/admin/dashboard` | SCR-ADM-01 Tổng quan · SCR-ADM-02 Tài khoản và vai trò · SCR-ADM-03 Lớp và giáo viên · SCR-ADM-04 Phản ánh của phụ huynh · SCR-ADM-06 Vắng không phép cần xử lý · SCR-ADM-05 Thông báo |
 | `Teacher` | Giáo viên | Cổng Giáo Viên | chuyển tới `/teacher/attendance` | SCR-TCH-01 Điểm danh vào lớp · SCR-TCH-07 Vắng không phép cần liên hệ · SCR-TCH-02 Lịch sử điểm danh lớp · SCR-TCH-03 Sức khỏe nhanh và sự cố · SCR-TCH-04 Đón về · SCR-TCH-05 Lưu ý sức khỏe của lớp · SCR-TCH-06 Ảnh hoạt động |
 | `Medical` | Nhân viên Y tế | Cổng Y Tế | chuyển tới `/medical/health` | SCR-MED-01 Chiều cao, cân nặng · SCR-MED-02 Lịch sử sức khỏe và sự cố · SCR-MED-03 Lưu ý sức khỏe · SCR-MED-05 Cảnh báo dị ứng trong tuần · SCR-MED-04 Thông báo sự cố |
-| `Accountant` | Kế toán | Cổng Kế Toán | SCR-ACC-01 Tổng quan | SCR-ACC-02 Quản lý học phí và hóa đơn · SCR-ACC-03 Báo cáo doanh thu · SCR-ACC-04 Hồ sơ trẻ và phụ huynh · SCR-ACC-05 Hồ sơ giáo viên · SCR-ACC-06 Quản lý thực đơn tuần · SCR-ACC-07 Thông báo nghỉ học · SCR-ACC-08 Đối soát chuyển khoản |
-| `Parent` | Phụ huynh | Cổng Phụ Huynh | SCR-PAR-01 Tổng quan | SCR-PAR-02 Điểm danh của con · SCR-PAR-03 Sức khỏe và sự cố của con · SCR-PAR-04 Đăng ký người đón · SCR-PAR-05 Ảnh hoạt động · SCR-PAR-06 Học phí và hóa đơn · SCR-PAR-07 Thực đơn tuần · SCR-PAR-08 Thông báo · SCR-PAR-09 Phản ánh tới Ban giám hiệu |
+| `Accountant` | Kế toán | Cổng Kế Toán | chuyển tới `/accountant/tuition` (SCR-ACC-01) | SCR-ACC-02 Quản lý học phí và hóa đơn · SCR-ACC-03 Báo cáo doanh thu · SCR-ACC-04 Hồ sơ trẻ và phụ huynh · SCR-ACC-05 Hồ sơ giáo viên · SCR-ACC-06 Quản lý thực đơn tuần · SCR-ACC-07 Thông báo nghỉ học · SCR-ACC-08 Đối soát chuyển khoản |
+| `Parent` | Phụ huynh | Cổng Phụ Huynh | chuyển tới `/parent/attendance` (SCR-PAR-01) | SCR-PAR-02 Điểm danh của con · SCR-PAR-03 Sức khỏe và sự cố của con · SCR-PAR-04 Đăng ký người đón · SCR-PAR-05 Ảnh hoạt động · SCR-PAR-06 Học phí và hóa đơn · SCR-PAR-07 Thực đơn tuần · SCR-PAR-08 Thông báo · SCR-PAR-09 Phản ánh tới Ban giám hiệu |
 
 Menu, nhãn và tên cổng khai báo trong `src/app/(<nhóm>)/layout.tsx`. Nhãn vai trò lấy từ
 `ROLE_VIETNAMESE_LABELS` trong `src/components/DashboardLayout.tsx`.
 
-SCR-ACC-01 và SCR-PAR-01 không có trên menu: rời trang là không quay lại được, trừ khi gõ URL hoặc
-đăng nhập lại (§11 mục 1). SCR-PAR-10 (Ngân hàng giả lập) cố ý không có trên menu: nó là công cụ
-demo, mở từ SCR-PAR-06 (D57).
+SCR-PAR-10 (Ngân hàng giả lập) cố ý không có trên menu: nó là công cụ demo, mở từ SCR-PAR-06 (D57).
 
 ### 2.3 Thứ tự dữ liệu giữa các màn hình
 
@@ -196,7 +194,7 @@ bảng này.
 | SCR-MED-03 | Lưu ý sức khỏe | `/medical/health-notes` | FR-HEALTH-06, FR-HEALTH-08 |
 | SCR-MED-04 | Thông báo | `/medical/incidents` | FR-NOTI-02 |
 | SCR-MED-05 | Cảnh báo dị ứng trong tuần | `/medical/allergy-warnings` | FR-HEALTH-09 |
-| SCR-ACC-01 | Tổng quan | `/accountant` | — |
+| SCR-ACC-01 | Trang đầu (chuyển tới SCR-ACC-02) | `/accountant` | — |
 | SCR-ACC-02 | Quản lý học phí và hóa đơn | `/accountant/tuition` | FR-TUITION-01, FR-TUITION-02, FR-TUITION-06, FR-TUITION-10 |
 | SCR-ACC-03 | Báo cáo doanh thu | `/accountant/revenue` | FR-TUITION-03, FR-TUITION-04 |
 | SCR-ACC-04 | Hồ sơ trẻ và phụ huynh | `/accountant/students` | FR-STU-01, FR-STU-02 |
@@ -204,7 +202,7 @@ bảng này.
 | SCR-ACC-06 | Quản lý thực đơn tuần | `/accountant/menu` | FR-MENU-01, FR-MENU-03 |
 | SCR-ACC-07 | Thông báo nghỉ học | `/accountant/notifications` | FR-NOTI-03 |
 | SCR-ACC-08 | Đối soát chuyển khoản | `/accountant/bank-transactions` | FR-TUITION-09 |
-| SCR-PAR-01 | Tổng quan | `/parent` | — |
+| SCR-PAR-01 | Trang đầu (chuyển tới SCR-PAR-02) | `/parent` | — |
 | SCR-PAR-02 | Điểm danh của con | `/parent/attendance` | FR-ATT-02 |
 | SCR-PAR-03 | Sức khỏe và sự cố của con | `/parent/health` | FR-HEALTH-05, FR-HEALTH-08, FR-INCIDENT-03 |
 | SCR-PAR-04 | Đăng ký người đón | `/parent/pickup` | FR-PICKUP-03 |
@@ -217,7 +215,8 @@ bảng này.
 
 Đối chiếu ngược: mọi FR trong `user-roles.md` §7 có mặt ở ít nhất một màn hình, trừ FR-AUTH-03 (nút
 Đăng xuất của khung trang, §4.1) và FR-TUITION-08 (webhook không có giao diện; demo qua SCR-PAR-10).
-Ba màn hình chưa ứng với FR nào là SCR-ACC-01, SCR-PAR-01 và SCR-PAR-10.
+Màn hình duy nhất chưa ứng với FR nào là SCR-PAR-10. SCR-ACC-01 và SCR-PAR-01 chỉ chuyển tiếp, không
+có giao diện.
 
 ---
 
@@ -1371,20 +1370,16 @@ thực đơn."
 
 ## 9. Kế toán
 
-### SCR-ACC-01 — Tổng quan
+### SCR-ACC-01 — Trang đầu
 
-- **Mục đích:** Trang đầu của Kế toán; nội dung chưa chốt (§11 mục 1).
+- **Mục đích:** Trang đầu của Kế toán, không có nội dung riêng; chuyển tới màn đầu menu như Admin,
+  Giáo viên, Y tế.
 - **Route:** `/accountant` · **Vai trò:** Kế toán
-- **Yêu cầu:** chưa có FR
-- **Hiện trạng:** khung · API: —
+- **Yêu cầu:** không có FR
+- **Hiện trạng:** đã làm · API: —
 
-**Bố cục** — chưa chốt.
-
-**Vùng** — chưa chốt.
-
-**Hành vi** — chưa chốt (§11 mục 1). Nếu làm trang tóm tắt thì chỉ dùng dữ liệu Kế toán được xem
-và API đã có (ví dụ số liệu tháng từ `GET /api/revenue-reports/current`), không đưa điểm danh hay
-sức khỏe vào (AUTH-RULE-07).
+**Hành vi** — mở `/accountant` thì chuyển ngay tới `/accountant/tuition` (SCR-ACC-02). Không có mục
+trên menu.
 
 ### SCR-ACC-02 — Quản lý học phí và hóa đơn
 
@@ -1762,19 +1757,16 @@ tên). Một con thì chọn sẵn và không cần ô chọn; nhiều con thì 
 đang chọn khi chuyển giữa các màn hình phụ huynh. Chưa có con nào → câu ở §2.3. API trả 404 cho một
 trẻ (ví dụ vừa bị gỡ liên kết) → hiện message và tải lại danh sách con.
 
-### SCR-PAR-01 — Tổng quan
+### SCR-PAR-01 — Trang đầu
 
-- **Mục đích:** Trang đầu của Phụ huynh; nội dung chưa chốt (§11 mục 1).
+- **Mục đích:** Trang đầu của Phụ huynh, không có nội dung riêng; chuyển tới màn đầu menu như Admin,
+  Giáo viên, Y tế.
 - **Route:** `/parent` · **Vai trò:** Phụ huynh
-- **Yêu cầu:** chưa có FR
-- **Hiện trạng:** khung · API: —
+- **Yêu cầu:** không có FR
+- **Hiện trạng:** đã làm · API: —
 
-**Bố cục** — chưa chốt.
-
-**Vùng** — chưa chốt.
-
-**Hành vi** — chưa chốt (§11 mục 1). Nếu làm trang tóm tắt thì chỉ dùng dữ liệu của con mình và
-API đã có (ví dụ danh sách con, vài thông báo mới nhất).
+**Hành vi** — mở `/parent` thì chuyển ngay tới `/parent/attendance` (SCR-PAR-02). Không có mục trên
+menu.
 
 ### SCR-PAR-02 — Điểm danh của con
 
@@ -2192,9 +2184,8 @@ phụ thuộc trẻ nào phụ huynh liên kết.
 
 Các điểm Lead cần chốt. Chốt xong thì sửa màn hình liên quan ở trên và bỏ mục khỏi danh sách này.
 
-1. **SCR-ACC-01 và SCR-PAR-01 làm gì.** Không có FR nào; hai trang không có trên menu nên rời đi là
-   không quay lại được. Hai hướng: chuyển tiếp tới màn hình đầu menu như ba vai trò còn lại, hoặc
-   chốt nội dung tóm tắt từ API đã có và thêm mục vào menu.
+1. ~~**SCR-ACC-01 và SCR-PAR-01 làm gì.**~~ Đã chốt: chuyển tới màn đầu menu như ba vai trò còn lại
+   (xem SCR-ACC-01, SCR-PAR-01). Giữ số mục để các tham chiếu "§11 mục N" trong code không lệch.
 2. **Mở thông báo sang chi tiết.** Thẻ Trello muốn mở thông báo sự cố sang lịch sử của trẻ
    (SCR-MED-04 → SCR-MED-02), FR-INCIDENT-03 nói phụ huynh "mở thông báo sự cố". Nhưng
    `NotificationResponse` chỉ có `id`, `message`, `createdAtUtc`. Cần thêm trường tham chiếu (cân
