@@ -82,6 +82,10 @@ npm run dev      # rồi kiểm tay theo §3.3
   endpoint GET thêm một ca đúng vai trò (200, 404 ngoài phạm vi hoặc 400 thiếu tham số); không ca
   nào ghi DB. Endpoint không nhận tham số (như dashboard) không có ca dữ liệu sai,
   thay bằng ca sai method (405).
+- Nhóm G chạy kịch bản Giáo viên (D31) trên trẻ `[TEST]` của lớp chủ nhiệm Giáo viên test: điểm
+  danh, sức khỏe nhanh, sự cố, đón về. Điểm danh và đón về một lần một ngày nên chạy lại trong ngày
+  nhận 409 thay cho 201; ca tạo thêm bản ghi mỗi lần chạy (sức khỏe nhanh, sự cố) chỉ chạy khi đặt
+  biến `gvWritesEnabled = true`. Ca người đón cần backend có `Supabase:Url` và `Supabase:ServiceKey`.
 
 ---
 
