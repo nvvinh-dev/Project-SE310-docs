@@ -1,5 +1,11 @@
 # Hướng dẫn Onboarding — Backend & Frontend Dev
 
+### Thử xác thực email trên localhost (FR-AUTH-04)
+
+Sau khi backend hỗ trợ D20, dùng Gmail dành cho hệ thống, bật xác minh hai bước và tạo mật khẩu ứng dụng nếu được hỗ trợ. Cấu hình SMTP Gmail qua TLS và khóa HMAC riêng bằng User Secrets của API. Không đưa bí mật vào frontend, repo, collection hay ảnh chụp. Backend cần Internet. Đọc mã trong thư rồi nhập trên máy chạy frontend, không cần mở liên kết localhost từ điện thoại.
+
+Dùng hộp thư thử nghiệm có thể nhận thư. Địa chỉ `@nhatre.local` trong collection không nhận được Gmail. Không chuyển tài khoản dùng chung sang trạng thái chờ để thử. Xem SCR-AUTH-02 và AC-AUTH-09..13.
+
 Đọc hết tài liệu này trước khi code dòng đầu tiên. Mọi thứ mô tả từ mục 2 trở đi đều đã chạy
 thật trên máy Lead (build sạch 0 warning, login trả token thật), không phải kế hoạch.
 
@@ -589,7 +595,7 @@ Token sống **10 giờ** (khớp giờ hoạt động 7h–17h, D20). **Không 
 là phải đăng nhập lại.
 
 Nhưng token **thu hồi được trước hạn**: backend giữ `users.token_version` và so với claim `tv`
-trong token ở mỗi request. Đăng xuất, Admin đặt lại mật khẩu, Admin đổi vai trò và Admin vô hiệu
+trong token ở mỗi request. Đăng xuất, đổi email, đổi hoặc khôi phục mật khẩu, Admin đặt lại mật khẩu nhân sự, Admin đổi vai trò và Admin vô hiệu
 hóa tài khoản đều làm token cũ chết ngay (D48). Vì vậy `logout()` **phải** gọi API, không được
 chỉ xóa state ở client.
 
@@ -811,7 +817,7 @@ Push sớm và push thường xuyên: code chỉ thực sự an toàn khi đã n
 Backend (trừ dashboard) vào repo này qua commit cập nhật backend của Lead
 (`team-workflow.md` §3.4). Phân công bảng:
 
-- **Lead** — xác thực và bảo mật nền: `users.token_version`, `security_events`, header bảo mật,
+- **Lead** — xác thực và bảo mật nền, OTP và Gmail SMTP (FR-AUTH-04): `users.token_version`, `security_events`, header bảo mật,
   migration bảo mật gộp, migration thành phần gây dị ứng và vắng không phép, `absence_follow_ups` (FR-ATT-04), route
   điểm danh và sức khỏe nhanh hàng loạt
 - **Đức** — Giáo viên + Y tế: `attendances`, `pickups`, `registered_pickup_persons`,
@@ -826,7 +832,7 @@ Backend (trừ dashboard) vào repo này qua commit cập nhật backend của L
 ### 8.2 Frontend
 
 - **Kiệt** — Giao diện Giáo viên + Y tế + Phụ huynh; layout và menu của Kế toán/Phụ huynh; trang
-  đăng nhập, khôi phục phiên và bộ component dùng chung
+  đăng nhập, kích hoạt và khôi phục tài khoản, khôi phục phiên và bộ component dùng chung
 - **Lead** — Giao diện Kế toán/Văn phòng: hồ sơ trẻ, liên kết phụ huynh, hồ sơ giáo viên, học phí,
   xem và xuất Excel/PDF báo cáo doanh thu (FR-TUITION-03, FR-TUITION-04), thực đơn, thông báo nghỉ
   học
@@ -866,7 +872,7 @@ module tương ứng:
 | **D24** — Dữ liệu người đón trẻ | **1 người đón chính + tối đa 1 người dự phòng**, mỗi người đủ họ tên, mối liên hệ, SĐT, CCCD, ảnh khuôn mặt. Không khớp thì giáo viên gọi xác minh theo thứ tự ưu tiên | `pickups`, `registered_pickup_persons` | Đức |
 | **D22** — Nơi lưu ảnh | **Supabase Storage**, chỉ ảnh, **không video** | `incident_photos`, `activity_photos`, `registered_pickup_persons.face_photo_reference` | Đức |
 | **D21** — Thanh toán | Ba đường sang `paid`: **Kế toán ghi nhận** tiền mặt/chuyển khoản; **webhook ngân hàng** tự khớp chuyển khoản theo mã thanh toán; **Kế toán gán** giao dịch chưa khớp. Không cổng thanh toán thẻ/ví; ngân hàng giả lập chỉ ở Development (D57) | `payments`, `bank_transactions`, `invoices.payment_code` | Giang (đường 1), Lead (đường 2, 3) |
-| **D25** — Thông báo | Chỉ **in-app**, không email, không SMS, không cột `is_read` | `notifications` | Giang |
+| **D25** — Thông báo | Chỉ **in-app**, email xác thực thuộc D20, không SMS, không cột `is_read` | `notifications` | Giang |
 
 Năm điểm dễ làm sai, đọc kỹ trước khi code:
 

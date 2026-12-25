@@ -12,7 +12,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 ## 1. BR-AUTH — Xác thực & Truy cập
 
 ### BR-AUTH-01 — Bắt buộc xác thực
-- **Quy tắc:** Mọi vai trò phải được xác thực trước khi truy cập bất kỳ chức năng riêng của vai trò nào. Chỉ chức năng đăng nhập không yêu cầu xác thực. Riêng webhook nhận giao dịch ngân hàng không gắn với người dùng nào: nó được xác thực bằng chữ ký của ngân hàng thay vì tài khoản đăng nhập (BR-TUITION-15, D21 mục 2).
+- **Quy tắc:** Mọi vai trò phải được xác thực trước khi truy cập bất kỳ chức năng riêng của vai trò nào. Đăng nhập, kích hoạt và khôi phục không cần phiên. Hai luồng sau xác minh bằng OTP (BR-AUTH-08). Riêng webhook nhận giao dịch ngân hàng không gắn với người dùng nào: nó được xác thực bằng chữ ký của ngân hàng thay vì tài khoản đăng nhập (BR-TUITION-15, D21 mục 2).
 - **Áp dụng cho:** Tất cả vai trò.
 
 ### BR-AUTH-02 — Giới hạn truy cập theo vai trò
@@ -34,12 +34,19 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 
 ### BR-AUTH-06 — Đăng xuất chấm dứt phiên trên mọi thiết bị
 - **Quy tắc:** Người dùng đăng xuất thì mọi token đang có hiệu lực của người đó ngừng dùng được ngay, trên mọi thiết bị. Ba thao tác của Admin cũng có hiệu lực tương tự với tài khoản bị tác động: đặt lại mật khẩu, đổi vai trò, vô hiệu hóa tài khoản.
+- Chủ tài khoản đổi mật khẩu, khôi phục mật khẩu hoặc đổi email thành công cũng chấm dứt mọi phiên.
 - **Áp dụng cho:** Tất cả vai trò.
 
 ### BR-AUTH-07 — Sự kiện về tài khoản, liên kết phụ huynh và tiền phải được ghi lại
-- **Quy tắc:** Tám sự kiện sau được ghi lại kèm thời điểm, người thực hiện và đối tượng bị tác động: đăng nhập thành công, đăng nhập thất bại, đăng xuất, đổi vai trò, bật/tắt tài khoản, Admin đặt lại mật khẩu, hóa đơn chuyển sang đã thanh toán, Kế toán tạo hoặc gỡ liên kết phụ huynh–trẻ. Bản ghi đã tạo không sửa, không xóa.
+- **Quy tắc:** Chín sự kiện sau được ghi lại kèm thời điểm, người thực hiện và đối tượng bị tác động: đăng nhập thành công, đăng nhập thất bại, đăng xuất, đổi vai trò, bật/tắt tài khoản, Admin đặt lại mật khẩu nhân sự, chủ tài khoản hoàn tất một thao tác tự xác minh (D50), hóa đơn chuyển sang đã thanh toán, Kế toán tạo hoặc gỡ liên kết phụ huynh–trẻ. Bản ghi đã tạo không sửa, không xóa.
 - **Áp dụng cho:** Tất cả vai trò (hệ thống tự ghi, không phải thao tác của người dùng).
 - **Ghi chú:** Đây **không** phải audit log tổng quát. Việc tạo và sửa biểu phí, thực đơn, hồ sơ trẻ, hồ sơ giáo viên không được ghi vết.
+
+### BR-AUTH-08 — Quyền sở hữu tài khoản phụ huynh
+- **Quy tắc:** Không tự đăng ký. Admin tạo lời mời theo email duy nhất. Chờ kích hoạt thì chưa đăng nhập hay liên kết trẻ được. Chỉ chủ hộp thư đặt mật khẩu qua OTP kích hoạt. Khi quên, chỉ OTP khôi phục gửi tới email đã xác minh mới cho đặt lại. Khi có phiên, đổi mật khẩu cần mật khẩu hiện tại, đổi email cần thêm xác minh cả hai hộp thư.
+- **Áp dụng cho:** Tài khoản tự quản theo D20. Không chuyển quyền đặt mật khẩu về Admin khi đổi vai trò. Mở lại tài khoản chưa kích hoạt vẫn phải xác minh. Không tiết lộ email có tồn tại khi yêu cầu khôi phục.
+- **Giới hạn:** OTP đúng mục đích, còn hạn, dùng một lần. Áp dụng D54 cho cả gửi lại và thử mã.
+
 
 ---
 
@@ -71,6 +78,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 
 ### BR-USER-02 — Chỉ Admin được quản lý tài khoản và phân quyền
 - **Quy tắc:** Chỉ Admin / Ban giám hiệu được quản lý tài khoản người dùng và đổi vai trò của người dùng.
+- Admin chỉ quản lý thông tin và trạng thái trong giới hạn BR-AUTH-08. Không đặt mật khẩu hay thay địa chỉ nhận mã của tài khoản tự quản.
 - **Áp dụng cho:** Admin / Ban giám hiệu.
 
 ### BR-USER-03 — Chỉ vô hiệu hóa, có hiệu lực ngay
@@ -79,6 +87,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 
 ### BR-USER-04 — "Quản lý quyền" là đổi vai trò, có hiệu lực ngay
 - **Quy tắc:** "Quản lý quyền" chỉ là đổi vai trò của một người dùng sang một trong 5 vai trò cố định; không có quyền tùy biến theo từng người. Người bị đổi vai trò mất quyền của vai trò cũ kể từ thao tác kế tiếp. Dữ liệu gắn với vai trò cũ được giữ nguyên nhưng không còn cho quyền nào.
+- Giữ cờ khóa khi đổi vai trò. Chặn đổi vai trò khi chờ kích hoạt. Chuyển sang Phụ huynh lần đầu phải kích hoạt theo D20.
 - **Áp dụng cho:** Admin / Ban giám hiệu.
 
 ### BR-USER-05 — Luôn còn ít nhất một Admin đang hoạt động
@@ -126,7 +135,7 @@ phòng thủ bổ sung, không thay thế kiểm tra ở backend.
 - **Áp dụng cho:** Kế toán / Văn phòng, Admin / Ban giám hiệu, Giáo viên.
 
 ### BR-STUDENT-03 — Liên kết phụ huynh–trẻ do Kế toán quản lý
-- **Quy tắc:** Chỉ Kế toán / Văn phòng tạo và gỡ liên kết giữa tài khoản Phụ huynh và hồ sơ trẻ. Chỉ liên kết được tài khoản vai trò Phụ huynh đang hoạt động; không liên kết trùng. Gỡ liên kết thì phụ huynh mất quyền xem trẻ đó ngay từ thao tác kế tiếp; dữ liệu của trẻ giữ nguyên. Mỗi lần tạo hay gỡ liên kết đều được ghi lại (BR-AUTH-07).
+- **Quy tắc:** Chỉ Kế toán / Văn phòng tạo và gỡ liên kết giữa tài khoản Phụ huynh và hồ sơ trẻ. Chỉ sau khi kích hoạt mới liên kết được tài khoản vai trò Phụ huynh đang hoạt động; không liên kết trùng. Gỡ liên kết thì phụ huynh mất quyền xem trẻ đó ngay từ thao tác kế tiếp; dữ liệu của trẻ giữ nguyên. Mỗi lần tạo hay gỡ liên kết đều được ghi lại (BR-AUTH-07).
 - **Áp dụng cho:** Kế toán / Văn phòng.
 
 ---
@@ -469,9 +478,9 @@ Các trạng thái nghiệp vụ của hệ thống và những chuyển đổi 
 
 | Đối tượng | Trạng thái / Vòng đời | Chuyển hợp lệ | Chuyển bị cấm / bỏ qua bước | Quy tắc |
 |---|---|---|---|---|
-| Tài khoản (`users.is_active`) | `true` ↔ `false` | Admin vô hiệu hóa → mất quyền ngay; Admin mở lại → đăng nhập lại được | Xóa cứng tài khoản; Admin tự vô hiệu hóa chính mình; vô hiệu hóa Admin đang hoạt động cuối cùng; vô hiệu hóa tài khoản đã bị vô hiệu hóa hoặc mở lại tài khoản đang hoạt động (409) | BR-USER-03, BR-USER-05 |
+| Tài khoản (`users.is_active`) | `true` ↔ `false` | Admin vô hiệu hóa → mất quyền ngay; Admin mở lại → vẫn phải kích hoạt nếu đang chờ | Xóa cứng tài khoản; Admin tự vô hiệu hóa chính mình; vô hiệu hóa Admin đang hoạt động cuối cùng; vô hiệu hóa tài khoản đã bị vô hiệu hóa hoặc mở lại tài khoản đang hoạt động (409) | BR-USER-03, BR-USER-05 |
 | Vai trò (`users.role_id`) | 1 trong 5 vai trò | Admin đổi vai trò → quyền mới ngay | Không có vai trò; vai trò ngoài 5 giá trị; Admin tự đổi vai trò chính mình; hạ vai trò Admin đang hoạt động cuối cùng; đổi sang vai trò đang có (409) | BR-USER-01, BR-USER-04, BR-USER-05 |
-| Liên kết phụ huynh–trẻ (`child_guardians`) | chưa liên kết ↔ đã liên kết | Kế toán liên kết tài khoản Phụ huynh đang hoạt động; Kế toán gỡ liên kết | Liên kết tài khoản không tồn tại, không phải Phụ huynh hoặc đã vô hiệu hóa; liên kết trùng | BR-STUDENT-03 |
+| Liên kết phụ huynh–trẻ (`child_guardians`) | chưa liên kết ↔ đã liên kết | Kế toán liên kết tài khoản Phụ huynh đã kích hoạt và đang hoạt động; Kế toán gỡ liên kết | Liên kết tài khoản không tồn tại, không phải Phụ huynh hoặc đã vô hiệu hóa; liên kết trùng | BR-STUDENT-03 |
 | Hồ sơ trẻ / phân lớp | Có hồ sơ → (có lớp ↔ `class_id = null`) | Có hồ sơ rồi mới xếp lớp; lớp phải khớp tuổi của khối và còn chỗ | Xếp lớp khi chưa có hồ sơ; xếp sai nhóm tuổi; xếp vào lớp đã lưu trữ hoặc đã đủ sĩ số tối đa; xóa hồ sơ | BR-CLASS-02, BR-CLASS-03, BR-CLASS-06, BR-STUDENT-01 |
 | Lớp (`classes.archived_at_utc`) | đang hoạt động → đã lưu trữ | Admin tạo lớp đang hoạt động; sửa tên, sĩ số; đổi khối khi lớp chưa có trẻ; lưu trữ khi lớp không còn trẻ | Xóa lớp; mở lại lớp đã lưu trữ; lưu trữ lớp còn trẻ; đổi khối lớp còn trẻ; trùng tên lớp khác; sửa hay xếp trẻ vào lớp đã lưu trữ (409) | BR-CLASS-05, BR-CLASS-06 |
 | Điểm danh | (chưa có) → đã ghi nhận với 1 trong 3 trạng thái | Tạo một lần/trẻ/ngày, trẻ lớp mình | Tạo lần 2 cùng ngày; đổi trạng thái sau khi tạo; ghi cho trẻ chưa xếp lớp; ghi cho ngày khác hôm nay | BR-ATTENDANCE-02, 04, 05, 06 |

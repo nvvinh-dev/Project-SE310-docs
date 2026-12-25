@@ -53,7 +53,7 @@ trường hợp này và không bắt `Exception` chung chung.
 - Claim `role` là hằng số tiếng Anh trong `NhaTre.Domain.Constants.Roles`, ánh xạ từ `role_id`
   1–5 qua `Roles.FromRoleId`, chiều ngược lại qua `Roles.ToRoleId` (`Roles.IsValid` cho
   validator). Không gõ số `role_id` tay. Không dùng `roles.name` (tiếng Việt) làm claim.
-- Mọi action phải có `[Authorize(Roles = Roles.X)]` bằng hằng số; public duy nhất là login.
+- Action cần JWT dùng `[Authorize(Roles = Roles.X)]` bằng hằng số. Đăng nhập, kích hoạt và khôi phục theo D20 không cần phiên. Webhook dùng chữ ký riêng (D21).
 - `ActiveUserMiddleware` đọc lại `is_active` và `role_id` ở **mỗi** request đã đăng nhập, lệch với
   token thì trả 401. Query thêm này là chủ ý — không "tối ưu" bỏ đi.
 - Email (`login_identifier`) chuẩn hóa `Trim().ToLowerInvariant()` ở tầng Application, cả trước
@@ -63,7 +63,7 @@ trường hợp này và không bắt `Exception` chung chung.
 StatusCodePages → HttpsRedirection → CORS → RateLimiter → Authentication → `ActiveUserMiddleware` →
 Authorization. `SecurityHeadersMiddleware` (D55) đứng đầu và gắn header trong `Response.OnStarting`,
 vì `UseExceptionHandler` xóa header trước khi ghi lỗi 500. CORS phải đứng trước
-Authentication để preflight không bị 401. Rate limit chỉ gắn cho login (`[EnableRateLimiting("LoginPolicy")]`).
+Authentication để preflight không bị 401. Tra D54 về giới hạn đăng nhập, webhook và OTP. Phân biệt hợp đồng thiết kế ở `api-conventions.md` với API thực tế trong `da-trien-khai.md`.
 
 **EF Core / dữ liệu:**
 - Tên bảng/cột `snake_case` nhờ `UseSnakeCaseNamingConvention()`; entity vẫn viết PascalCase.

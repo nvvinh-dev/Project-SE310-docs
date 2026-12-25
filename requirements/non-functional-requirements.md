@@ -38,7 +38,7 @@ Mức C (Confidentiality — ai được xem), I (Integrity — ai được sử
 
 | Mã | Tài sản | Dữ liệu cụ thể | C | I | A | Vì sao quan trọng |
 |---|---|---|---|---|---|---|
-| ASSET-01 | Tài khoản & thông tin xác thực | `users.login_identifier`, `users.credential_reference`, JWT, mật khẩu thô lúc Admin tạo tài khoản | Cao | Cao | TB | Chiếm được tài khoản là có toàn bộ quyền của vai trò đó. |
+| ASSET-01 | Tài khoản & thông tin xác thực | `users.login_identifier`, `users.credential_reference`, JWT, mật khẩu, OTP, khóa HMAC và thông tin xác thực SMTP | Cao | Cao | TB | Chiếm được tài khoản là có toàn bộ quyền của vai trò đó. |
 | ASSET-02 | Dữ liệu quyết định phân quyền | `users.role_id`, `users.is_active`, `child_guardians`, `classes.homeroom_teacher_id`, `class_teachers`, `children.class_id` | TB | **Cao** | Cao | Sửa trái phép là leo thang quyền hoặc mở rộng phạm vi dữ liệu. |
 | ASSET-03 | Hồ sơ trẻ | `children` (họ tên, ngày sinh, ngày nhập học) | Cao | Cao | TB | Thông tin cá nhân của trẻ em. |
 | ASSET-04 | Điểm danh & đón trả | `attendances`, `pickups`, `registered_pickup_persons` (số điện thoại, số CCCD, ảnh khuôn mặt người đón) | **Cao** | **Cao** | **Cao** | Quyết định ai được đưa trẻ ra khỏi trường; dùng gấp giờ đưa/đón. Số CCCD và ảnh khuôn mặt là dữ liệu định danh của người ngoài nhà trường. |
@@ -73,16 +73,16 @@ Yêu cầu viết theo dạng **Ai — được hoặc không được — làm 
 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
-| NFR-SEC-07 | Mọi chức năng **trừ đăng nhập** chỉ được thực hiện bởi người dùng đã xác thực bằng JWT hợp lệ (chữ ký HS256 đúng khóa, `iss`/`aud` đúng, chưa hết hạn). Thiếu token, token sai hoặc hết hạn → 401. | Cao |
+| NFR-SEC-07 | Mọi chức năng riêng theo vai trò chỉ được thực hiện bởi người dùng đã xác thực bằng JWT hợp lệ (chữ ký HS256 đúng khóa, `iss`/`aud` đúng, chưa hết hạn). Thiếu token, token sai hoặc hết hạn → 401. | Cao |
 | NFR-SEC-08 | Ở mỗi request, backend đọc lại `is_active`, `role_id` và `token_version` hiện tại của người gọi từ database **trong cùng một truy vấn**. Tài khoản bị vô hiệu hóa, bị đổi vai trò, hoặc mang token có `tv` khác `token_version` trong database → 401 ngay từ request kế tiếp, dù token cũ chưa hết hạn. | Cao |
-| NFR-SEC-09 | Mật khẩu chỉ lưu dạng hash, không bao giờ lưu, log hay trả về dạng thô. Đăng nhập sai → 401 với **một** thông báo chung, không cho biết sai email hay sai mật khẩu. Chống dò mật khẩu bằng giới hạn tần suất: tối đa 5 lần thử mỗi phút trên mỗi **IP**. | Cao |
-| NFR-SEC-25 | Người dùng phải kết thúc được phiên của mình: `POST /api/auth/logout` tăng `users.token_version`, làm **mọi** token đang phát hành của người đó mất hiệu lực ngay ở request kế tiếp. Ba thao tác quản trị cũng tăng `token_version`: Admin đặt lại mật khẩu, Admin đổi vai trò, Admin vô hiệu hóa tài khoản. Không lưu token trong database. | Cao |
+| NFR-SEC-09 | Mật khẩu chỉ lưu dạng hash, không bao giờ lưu, log hay trả về dạng thô. Đăng nhập sai → 401 với **một** thông báo chung, không cho biết sai email hay sai mật khẩu. Chống dò mật khẩu bằng giới hạn tần suất: tối đa 5 lần thử mỗi phút trên mỗi **IP**. OTP theo D20, D54. Không lưu mã thô, không trả qua API, không ghi OTP hay bí mật SMTP vào log. Khôi phục phản hồi chung với thời gian tương đương. | Cao |
+| NFR-SEC-25 | Người dùng phải kết thúc được phiên của mình: `POST /api/auth/logout` tăng `users.token_version`, làm **mọi** token đang phát hành của người đó mất hiệu lực ngay ở request kế tiếp. Đổi mật khẩu, email đã xác minh, khôi phục mật khẩu và ba thao tác quản trị cũng tăng `token_version`: Admin đặt lại mật khẩu, Admin đổi vai trò, Admin vô hiệu hóa tài khoản. Không lưu token trong database. | Cao |
 
 #### SEC-2 — Authorization (người đã xác thực được làm gì)
 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
-| NFR-SEC-10 | Backend kiểm tra vai trò ở **mọi** request theo ma trận `user-roles.md` §7, bất kể request đến từ giao diện, Postman hay Swagger. Vai trò không được cấp → 403. Mọi endpoint trừ đăng nhập phải khai báo tường minh vai trò được phép; **không** endpoint nào chỉ yêu cầu "đã đăng nhập". Frontend ẩn chức năng không được coi là kiểm soát truy cập. | Cao |
+| NFR-SEC-10 | Backend kiểm tra vai trò ở mọi request cần phiên theo ma trận `user-roles.md` §7, bất kể request đến từ giao diện, Postman hay Swagger. Vai trò không được cấp → 403. Mọi endpoint dùng JWT phải khai báo tường minh vai trò được phép; **không** endpoint nào chỉ yêu cầu "đã đăng nhập". Frontend ẩn chức năng không được coi là kiểm soát truy cập. | Cao |
 
 #### SEC-3 — Kiểm soát truy cập theo tài nguyên và phạm vi
 
@@ -131,26 +131,27 @@ Yêu cầu viết theo dạng **Ai — được hoặc không được — làm 
 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
-| NFR-SEC-22 | Chỉ phơi bày endpoint phục vụ yêu cầu chức năng đã duyệt. Swagger UI chỉ bật ở Development; không có endpoint debug/test/seed/internal ở môi trường khác; CORS chỉ cho origin của frontend; không có endpoint xóa ngoài ngoại lệ ở D40; không có đăng ký công khai hay quên mật khẩu tự động; frontend không truy cập database hay Storage trực tiếp; bucket Storage private. | Trung bình |
+| NFR-SEC-22 | Chỉ phơi bày endpoint phục vụ yêu cầu chức năng đã duyệt. Swagger UI chỉ bật ở Development; không có endpoint debug/test/seed/internal ở môi trường khác; CORS chỉ cho origin của frontend; không có endpoint xóa ngoài ngoại lệ ở D40; không có đăng ký công khai, chỉ cho kích hoạt và khôi phục theo D20; frontend không truy cập database hay Storage trực tiếp; bucket Storage private. | Trung bình |
 | NFR-SEC-28 | Mọi response của API mang hai header: `X-Content-Type-Options: nosniff` và `X-Frame-Options: DENY`. | Trung bình |
 
 #### SEC-10 — Tính sẵn sàng
 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
-| NFR-SEC-23 | Giới hạn tần suất áp cho endpoint đăng nhập: 5 lần/phút trên mỗi IP; webhook ngân hàng: 60 lần/phút trên mỗi IP. Kèm giới hạn số lượng và dung lượng ảnh mỗi lần upload; thao tác lặp nghiệp vụ (điểm danh, đón về, thanh toán) không tạo dữ liệu trùng. Response 429 theo khuôn `ApiResponse<T>`. Hệ thống không chống DDoS ở tầng hạ tầng. | Trung bình |
+| NFR-SEC-23 | Giới hạn tần suất áp cho endpoint đăng nhập: 5 lần/phút trên mỗi IP; webhook ngân hàng: 60 lần/phút trên mỗi IP. Gửi và xác nhận OTP giới hạn theo D54. Kèm giới hạn số lượng và dung lượng ảnh mỗi lần upload; thao tác lặp nghiệp vụ (điểm danh, đón về, thanh toán) không tạo dữ liệu trùng. Response 429 theo khuôn `ApiResponse<T>`. Hệ thống không chống DDoS ở tầng hạ tầng. | Trung bình |
 
 #### SEC-11 — Khả năng truy vết
 
 | Mã | Yêu cầu | Ưu tiên |
 |---|---|---|
-| NFR-SEC-24 | Bản ghi điểm danh, đón về, sức khỏe nhanh, số đo tăng trưởng, sự cố, ảnh hoạt động và thanh toán phải lưu người ghi nhận lấy từ phiên đăng nhập (thanh toán tự động đối soát thay người ghi nhận bằng giao dịch ngân hàng đã lưu); vô hiệu hóa tài khoản không làm mất bản ghi hay thông tin người ghi nhận. Tám sự kiện về tài khoản, liên kết phụ huynh–trẻ và tài chính được ghi vào bảng `security_events`: `login_succeeded`, `login_failed`, `logout`, `role_changed`, `account_activation_changed`, `password_reset_by_admin`, `invoice_marked_paid`, `guardian_link_changed`. Bảng này **chỉ ghi**, không sửa, không xóa, không có endpoint đọc. Hệ thống **không** có audit log tổng quát: việc tạo và sửa biểu phí, thực đơn, hồ sơ trẻ, hồ sơ giáo viên không được ghi vết. | Cao |
+| NFR-SEC-24 | Bản ghi điểm danh, đón về, sức khỏe nhanh, số đo tăng trưởng, sự cố, ảnh hoạt động và thanh toán phải lưu người ghi nhận lấy từ phiên đăng nhập (thanh toán tự động đối soát thay người ghi nhận bằng giao dịch ngân hàng đã lưu); vô hiệu hóa tài khoản không làm mất bản ghi hay thông tin người ghi nhận. Chín sự kiện về tài khoản, liên kết phụ huynh–trẻ và tài chính được ghi vào bảng `security_events`: `login_succeeded`, `login_failed`, `logout`, `role_changed`, `account_activation_changed`, `password_reset_by_admin`, `self_service_completed`, `invoice_marked_paid`, `guardian_link_changed`. Bảng này **chỉ ghi**, không sửa, không xóa, không có endpoint đọc. Hệ thống **không** có audit log tổng quát: việc tạo và sửa biểu phí, thực đơn, hồ sơ trẻ, hồ sơ giáo viên không được ghi vết. | Cao |
 
 ### 2.5 Rủi ro đã tính tới và biện pháp kiểm soát
 
 | Rủi ro | Hậu quả nếu không kiểm soát | Biện pháp |
 |---|---|---|
 | Dò mật khẩu bằng cách thử liên tục | Chiếm tài khoản | Hash mật khẩu; rate limit 5 lần/phút/IP; thông báo lỗi chung (NFR-SEC-09) |
+| Chiếm tài khoản qua lời mời, đổi email hoặc dùng lại mã | Đọc dữ liệu trẻ dưới danh nghĩa phụ huynh | Xác minh hai hộp thư khi đổi email, khóa quyền đặt mật khẩu thay, tiêu thụ OTP nguyên tử và giới hạn thử (D20, D54) |
 | Token bị đánh cắp (XSS đọc `localStorage`, máy dùng chung) | Mạo danh người dùng tới khi token hết hạn | Hạn 10 giờ; đăng xuất và ba thao tác quản trị làm token cũ mất hiệu lực ngay; HTTPS; header bảo mật và CSP (NFR-SEC-08, 25, 27, 28) |
 | Đăng xuất trên máy dùng chung nhưng token vẫn dùng được | Người dùng sau chiếm phiên của người trước | `POST /api/auth/logout` tăng `token_version` (NFR-SEC-25) |
 | Sửa claim `role` hoặc `sub` trong JWT | Leo quyền lên Admin | Verify chữ ký, chỉ chấp nhận HS256, kiểm `iss`/`aud`; vai trò đọc lại từ database mỗi request (NFR-SEC-07, 08) |

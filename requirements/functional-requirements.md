@@ -47,8 +47,17 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Luồng chính:** Người dùng gửi thông tin đăng nhập → hệ thống xác thực → hệ thống thiết lập danh tính/phiên và vai trò của người dùng.
 - **Kết quả mong đợi:** Người dùng truy cập được các chức năng cho phép với vai trò của mình.
 - **Ưu tiên:** Cao
-- **Cơ chế:** JWT do backend phát hành, hạn 10 giờ, không refresh token (D20). Admin đặt mật khẩu ban đầu; không có chức năng tự đặt lại mật khẩu.
-- **Phân quyền & phạm vi:** Đây là chức năng **duy nhất** không yêu cầu đã xác thực. Tài khoản bị vô hiệu hóa không đăng nhập được. Sai thông tin → một thông báo chung, không cho biết sai email hay sai mật khẩu; tối đa 5 lần thử/phút/IP (BR-AUTH-05). Không có đăng ký tài khoản công khai.
+- **Cơ chế:** JWT do backend phát hành, hạn 10 giờ, không refresh token (D20). Tài khoản tự quản phải kích hoạt trước (FR-AUTH-04).
+- **Phân quyền & phạm vi:** Đăng nhập không cần phiên. Tài khoản bị vô hiệu hóa không đăng nhập được. Sai thông tin → một thông báo chung, không cho biết sai email hay sai mật khẩu; tối đa 5 lần thử/phút/IP (BR-AUTH-05). Không có đăng ký tài khoản công khai.
+
+### FR-AUTH-04 — Kích hoạt và bảo vệ tài khoản phụ huynh
+- **Tác nhân:** Mọi vai trò
+- **Mô tả:** Chỉ chủ tài khoản thuộc diện tự quản (Phụ huynh hoặc đã chuyển từ Phụ huynh) được tự quản lý mật khẩu và xác minh địa chỉ nhận mã (BR-AUTH-08).
+- **Luồng chính:** Nhận lời mời → nhập email, OTP và mật khẩu mới → kích hoạt → đăng nhập. Khi quên, yêu cầu OTP bằng email đã đăng ký rồi xác nhận mã cùng mật khẩu mới.
+- **Phân quyền & phạm vi:** Hai luồng trên không yêu cầu JWT. Khi có phiên, chủ tài khoản dùng mật khẩu hiện tại để đổi mật khẩu hoặc xác minh hai địa chỉ bằng OTP để đổi email. Quyền tự quản đi theo tài khoản kể cả khi chuyển vai trò (D20).
+- **Kết quả mong đợi:** Chỉ thay đổi sau xác minh thành công. Không tự đăng nhập. Thu hồi phiên cũ và ghi sự kiện theo D48, D50. Không ảnh hưởng liên kết với trẻ.
+- **Ưu tiên:** Cao
+
 
 ### FR-AUTH-03 — Đăng xuất
 - **Tác nhân:** Mọi vai trò
@@ -57,6 +66,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Token cũ dùng lại (kể cả bằng Postman) đều bị từ chối ngay ở request kế tiếp.
 - **Ưu tiên:** Cao
 - **Cơ chế (D48):** đăng xuất tăng `users.token_version`; hiệu lực trên **mọi** thiết bị. Ba thao tác của Admin — đặt lại mật khẩu, đổi vai trò, vô hiệu hóa tài khoản — cũng có hiệu lực tương tự với tài khoản bị tác động.
+- Đổi hoặc khôi phục mật khẩu và đổi email đã xác minh cũng thu hồi mọi phiên (BR-AUTH-06).
 - **Phân quyền & phạm vi:** Yêu cầu đã xác thực. Người dùng chỉ kết thúc được phiên của **chính mình**; không có chức năng "ép đăng xuất người khác" tách riêng (Admin dùng vô hiệu hóa tài khoản hoặc đổi vai trò).
 
 ### FR-AUTH-02 — Giới hạn truy cập theo vai trò
@@ -66,7 +76,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
  - Một vai trò chỉ được truy cập chức năng liệt kê cho vai trò đó trong đặc tả.
 - **Ưu tiên:** Cao
 - **Mô hình phân quyền (D40, D43):** phân quyền **chỉ theo vai trò**, không có quyền tùy biến theo từng người.
-- **Phân quyền & phạm vi:** Mọi request (trừ đăng nhập) phải mang phiên hợp lệ; backend đọc lại vai trò và trạng thái tài khoản ở mỗi request, nên đổi vai trò/vô hiệu hóa có hiệu lực ngay. Không có chức năng nào chỉ yêu cầu "đã đăng nhập" mà không giới hạn vai trò (D20, D43 mục 4).
+- **Phân quyền & phạm vi:** Mọi request riêng của vai trò phải mang phiên hợp lệ; backend đọc lại vai trò và trạng thái tài khoản ở mỗi request, nên đổi vai trò/vô hiệu hóa có hiệu lực ngay. Không có chức năng nào chỉ yêu cầu "đã đăng nhập" mà không giới hạn vai trò (D20, D43 mục 4).
 
 ---
 
@@ -75,11 +85,11 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 ### FR-USER-01 — Quản lý tài khoản người dùng
 - **Tác nhân:** Admin / Ban giám hiệu
 - **Mô tả:** Admin quản lý tài khoản người dùng trong hệ thống.
-- **Luồng chính:** Admin xem, tạo, sửa họ tên và email, vô hiệu hóa, mở lại và đặt lại mật khẩu cho tài khoản người dùng của hệ thống.
+- **Luồng chính:** Admin tạo, xem, sửa họ tên, vô hiệu hóa và mở lại tài khoản. Với Phụ huynh, chỉ nhập họ tên, email, vai trò và gửi lời mời. Cho gửi lại khi đang chờ, không bị khóa.
 - **Kết quả mong đợi:** Tài khoản người dùng tồn tại và gắn với một vai trò.
 - **Ưu tiên:** Cao
-- **Quy định (D39 mục 7):** chỉ **vô hiệu hóa** (`is_active = false`), **không xóa cứng** tài khoản; tài khoản đã vô hiệu hóa mở lại được. Sửa tài khoản chỉ đổi họ tên và email.
-- **Phân quyền & phạm vi:** Chỉ Admin tạo, sửa, vô hiệu hóa, mở lại và đặt lại mật khẩu **mọi** tài khoản. Vai trò phải được chọn tường minh khi tạo, không có vai trò mặc định (D43 mục 5). Họ tên bắt buộc, ≤ 100 ký tự; email ≤ 254 ký tự, chuẩn hóa chữ thường và không trùng; mật khẩu 8–128 ký tự khi tạo và khi đặt lại (D20). Mật khẩu hash ngay khi nhận; danh sách/chi tiết tài khoản **không bao giờ** trả mật khẩu hay hash (D45). Tài khoản bị vô hiệu hóa mất quyền ngay ở request kế tiếp (D20). Admin không vô hiệu hóa được chính tài khoản mình, và không thao tác nào được làm hệ thống không còn Admin đang hoạt động → 409 (D39 mục 7). Vô hiệu hóa tài khoản đã bị vô hiệu hóa, hoặc mở lại tài khoản đang hoạt động → 409.
+- **Quy định (D39 mục 7):** chỉ **vô hiệu hóa** (`is_active = false`), **không xóa cứng** tài khoản; tài khoản đã vô hiệu hóa mở lại được. Chỉ sửa trực tiếp email của nhân sự chưa thuộc diện tự quản.
+- **Phân quyền & phạm vi:** Admin chỉ đặt và đặt lại mật khẩu cho nhân sự chưa thuộc diện tự quản (D20). Vai trò phải được chọn tường minh khi tạo, không có vai trò mặc định (D43 mục 5). Họ tên bắt buộc, ≤ 100 ký tự; email ≤ 254 ký tự, chuẩn hóa chữ thường và không trùng; mật khẩu 8–128 ký tự khi tạo và khi đặt lại (D20). Mật khẩu hash ngay khi nhận; danh sách/chi tiết tài khoản **không bao giờ** trả mật khẩu hay hash (D45). Tài khoản bị vô hiệu hóa mất quyền ngay ở request kế tiếp (D20). Admin không vô hiệu hóa được chính tài khoản mình, và không thao tác nào được làm hệ thống không còn Admin đang hoạt động → 409 (D39 mục 7). Vô hiệu hóa tài khoản đã bị vô hiệu hóa, hoặc mở lại tài khoản đang hoạt động → 409.
 
 ### FR-USER-02 — Quản lý vai trò / phân quyền
 - **Tác nhân:** Admin / Ban giám hiệu
@@ -89,7 +99,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
  - Không vai trò nào được cấp chức năng vượt quá đặc tả nếu chưa được duyệt.
 - **Ưu tiên:** Cao
 - **Quy định (D40 mục 1):** chỉ 5 vai trò cố định. "Quản lý quyền" = đổi vai trò của một user, không tạo/sửa quyền chi tiết.
-- **Phân quyền & phạm vi:** Chỉ Admin đổi vai trò của một user sang một trong 5 giá trị; giá trị khác bị từ chối. Đổi được cả tài khoản đang bị vô hiệu hóa; trạng thái hoạt động giữ nguyên. Người bị đổi vai trò mất quyền vai trò cũ ngay ở request kế tiếp (D20). Admin không đổi được vai trò của chính mình, và không được hạ vai trò Admin đang hoạt động cuối cùng → 409 (D39 mục 7). Đổi sang đúng vai trò tài khoản đang có → 409. Mỗi lần đổi ghi `security_events` loại `role_changed` kèm vai trò mới (D50). Đổi vai trò không xóa thông báo tài khoản đã nhận (FR-NOTI-01, FR-NOTI-02): tài khoản Y tế đổi sang Phụ huynh vẫn đọc được thông báo sự cố cũ của trẻ toàn trường, nên cần tài khoản Phụ huynh thì tạo tài khoản mới, không đổi vai trò tài khoản Y tế.
+- **Phân quyền & phạm vi:** Chỉ Admin đổi vai trò của một user sang một trong 5 giá trị; giá trị khác bị từ chối. Giữ cờ khóa. Chặn đổi vai trò khi chờ kích hoạt (409). Chuyển sang Phụ huynh lần đầu phải kích hoạt theo D20. Người bị đổi vai trò mất quyền vai trò cũ ngay ở request kế tiếp (D20). Admin không đổi được vai trò của chính mình, và không được hạ vai trò Admin đang hoạt động cuối cùng → 409 (D39 mục 7). Đổi sang đúng vai trò tài khoản đang có → 409. Mỗi lần đổi ghi `security_events` loại `role_changed` kèm vai trò mới (D50). Đổi vai trò không xóa thông báo tài khoản đã nhận (FR-NOTI-01, FR-NOTI-02): tài khoản Y tế đổi sang Phụ huynh vẫn đọc được thông báo sự cố cũ của trẻ toàn trường, nên cần tài khoản Phụ huynh thì tạo tài khoản mới, không đổi vai trò tài khoản Y tế.
 
 ---
 
@@ -153,7 +163,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - **Kết quả mong đợi:** Phụ huynh xem được dữ liệu của con mình ngay từ request kế tiếp sau khi được liên kết, và mất quyền ngay sau khi bị gỡ.
 - **Ưu tiên:** Cao
 - **Quy định (D39 mục 16):** Một trẻ có thể liên kết với nhiều phụ huynh, một phụ huynh với nhiều trẻ. Kế toán không tạo hay sửa tài khoản. Gỡ liên kết là ngoại lệ Xóa (D40 mục 1).
-- **Phân quyền & phạm vi:** Chỉ Kế toán tạo, xem và gỡ liên kết; vai trò khác → 403. Khi chọn tài khoản, Kế toán chỉ nhận id, họ tên và email của tài khoản vai trò Phụ huynh đang hoạt động (D45). Danh sách phụ huynh đã liên kết với trẻ gồm cả tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò, để gỡ được liên kết sai, và cũng chỉ có id, họ tên, email. Tài khoản không tồn tại, không phải Phụ huynh hoặc đang bị vô hiệu hóa → 400, cùng một message; liên kết đã có → 409; trẻ không tồn tại hoặc gỡ một liên kết không có → 404. Mỗi lần tạo hay gỡ liên kết ghi `security_events` loại `guardian_link_changed` (D50).
+- **Phân quyền & phạm vi:** Chỉ Kế toán tạo, xem và gỡ liên kết; vai trò khác → 403. Khi chọn tài khoản, Kế toán chỉ nhận id, họ tên và email của tài khoản vai trò Phụ huynh đã kích hoạt và đang hoạt động (D45). Danh sách phụ huynh đã liên kết với trẻ gồm cả tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò, để gỡ được liên kết sai, và cũng chỉ có id, họ tên, email. Tài khoản không tồn tại, không phải Phụ huynh, chưa kích hoạt hoặc đang bị vô hiệu hóa → 400, cùng một message; liên kết đã có → 409; trẻ không tồn tại hoặc gỡ một liên kết không có → 404. Mỗi lần tạo hay gỡ liên kết ghi `security_events` loại `guardian_link_changed` (D50).
 
 ---
 

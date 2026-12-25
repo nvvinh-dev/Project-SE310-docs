@@ -1,5 +1,12 @@
 # Chiến lược kiểm thử — Hệ thống Quản lý Nhà trẻ
 
+### Kiểm thử tài khoản tự quản (FR-AUTH-04)
+
+- Dùng dữ liệu thử riêng được phép ghi và hai hộp thư do người kiểm thử kiểm soát. Không ghi mã hoặc mật khẩu vào bằng chứng. Kiểm tra qua API và SCR-ADM-02, SCR-AUTH-01, SCR-AUTH-02.
+- Chạy AC-AUTH-09..13. Đối chiếu đăng nhập trên hai trình duyệt, thử lại JWT cũ sau từng lần đổi. Kiểm tra hồi quy nhân sự, tài khoản đã từng là Phụ huynh, liên kết trẻ và trạng thái khóa.
+- Mô phỏng SMTP lỗi, gửi lại và xác nhận chỉ mã mới dùng được. Kiểm tra mã có số 0 đầu, mốc 10 phút, lần thử thứ 5, giới hạn IP và email theo D54. So phản hồi khôi phục của email lạ và email thật.
+- Kiểm tra DTO, log, lịch sử trình duyệt, cache và sự kiện D50 không chứa bí mật. Kiểm tra đồng thời hai yêu cầu xác nhận, hai tài khoản cùng đổi tới một email. Mỗi trường hợp chỉ một giao dịch được phép thành công.
+
 ## 0. Về tài liệu này
 
 Cách nhóm kiểm thử backend và frontend: kiểm loại gì, bằng công cụ gì, ca kiểm bám vào mã nào, dữ

@@ -15,7 +15,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Tác nhân hỗ trợ:** Không có.
 - **Mục tiêu:** Truy cập được các chức năng cho phép với vai trò của tác nhân.
 - **Điều kiện tiên quyết:** Tác nhân có tài khoản đã đăng ký, gắn với một vai trò, đang hoạt động.
-- **Xác thực:** Không yêu cầu — đây là use case duy nhất như vậy.
+- **Xác thực:** Không cần phiên trước khi đăng nhập.
 - **Kiểm tra dữ liệu:** Email chuẩn hóa chữ thường trước khi so sánh; mật khẩu so với hash đã lưu (D20).
 - **Luồng chính:**
   1. Tác nhân gửi thông tin đăng nhập lên hệ thống.
@@ -53,6 +53,26 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Hậu điều kiện:** Mọi phiên của tác nhân trên mọi thiết bị đều không dùng được; đăng nhập lại cấp phiên mới bình thường.
 - **Mã FR liên quan:** FR-AUTH-03
 
+### UC-AUTH-03 — Kích hoạt và bảo vệ tài khoản phụ huynh
+- **Tác nhân chính:** Mọi vai trò
+- **Tác nhân hỗ trợ:** Dịch vụ Gmail SMTP.
+- **Mục tiêu:** Tự kiểm soát mật khẩu và email nhận mã.
+- **Điều kiện tiên quyết:** Có tài khoản tự quản theo D20 do Admin tạo, không bị vô hiệu hóa.
+- **Xác thực:** OTP cho kích hoạt và khôi phục. Đổi thông tin khi có phiên phải xác nhận mật khẩu hiện tại.
+- **Kiểm tra dữ liệu:** Email chuẩn hóa, OTP đúng người và mục đích, mật khẩu 8–128 ký tự (D20).
+- **Luồng chính:**
+  1. Phụ huynh nhận lời mời, mở trang kích hoạt, nhập email, mã và mật khẩu mới hai lần.
+  2. Hệ thống kiểm tra, tiêu thụ mã, lưu hash và xác minh email trong cùng giao dịch.
+  3. Phụ huynh đăng nhập. Kế toán có thể liên kết trẻ theo UC-STU-02.
+- **Luồng thay thế / ngoại lệ:**
+  - **E1 — Quên mật khẩu:** Nhập email, nhận phản hồi chung. Nếu đủ điều kiện, nhận OTP khôi phục và xác nhận cùng mật khẩu mới.
+  - **E2 — Đã đăng nhập:** Xác nhận mật khẩu cũ để đổi mật khẩu. Khi đổi email, xác minh thêm mã gửi riêng tới từng địa chỉ, từ chối nếu email mới đã được dùng.
+  - **E3 — Mã sai, hết hạn, đã dùng hoặc bị thay:** Không thay đổi tài khoản. Có thể yêu cầu gửi lại theo D54. Nếu thư mời không đến, liên hệ Admin gửi lại.
+- **Luồng lạm dụng:**
+  - **A1 — Dùng mã sai mục đích hoặc gửi đồng thời:** Từ chối mã sai mục đích, mỗi mã chỉ cho một lần thành công.
+- **Hậu điều kiện:** Thành công thì ghi sự kiện, hủy mã và phiên cũ, yêu cầu đăng nhập. Không tạo thêm tài khoản.
+- **Mã FR liên quan:** FR-AUTH-04
+
 ---
 
 ## 2. Quản lý Người dùng & Phân quyền
@@ -63,10 +83,10 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Duy trì tập hợp tài khoản người dùng của hệ thống.
 - **Điều kiện tiên quyết:** Tác nhân đã xác thực với vai trò Admin.
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Admin (X-403 với vai trò khác). Phạm vi: mọi tài khoản.
-- **Kiểm tra dữ liệu:** Vai trò bắt buộc và thuộc 5 giá trị (không có vai trò mặc định — D43 mục 5); họ tên bắt buộc, ≤ 100 ký tự; email đúng định dạng, ≤ 254 ký tự, không trùng sau khi chuẩn hóa chữ thường; mật khẩu 8–128 ký tự khi tạo và khi đặt lại, hash ngay, không lưu thô (D20).
+- **Kiểm tra dữ liệu:** Vai trò bắt buộc và thuộc 5 giá trị (không có vai trò mặc định — D43 mục 5); họ tên bắt buộc, ≤ 100 ký tự; email đúng định dạng, ≤ 254 ký tự, không trùng sau khi chuẩn hóa chữ thường; chỉ nhập mật khẩu cho nhân sự chưa tự quản, 8–128 ký tự khi tạo và khi đặt lại, hash ngay, không lưu thô (D20).
 - **Luồng chính:**
   1. Admin mở danh sách tài khoản người dùng.
-  2. Admin tạo một tài khoản, sửa họ tên và email, vô hiệu hóa, mở lại, hoặc đặt lại mật khẩu của một tài khoản (D39 mục 7).
+  2. Admin nhập họ tên, email, vai trò. Với Phụ huynh, gửi lời mời hoặc gửi lại khi còn chờ. Admin có thể sửa họ tên, khóa và mở lại. Chỉ nhân sự chưa tự quản mới cho sửa email hoặc đặt lại mật khẩu.
   3. Hệ thống lưu tài khoản, gắn với vai trò đã chọn.
 - **Dữ liệu trả về:** Họ tên, email, vai trò, trạng thái hoạt động. **Không bao giờ** trả mật khẩu hay hash (D45).
 - **Luồng thay thế / ngoại lệ:**
@@ -78,7 +98,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
   - **E6 — Vô hiệu hóa tài khoản đã bị vô hiệu hóa, hoặc mở lại tài khoản đang hoạt động:** X-409, không ghi `security_events` (D39 mục 7).
 - **Luồng lạm dụng:**
   - **A1 — Admin tự vô hiệu hóa chính mình, hoặc vô hiệu hóa Admin đang hoạt động cuối cùng:** X-409; tài khoản giữ nguyên (BR-USER-05, D39 mục 7).
-- **Hậu điều kiện:** Tài khoản tồn tại và dùng để đăng nhập được (UC-AUTH-01), hoặc bị vô hiệu hóa và mất quyền ngay cho tới khi được mở lại.
+- **Hậu điều kiện:** Tài khoản được mời chờ UC-AUTH-03. Vô hiệu hóa chặn truy cập, mở lại không bỏ qua kích hoạt.
 - **Mã FR liên quan:** FR-USER-01
 
 ### UC-USER-02 — Quản lý vai trò / phân quyền
@@ -91,11 +111,12 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Luồng chính:**
   1. Admin chọn một người dùng.
   2. Admin chọn vai trò mới cho người dùng đó trong 5 vai trò cố định.
-  3. Hệ thống lưu vai trò mới; trạng thái hoạt động của tài khoản giữ nguyên (D39 mục 7).
+  3. Hệ thống lưu vai trò mới và giữ cờ khóa. Chuyển sang Phụ huynh lần đầu yêu cầu kích hoạt (D20).
 - **Luồng thay thế / ngoại lệ:**
   - **E1 — Vai trò không hợp lệ:** X-400.
   - **E2 — Vai trò khác gọi chức năng:** X-403.
   - **E3 — Đổi sang đúng vai trò đang có:** X-409, không ghi `security_events` (D39 mục 7).
+  - **E4 — Tài khoản chờ kích hoạt:** X-409, không đổi vai trò.
 - **Luồng lạm dụng:**
   - **A1 — Người bị hạ quyền tiếp tục dùng phiên cũ:** Bị X-401 từ request kế tiếp, vì vai trò được đọc lại từ DB (D20).
   - **A2 — Admin tự đổi vai trò của chính mình, hoặc hạ vai trò Admin đang hoạt động cuối cùng:** X-409; vai trò giữ nguyên (BR-USER-05, D39 mục 7).
@@ -203,7 +224,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 - **Mục tiêu:** Cho phụ huynh xem được dữ liệu của đúng con mình.
 - **Điều kiện tiên quyết:** Trẻ đã có hồ sơ nhập học (UC-STU-01); Admin đã tạo tài khoản Phụ huynh (UC-USER-01).
 - **Xác thực / Phân quyền:** Bắt buộc / chỉ Kế toán (X-403 với vai trò khác).
-- **Kiểm tra dữ liệu:** Tài khoản được chọn có vai trò Phụ huynh và đang hoạt động; liên kết chưa tồn tại (D39 mục 16).
+- **Kiểm tra dữ liệu:** Tài khoản được chọn có vai trò Phụ huynh, đã kích hoạt và đang hoạt động; liên kết chưa tồn tại (D39 mục 16).
 - **Luồng chính:**
   1. Kế toán mở hồ sơ của trẻ.
   2. Kế toán tìm tài khoản Phụ huynh theo họ tên hoặc email; hệ thống chỉ trả id, họ tên và email (D45).
@@ -998,6 +1019,7 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 |---|---|---|---|---|---|
 | UC-AUTH-01 | Đăng nhập | Mọi vai trò | — | Cao | FR-AUTH-01, FR-AUTH-02 |
 | UC-AUTH-02 | Đăng xuất | Mọi vai trò | Phiên của chính mình | Cao | FR-AUTH-03 |
+| UC-AUTH-03 | Kích hoạt và bảo vệ tài khoản | Mọi vai trò | Chỉ tài khoản tự quản của mình | Cao | FR-AUTH-04 |
 | UC-USER-01 | Quản lý tài khoản người dùng | Admin / Ban giám hiệu | Mọi tài khoản | Cao | FR-USER-01 |
 | UC-USER-02 | Quản lý vai trò / phân quyền | Admin / Ban giám hiệu | Mọi tài khoản | Cao | FR-USER-02 |
 | UC-CLASS-01 | Xếp trẻ vào lớp theo nhóm tuổi | Admin / Ban giám hiệu | Thông tin tối thiểu của trẻ | Trung bình | FR-CLASS-01, FR-CLASS-04 |
@@ -1047,11 +1069,11 @@ và dữ liệu trả về. Mỗi use case ứng với một hoặc vài yêu c�
 
 | Tác nhân | Use Case |
 |---|---|
-| Admin / Ban giám hiệu | UC-AUTH-01, UC-AUTH-02, UC-USER-01, UC-USER-02, UC-CLASS-01, UC-CLASS-02, UC-CLASS-03, UC-ATT-04, UC-NOTI-01, UC-COMPLAINT-02, UC-DASH-01 |
-| Giáo viên | UC-AUTH-01, UC-AUTH-02, UC-ATT-01, UC-ATT-03, UC-ATT-04, UC-PICKUP-01, UC-HEALTH-01, UC-HEALTH-06, UC-HEALTH-07, UC-HEALTH-08, UC-INCIDENT-01, UC-MEDIA-01 |
-| Kế toán / Văn phòng | UC-AUTH-01, UC-AUTH-02, UC-STU-01, UC-STU-02, UC-TEACHER-01, UC-TUITION-01, UC-TUITION-02, UC-TUITION-03, UC-TUITION-05, UC-TUITION-08, UC-TUITION-09, UC-MENU-01, UC-NOTI-02 |
-| Y tế | UC-AUTH-01, UC-AUTH-02, UC-HEALTH-02, UC-HEALTH-03, UC-HEALTH-05, UC-HEALTH-07, UC-HEALTH-08, UC-NOTI-01 |
-| Phụ huynh | UC-AUTH-01, UC-AUTH-02, UC-ATT-02, UC-HEALTH-04, UC-HEALTH-07, UC-INCIDENT-02, UC-PICKUP-02, UC-MEDIA-02, UC-TUITION-04, UC-TUITION-06, UC-MENU-02, UC-NOTI-01, UC-COMPLAINT-01 |
+| Admin / Ban giám hiệu | UC-AUTH-01, UC-AUTH-02, UC-AUTH-03, UC-USER-01, UC-USER-02, UC-CLASS-01, UC-CLASS-02, UC-CLASS-03, UC-ATT-04, UC-NOTI-01, UC-COMPLAINT-02, UC-DASH-01 |
+| Giáo viên | UC-AUTH-01, UC-AUTH-02, UC-AUTH-03, UC-ATT-01, UC-ATT-03, UC-ATT-04, UC-PICKUP-01, UC-HEALTH-01, UC-HEALTH-06, UC-HEALTH-07, UC-HEALTH-08, UC-INCIDENT-01, UC-MEDIA-01 |
+| Kế toán / Văn phòng | UC-AUTH-01, UC-AUTH-02, UC-AUTH-03, UC-STU-01, UC-STU-02, UC-TEACHER-01, UC-TUITION-01, UC-TUITION-02, UC-TUITION-03, UC-TUITION-05, UC-TUITION-08, UC-TUITION-09, UC-MENU-01, UC-NOTI-02 |
+| Y tế | UC-AUTH-01, UC-AUTH-02, UC-AUTH-03, UC-HEALTH-02, UC-HEALTH-03, UC-HEALTH-05, UC-HEALTH-07, UC-HEALTH-08, UC-NOTI-01 |
+| Phụ huynh | UC-AUTH-01, UC-AUTH-02, UC-AUTH-03, UC-ATT-02, UC-HEALTH-04, UC-HEALTH-07, UC-INCIDENT-02, UC-PICKUP-02, UC-MEDIA-02, UC-TUITION-04, UC-TUITION-06, UC-MENU-02, UC-NOTI-01, UC-COMPLAINT-01 |
 | Ngân hàng (hệ thống ngoài) | UC-TUITION-07 |
 
 Mọi ô không có trong ma trận này → X-403 (`user-roles.md` §7).

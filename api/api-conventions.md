@@ -17,8 +17,7 @@ viết dòng đầu tiên.
    (Auth, Attendance, Pickup, Health, Incident, Media, Tuition, Menu, Notification,
    User/Class/Teacher, Dashboard) — `architecture.md` §7.
 3. **Mọi response đúng một khuôn `ApiResponse<T>`** (D38), kể cả lỗi.
-4. **Không có endpoint nào không có phân quyền** — `architecture.md` §13. Public duy nhất là
-   `POST /api/auth/login`.
+4. **Phân quyền theo D43.** Đăng nhập, kích hoạt và khôi phục không dùng JWT. Webhook xác thực bằng chữ ký D21.
 5. **DTO tách khỏi Entity.** Không bao giờ trả thẳng Entity ra ngoài: chỉ lộ đúng thứ vai trò
    đó được xem (VD: phụ huynh xem hóa đơn không được thấy dữ liệu trẻ khác) — `architecture.md` §7.
 6. **Đơn giản trước** (D35): không tạo abstraction chỉ để trông chuyên nghiệp.
@@ -114,7 +113,7 @@ ApiResponse<T>.Fail(errors)                // success = false, message mặc đ�
 | 403 sai vai trò | `JwtBearerEvents.OnForbidden` |
 | 400 JSON sai kiểu / thiếu field | `ApiBehaviorOptions.InvalidModelStateResponseFactory` |
 | 404 sai route, 405 sai method, 415 sai Content-Type | `SuppressMapClientErrors` + `UseStatusCodePages` |
-| 429 gọi login quá nhiều | `AddRateLimiter` + `OnRejected` |
+| 429 vượt hạn mức D54 | `AddRateLimiter` + `OnRejected` |
 | 500 lỗi ngoài dự đoán | `GlobalExceptionHandler` |
 
 Đừng bắt `Exception` chung chung trong Controller/Service để "cho chắc" — nuốt mất lỗi khiến
@@ -128,6 +127,7 @@ Serilog không ghi được gì, debug sẽ rất khổ (`architecture.md` §8).
 |:---- |:---- |:---- |
 | Lấy / cập nhật / xóa thành công | 200 | `Ok(ApiResponse<T>.Ok(data))` |
 | Tạo mới thành công | 201 | `CreatedAtAction(nameof(GetById), new { id }, ApiResponse<T>.Ok(data))` |
+| Chấp nhận yêu cầu gửi email | 202 | `Accepted(ApiResponse<T>.Ok(data))` |
 | Validate thất bại | 400 | `BadRequest(ApiResponse<T>.Fail(errors))` |
 | Sai thông tin đăng nhập | 401 | `Unauthorized(ApiResponse<T>.Fail("..."))` |
 | Sai vai trò | 403 | Không tự trả — `[Authorize(Roles = ...)]` chặn và `JwtBearerEvents.OnForbidden` trả khuôn chuẩn |
@@ -208,7 +208,7 @@ endpoint đăng nhập (so khớp với hash đã có), không phải đăng ký
 
 ## 7. Phân quyền
 
-- Mọi action đều phải có `[Authorize]`. Ngoại lệ duy nhất: `POST api/auth/login`.
+- Mọi action cần phiên dùng `[Authorize]` với vai trò cụ thể. Chỉ cho phép ẩn danh theo D20 và webhook theo D21.
 - Dùng **hằng số**, không gõ chuỗi tay:
 
 ```csharp
@@ -220,6 +220,25 @@ Hằng số ở `NhaTre.Domain.Constants.Roles`: `Admin`, `Teacher`, `Accountant
 **Không bao giờ** dùng `roles.name` tiếng Việt trong DB làm claim (D20).
 
 Tra vai trò nào được làm gì tại `docs/business/user-roles.md` §7 (ma trận quyền).
+
+### Hợp đồng xác thực tài khoản tự quản (FR-AUTH-04)
+
+Các đường dẫn dưới đây là thiết kế. Đối chiếu `openapi.json` và `da-trien-khai.md` trước khi tích hợp. Body dùng JSON, OTP là chuỗi 6 chữ số để giữ số 0 đầu.
+
+| POST | Ai gọi | Trường nhận | Thành công |
+|---|---|---|---|
+| `/api/users` với vai trò Parent | Admin | fullName, email, role | 201, tài khoản chờ và yêu cầu gửi lời mời |
+| `/api/users/{id}/resend-invitation` | Admin | Không nhận email thay thế | 202, gửi lại khi đang chờ và chưa bị khóa |
+| `/api/auth/activate` | Không cần JWT | email, otp, newPassword | 200, kích hoạt |
+| `/api/auth/forgot-password` | Không cần JWT | email | 202, cùng thông báo cho mọi email hợp lệ |
+| `/api/auth/reset-password` | Không cần JWT | email, otp, newPassword | 200, khôi phục |
+| `/api/auth/change-password` | Chủ tài khoản có JWT | currentPassword, newPassword | 200, đổi mật khẩu |
+| `/api/auth/email-change/request` | Chủ tài khoản có JWT | currentPassword, newEmail | 202, gửi hai mã riêng |
+| `/api/auth/email-change/confirm` | Chủ tài khoản có JWT | oldEmailOtp, newEmailOtp | 200, đổi sang địa chỉ đã ràng buộc với yêu cầu |
+
+- Với thao tác tự quản có JWT, khai báo cả năm vai trò và kiểm tra chế độ tự quản của chính `sub` (D20). Không nhận userId từ body. Trả `selfManaged` trong thông tin phiên, thêm `selfManaged` và `pendingActivation` vào DTO quản lý tài khoản.
+- 400 cho trường mật khẩu khi mời, mã không hợp lệ hoặc mật khẩu hiện tại sai. 403 khi thiếu quyền tự quản. 409 khi sai trạng thái, email trùng hoặc Admin đặt lại mật khẩu, đổi email của tài khoản tự quản. 429 theo D54, hạn mức theo email khi khôi phục vẫn trả 202 để không tiết lộ trạng thái. Phản hồi theo D38, không trả OTP hay JWT từ các thao tác trên.
+- `POST /api/users/{id}/activate` chỉ mở khóa. `POST /api/users/{id}/reset-password` chỉ cho nhân sự chưa tự quản. Kiểm tra cả khi gọi trực tiếp và sau đổi vai trò.
 
 ### 7.1 Phân quyền theo dữ liệu (rất hay bị quên)
 

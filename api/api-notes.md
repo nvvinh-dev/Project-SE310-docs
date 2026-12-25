@@ -2,6 +2,8 @@
 
 ## 0. Về tài liệu này
 
+> Phạm vi tích hợp OTP và lời mời phụ huynh nằm trong [quy ước API](api-conventions.md). Các đường dẫn thiết kế chưa có trong OpenAPI không dùng được trên bản backend mô tả ở đây.
+
 `api/openapi.json` là hợp đồng API giữa frontend và backend, xuất từ Swagger của backend
 (`/swagger/v1/swagger.json`) theo code trên nhánh `develop` ở commit `aabf81e`,
 ngày 13/11/2026: OpenAPI 3.0.4, 84 endpoint, 130 schema. File được sinh ra, không sửa tay; cách tạo lại ở §4.

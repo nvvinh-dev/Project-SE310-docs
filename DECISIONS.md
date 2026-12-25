@@ -214,11 +214,10 @@ tăng `token_version`: thao tác vô hiệu hóa đã tăng cột này (D48), n�
 hết hiệu lực và người dùng phải đăng nhập lại. Vô hiệu hóa tài khoản đã bị vô hiệu
 hóa, hoặc mở lại tài khoản đang hoạt động → 409, không ghi `security_events` (D50).
 
-Sửa tài khoản chỉ đổi họ tên và email. Vai trò đổi qua FR-USER-02, mật khẩu qua đặt
-lại mật khẩu (D20), trạng thái qua vô hiệu hóa và mở lại.
+Admin sửa họ tên. Chỉ tài khoản do Admin quản lý mật khẩu mới cho sửa trực tiếp email và đặt lại mật khẩu (D20). Đổi vai trò qua FR-USER-02. Mở lại không thay cho kích hoạt.
 
-Đổi vai trò làm được với cả tài khoản đang bị vô hiệu hóa; trạng thái hoạt động giữ
-nguyên. Đổi sang đúng vai trò tài khoản đang có → 409, không tăng `token_version`,
+Giữ cờ khóa khi đổi vai trò. Chuyển sang Phụ huynh lần đầu cần kích hoạt theo D20, nếu bị khóa thì chỉ gửi lời mời sau khi mở lại.
+Tài khoản chờ kích hoạt không được đổi vai trò. Đổi sang đúng vai trò tài khoản đang có → 409, không tăng `token_version`,
 không ghi `security_events`. Dữ liệu gắn với vai trò cũ (hồ sơ `teachers`, lớp chủ
 nhiệm, liên kết phụ huynh–trẻ) không chặn việc đổi vai trò và được giữ nguyên, nhưng
 không cho thêm quyền nào: mọi chức năng xét vai trò trước rồi mới xét phạm vi, và
@@ -418,11 +417,11 @@ Hệ thống **ghi nhận và thông báo**, không phải kênh xử lý khẩn
 **Kế toán / Văn phòng** tạo và gỡ liên kết giữa tài khoản Phụ huynh và hồ sơ trẻ
 (`child_guardians`), ngay trong màn hình hồ sơ nhập học.
 
-- Tài khoản Phụ huynh do Admin tạo trước (FR-USER-01). Kế toán chỉ chọn tài khoản có
+- Tài khoản Phụ huynh do Admin mời và chủ tài khoản kích hoạt trước (FR-USER-01). Kế toán chỉ chọn tài khoản có
   sẵn, không tạo hay sửa tài khoản.
 - Khi chọn, Kế toán chỉ nhận id, họ tên và email của các tài khoản vai trò Phụ huynh
   đang hoạt động (D45). Id là mã Kế toán gửi lại khi liên kết hoặc gỡ liên kết.
-- Tài khoản không tồn tại, không phải vai trò Phụ huynh hoặc đang bị vô hiệu hóa → 400,
+- Tài khoản không tồn tại, không phải vai trò Phụ huynh hoặc chưa kích hoạt hoặc đang bị vô hiệu hóa → 400,
   cùng một message: tách riêng thì Kế toán dò được vai trò và trạng thái của tài khoản
   khác qua API liên kết. Liên kết đã có → 409 (khóa chính tổ hợp).
 - Một trẻ có thể liên kết với nhiều phụ huynh; một phụ huynh có thể liên kết với
@@ -812,18 +811,18 @@ thư viện ngoài.
 - Email tối đa 254 ký tự (độ dài tối đa của một địa chỉ email), kiểm cả khi tạo,
   sửa tài khoản lẫn khi đăng nhập. Họ tên bắt buộc, tối đa 100 ký tự. Cả hai được
   trim trước khi đo và trước khi lưu.
-- Mật khẩu dài 8–128 ký tự, kiểm khi Admin tạo tài khoản và khi đặt lại mật khẩu.
+- Mật khẩu dài 8–128 ký tự khi thiết lập, đổi và khôi phục.
   Mật khẩu không được trim: khoảng trắng là một phần của mật khẩu. Đăng nhập không
   kiểm độ dài, chỉ so với hash đã lưu.
 - `credential_reference` là password hash bằng `PasswordHasher<T>` (D6).
 - `IPasswordHasher` và `ITokenService` là interface định nghĩa ở Application layer,
   implement ở Infrastructure layer.
-- Mật khẩu ban đầu do Admin nhập trực tiếp khi tạo tài khoản. Endpoint tạo user
-  nhận thêm trường password thô và hash ngay trong Application Service — không bao
-  giờ lưu password thô.
-- Không bắt buộc đổi mật khẩu lần đăng nhập đầu.
-- Không có chức năng quên mật khẩu tự động và không có đăng ký tài khoản công khai.
-  Admin đặt lại mật khẩu thủ công qua chức năng quản lý user.
+- Không đăng ký công khai. Nhân sự do Admin quản lý mật khẩu nhận mật khẩu ban đầu do Admin đặt, không bắt buộc đổi lần đầu. Admin có thể đặt lại cho nhóm này. Mọi mật khẩu được hash ngay.
+- Với Phụ huynh, Admin chỉ nhập họ tên, email và vai trò. Hệ thống lưu tài khoản chờ kích hoạt và gửi lời mời kèm OTP qua Gmail SMTP. Admin chỉ được gửi lại tới địa chỉ đã lưu, không xem mã, đặt mật khẩu hay tự sửa địa chỉ. Kiểm tra cả trên API, kể cả khi gửi thêm trường ngoài form.
+- Chủ tài khoản nhập email, OTP và mật khẩu mới. Chỉ sau khi xác minh thành công mới lưu hash, đánh dấu email đã xác minh và cho đăng nhập. Kế toán / Văn phòng chỉ liên kết trẻ sau bước này. Không tự tạo liên kết hay tự cấp JWT.
+- Quên mật khẩu: chỉ gửi OTP khôi phục cho tài khoản tự quản đang hoạt động, tới email đã xác minh. Đổi mật khẩu khi đăng nhập phải kiểm tra mật khẩu hiện tại. Đổi email cần phiên hợp lệ, mật khẩu hiện tại và OTP riêng ở cả hộp thư cũ và mới. Giữ nguyên địa chỉ cũ đến khi kiểm đủ, kiểm lại tính duy nhất lúc ghi. Không có đường bỏ qua xác minh qua Admin.
+- Chế độ tự quản gắn với tài khoản, giữ nguyên khi đổi vai trò. Chuyển nhân sự sang Phụ huynh lần đầu phải hủy mật khẩu do Admin đặt, thu hồi phiên và mời kích hoạt. Không đổi vai trò khi chờ kích hoạt. Vô hiệu hóa chặn cả xác minh, mở lại trả về đúng trạng thái trước khi khóa. Tài khoản Phụ huynh có sẵn cũng phải xác minh và tự đặt mật khẩu trước khi tiếp tục sử dụng, giữ liên kết và dữ liệu.
+- OTP gồm 6 chữ số sinh ngẫu nhiên an toàn, hiệu lực 10 phút, một lần, gắn với tài khoản, mục đích và địa chỉ nhận. Lưu mã kiểm tra HMAC với khóa riêng ngoài DB. Gửi lại thay mã cũ, tối đa 5 lần thử mỗi mã (D54). Tiêu thụ mã và cập nhật tài khoản trong cùng giao dịch, chỉ một yêu cầu đồng thời thành công. Hủy mã khi tài khoản bị khóa, đổi vai trò, mật khẩu hoặc email. Không ghi mã, mật khẩu hay khóa vào log, DTO hoặc sự kiện.
 
 ### Cấu hình JWT
 
@@ -879,12 +878,12 @@ thu hồi token ở mức tài khoản.
   vấn đã có ở D20, không phát sinh truy vấn mới. Lệch nhau → **401**, thông báo
   "Phiên đăng nhập đã kết thúc, vui lòng đăng nhập lại."
 
-Bốn hành động làm tăng `token_version`:
+Các nhóm hành động làm tăng `token_version`:
 
 | Hành động | Vì sao |
 | :---- | :---- |
 | Người dùng gọi `POST /api/auth/logout` | Đăng xuất trên máy dùng chung phải thật sự chấm dứt phiên |
-| Admin đặt lại mật khẩu cho một user | Mật khẩu cũ đã coi như lộ thì token cũ cũng vậy |
+| Đặt lại hoặc đổi mật khẩu, đổi email đã xác minh | Chấm dứt toàn bộ phiên gắn với thông tin xác thực cũ |
 | Admin đổi vai trò của một user | Buộc phát token mới mang đúng vai trò |
 | Admin vô hiệu hóa tài khoản | Lớp phòng thủ thứ hai bên cạnh kiểm tra `is_active` |
 
@@ -1024,7 +1023,7 @@ Tài khoản dùng `is_active = false` thay vì xóa cứng (D39 mục 7); `Rest
 | `grade_levels` | `min_age_months < max_age_months` |
 | `absence_follow_ups` | `outcome IN ('Reached','Unreachable')` |
 | `absence_follow_ups` | `outcome <> 'Reached' OR note IS NOT NULL` |
-| `security_events` | `event_type` trong danh sách 8 giá trị của D50 |
+| `security_events` | `event_type` trong danh sách 9 giá trị của D50 |
 | `pickups` | `pickup_method IN ('Primary','Backup','PhoneConfirmed')` |
 | `pickups` | `confirmed_by_name` khác rỗng khi và chỉ khi `pickup_method = 'PhoneConfirmed'` |
 | `registered_pickup_persons` | `priority IN (1, 2)` |
@@ -1291,8 +1290,7 @@ trả phí, và không có nút "chọn kết quả" vốn không tồn tại �
 
 ## D25 — Cơ chế thông báo
 
-**Decision:** Chỉ thông báo trong ứng dụng (in-app). Không gửi email, không gửi
-SMS, không tích hợp dịch vụ push.
+**Decision:** Thông báo nghiệp vụ chỉ hiển thị trong ứng dụng, không gửi SMS hay push. Email mời và OTP thuộc xác thực (D20), không tạo bản ghi thông báo.
 
 - Backend ghi một bản ghi vào `notifications` với `recipient_user_id` là người
   nhận; frontend gọi API lấy danh sách theo người đang đăng nhập, sắp xếp
@@ -1392,7 +1390,7 @@ chính trẻ đó.
 **Decision:** Phân quyền theo vai trò (5 vai trò cố định) cộng kiểm tra phạm vi tài
 nguyên ở tầng Service. Không có bảng permission, không có permission engine.
 
-### 1. Thứ tự kiểm tra cố định cho mọi request
+### 1. Thứ tự kiểm tra cố định cho request cần phiên
 
 ```text
 Authenticate (401)
@@ -1430,7 +1428,7 @@ truy cập.
 
 ### 4. Deny by default
 
-Mọi endpoint trừ đăng nhập phải yêu cầu xác thực **và** khai báo tường minh vai trò
+Mọi endpoint dùng JWT phải yêu cầu xác thực **và** khai báo tường minh vai trò
 được phép. Endpoint chỉ kiểm tra "đã đăng nhập" mà không khai báo vai trò là lỗi
 bảo mật. Chức năng không được cấp cho vai trò nào thì không vai trò nào làm được.
 
@@ -1467,6 +1465,7 @@ qua.
 | Giá trị | Server lấy từ |
 | :---- | :---- |
 | Danh tính và vai trò người gọi | `sub` trong JWT đã verify + bảng `users` |
+| Chế độ tự quản, email đích khi gửi lại, trạng thái xác minh, hạn và lượt thử OTP | Tài khoản và thử thách lưu tại server (D20). Email mới chỉ là đề nghị cho đến khi xác minh đủ hai mã |
 | `recorded_by_teacher_id`, `uploaded_by_teacher_id` | hồ sơ `teachers` của `sub` |
 | `growth_measurements.recorded_by_user_id` | `sub` |
 | `quick_health_statuses.recorded_at`, `growth_measurements.measured_at` | giờ server |
@@ -1540,6 +1539,7 @@ chữ ký nội dung file.
    | Lịch sử đón về | `pickup_method`, `picker_full_name`, `confirmed_by_name`, thời điểm đón; không kèm số CCCD hay số điện thoại |
    | Dashboard Admin (FR-DASH) | Số liệu tổng hợp; không danh sách hay tên trẻ |
    | Admin xếp lớp (FR-CLASS-01) | Họ tên, ngày sinh, lớp hiện tại của trẻ; không kèm điểm danh, sức khỏe, học phí |
+   | Admin quản lý tài khoản | Id, họ tên, email, vai trò, trạng thái khóa, chế độ tự quản và trạng thái chờ kích hoạt. Không kèm dữ liệu OTP. |
    | Admin quản lý lớp và phân công giáo viên (FR-CLASS-01 … FR-CLASS-04) | Mỗi lớp đang hoạt động: id, tên, khối (id, tên), khoảng tuổi của khối, `minCapacity`, `maxCapacity`, số trẻ hiện có, giáo viên chủ nhiệm và danh sách giáo viên phụ (id tài khoản, họ tên); không kèm danh sách hay dữ liệu từng trẻ |
    | Giáo viên xem cảnh báo dị ứng (FR-HEALTH-09) | Mỗi trẻ có cảnh báo hôm nay: id, họ tên, mã thành phần gây dị ứng trùng, mô tả thực đơn của ngày, đã xác nhận hay chưa, họ tên người xác nhận gần nhất và thời điểm; không kèm dữ liệu sức khỏe khác |
    | Y tế xem cảnh báo dị ứng của tuần (FR-HEALTH-09) | Theo ngày: id, họ tên trẻ, mã thành phần gây dị ứng trùng, đã xác nhận hay chưa; không kèm lớp hay điểm danh (D40 mục 3) |
@@ -1555,7 +1555,7 @@ chữ ký nội dung file.
    | Giáo viên chọn lớp mình phụ trách | Id và tên của các lớp giáo viên là chủ nhiệm hoặc giáo viên phụ; không kèm khoảng tuổi, giáo viên hay trẻ. Đây là danh sách mà màn hình chia sẻ ảnh hoạt động dùng để chọn lớp, nên phải có id để gửi `classId` |
    | Giáo viên chia sẻ ảnh hoạt động (FR-MEDIA-01) | Từng ảnh vừa chia sẻ: id, `uploaded_at` và URL ký hạn 60 phút, theo thứ tự gửi lên; không kèm lớp, người tải lên hay khóa file trên Storage, vì giáo viên đã chọn lớp trên đường dẫn |
    | Hồ sơ trẻ phía Kế toán (FR-STU-01) | Họ tên, ngày sinh, ngày nhập học; không kèm `health_notes` |
-   | Kế toán chọn tài khoản phụ huynh để liên kết (FR-STU-02) | Id, họ tên, email của tài khoản vai trò Phụ huynh đang hoạt động; không kèm vai trò hay trạng thái tài khoản. Id là mã Kế toán gửi lại khi liên kết hoặc gỡ liên kết |
+   | Kế toán chọn tài khoản phụ huynh để liên kết (FR-STU-02) | Id, họ tên, email của tài khoản vai trò Phụ huynh đã kích hoạt và đang hoạt động; không kèm vai trò hay trạng thái tài khoản. Id là mã Kế toán gửi lại khi liên kết hoặc gỡ liên kết |
    | Kế toán xem phụ huynh đã liên kết với trẻ (FR-STU-02) | Id, họ tên, email của các tài khoản có liên kết với trẻ đó, kể cả tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò; không kèm vai trò hay trạng thái tài khoản |
    | Kế toán chọn tài khoản giáo viên để lập hồ sơ (FR-TEACHER-01) | Id, họ tên, email của tài khoản vai trò Giáo viên đang hoạt động chưa có hồ sơ; không kèm vai trò hay trạng thái tài khoản. Id là mã Kế toán gửi lại khi lập hồ sơ |
    | Kế toán xem hồ sơ giáo viên (FR-TEACHER-01) | Id hồ sơ, id tài khoản, họ tên, email và thời điểm lập hồ sơ, kể cả hồ sơ của tài khoản đã bị vô hiệu hóa hoặc đã đổi vai trò; không kèm vai trò hay trạng thái tài khoản |
@@ -1595,12 +1595,12 @@ chữ ký nội dung file.
 
 - Swagger UI chỉ bật ở Development (D9).
 - CORS chỉ cho origin cụ thể của frontend (D20).
-- Không có đăng ký tài khoản công khai, không có quên mật khẩu tự động (D20).
+- Không đăng ký công khai. Kích hoạt và khôi phục tài khoản tự quản theo D20.
 - Không có endpoint xóa ngoài ngoại lệ ở D40 mục 1.
 - Không phơi bày endpoint debug/test/seed/internal ở môi trường khác Development;
   chỉ tồn tại endpoint phục vụ FR đã duyệt. Ngân hàng giả lập (D57) chỉ đăng ký ở
   Development khi bật cờ.
-- Ngoài đăng nhập, webhook ngân hàng là endpoint duy nhất không đòi JWT; nó xác thực
+- Đăng nhập, kích hoạt và khôi phục theo D20 không cần JWT. Webhook ngân hàng xác thực
   bằng chữ ký HMAC và có giới hạn tần suất riêng (D21 mục 2, D54).
 - Bucket Storage private (D53).
 
@@ -1626,15 +1626,16 @@ dữ liệu của trẻ và tài chính. Hệ thống **không** có audit log t
 | :---- | :---- | :---- |
 | `id` | uuid PK | |
 | `occurred_at` | timestamptz NOT NULL DEFAULT now() | giờ server |
-| `event_type` | text NOT NULL | CHECK trong danh sách 8 giá trị dưới đây |
+| `event_type` | text NOT NULL | CHECK trong danh sách 9 giá trị dưới đây |
 | `actor_user_id` | uuid → `users.id`, cho phép rỗng | ai thực hiện; rỗng khi đăng nhập thất bại hoặc hóa đơn được tự động đối soát |
 | `target_user_id` | uuid → `users.id`, cho phép rỗng | bị tác động |
 | `target_reference` | text, cho phép rỗng | mã hóa đơn, id trẻ (với liên kết phụ huynh–trẻ), hoặc `login_identifier` đã nhập khi đăng nhập sai |
 | `ip_address` | text, cho phép rỗng | |
 | `detail` | text, cho phép rỗng | mô tả ngắn; không chứa mật khẩu, token hay secret |
 
-**Tám sự kiện được ghi:** `login_succeeded`, `login_failed`,
+**Chín sự kiện được ghi:** `login_succeeded`, `login_failed`,
 `logout`, `role_changed`, `account_activation_changed`, `password_reset_by_admin`,
+`self_service_completed`,
 `invoice_marked_paid`, `guardian_link_changed`.
 
 `guardian_link_changed` ghi mỗi lần Kế toán tạo hoặc gỡ liên kết phụ huynh–trẻ
@@ -1646,7 +1647,7 @@ vết.
 `account_activation_changed` ghi khi Admin vô hiệu hóa hoặc mở lại một tài khoản:
 `actor_user_id` là Admin, `target_user_id` là tài khoản bị tác động, `detail` là
 `deactivated` hoặc `activated`. `password_reset_by_admin` có `actor_user_id` là Admin,
-`target_user_id` là tài khoản được đặt lại mật khẩu, `detail` rỗng. `role_changed` có
+`target_user_id` là tài khoản được đặt lại mật khẩu, `detail` rỗng. `self_service_completed` ghi chủ tài khoản ở cả hai cột người thực hiện và đối tượng, `detail` chỉ nhận `activated`, `password_reset`, `password_changed` hoặc `email_changed`. `role_changed` có
 `actor_user_id` là Admin, `target_user_id` là tài khoản bị đổi vai trò, `detail` là vai
 trò mới (`Admin`, `Teacher`, `Accountant`, `Medical` hoặc `Parent`): `users` chỉ giữ vai
 trò hiện tại, nên đây là chỗ duy nhất tra được ai đã nâng một tài khoản lên Admin.
@@ -1688,17 +1689,16 @@ phải một kiểm soát truy cập.
 
 ## D54 — Giới hạn tần suất
 
-**Decision:** Hai policy trong `AddRateLimiter`:
+**Decision:** Giới hạn tần suất theo từng nhóm yêu cầu:
 
 | Policy | Ngưỡng | Phân vùng theo | Áp cho |
 | :---- | :---- | :---- | :---- |
 | `LoginPolicy` | 5 / phút | IP | `/api/auth/login` |
 | `WebhookPolicy` | 60 / phút | IP | `/api/bank-webhooks/transactions` |
+| `OtpSendPolicy` | 1 / phút và 5 / giờ mỗi địa chỉ, 20 / giờ mỗi IP | Email chuẩn hóa và IP, tính riêng | Mời, gửi lại, khôi phục, xác minh đổi email |
+| `OtpVerifyPolicy` | 5 lần / mã và 30 / phút / IP | Thử thách và IP | Xác nhận OTP |
 
-Đăng nhập và webhook ngân hàng (D21 mục 2) là hai endpoint gọi được khi chưa có JWT,
-nên cũng là hai endpoint mà người lạ dội request vào được. Webhook còn đòi chữ ký HMAC;
-giới hạn tần suất chặn việc dội request để dò chữ ký hay làm đầy log. Mọi endpoint khác
-đều đòi token hợp lệ, và tài khoản lạm dụng thì Admin vô hiệu hóa được (FR-USER-01).
+Áp dụng giới hạn gửi cho cả email không tồn tại. Không tiết lộ trạng thái tài khoản qua phản hồi hay thời gian xử lý khôi phục. Hết lượt thử thì hủy mã, không khóa tài khoản. Webhook vẫn kiểm tra chữ ký HMAC (D21 mục 2).
 
 Response 429 đi qua `OnRejected` nên theo khuôn `ApiResponse<T>` (D38).
 

@@ -46,8 +46,8 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 
 | Mã FR | Yêu cầu | Mức hành động | Phạm vi / Điều kiện |
 |---|---|---|---|
-| FR-USER-01 | Quản lý tài khoản người dùng | Quản lý | Mọi tài khoản. Chỉ vô hiệu hóa (`is_active = false`), không xóa cứng; mở lại được tài khoản đã vô hiệu hóa; sửa chỉ đổi họ tên và email (D39 mục 7). Đặt mật khẩu ban đầu và đặt lại mật khẩu thủ công, 8–128 ký tự; họ tên ≤ 100 ký tự, email ≤ 254 ký tự (D20). Không bao giờ xem được mật khẩu/hash đã lưu (D45). Không vô hiệu hóa chính mình; không vô hiệu hóa Admin đang hoạt động cuối cùng (D39 mục 7). |
-| FR-USER-02 | Quản lý vai trò / phân quyền | Quản lý | "Quản lý quyền" = đổi vai trò của một user trong 5 vai trò cố định; không tạo/sửa quyền chi tiết (D39 mục 13, D40 mục 1). Đổi được cả tài khoản đang bị vô hiệu hóa. Không đổi vai trò của chính mình; không hạ vai trò Admin đang hoạt động cuối cùng; không đổi sang vai trò đang có (D39 mục 7). |
+| FR-USER-01 | Quản lý tài khoản người dùng | Quản lý | Mọi tài khoản. Chỉ vô hiệu hóa (`is_active = false`), không xóa cứng; mở lại được tài khoản đã vô hiệu hóa; sửa họ tên, chỉ sửa email nhân sự chưa tự quản (D39 mục 7). Mời hoặc gửi lại lời mời cho Phụ huynh. Chỉ với nhân sự chưa tự quản mới đặt mật khẩu ban đầu và đặt lại thủ công, 8–128 ký tự; họ tên ≤ 100 ký tự, email ≤ 254 ký tự (D20). Không bao giờ xem được mật khẩu/hash đã lưu (D45). Không vô hiệu hóa chính mình; không vô hiệu hóa Admin đang hoạt động cuối cùng (D39 mục 7). |
+| FR-USER-02 | Quản lý vai trò / phân quyền | Quản lý | "Quản lý quyền" = đổi vai trò của một user trong 5 vai trò cố định; không tạo/sửa quyền chi tiết (D39 mục 13, D40 mục 1). Giữ cờ khóa, chặn đổi vai trò khi chờ kích hoạt (D20). Không đổi vai trò của chính mình; không hạ vai trò Admin đang hoạt động cuối cùng; không đổi sang vai trò đang có (D39 mục 7). |
 | FR-CLASS-01 | Quản lý lớp theo nhóm tuổi | Quản lý | 3 khối cố định 36–48 / 48–60 / 60–72 tháng, mỗi khối nhiều lớp (D39 mục 3); phân công giáo viên chủ nhiệm. Trẻ chỉ được xếp vào lớp đang hoạt động, thuộc khối khớp độ tuổi (BR-CLASS-03) và còn chỗ (BR-CLASS-06). Khi xếp lớp chỉ cần họ tên, ngày sinh, lớp hiện tại của trẻ. |
 | FR-CLASS-03 | Tạo, sửa và lưu trữ lớp theo khối | Quản lý | Tạo lớp trong một khối, đổi tên, đổi khối khi lớp chưa có trẻ, lưu trữ lớp không còn trẻ; không xóa lớp, không tạo hay sửa khối (BR-CLASS-05, D40 mục 1). |
 | FR-CLASS-04 | Sĩ số tối thiểu và tối đa của lớp | Quản lý | Đặt riêng từng lớp, để trống là không giới hạn; tối đa chặn khi xếp lớp, tối thiểu chỉ cảnh báo (BR-CLASS-06). |
@@ -63,6 +63,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Truy cập trực tiếp từng bản ghi trẻ, điểm danh, sức khỏe, sự cố, ảnh, học phí hay thông tin người đón; không xem module Theo dõi Sức khỏe (D40 mục 3, BR-PICKUP-09). Ba ngoại lệ: họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01); phản ánh của phụ huynh (FR-COMPLAINT-02); họ tên, lớp và các lần liên hệ của trẻ vắng không phép cần xử lý hôm nay (FR-ATT-04).
 - Ghi nhận dữ liệu nghiệp vụ của vai trò khác (điểm danh, sức khỏe, hóa đơn, thanh toán…) (CC-01).
 - Xem mật khẩu hoặc `credential_reference` của bất kỳ ai (D45).
+- Đặt mật khẩu, thay email hoặc kích hoạt thay chủ tài khoản tự quản, kể cả qua đổi vai trò.
 - Xóa cứng tài khoản; vô hiệu hóa hay đổi vai trò của chính mình (D39 mục 7).
 - Xóa lớp, mở lại lớp đã lưu trữ, hay tạo, sửa khối (D39 mục 3).
 - Liên kết phụ huynh với trẻ (thuộc Kế toán — FR-STU-02).
@@ -142,7 +143,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | Mã FR | Yêu cầu | Mức hành động | Phạm vi / Điều kiện |
 |---|---|---|---|
 | FR-STU-01 | Quản lý hồ sơ nhập học của trẻ | Quản lý | Họ tên, ngày sinh, ngày nhập học (D39 mục 2). Không xem, không sửa `health_notes` (D45). |
-| FR-STU-02 | Kế toán liên kết phụ huynh với trẻ | Tạo / Xem / Gỡ | Chỉ chọn tài khoản vai trò Phụ huynh đang hoạt động; khi chọn chỉ nhận id, họ tên, email (D45). **Ngoại lệ Xóa:** gỡ liên kết (D40 mục 1). Không tạo hay sửa tài khoản (D39 mục 16). |
+| FR-STU-02 | Kế toán liên kết phụ huynh với trẻ | Tạo / Xem / Gỡ | Chỉ chọn tài khoản vai trò Phụ huynh đã kích hoạt và đang hoạt động; khi chọn chỉ nhận id, họ tên, email (D45). **Ngoại lệ Xóa:** gỡ liên kết (D40 mục 1). Không tạo hay sửa tài khoản (D39 mục 16). |
 | FR-TEACHER-01 | Quản lý hồ sơ giáo viên | Tạo / Xem | Schema `teachers` hiện có (liên kết 1:1 với `users`). Chỉ lập hồ sơ cho tài khoản vai trò Giáo viên đang hoạt động chưa có hồ sơ; khi chọn chỉ nhận id, họ tên, email (D45). Không sửa, không xóa (D40 mục 1). |
 | FR-TUITION-01 | Quản lý biểu phí học | Quản lý | Một mức phí chung toàn trường (D39 mục 4). |
 | FR-TUITION-02 | Quản lý hóa đơn | Quản lý | Hóa đơn mới luôn ở `unpaid` do server đặt (BR-TUITION-09). Không tự đổi sang `paid`; `paid` chỉ đạt được qua ba đường thanh toán của D21 (FR-TUITION-06, FR-TUITION-08, FR-TUITION-09). Mã thanh toán do server sinh, không sửa được. Chỉ sửa hóa đơn `unpaid`; hóa đơn `paid` bị khóa → 409 (BR-TUITION-12). |
@@ -205,6 +206,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 **Mô tả:** Vai trò phụ huynh/người giám hộ, xem thông tin về chính con mình, và quản lý những ai được phép đón trẻ. Phụ huynh nộp học phí cho nhà trường bằng tiền mặt, hoặc chuyển khoản vào tài khoản của trường theo thông tin chuyển khoản hệ thống cung cấp; hệ thống không giữ tiền và phụ huynh không tự đánh dấu đã thanh toán (D21).
 
 **Trách nhiệm chính:**
+- Xác minh email, tự đặt, đổi và khôi phục mật khẩu.
 - Xem lịch sử điểm danh của con.
 - Xem lưu ý sức khỏe, tình trạng sức khỏe nhanh và số đo chiều cao/cân nặng của con.
 - Xem sự cố và ảnh sự cố của con.
@@ -216,7 +218,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 - Xem thực đơn tuần của nhà trường.
 - Gửi phản ánh về con tới Ban giám hiệu và theo dõi kết quả.
 
-**Nhóm chức năng được phép:** Lịch sử điểm danh (của con mình), Theo dõi Sức khỏe (chỉ xem, của con mình), Sự cố và ảnh sự cố (chỉ xem, của con mình), Người đón đã đăng ký, Ảnh hoạt động (chỉ xem), Thông báo, Học phí & Hóa đơn (chỉ xem, gồm thông tin chuyển khoản), Thực đơn tuần (chỉ xem). Ở môi trường Development, phụ huynh còn dùng được Ngân hàng giả lập (D57) — công cụ demo, không phải chức năng của hệ thống.
+**Nhóm chức năng được phép:** Bảo vệ tài khoản, Lịch sử điểm danh (của con mình), Theo dõi Sức khỏe (chỉ xem, của con mình), Sự cố và ảnh sự cố (chỉ xem, của con mình), Người đón đã đăng ký, Ảnh hoạt động (chỉ xem), Thông báo, Học phí & Hóa đơn (chỉ xem, gồm thông tin chuyển khoản), Thực đơn tuần (chỉ xem). Ở môi trường Development, phụ huynh còn dùng được Ngân hàng giả lập (D57) — công cụ demo, không phải chức năng của hệ thống.
 
 **Phạm vi dữ liệu (D39 mục 10):** chỉ **trẻ có liên kết với phụ huynh trong `child_guardians`**; ảnh hoạt động của lớp các trẻ đó; thông báo có người nhận là chính mình. Dữ liệu của trẻ khác → **404** (không phải 403, để không xác nhận bản ghi tồn tại). Việc tạo liên kết phụ huynh–trẻ không thuộc vai trò này. Ngoại lệ duy nhất là thực đơn tuần: nó áp dụng chung cho toàn trường nên không gắn với trẻ nào và không đi qua phạm vi "con mình".
 
@@ -224,6 +226,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 
 | Mã FR | Yêu cầu | Mức hành động | Phạm vi / Điều kiện |
 |---|---|---|---|
+| FR-AUTH-04 | Kích hoạt và bảo vệ tài khoản | Xác minh / Đổi | Chỉ tài khoản của mình theo BR-AUTH-08. |
 | FR-ATT-02 | Phụ huynh xem lịch sử điểm danh | Xem | Con mình (căn cứ chữ "của con" — FR-ATT-02; D39 mục 10). |
 | FR-PICKUP-03 | Quản lý người đón đã đăng ký | Quản lý | Con mình. Một người đón chính và tối đa một người dự phòng, mỗi người đủ họ tên, mối liên hệ, số điện thoại, số CCCD, ảnh khuôn mặt, và phải đánh dấu ô xác nhận đồng ý ở mỗi lần lưu (D24). **Ngoại lệ Xóa:** được xóa người dự phòng; người đón chính chỉ thay được (D40 mục 1). |
 | FR-HEALTH-05 | Phụ huynh xem sức khỏe của con | Xem | Lưu ý sức khỏe, bản ghi sức khỏe nhanh và số đo chiều cao/cân nặng của con mình; chỉ đọc (BR-HEALTH-06). Lưu ý sai thì báo Y tế sửa. |
@@ -237,6 +240,7 @@ Mỗi vai trò chỉ được truy cập chức năng phù hợp với quyền c
 | FR-COMPLAINT-01 | Phụ huynh gửi và theo dõi phản ánh | Tạo / Xem | Con mình (D39 mục 10, 18). Nội dung ≤ 2000 ký tự; gửi xong không sửa, không xóa; xem trạng thái và kết quả, không thấy người xử lý. |
 
 **Vai trò này KHÔNG được phép:**
+- Tự tạo tài khoản, xác minh hoặc đổi thông tin đăng nhập thay người khác.
 - Xem hay thao tác dữ liệu của trẻ không liên kết với mình, kể cả khi đổi id trên URL (D39 mục 10).
 - Tự tạo liên kết với một trẻ.
 - Xóa người đón chính, thêm người đón thứ ba, hay thêm người dự phòng khi chưa có người đón chính (D24, D40 mục 1).
@@ -258,6 +262,7 @@ Chú thích: `–` = **bị cấm** (backend trả 403). *(lớp mình)* = chỉ
 | FR-AUTH-01 | Đăng nhập | ✓ (nền tảng, mọi vai trò) | ✓ | ✓ | ✓ | ✓ |
 | FR-AUTH-02 | Giới hạn truy cập theo vai trò | ✓ (nền tảng, mọi vai trò) | ✓ | ✓ | ✓ | ✓ |
 | FR-AUTH-03 | Đăng xuất *(phiên của chính mình)* | ✓ | ✓ | ✓ | ✓ | ✓ |
+| FR-AUTH-04 | Bảo vệ tài khoản đã thuộc diện tự quản (D20) | ✓ nếu tự quản | ✓ nếu tự quản | ✓ nếu tự quản | ✓ nếu tự quản | ✓ |
 | FR-USER-01 | Quản lý tài khoản người dùng | Quản lý (không tự vô hiệu hóa mình) | – | – | – | – |
 | FR-USER-02 | Quản lý vai trò / phân quyền | Quản lý (đổi vai trò, trừ vai trò của chính mình) | – | – | – | – |
 | FR-CLASS-01 | Quản lý lớp theo nhóm tuổi | Quản lý | – | – | – | – |
@@ -322,14 +327,14 @@ FR-TUITION-08 không gắn với vai trò nào: webhook do ngân hàng gọi, x�
 
 Các quy tắc phân quyền áp dụng cho mọi vai trò và mọi chức năng:
 
-- **AUTH-RULE-01 — Bắt buộc xác thực:** Mọi vai trò phải được xác thực (đã đăng nhập) trước khi truy cập bất kỳ chức năng riêng của vai trò nào (FR-AUTH-01). Chỉ chức năng đăng nhập không yêu cầu xác thực.
+- **AUTH-RULE-01 — Bắt buộc xác thực:** Mọi vai trò phải được xác thực (đã đăng nhập) trước khi truy cập bất kỳ chức năng riêng của vai trò nào (FR-AUTH-01). Đăng nhập, kích hoạt và khôi phục không cần phiên. Quyền tự quản của chủ tài khoản được giữ khi đổi vai trò, độc lập với quyền nghiệp vụ (D20).
 - **AUTH-RULE-02 — Giới hạn theo vai trò:** Người dùng chỉ được truy cập những nhóm chức năng và hành động liệt kê cho chính vai trò của mình; không vai trò nào được thực hiện hành động thuộc vai trò khác. Sai vai trò → 403.
 - **AUTH-RULE-03 — Không tự mở rộng phạm vi:** Không được mở rộng quyền của một vai trò vượt quá đặc tả nếu chưa được duyệt. Điều này được nêu chung và nêu riêng cho Y tế.
 - **AUTH-RULE-04 — Phụ huynh chỉ thấy dữ liệu con mình:** Phụ huynh chỉ được xem điểm danh, sức khỏe (gồm lưu ý sức khỏe), sự cố, ảnh hoạt động, hóa đơn, và chỉ được quản lý người đón của trẻ có liên kết trong `child_guardians`; chỉ xem thông báo gửi cho chính mình. Thực đơn tuần là ngoại lệ duy nhất. Ngoài phạm vi → 404 (BR-SCOPE-01, D39 mục 10, D25).
 - **AUTH-RULE-05 — Một nguồn phân quyền nhất quán (ghi chú hướng triển khai):** Quyền phải được định nghĩa theo vai trò và không hard-code rải rác nhiều nơi. Mỗi kiểu lọc phạm vi viết một lần và dùng lại (D43 mục 7).
 - **AUTH-RULE-06 — Giáo viên chỉ thao tác trên lớp mình:** Mọi thao tác của giáo viên chỉ áp dụng cho trẻ thuộc lớp mà giáo viên là giáo viên chủ nhiệm (`classes.homeroom_teacher_id`) hoặc giáo viên phụ (`class_teachers`); ngoài phạm vi → 404 (D40 mục 2).
 - **AUTH-RULE-07 — Không xem chéo vai trò:** Admin chỉ xem số liệu tổng hợp, trừ họ tên, ngày sinh và lớp hiện tại của trẻ khi xếp lớp (FR-CLASS-01) và phản ánh của phụ huynh (FR-COMPLAINT-02); Kế toán không xem điểm danh/sức khỏe, kể cả lưu ý sức khỏe trong hồ sơ trẻ; Y tế không xem điểm danh/phân lớp (D40 mục 3).
-- **AUTH-RULE-08 — Backend kiểm tra ở mọi request (Complete Mediation):** Vai trò, trạng thái tài khoản, **phiên bản token** và phạm vi được backend kiểm tra lại ở mỗi request, bất kể request đến từ giao diện, Postman hay Swagger. Tài khoản bị vô hiệu hóa, bị đổi vai trò, bị Admin đặt lại mật khẩu, hoặc đã đăng xuất đều mất quyền ngay ở request kế tiếp (D20, D43 mục 1, 3; D48).
+- **AUTH-RULE-08 — Backend kiểm tra ở mọi request (Complete Mediation):** Vai trò, trạng thái tài khoản, **phiên bản token** và phạm vi được backend kiểm tra lại ở mỗi request, bất kể request đến từ giao diện, Postman hay Swagger. Tài khoản bị vô hiệu hóa, bị đổi vai trò, đổi email đã xác minh, đổi hoặc đặt lại mật khẩu, hoặc đã đăng xuất đều mất quyền ngay ở request kế tiếp (D20, D43 mục 1, 3; D48).
 - **AUTH-RULE-09 — Mặc định từ chối (Secure by Default / Fail Securely):** Không có vai trò mặc định; chức năng không được liệt kê cho vai trò nào thì không ai làm được; khi không xác định được quyền hoặc phạm vi (lỗi, thiếu dữ liệu liên kết) thì từ chối (D43 mục 4–5, D46 mục 3).
 - **AUTH-RULE-10 — Ai cũng kết thúc được phiên của chính mình:** Mọi vai trò đều có quyền đăng xuất, và đăng xuất làm mọi phiên của người đó trên mọi thiết bị ngừng dùng được. Không vai trò nào — kể cả Admin — có chức năng "ép đăng xuất người khác" riêng; Admin đạt kết quả tương đương bằng cách vô hiệu hóa tài khoản hoặc đổi vai trò (D48, FR-AUTH-03).
 - **AUTH-RULE-11 — Xem ảnh trẻ luôn qua một lần kiểm tra phạm vi mới:** Không vai trò nào nhận được đường dẫn cố định tới file ảnh. Mỗi lượt xem là một lần gọi API, backend kiểm tra vai trò và phạm vi rồi mới cấp đường dẫn có chữ ký, hết hiệu lực sau 60 phút (D53).

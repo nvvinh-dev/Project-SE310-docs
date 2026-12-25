@@ -26,8 +26,9 @@ tắc nghiệp vụ* (`business-rules.md`), *kiểm tra phân quyền và phạm
 | FR-AUTH-01, BR-AUTH-01 | Bảng `users`; mọi tác nhân phải tồn tại dưới dạng một dòng trong `users` trước khi dùng hệ thống. |
 | FR-AUTH-02, BR-AUTH-02, BR-AUTH-03 | `users.role_id` → `roles`; `users.is_active`; `users.token_version`. Việc giới hạn truy cập do backend thực thi ở mỗi request (D20, D43, D48); schema cung cấp dữ liệu vai trò, trạng thái và phiên bản token. |
 | BR-AUTH-05 | Không cần cột nào: giới hạn tần suất đăng nhập do middleware xử lý theo IP, không lưu trạng thái trong database (D54). |
-| BR-AUTH-06 | `users.token_version` (D48). Đăng xuất và ba thao tác quản trị tăng cột này; không có bảng token. |
-| BR-AUTH-07 | Bảng `security_events` (D50) — danh sách 8 sự kiện đóng, chỉ ghi. |
+| BR-AUTH-06 | `users.token_version` (D48). Đăng xuất, thay đổi thông tin xác thực và các thao tác quản trị theo D48 tăng cột này; không có bảng token. |
+| BR-AUTH-07 | Bảng `security_events` (D50) — danh sách 9 sự kiện đóng, chỉ ghi. |
+| FR-AUTH-04, BR-AUTH-08 | Trạng thái tự quản và dữ liệu OTP trên `users`. |
 | FR-USER-01, BR-USER-01, BR-USER-03 | `users` (Admin quản lý bảng này); `role_id` NOT NULL, không default; chỉ vô hiệu hóa qua `is_active`. |
 | FR-USER-02, BR-USER-02, BR-USER-04 | Bảng tra cứu `roles`; không có bảng quyền riêng (D40 mục 1, D43). |
 | FR-CLASS-01, BR-CLASS-01, BR-CLASS-03 | Bảng tra cứu `grade_levels` (`min_age_months`, `max_age_months`); `classes.grade_level_id` NOT NULL; khóa ngoại `children.class_id`. So khớp tuổi theo khối do backend kiểm tra. |
@@ -286,8 +287,12 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 ### `users`
 - Khóa chính: `id`
 - Khóa ngoại: `role_id` → `roles.id` **not null**, **không có giá trị mặc định** (D43 mục 5), `ON DELETE RESTRICT` (D37)
-- Trường: `full_name` text **not null**; `login_identifier` text **not null** (là email, chuẩn hóa chữ thường — D20); `credential_reference` text **not null** (password hash bằng `PasswordHasher<T>` — D6/D20; **không bao giờ** đưa vào DTO trả ra — D45); `is_active` boolean **not null default true**; `token_version` integer **not null default 0** (D48 — đọc cùng lượt với `is_active`/`role_id` ở mỗi request; **không** đưa vào DTO trả ra); `created_at` timestamptz **not null default now()**
+- Trường: `full_name` text **not null**; `login_identifier` text **not null** (là email, chuẩn hóa chữ thường — D20); `credential_reference` text **nullable khi chờ kích hoạt** (password hash bằng `PasswordHasher<T>` — D6/D20; **không bao giờ** đưa vào DTO trả ra — D45); `is_active` boolean **not null default true**; `token_version` integer **not null default 0** (D48 — đọc cùng lượt với `is_active`/`role_id` ở mỗi request; **không** đưa vào DTO trả ra); `created_at` timestamptz **not null default now()**
 - Duy nhất: `login_identifier`
+- `self_managed` boolean NOT NULL mặc định false, bắt buộc true với Phụ huynh và không chuyển ngược. `email_verified_at` timestamptz nullable. CHECK bảo đảm tài khoản tự quản có cả hash và thời điểm xác minh hoặc thiếu cả hai. Nhân sự chưa tự quản bắt buộc có hash.
+- `is_active` là cờ cho phép của Admin. Đang hoạt động nghĩa là cờ bật và đã có hash. Cờ tắt ưu tiên hiển thị Đã vô hiệu hóa. Cờ bật nhưng chưa có hash là Chờ kích hoạt. Áp dụng cho đăng nhập, middleware, danh sách chọn, liên kết và nhận thông báo.
+- `otp_challenge` jsonb nullable lưu một yêu cầu gồm mục đích, nonce, email nhận, HMAC, hạn UTC, số lần thử còn lại. Đổi email có thêm địa chỉ mới và HMAC thứ hai gắn với địa chỉ đó. Gửi lại thay yêu cầu cũ. Không trả qua DTO. Khóa dòng khi kiểm mã, ghi nhận cả lần thử sai. Thành công thì xóa thử thách và cập nhật thông tin xác thực, phiên trong cùng giao dịch.
+- Phụ huynh có sẵn chuyển sang tự quản, xóa hash do Admin đặt và tăng `token_version`. Giữ id, cờ khóa và liên kết. Chỉ mời tới địa chỉ đã đối chiếu với hồ sơ nhà trường.
 - Index: `role_id`
 
 ### `teachers`
@@ -486,10 +491,10 @@ Ghi chú áp dụng cho mọi bảng: khóa chính là `uuid` (qua `gen_random_u
 - Khóa chính: `id`
 - Khóa ngoại: `actor_user_id` → `users.id` **cho phép rỗng**, `ON DELETE RESTRICT` (rỗng khi đăng nhập thất bại — chưa xác định được ai); `target_user_id` → `users.id` **cho phép rỗng**, `ON DELETE RESTRICT`
 - Trường: `occurred_at` timestamptz **not null default now()** (giờ server, không nhận từ client — D44); `event_type` text **not null**; `target_reference` text **cho phép rỗng** (mã hóa đơn, id trẻ với `guardian_link_changed`, hoặc `login_identifier` đã nhập khi đăng nhập sai); `ip_address` text **cho phép rỗng**; `detail` text **cho phép rỗng**
-- CHECK: `event_type in ('login_succeeded','login_failed','logout','role_changed','account_activation_changed','password_reset_by_admin','invoice_marked_paid','guardian_link_changed')`
+- CHECK: `event_type in ('login_succeeded','login_failed','logout','role_changed','account_activation_changed','password_reset_by_admin','self_service_completed','invoice_marked_paid','guardian_link_changed')`
 - Index: `occurred_at`; `target_user_id`
 - **Chỉ ghi.** Không có endpoint `PUT`, `DELETE` hay endpoint đọc (D50). **Không** lưu mật khẩu, token hay secret (NFR-LOG-02).
-- Đây **không** phải audit log tổng quát: danh sách 8 sự kiện là đóng, không ghi vết thao tác CRUD trên các bảng nghiệp vụ (D50).
+- Đây **không** phải audit log tổng quát: danh sách 9 sự kiện là đóng, không ghi vết thao tác CRUD trên các bảng nghiệp vụ (D50).
 
 ---
 
@@ -599,7 +604,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 | Gán giao dịch đúng số tiền, một lần | BR-TUITION-16 | UPDATE có điều kiện trên cả giao dịch và hóa đơn, trong một transaction | CHECK trạng thái và `invoice_id` của `bank_transactions` |
 | Số tiền dương | NFR-SEC-14 | Validator | CHECK `amount > 0` (4 bảng) |
 | Hóa đơn đã `paid` không sửa được | NFR-SEC-16, BR-TUITION-12 | Kiểm tra `status` trước khi sửa, trả 409 | — (không có trigger chặn UPDATE) |
-| Chỉ Kế toán liên kết phụ huynh–trẻ | NFR-SEC-10, BR-STUDENT-03 | Role check; kiểm tra tài khoản là Phụ huynh đang hoạt động; ghi `guardian_link_changed` | PK tổ hợp `child_guardians` (chống trùng) |
+| Chỉ Kế toán liên kết phụ huynh–trẻ | NFR-SEC-10, BR-STUDENT-03 | Role check; kiểm tra tài khoản là Phụ huynh đã kích hoạt và đang hoạt động; ghi `guardian_link_changed` | PK tổ hợp `child_guardians` (chống trùng) |
 | Trẻ xếp đúng lớp theo tuổi | BR-CLASS-03 | Tính tuổi (số tháng tròn) từ `date_of_birth` và so khoảng tuổi nửa mở `min ≤ tuổi < max` của khối chứa lớp (D39 mục 3) | CHECK `grade_levels.min_age_months < max_age_months` (chỉ toàn vẹn khoảng) |
 | Lớp không vượt sĩ số tối đa | BR-CLASS-06 | Khóa dòng lớp đích bằng `SELECT ... FOR UPDATE` trong transaction rồi mới đếm trẻ; hạ tối đa dưới số trẻ đang có → 409 | CHECK miền `min_capacity`, `max_capacity` (D51); số trẻ không có CHECK |
 | Lớp không bị xóa | BR-CLASS-05 | Không có API xóa; lưu trữ chỉ khi lớp không còn trẻ | FK `activity_photos.class_id`, `class_teachers.class_id` RESTRICT (D37) |
@@ -617,7 +622,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 
 ### 9.3 NOT NULL và UNIQUE
 
-- NOT NULL được dùng đúng chỗ: khóa ngoại bắt buộc, `role_id`, `credential_reference`, `status`, các dấu thời gian và mô tả nghiệp vụ.
+- NOT NULL được dùng đúng chỗ: khóa ngoại bắt buộc, `role_id`, `status`, các dấu thời gian và mô tả nghiệp vụ.
 - UNIQUE hiện có chặn trực tiếp các abuse case "gửi lặp": `attendances (child_id, attendance_date)`, `pickups.attendance_id`, `registered_pickup_persons (child_id, priority)`, `users.login_identifier`, `child_guardians` PK tổ hợp, `weekly_menus.week_start_date`, `menu_entries (weekly_menu_id, day_of_week)`.
 - **`payments` không có UNIQUE trên `invoice_id`** — đúng với mô hình "một hóa đơn nhiều thanh toán" của schema ban đầu. Hệ quả: việc chống thanh toán lặp/đồng thời **chỉ** dựa vào backend (cập nhật có điều kiện trong transaction — D44 mục 4).
 - `bank_transactions.transaction_id` và `payments.bank_transaction_id` có UNIQUE: webhook gửi lại hay gửi đồng thời không tạo hai dòng, và một giao dịch không làm bằng chứng cho hai thanh toán. `invoices.payment_code` có UNIQUE để một nội dung chuyển khoản chỉ trỏ tới một hóa đơn.
@@ -631,7 +636,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
   - `quick_health_statuses.temperature_celsius is null or temperature_celsius between 30 and 45`
   - `growth_measurements.height_cm is null or (height_cm > 0 and height_cm <= 200)`
   - `growth_measurements.weight_kg is null or (weight_kg > 0 and weight_kg <= 100)`
-- `security_events.event_type` nằm trong danh sách 8 giá trị đóng (D50).
+- `security_events.event_type` nằm trong danh sách 9 giá trị đóng (D50).
 - `pickups.pickup_method in ('Primary','Backup','PhoneConfirmed')`; `confirmed_by_name` khác rỗng khi và chỉ khi `pickup_method = 'PhoneConfirmed'`.
 - `registered_pickup_persons.priority in (1, 2)`.
 - `payments.payment_method in ('Cash','BankTransfer')`; `payments.recorded_by_user_id is not null or bank_transaction_id is not null`; `payments.bank_transaction_id is null or payment_method = 'BankTransfer'`.
@@ -696,7 +701,7 @@ Xem `docs/database/erd.puml` (PlantUML — D32).
 | Lưu ý sức khỏe của trẻ lớp mình | `users.id → teachers.user_id → classes.homeroom_teacher_id hoặc class_teachers.teacher_id → children.class_id`, đọc `children.health_notes` | Đủ |
 | Người ghi nhận | Các cột `recorded_by_*`, `uploaded_by_*` | Đủ |
 
-| Ai đã làm gì với tài khoản, liên kết phụ huynh–trẻ và tiền | `security_events.actor_user_id`, `target_user_id`, `target_reference`, `event_type` | Đủ cho 8 sự kiện của D50; **không** phủ thao tác CRUD trên bảng nghiệp vụ |
+| Ai đã làm gì với tài khoản, liên kết phụ huynh–trẻ và tiền | `security_events.actor_user_id`, `target_user_id`, `target_reference`, `event_type` | Đủ cho 9 sự kiện của D50; **không** phủ thao tác CRUD trên bảng nghiệp vụ |
 
 **Kết luận:** quan hệ hiện có **đủ** để enforce toàn bộ quy tắc phân quyền và phạm vi của hệ thống.
 

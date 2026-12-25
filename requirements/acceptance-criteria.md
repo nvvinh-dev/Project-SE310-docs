@@ -44,7 +44,7 @@ Quy ước:
 - **Truy vết:** FR-AUTH-01 | — | UC-AUTH-01 (A1) | NFR-SEC-09, NFR-SEC-23
 
 ### AC-AUTH-05 — Không có phiên hợp lệ thì bị từ chối
-- **Cho trước:** Một chức năng bất kỳ không phải đăng nhập.
+- **Cho trước:** Một chức năng cần phiên JWT.
 - **Khi:** Gọi chức năng đó (a) không kèm token; (b) với token hết hạn; (c) với token ký bằng khóa khác.
 - **Thì:** Cả ba trường hợp đều trả 401; không thực hiện thao tác, không trả dữ liệu.
 - **Truy vết:** FR-AUTH-02 | BR-AUTH-01 | UC-AUTH-01 (X-401) | NFR-SEC-07
@@ -67,6 +67,37 @@ Quy ước:
 - **Thì:** Request trả 401. Đăng nhập lại cấp token mới và token mới dùng được bình thường.
 - **Truy vết:** FR-AUTH-03 | BR-AUTH-06 | UC-AUTH-02 | NFR-SEC-08, NFR-SEC-25
 
+### AC-AUTH-09 — Kích hoạt bằng lời mời
+- **Cho trước:** Admin mời Phụ huynh bằng họ tên, email và vai trò.
+- **Khi:** Thử đăng nhập trước rồi xác nhận OTP với mật khẩu hợp lệ.
+- **Thì:** Trước xác minh không đăng nhập được, không hiện trong danh sách liên kết, gửi trực tiếp id để liên kết trả 400. Sau đó đăng nhập được, không tự gắn trẻ hay cấp JWT từ OTP.
+- **Truy vết:** FR-AUTH-04 | BR-AUTH-08 | UC-AUTH-03 | NFR-SEC-09, NFR-SEC-23, NFR-SEC-25
+
+### AC-AUTH-10 — Khôi phục không tiết lộ tài khoản
+- **Cho trước:** Các email thuộc tài khoản hoạt động, đang chờ, bị khóa hoặc không tồn tại.
+- **Khi:** Yêu cầu khôi phục rồi xác nhận bằng mã đúng của tài khoản đủ điều kiện.
+- **Thì:** Cùng phản hồi 202, chỉ tài khoản tự quản đang hoạt động nhận mã. Mật khẩu cũ và mọi JWT cũ hết hiệu lực sau khi đặt lại.
+- **Truy vết:** FR-AUTH-04 | BR-AUTH-08 | UC-AUTH-03 (E1) | NFR-SEC-09, NFR-SEC-23, NFR-SEC-25
+
+### AC-AUTH-11 — OTP chỉ dùng một lần
+- **Cho trước:** Có mã hết 10 phút, mã cũ sau gửi lại và mã mới.
+- **Khi:** Thử mã cũ, sai mục đích, sai tài khoản, sai 5 lần hoặc gửi đồng thời hai lần với cùng mã hợp lệ.
+- **Thì:** Mã không hợp lệ bị từ chối, không đổi thông tin. Mã hết lượt bị hủy. Chỉ một yêu cầu đồng thời thành công. Vượt hạn mức IP trả 429.
+- **Truy vết:** FR-AUTH-04 | BR-AUTH-08 | UC-AUTH-03 (E3, A1) | NFR-SEC-09, NFR-SEC-23, NFR-SEC-25
+
+### AC-AUTH-12 — Đổi mật khẩu và email
+- **Cho trước:** Chủ tài khoản có phiên hợp lệ.
+- **Khi:** Thử sai mật khẩu cũ, đổi email thiếu một mã, email trùng, rồi thử từng thao tác hợp lệ.
+- **Thì:** Lỗi giữ nguyên dữ liệu. Chỉ đổi email khi đủ hai mã và email mới duy nhất. Mỗi lần đổi thành công thu hồi mọi phiên, ghi sự kiện, giữ liên kết trẻ.
+- **Truy vết:** FR-AUTH-04 | BR-AUTH-08 | UC-AUTH-03 (E2) | NFR-SEC-09, NFR-SEC-23, NFR-SEC-25
+
+### AC-AUTH-13 — Quyền Admin không vượt qua xác minh
+- **Cho trước:** Một tài khoản tự quản đang chờ và một đã kích hoạt.
+- **Khi:** Admin gửi kèm mật khẩu khi tạo, sửa trực tiếp email, gọi đặt lại mật khẩu, mở khóa hoặc đổi vai trò để thử lại.
+- **Thì:** Từ chối thao tác trái quyền, mở khóa không kích hoạt. Đổi vai trò không trả quyền đặt mật khẩu cho Admin. Gửi lại chỉ tới email đã lưu.
+- **Chuyển sang Phụ huynh lần đầu:** Mật khẩu nhân sự hết hiệu lực, không thể liên kết trẻ trước khi kích hoạt.
+- **Truy vết:** FR-AUTH-04 | BR-AUTH-08 | UC-AUTH-03 | NFR-SEC-09, NFR-SEC-23, NFR-SEC-25
+
 
 ---
 
@@ -76,6 +107,7 @@ Quy ước:
 - **Cho trước:** Một Admin / Ban giám hiệu đã xác thực.
 - **Khi:** Admin tạo hoặc cập nhật một tài khoản người dùng với một vai trò hợp lệ.
 - **Thì:** Hệ thống lưu tài khoản, gắn với vai trò đó.
+- **Phụ huynh:** Tạo ở trạng thái chờ, gửi lời mời. Thư lỗi vẫn giữ một tài khoản chờ để gửi lại.
 - **Truy vết:** FR-USER-01 | BR-USER-01 | UC-USER-01
 
 ### AC-USER-02 — Đổi vai trò của người dùng
@@ -221,7 +253,7 @@ Quy ước:
 ### AC-STU-03 — Kế toán liên kết phụ huynh với trẻ
 - **Cho trước:** Trẻ A có hồ sơ; tài khoản Phụ huynh P đang hoạt động, chưa liên kết với trẻ nào; trẻ A đã có một bản điểm danh.
 - **Khi:** Kế toán mở danh sách tài khoản Phụ huynh để chọn, rồi liên kết P với trẻ A.
-- **Thì:** Danh sách chỉ có id, họ tên và email của các tài khoản Phụ huynh đang hoạt động. Liên kết được lưu; ngay request kế tiếp, P xem được lịch sử điểm danh của trẻ A. `security_events` có một dòng `guardian_link_changed` với người thực hiện là Kế toán, tài khoản bị tác động là P, `target_reference` là id trẻ A, `detail` là `linked`.
+- **Thì:** Danh sách chỉ có id, họ tên và email của các tài khoản Phụ huynh đã kích hoạt và đang hoạt động. Liên kết được lưu; ngay request kế tiếp, P xem được lịch sử điểm danh của trẻ A. `security_events` có một dòng `guardian_link_changed` với người thực hiện là Kế toán, tài khoản bị tác động là P, `target_reference` là id trẻ A, `detail` là `linked`.
 - **Truy vết:** FR-STU-02 | BR-STUDENT-03, BR-SCOPE-01 | UC-STU-02 | NFR-SEC-18
 
 ### AC-STU-04 — Không liên kết sai loại tài khoản hay liên kết trùng
@@ -1090,7 +1122,7 @@ Chỉ đưa vào những NFR kiểm chứng được qua hành vi quan sát đư
 ### AC-SEC-06 — Token chỉ chứa claim tối thiểu
 - **Cho trước:** Một token vừa đăng nhập.
 - **Khi:** Giải mã phần payload của token.
-- **Thì:** Payload chỉ gồm `sub`, `role`, `iss`, `aud`, `iat`, `jti`, `exp`; không có họ tên, email hay mật khẩu (D20).
+- **Thì:** Payload chỉ gồm `sub`, `role`, `tv`, `iss`, `aud`, `iat`, `jti`, `exp`; không có họ tên, email hay mật khẩu (D20).
 - **Truy vết:** FR-AUTH-01 | — | UC-AUTH-01 | NFR-SEC-18
 
 ### AC-SEC-07 — CORS chỉ cho origin của frontend
@@ -1112,9 +1144,9 @@ Chỉ đưa vào những NFR kiểm chứng được qua hành vi quan sát đư
 - **Truy vết:** FR-USER-01 | BR-USER-03, BR-AUTH-04 | UC-USER-01 (E3) | NFR-SEC-24
 
 ### AC-SEC-10 — Log không chứa dữ liệu nhạy cảm
-- **Cho trước:** Đã thực hiện đăng nhập thành công, đăng nhập sai, tạo tài khoản có mật khẩu và thanh toán hóa đơn.
+- **Cho trước:** Đã thực hiện đăng nhập thành công, đăng nhập sai, tạo tài khoản, gửi và xác nhận OTP và thanh toán hóa đơn.
 - **Khi:** Rà log Serilog của các thao tác đó.
-- **Thì:** Log không chứa mật khẩu, token, `Jwt:Key`, connection string hay service key. Bảng `security_events` cũng không chứa các giá trị đó.
+- **Thì:** Log không chứa mật khẩu, OTP, khóa HMAC, thông tin xác thực SMTP, token, `Jwt:Key`, connection string hay service key. Bảng `security_events` cũng không chứa các giá trị đó.
 - **Truy vết:** — | — | — | NFR-SEC-04, NFR-LOG-02, NFR-SEC-20
 
 ### AC-SEC-11 — Database chặn giá trị sai kể cả khi không qua validator
@@ -1143,6 +1175,6 @@ Chỉ đưa vào những NFR kiểm chứng được qua hành vi quan sát đư
 
 ### AC-SEC-15 — Sự kiện về tài khoản, liên kết phụ huynh và tiền được ghi lại
 - **Cho trước:** Database trống bảng `security_events`.
-- **Khi:** Thực hiện lần lượt: đăng nhập sai, đăng nhập đúng, đăng xuất, Admin đổi vai trò một user, Admin vô hiệu hóa một tài khoản, Kế toán ghi nhận thanh toán cho một hóa đơn, Kế toán liên kết một phụ huynh với một trẻ rồi gỡ liên kết đó, webhook tự gạch nợ một hóa đơn.
+- **Khi:** Thực hiện lần lượt: đăng nhập sai, đăng nhập đúng, đăng xuất, Admin đặt lại mật khẩu nhân sự, Phụ huynh hoàn tất khôi phục, Admin đổi vai trò một user, Admin vô hiệu hóa một tài khoản, Kế toán ghi nhận thanh toán cho một hóa đơn, Kế toán liên kết một phụ huynh với một trẻ rồi gỡ liên kết đó, webhook tự gạch nợ một hóa đơn.
 - **Thì:** Mỗi thao tác sinh đúng một dòng trong `security_events` với `event_type` tương ứng, kèm thời điểm, và kèm người thực hiện với mọi thao tác trừ đăng nhập sai và tự gạch nợ. Không dòng nào chứa mật khẩu hay token. Không có endpoint nào sửa hay xóa được các dòng này.
 - **Truy vết:** FR-AUTH-01, FR-AUTH-03, FR-USER-01, FR-USER-02, FR-TUITION-06, FR-TUITION-08, FR-STU-02 | BR-AUTH-07 | UC-AUTH-01, UC-AUTH-02, UC-USER-01, UC-USER-02, UC-TUITION-05, UC-TUITION-07, UC-STU-02 | NFR-SEC-24

@@ -50,6 +50,8 @@ frontend/
     │   ├── globals.css           ← Tailwind và token màu; sửa phải được Lead đồng ý
     │   ├── page.tsx              ← trang chủ: chuyển hướng theo vai trò (§3)
     │   ├── (auth)/login/         ← SCR-AUTH-01
+    │   ├── (auth)/activate/      ← SCR-AUTH-02
+    │   ├── (auth)/forgot-password/
     │   └── (<nhóm>)/             ← (admin) (teacher) (medical) (accountant) (parent)
     │       ├── layout.tsx        ← menu của vai trò, bọc DashboardLayout và RoleGuard
     │       └── <vai-trò>/<màn-hình>/
@@ -149,6 +151,8 @@ phụ huynh chuyển giữa các màn hình (`ui-screens.md` §10).
 | Đăng xuất | Chỉ nút Đăng xuất gọi `logout()`: `POST /api/auth/logout` (thu hồi phiên trên mọi máy), rồi xóa phiên ở máy | D48 |
 | Bị thu hồi | Bị vô hiệu hóa, đổi vai trò, đặt lại mật khẩu, đăng xuất ở máy khác → request kế tiếp nhận 401 → interceptor đưa về `/login` | D48 |
 | Làm mới token | Không có refresh token; hết 10 giờ thì đăng nhập lại | D20 |
+
+SCR-AUTH-02 lấy `selfManaged` từ phiên để hiện tùy chọn đổi mật khẩu và email. Khi thành công, xóa phiên và cache, về `/login` mà không gọi API đăng xuất. Biểu mẫu công khai không qua RoleGuard, dùng React Hook Form và mutation, không lưu OTP hoặc mật khẩu vào storage.
 
 Claim `role` là chuỗi tiếng Anh (`Admin`, `Teacher`, `Medical`, `Accountant`, `Parent`); nhãn tiếng
 Việt lấy từ `ROLE_VIETNAMESE_LABELS` trong `DashboardLayout.tsx`.

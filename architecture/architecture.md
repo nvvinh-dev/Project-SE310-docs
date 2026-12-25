@@ -24,7 +24,7 @@ Hệ thống là một **monolith phân lớp**, không phải hệ phân tán: 
 | **Database (PostgreSQL / Supabase)** | Lưu trữ 30 bảng định nghĩa trong `docs/database/database-design.md`; chỉ được truy cập qua EF Core từ backend. |
 | **Tích hợp bên ngoài (lưu trữ)** | Cô lập sau một interface phía backend: lưu ảnh dùng Supabase Storage (`DECISIONS.md` D22), interface giữ nguyên để sau này thay nhà cung cấp mà không phải đụng vào logic nghiệp vụ. Hệ thống không tích hợp dịch vụ thanh toán bên ngoài nào (D21). |
 
-Không microservice, không message broker, không CQRS/event sourcing, không EAV. Một solution backend duy nhất với các tầng nội bộ rõ ràng (§2) là đủ cho phạm vi trong `docs/business/use-cases.md` (44 use case) và giữ hệ thống dễ giải thích, dễ demo.
+Không microservice, không message broker, không CQRS/event sourcing, không EAV. Một solution backend duy nhất với các tầng nội bộ rõ ràng (§2) là đủ cho phạm vi trong `docs/business/use-cases.md` (45 use case) và giữ hệ thống dễ giải thích, dễ demo.
 
 ---
 
@@ -133,13 +133,15 @@ Component React
 
 - **Xác thực** diễn ra ở rìa pipeline request của backend (middleware authentication của ASP.NET Core), trước khi request tới bất kỳ action nào của Controller. Nhiệm vụ của nó chỉ là xác định *ai* đang gọi và *vai trò nào* (`FR-AUTH-01`).
 - **Phân quyền** diễn ra ngay sau đó, ở mức Controller/endpoint, kiểm tra theo 5 vai trò (`FR-AUTH-02`, `BR-AUTH-02`). Vì dựa trên vai trò chứ không gắn với một công nghệ xác thực cụ thể, phần này không phải đổi khi cơ chế xác thực thay đổi.
-- Ngoài ra còn một middleware đọc lại `is_active`, `role_id` và `token_version` theo khóa chính ở **mỗi request** (D20, D48), để việc Admin khóa tài khoản, đổi vai trò, đặt lại mật khẩu, hoặc người dùng tự đăng xuất đều có hiệu lực ngay ở request kế tiếp thay vì phải chờ token hết hạn.
+- Ngoài ra còn một middleware đọc lại `is_active`, `role_id` và `token_version` theo khóa chính ở **mỗi request** (D20, D48), để việc Admin khóa tài khoản, đổi vai trò, đặt lại mật khẩu nhân sự, chủ tài khoản đổi email hay mật khẩu, hoặc người dùng tự đăng xuất đều có hiệu lực ngay ở request kế tiếp thay vì phải chờ token hết hạn.
 - Quyền chỉ gắn theo 5 vai trò cố định, không có quyền tùy biến theo từng người (D40). Nếu sau này phạm vi mở rộng, cơ chế policy-based authorization của ASP.NET Core diễn đạt được điều đó mà không phải dựng lại ranh giới này — nó là phần cộng thêm, không phải thiết kế lại.
-- Trách nhiệm duy nhất của frontend liên quan tới xác thực là đính token vào request Axios đi ra và chuyển hướng người dùng chưa đăng nhập/không đủ quyền; nó **không bao giờ tự quyết** người dùng được làm gì — điều đó luôn được backend kiểm tra lại.
+- Trách nhiệm của frontend liên quan tới xác thực là đính token vào request Axios đi ra và chuyển hướng người dùng chưa đăng nhập/không đủ quyền; nó **không bao giờ tự quyết** người dùng được làm gì — điều đó luôn được backend kiểm tra lại.
 
-**Chấm dứt phiên.** Hệ thống không lưu token trong database, nên việc thu hồi được làm qua một số phiên bản trên bản ghi người dùng: `users.token_version`. Token mang theo số phiên bản lúc được phát hành; middleware so số đó với giá trị hiện tại trong database ở mỗi request, trong cùng truy vấn đã đọc `is_active` và `role_id` — không thêm một lượt gọi database nào. Bốn thao tác làm tăng số phiên bản và do đó vô hiệu hóa **mọi** token đang phát hành của người đó: chính người dùng đăng xuất, Admin đặt lại mật khẩu, Admin đổi vai trò, Admin vô hiệu hóa tài khoản (D48). Không vai trò nào có chức năng "ép đăng xuất người khác" riêng.
+**Chấm dứt phiên.** Hệ thống không lưu token trong database, nên việc thu hồi được làm qua một số phiên bản trên bản ghi người dùng: `users.token_version`. Token mang theo số phiên bản lúc được phát hành; middleware so số đó với giá trị hiện tại trong database ở mỗi request, trong cùng truy vấn đã đọc `is_active` và `role_id` — không thêm một lượt gọi database nào. Các thao tác làm tăng số phiên bản và do đó vô hiệu hóa **mọi** token đang phát hành của người đó: chính người dùng đăng xuất, chủ tài khoản đổi hoặc khôi phục mật khẩu, đổi email, Admin đặt lại mật khẩu nhân sự, Admin đổi vai trò, Admin vô hiệu hóa tài khoản (D48). Không vai trò nào có chức năng "ép đăng xuất người khác" riêng.
 
-**Chống dò mật khẩu.** Giới hạn tần suất theo địa chỉ IP đặt ở rìa request: tối đa 5 lần thử đăng nhập mỗi phút trên mỗi IP (D54). Đăng nhập là endpoint duy nhất gọi được khi chưa xác thực bằng JWT, ngoài webhook ngân hàng (xác thực bằng chữ ký, có policy giới hạn riêng — D54). Hệ thống cố ý không khóa tài khoản sau nhiều lần sai, vì khóa theo tài khoản cho phép người ngoài vô hiệu hóa tài khoản của nhân sự chỉ bằng cách biết email.
+**Chống dò mật khẩu.** Giới hạn tần suất theo địa chỉ IP đặt ở rìa request: tối đa 5 lần thử đăng nhập mỗi phút trên mỗi IP (D54). Kích hoạt, khôi phục và webhook có giới hạn riêng (D54). Hệ thống cố ý không khóa tài khoản sau nhiều lần sai, vì khóa theo tài khoản cho phép người ngoài vô hiệu hóa tài khoản của nhân sự chỉ bằng cách biết email.
+
+**Xác minh email (D20).** Application kiểm tra chế độ tự quản, trạng thái khóa, mục đích và hạn mã. Infrastructure gửi OTP qua Gmail SMTP với TLS. Thư chỉ nêu mục đích, mã và thời hạn, không có thông tin trẻ. Backend xử lý gửi khôi phục ngoài đường trả phản hồi để tránh lộ email tồn tại. Lỗi SMTP không kích hoạt tài khoản, không đổi mật khẩu. Chỉ ghi loại lỗi, không ghi thư hoặc thông tin xác thực.
 
 ---
 
@@ -177,7 +179,7 @@ Component React
 - **Được ghi log:** tóm tắt request/response (route, status code, thời lượng), các lần xác thực/phân quyền thất bại, các lần từ chối theo quy tắc nghiệp vụ, và exception chưa xử lý (chi tiết đầy đủ, chỉ ở phía server).
 - **Không bao giờ ghi log:** mật khẩu, token, secret, API key — và theo cùng nguyên tắc đó, **không ghi nguyên nội dung request/response của các endpoint sức khỏe, sự cố và dữ liệu cá nhân**; chỉ ghi rằng một hành động đã xảy ra (ai, khi nào, mã trẻ nào) chứ không ghi nội dung sức khỏe/sự cố, để tránh vô tình tích tụ dữ liệu cá nhân nhạy cảm trong kho log.
 - Hệ thống ghi log ra file theo ngày qua Serilog. Công cụ lưu trữ và giám sát log tập trung được mô tả định tính, không đặt con số mục tiêu (D41).
-- Riêng 8 sự kiện về tài khoản, liên kết phụ huynh–trẻ và tài chính được ghi vào bảng `security_events` trong database, tách khỏi log ứng dụng; bảng này chỉ ghi, không sửa, không xóa, không có endpoint đọc (D50).
+- Riêng 9 sự kiện về tài khoản, liên kết phụ huynh–trẻ và tài chính được ghi vào bảng `security_events` trong database, tách khỏi log ứng dụng; bảng này chỉ ghi, không sửa, không xóa, không có endpoint đọc (D50).
 
 ---
 
@@ -219,16 +221,16 @@ Hệ thống không giữ tiền và không tích hợp cổng thanh toán thẻ
 ## 13. Cân nhắc Bảo mật
 
 - **Xác thực:** JWT do backend phát hành (§5), luôn bắt buộc trước mọi hành động riêng của vai trò (FR-AUTH-01).
-- **Phân quyền:** kiểm tra theo vai trò trên mọi endpoint (FR-AUTH-02); không endpoint nào chạm tới được mà không có yêu cầu vai trò tường minh.
+- **Phân quyền:** Mọi endpoint dùng JWT khai báo vai trò tường minh. Ngoại lệ không dùng JWT theo D20 và D21.
 - **Validate dữ liệu vào:** luôn validate lại ở phía server (NFR-SEC-02), bất kể frontend đã kiểm tra hay chưa.
 - **Xử lý dữ liệu nhạy cảm:** dữ liệu sức khỏe/sự cố/cá nhân của trẻ chỉ được trả về cho những vai trò được phép theo `docs/business/user-roles.md`; log loại trừ nội dung nhạy cảm (§9).
 - **Bảo mật API:** response lỗi nhất quán và an toàn (§8); không chi tiết nội bộ nào tới được client.
 - **Cân nhắc khi upload file:** validate loại file và dung lượng trước khi đưa cho `IFileStorageService`; không bao giờ tin hay dùng lại tên file do client gửi làm tên lưu trữ; không bao giờ cho phép file đã upload được thực thi.
 - **Quản lý secret:** chỉ qua môi trường (§12); không secret nào xuất hiện trong file được Git theo dõi.
-- **Giới hạn tần suất:** hai policy — đăng nhập 5 lần/phút theo IP, webhook ngân hàng 60 lần/phút theo IP (D54). Response 429 vẫn theo khuôn `ApiResponse<T>` như mọi status khác. Mọi endpoint khác đều đòi token hợp lệ nên không mở cho người lạ; hệ thống không chống DDoS ở tầng hạ tầng.
+- **Giới hạn tần suất:** các policy — đăng nhập 5 lần/phút theo IP, gửi và thử OTP theo D54, webhook ngân hàng 60 lần/phút theo IP (D54). Response 429 vẫn theo khuôn `ApiResponse<T>` như mọi status khác. Mọi endpoint khác đều đòi token hợp lệ nên không mở cho người lạ; hệ thống không chống DDoS ở tầng hạ tầng.
 - **Header bảo mật:** một middleware gắn `X-Content-Type-Options: nosniff` và `X-Frame-Options: DENY` cho mọi response của API (D55). Hệ thống không khai báo Content-Security-Policy và không bật HSTS; `UseHttpsRedirection` vẫn bật (D56).
-- **Truy vết sự kiện nhạy cảm:** tám sự kiện về tài khoản, liên kết phụ huynh–trẻ và tài chính được ghi vào bảng `security_events` qua một service dùng chung (D50). Ghi thất bại thì log lại và đi tiếp, **không** chặn nghiệp vụ — một sự cố ghi vết không được phép làm hỏng việc điểm danh hay thanh toán.
-- **Cô lập bề mặt tấn công:** Swagger UI chỉ bật ở Development; không có endpoint debug/test/seed ở môi trường khác; CORS chỉ mở cho đúng origin của frontend; không có đăng ký công khai hay quên mật khẩu tự động; bảng `security_events` không có endpoint đọc.
+- **Truy vết sự kiện nhạy cảm:** chín sự kiện về tài khoản, liên kết phụ huynh–trẻ và tài chính được ghi vào bảng `security_events` qua một service dùng chung (D50). Ghi thất bại thì log lại và đi tiếp, **không** chặn nghiệp vụ — một sự cố ghi vết không được phép làm hỏng việc điểm danh hay thanh toán.
+- **Cô lập bề mặt tấn công:** Swagger UI chỉ bật ở Development; không có endpoint debug/test/seed ở môi trường khác; CORS chỉ mở cho đúng origin của frontend; không có đăng ký công khai, khôi phục yêu cầu OTP; bảng `security_events` không có endpoint đọc.
 
 ---
 
@@ -250,7 +252,7 @@ Không load balancer, không đa vùng, không nền tảng điều phối conta
 
 **Vì sao hình dạng này phù hợp dự án:**
 
-- Monolith phân lớp dễ xây, dễ hiểu, dễ debug và dễ trình bày hơn hẳn mọi phương án phân tán đối với một nhóm sinh viên nhỏ — và không có gì trong yêu cầu (44 use case, quy mô một nhà trẻ, NFR-SCALE-01) đòi hỏi hơn thế.
+- Monolith phân lớp dễ xây, dễ hiểu, dễ debug và dễ trình bày hơn hẳn mọi phương án phân tán đối với một nhóm sinh viên nhỏ — và không có gì trong yêu cầu (45 use case, quy mô một nhà trẻ, NFR-SCALE-01) đòi hỏi hơn thế.
 - Bỏ qua tầng repository tổng quát chồng lên EF Core giúp giảm code lặp mà không mất khả năng test — Service vẫn test được với `DbContext` dạng in-memory/test.
 - Chỉ cô lập phần tích hợp thật sự dễ thay đổi (lưu trữ file) sau interface — thay vì bọc mọi thứ vào interface "cho linh hoạt" — giữ codebase đơn giản mà vẫn bảo vệ đúng vùng phụ thuộc vào nhà cung cấp bên ngoài.
 
@@ -262,7 +264,7 @@ Không load balancer, không đa vùng, không nền tảng điều phối conta
 - Middleware xử lý exception toàn cục là nơi duy nhất biến lỗi chưa xử lý thành response an toàn.
 - Xác thực: JWT do backend phát hành (D20). Khuôn response: một `ApiResponse<T>` duy nhất (D38). Lưu ảnh: Supabase Storage (D22). Thanh toán: tiền mặt do Kế toán ghi nhận, chuyển khoản theo mã được đối soát qua webhook có chữ ký, không có cổng thanh toán thẻ/ví (D21); ngân hàng giả lập chỉ ở Development (D57). Thông báo: chỉ in-app (D25).
 - Thu hồi phiên bằng `users.token_version` thay vì lưu token trong database (D48).
-- Ghi vết bằng bảng `security_events` cho tám sự kiện tài khoản/liên kết phụ huynh/tài chính, không dựng audit log tổng quát (D50).
+- Ghi vết bằng bảng `security_events` cho chín sự kiện tài khoản/liên kết phụ huynh/tài chính, không dựng audit log tổng quát (D50).
 - Bucket Storage private, mỗi lượt xem ảnh đi qua API và nhận URL ký hạn 60 phút (D53).
 - Giới hạn tần suất cho endpoint đăng nhập và webhook ngân hàng (D54); middleware gắn hai header bảo mật (D55); không bật HSTS (D56).
 

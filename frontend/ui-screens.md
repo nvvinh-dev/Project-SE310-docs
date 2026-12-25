@@ -38,7 +38,7 @@ Mã có dạng `SCR-<NHÓM>-<số>`. Nhóm đặt theo route group của Next.js
 
 | Nhóm | Route group | Tiền tố URL | Vai trò (claim `role`) |
 | :---- | :---- | :---- | :---- |
-| `AUTH` | `(auth)` | — | Chưa đăng nhập |
+| `AUTH` | `(auth)` | — | Kích hoạt và khôi phục không cần phiên, đổi thông tin cần phiên |
 | `ADM` | `(admin)` | `/admin` | `Admin` |
 | `TCH` | `(teacher)` | `/teacher` | `Teacher` |
 | `MED` | `(medical)` | `/medical` | `Medical` |
@@ -178,6 +178,7 @@ bảng này.
 | Mã | Màn hình | Route | FR |
 | :---- | :---- | :---- | :---- |
 | SCR-AUTH-01 | Đăng nhập | `/login` | FR-AUTH-01, FR-AUTH-02 |
+| SCR-AUTH-02 | Kích hoạt, khôi phục và bảo vệ tài khoản | `/activate`, `/forgot-password`, mục Tài khoản | FR-AUTH-04 |
 | SCR-ADM-01 | Tổng quan | `/admin/dashboard` | FR-DASH-01..04 |
 | SCR-ADM-02 | Tài khoản và vai trò | `/admin/users` | FR-USER-01, FR-USER-02 |
 | SCR-ADM-03 | Lớp và giáo viên | `/admin/classes` | FR-CLASS-01 … FR-CLASS-04 |
@@ -315,7 +316,7 @@ trong frontend; hiện mới có bảng nhãn vai trò.
 | Loại | Giá trị → nhãn | Nguồn |
 | :---- | :---- | :---- |
 | Vai trò | `Admin` → Quản trị viên · `Teacher` → Giáo viên · `Accountant` → Kế toán · `Medical` → Nhân viên Y tế · `Parent` → Phụ huynh | `ROLE_VIETNAMESE_LABELS` |
-| Trạng thái tài khoản | `isActive = true` → Đang hoạt động · `false` → Đã vô hiệu hóa | SCR-ADM-02 |
+| Trạng thái tài khoản | Ưu tiên Đã vô hiệu hóa khi `isActive = false`. Nếu không khóa, `pendingActivation = true` → Chờ kích hoạt, còn lại → Đang hoạt động | SCR-ADM-02 |
 | Điểm danh | `Present` → Có mặt · `AbsentExcused` → Vắng có phép · `AbsentUnexcused` → Vắng không phép | D23 |
 | Tâm trạng | `Happy` → Vui vẻ · `Normal` → Bình thường · `Tired` → Mệt · `Fussy` → Quấy khóc | D39 mục 1 |
 | Cách đón | `Primary` → Người đón chính · `Backup` → Người dự phòng · `PhoneConfirmed` → Người khác, đã gọi xác nhận | File này |
@@ -358,11 +359,11 @@ URL (NFR-SEC-04).
 
 ---
 
-## 5. Đăng nhập
+## 5. Đăng nhập và bảo vệ tài khoản
 
 ### SCR-AUTH-01 — Đăng nhập
 
-- **Mục đích:** Mọi người dùng đăng nhập bằng email và mật khẩu do Admin cấp để vào cổng của vai trò mình.
+- **Mục đích:** Mọi người dùng đăng nhập bằng email và mật khẩu của mình để vào cổng của vai trò mình.
 - **Route:** `/login` · **Vai trò:** chưa đăng nhập
 - **Yêu cầu:** FR-AUTH-01, FR-AUTH-02 · UC-AUTH-01 · AC-AUTH-01, AC-AUTH-03, AC-AUTH-04
 - **Hiện trạng:** đã làm, dùng React Hook Form · API có: `POST /api/auth/login` (gọi qua
@@ -378,8 +379,8 @@ URL (NFR-SEC-04).
 │     học phí trên một nơi     │ [2] Email     [                ] │
 │     (hình minh họa nhẹ)      │ [3] Mật khẩu  [            👁 ] │
 │                              │ [4] (        Đăng nhập         ) │
-│                              │ Quên mật khẩu? Liên hệ Ban giám  │
-│                              │ hiệu để được đặt lại.            │
+│                              │ Kích hoạt tài khoản              │
+│                              │ Quên mật khẩu?                   │
 └──────────────────────────────┴──────────────────────────────────┘
 ```
 
@@ -409,11 +410,25 @@ Dưới `md` chỉ còn một cột: logo và tên hệ thống nằm trên form
    cho biết sai ô nào (AC-AUTH-03). Chữ đã gõ giữ nguyên, trang không tải lại.
 4. 400 có `errors` → liệt kê từng dòng.
 5. 429 → hiện message của backend, khóa form, nút đếm ngược 60 giây (D54, AC-AUTH-04).
-6. Không có đăng ký tài khoản và không có "quên mật khẩu": Admin tạo tài khoản và đặt lại mật khẩu
-   (FR-AUTH-01); dòng chữ dưới nút chỉ hướng dẫn, không phải liên kết.
+6. Không có đăng ký công khai. Hai liên kết dưới nút đăng nhập mở SCR-AUTH-02. Nhân sự chưa tự quản liên hệ Admin khi quên mật khẩu.
 7. Nút con mắt trong ô mật khẩu bật tắt hiện chữ; mặc định ẩn.
 
 **Quy tắc liên quan** — BR-AUTH-05; D20, D54.
+
+### SCR-AUTH-02 — Kích hoạt, khôi phục và bảo vệ tài khoản
+
+- **Yêu cầu:** FR-AUTH-04 · UC-AUTH-03 · AC-AUTH-09..13 · BR-AUTH-08.
+- **Route:** `/activate` và `/forgot-password` mở khi chưa đăng nhập. Mục **Tài khoản** trong menu phiên mở hộp thoại cho chủ tài khoản tự quản.
+- **API:** Các POST thuộc `/api/auth` ở bảng xác thực trong `api/api-conventions.md`.
+
+| Thao tác | Các bước | Kết quả |
+|---|---|---|
+| Kích hoạt | Nhập email nhận lời mời, OTP, mật khẩu mới và nhập lại | Xác nhận thành công rồi về đăng nhập. Chưa nhận thư thì liên hệ Admin gửi lại |
+| Quên mật khẩu | Nhập email, chọn Gửi mã. Hiện “Nếu tài khoản đủ điều kiện, bạn sẽ nhận được mã qua email.” Nhập mã, mật khẩu mới và nhập lại | Cho gửi lại sau 60 giây. Hoàn tất thì về đăng nhập |
+| Đổi mật khẩu | Mật khẩu hiện tại, mật khẩu mới và nhập lại | Xóa phiên tại máy và về đăng nhập |
+| Đổi email | Nhập mật khẩu hiện tại và email mới. Hiện hai ô riêng cho mã gửi về email cũ và mới | Chỉ sau khi cả hai mã hợp lệ mới đăng nhập lại bằng email mới |
+
+OTP là chuỗi 6 chữ số, cho phép dán. Mật khẩu mới 8–128 ký tự, giữ khoảng trắng, phải trùng ô nhập lại. Khóa nút khi đang gửi. Mã sai hoặc hết hạn hiện lỗi chung, không tiết lộ tài khoản. Gửi lại thì xóa mã cũ. Không lưu bí mật vào URL, bộ nhớ trình duyệt hoặc cache truy vấn.
 
 ---
 
@@ -460,11 +475,12 @@ Dưới `md` chỉ còn một cột: logo và tên hệ thống nằm trên form
 
 ### SCR-ADM-02 — Tài khoản và vai trò
 
-- **Mục đích:** Admin tạo, sửa, đổi vai trò, đặt lại mật khẩu, vô hiệu hóa hay mở lại tài khoản của mọi người dùng.
+- **Mục đích:** Admin tạo, sửa, đổi vai trò, gửi lại lời mời hoặc đặt lại mật khẩu nhân sự, vô hiệu hóa hay mở lại tài khoản của mọi người dùng.
 - **Route:** `/admin/users` · **Vai trò:** Admin
 - **Yêu cầu:** FR-USER-01, FR-USER-02 · UC-USER-01, UC-USER-02 · AC-USER-01..08, AC-AUTH-07
 - **Hiện trạng:** đã làm · API có: `GET /api/users`, `POST /api/users`, `PUT /api/users/{id}`,
   `POST /api/users/{id}/change-role`, `POST /api/users/{id}/reset-password`,
+  `POST /api/users/{id}/resend-invitation`,
   `POST /api/users/{id}/deactivate`, `POST /api/users/{id}/activate`
 
 Đây là màn hình hoàn chỉnh nhất hiện có, chia thành `page.tsx` → `_components/` →
@@ -479,7 +495,7 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
 [4] Họ tên                  | Vai trò       | Trạng thái     | Thao tác
     Nguyễn Văn A (bạn)      | Quản trị viên | Đang hoạt động | Sửa · Đặt lại mật khẩu
     Trần Thị B              | Giáo viên     | Đang hoạt động | Sửa · Đổi vai trò · Đặt lại mật khẩu · Vô hiệu hóa
-    Lê Văn C                | Phụ huynh     | Đã vô hiệu hóa | Sửa · Đổi vai trò · Đặt lại mật khẩu · Mở lại
+    Lê Văn C                | Phụ huynh     | Chờ kích hoạt  | Sửa · Gửi lại lời mời · Vô hiệu hóa
 [5] ‹ 1 2 3 ›
 ```
 
@@ -490,7 +506,7 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
 | 1 | Thêm tài khoản | Mở hộp thoại tạo | `POST /api/users` |
 | 2 | Thông báo thành công | Câu mô tả thao tác vừa xong | — |
 | 3 | Bộ lọc | Tìm theo họ tên/email, không phân biệt hoa thường và dấu ("nguyen" ra "Nguyễn"); lọc theo vai trò, theo trạng thái. Lọc ở client; đổi bộ lọc thì về trang 1 | — |
-| 4 | Danh sách | `id`, `fullName`, `email`, `role`, `isActive`; tài khoản mới tạo ở đầu. Từ `xl` là bảng, email thành cột riêng từ `2xl`; dưới `xl` là thẻ. Không bao giờ có mật khẩu (D45) | `GET /api/users` |
+| 4 | Danh sách | `id`, `fullName`, `email`, `role`, `isActive`, `selfManaged`, `pendingActivation`; tài khoản mới tạo ở đầu. Từ `xl` là bảng, email thành cột riêng từ `2xl`; dưới `xl` là thẻ. Không bao giờ có mật khẩu (D45) | `GET /api/users` |
 | 5 | Phân trang | 10 tài khoản một trang, phân trang ở client | — |
 
 **Trạng thái**
@@ -503,13 +519,11 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
 **Hành vi**
 
 1. **Thêm tài khoản:** Họ tên (bắt buộc, ≤ 100 ký tự), Email đăng nhập (bắt buộc, đúng định dạng,
-   ≤ 254 ký tự), Mật khẩu và Nhập lại mật khẩu (8–128 ký tự, phải trùng nhau), Vai trò (bắt buộc; ô
-   bắt đầu rỗng vì không có vai trò mặc định — D43 mục 5). Email đã có → 409.
-2. **Sửa:** chỉ Họ tên và Email (D39 mục 7) → `PUT /api/users/{id}`.
+   ≤ 254 ký tự), Vai trò bắt buộc, ban đầu rỗng. Chọn Phụ huynh thì xóa cả giá trị mật khẩu đã nhập và chỉ hiện **Gửi lời mời**. Nhân sự nhập mật khẩu hai lần (8–128 ký tự). Email trùng → 409.
+2. **Sửa:** chỉ họ tên với tài khoản tự quản. Nhân sự chưa tự quản cho sửa thêm email.
 3. **Đổi vai trò**, hai bước: chọn vai trò mới (vai trò đang có ghi "(hiện tại)") → hộp thoại xác
    nhận → gửi. Người bị đổi vai trò bị đăng xuất khỏi mọi thiết bị (D48).
-4. **Đặt lại mật khẩu**, hai bước: nhập và nhập lại mật khẩu mới → hộp thoại xác nhận → gửi. Người
-   đó bị đăng xuất khỏi mọi thiết bị (D48).
+4. **Chờ kích hoạt:** cho gửi lại lời mời nếu chưa khóa. Không cho đổi vai trò khi chờ. Mở lại chỉ gỡ khóa. **Đặt lại mật khẩu** chỉ hiện cho nhân sự chưa tự quản, nhập hai lần rồi xác nhận, thu hồi mọi phiên (D48).
 5. **Vô hiệu hóa / Mở lại:** hộp thoại xác nhận → gửi. Không xóa tài khoản (D39 mục 7).
 6. Trên chính tài khoản đang đăng nhập: không có nút Đổi vai trò và Vô hiệu hóa. Backend vẫn chặn
    (409). Thao tác làm hệ thống không còn Admin đang hoạt động → 409, hiện message.
@@ -1520,7 +1534,7 @@ Báo cáo doanh thu tháng 10/2026                   ( Làm mới ) ( Xuất Exc
 | 1 | Tìm, thêm | Tìm theo họ tên ở client, không phân biệt dấu như SCR-ADM-02 | — |
 | 2 | Danh sách trẻ | Chỉ `fullName`, `dateOfBirth`, `enrollmentDate`. Không có lớp (Admin xếp ở SCR-ADM-03), không có lưu ý sức khỏe (của Y tế — D45, AC-STU-02) | `GET /api/children` |
 | 3 | Phụ huynh đã liên kết | `userId`, `fullName`, `email`; gồm cả tài khoản đã bị vô hiệu hóa hay đổi vai trò, để gỡ được liên kết sai | `GET /api/children/{childId}/guardians` |
-| 4 | Tìm phụ huynh | Chỉ tài khoản vai trò Phụ huynh đang hoạt động; `userId`, `fullName`, `email` (D45) | `GET /api/parent-accounts?search=` |
+| 4 | Tìm phụ huynh | Chỉ tài khoản vai trò Phụ huynh đã kích hoạt và đang hoạt động; `userId`, `fullName`, `email` (D45) | `GET /api/parent-accounts?search=` |
 
 **Hành vi**
 
