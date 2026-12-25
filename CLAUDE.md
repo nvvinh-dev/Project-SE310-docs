@@ -55,8 +55,12 @@ npm run lint     # không nằm trong DoD; hiện đang sạch, file mình sửa
 
 ## Backend
 
-**Không sửa `backend/` trong repo này.** Backend (trừ dashboard của Giang trên `feature/dashboard`)
-chỉ vào `develop` qua commit `chore: cập nhật backend` do Lead push thẳng; cần sửa thì báo Lead.
+Chỉ hai phạm vi được sửa `backend/` trực tiếp trên repo này và mở PR vào `develop`:
+
+- Giang làm dashboard trên `feature/dashboard`.
+- Đức (`@broccoli2609`) làm FR-AUTH-04 trên `feature/be-auth-otp`, giới hạn ở #218 (migration và trạng thái tài khoản), #219 (Gmail SMTP, OTP và hạn mức), #220 (API và phân quyền). Chỉ #218 được tạo migration và sinh SQL. Với #219–#220, chỉ sửa `Program.cs` cho DI, cấu hình và hạn mức OTP theo D54. Lead (`@nvvinh-dev`) duyệt PR, duyệt SQL và trực tiếp áp dụng trên Project-SE310. Đức không tự chạy migration trên DB chung. #221 chỉ kiểm thử. Giang làm giao diện #217 trên `feature/fe-admin`. Xem `onboarding/team-workflow.md` mục 3.4.
+
+Backend ngoài hai phạm vi này do Lead đưa vào `develop` qua commit `chore: cập nhật backend`. Cần sửa thì báo Lead.
 `UserSecretsId` trong `NhaTre.API.csproj` là của riêng repo này, không đổi.
 
 Cần đọc hay review code backend thì đọc `docs/api/backend-notes.md` trước: chiều phụ thuộc 4 lớp,
@@ -71,12 +75,12 @@ chung. Ba điều frontend cũng phải biết:
   liệt kê lưu chuỗi tiếng Anh, frontend hiển thị tiếng Việt; `DateTime` luôn là UTC, tên trường
   kết thúc bằng `Utc`.
 
-Sau mỗi commit `chore: cập nhật backend`:
+Sau mỗi commit `chore: cập nhật backend` hoặc khi merge PR backend trực tiếp, thực hiện các bước liên quan.
 
 - Có migration mới: sinh script SQL, Lead duyệt, chạy lên Supabase project `Project-SE310` ngay
   khi code vào `develop`; bảng mới thì bật RLS ngay (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`)
   rồi kiểm cảnh báo bảo mật của Supabase (mức ERROR phải về 0; INFO "RLS enabled no policy" là chủ
-  ý). Không tự tạo migration; không `dotnet ef database drop`, không `database update` về migration
+  ý). Chỉ Đức được tạo migration cho #218, không `dotnet ef database drop`, không `database update` về migration
   cũ — DB dùng chung, một lệnh sai mất dữ liệu cả nhóm.
 - Tạo lại `docs/api/openapi.json` và cập nhật `docs/api/api-notes.md` theo §4 của file đó; cập
   nhật `docs/api/da-trien-khai.md`.

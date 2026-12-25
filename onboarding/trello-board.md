@@ -38,6 +38,7 @@ Mỗi thẻ còn được gán đúng một thành viên là người phụ trá
 | Tiền tố | Loại thẻ | Ví dụ |
 | :---- | :---- | :---- |
 | `[FR-XXX-YY]` | Backend của một yêu cầu chức năng | `[FR-ATT-01] Điểm danh vào lớp` |
+| `[BE][FR-AUTH-04]` | Backend OTP của Đức | `[BE][FR-AUTH-04] Gửi OTP qua Gmail SMTP và giới hạn tần suất` |
 | `[FE][FR-XXX-YY]` | Giao diện của một yêu cầu chức năng | `[FE][FR-ATT-01] Giao diện điểm danh vào lớp` |
 | `[FE]` | Giao diện dùng chung (layout, component) | `[FE] Bộ component dùng chung: bảng, form, phân trang, hộp thoại xác nhận` |
 | `[KT]` | Việc kỹ thuật không gắn một FR (migration, hạ tầng) | `[KT] Migration người đón` |
@@ -66,16 +67,16 @@ diện chỉ ghi phụ thuộc (API nào đã có, còn chờ ai). Đổi hành 
 
 ### 3.3 Checklist "Definition of Done"
 
-Mỗi thẻ frontend, mỗi thẻ dashboard và thẻ `[KT] Đặt bucket Storage sang private` có đúng một
-checklist tên **Definition of Done**. Các thẻ backend còn lại (§3.4), thẻ `[KT] Gửi connection string
-và khóa JWT cho nhóm`, thẻ `[Test]` và `[Done]` không có checklist.
+Mỗi thẻ frontend, dashboard, #218–#221 và thẻ `[KT] Đặt bucket Storage sang private` có đúng một checklist **Definition of Done**. Thẻ backend do Lead cập nhật, thẻ gửi connection string, các thẻ kiểm thử khác và thẻ `[Done]` không có checklist.
+
+**OTP email:** #217 dùng 9 mục frontend. Mỗi thẻ #218–#220 có 7 mục gồm 3 mục riêng trong bảng phân công của Đức và 4 mục chung (giữ bí mật và duyệt package, build 0 cảnh báo, ghi kết quả theo AC, mở PR vào `develop` và ghi số PR). #221 có 5 mục kiểm thử ở bảng của Đức.
 
 **Danh sách backend (11 mục)** — phần backend của ba thẻ dashboard dùng 10 mục đầu (xem dưới):
 
 - [ ] DTO request/response (record, không dùng Entity làm DTO)
 - [ ] Validator FluentValidation, message tiếng Việt
 - [ ] Repository + Service (chỉ Repository gọi DbContext)
-- [ ] Controller gắn [Authorize(Roles = ...)] bằng hằng số
+- [ ] Controller khai báo vai trò bằng hằng số với endpoint cần JWT. Phân biệt các endpoint không cần phiên theo D20 và D21.
 - [ ] Đăng ký DI đủ Repository + Service + Validator
 - [ ] Kiểm tra phạm vi dữ liệu nếu đụng một trẻ/lớp cụ thể (404 khi ngoài phạm vi)
 - [ ] Đụng tài khoản / vai trò / liên kết phụ huynh–trẻ / tiền: ghi security_events (D50)
@@ -118,8 +119,9 @@ Mục nào không áp dụng cho thẻ (ví dụ thẻ không đụng dữ liệ
 
 ### 3.4 Thẻ backend
 
-Mọi thẻ backend, trừ ba thẻ dashboard và `[KT] Đặt bucket Storage sang private`, vào repo này qua
-commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trên board này:
+Giang làm dashboard qua PR. Đức làm trực tiếp backend Project-SE310 trên `feature/be-auth-otp` cho đúng #218, #219 và #220. Lead duyệt PR, chỉ #218 cho phép tạo migration và phải có Lead duyệt SQL, chạy và kiểm tra trên DB chung trước khi Done. #221 chỉ kiểm thử. Xem `team-workflow.md` mục 3.4.
+
+Các thẻ backend còn lại, ngoài thẻ cấu hình bucket, theo quy trình sau.
 
 - Thẻ backend có tiêu đề, người phụ trách, hạn và ghi chú như ở mục 4, không có checklist.
 - Thẻ sang thẳng **Done** khi code của thẻ đã vào `develop` qua commit `chore: cập nhật backend`;
@@ -154,7 +156,6 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | **[KT] Migration bảo mật gộp** | — | **Chặn 2 thẻ `[FR-AUTH-03]` và `[KT] Ghi security_events` bên dưới — làm trước.** Một migration duy nhất gồm: cột `users.token_version`, bảng `security_events`, các CHECK của D51 trên **cột đang có** (`attendances.status`, `mood`, nhiệt độ, chiều cao, cân nặng, `invoices.status`, `amount`, khoảng tuổi của lớp, `event_type`), và đổi `OnDelete` sang `Restrict` cho mọi FK bắt buộc đang có (D37). CHECK và FK của cột mới (`pickups`, `registered_pickup_persons`, `payments`) nằm trong migration của thẻ thêm cột đó, không làm ở đây. Lead duyệt trước khi chạy trên DB dùng chung |
 | **[KT] Đặt bucket Storage sang private** | — | **Làm trước khi `IFileStorageService` của Đức vào `develop`.** Bucket trên Supabase của repo này đặt private + cấp service key cho backend (D53). Không có service key nào ra tới frontend |
 | [FR-AUTH-03] API đăng xuất + thu hồi token | AC-AUTH-08 | `POST /api/auth/logout` tăng `token_version`; `ActiveUserMiddleware` so `tv` trong token với DB — thêm 1 cột vào câu query đã có, không thêm truy vấn mới (D48) |
-| [FR-AUTH-04] Kích hoạt và bảo vệ tài khoản phụ huynh | AC-AUTH-09..13 | API, Gmail SMTP, trạng thái chờ, thu hồi phiên, migration theo D20, D48, D50, D54. Giao diện SCR-AUTH-02 và luồng mời SCR-ADM-02. Kiểm tra quyền khi đổi vai trò và liên kết trẻ. |
 | [KT] Ghi `security_events` — service + 3 sự kiện Auth | AC-SEC-15 | Service dùng chung; Lead ghi `login_succeeded`, `login_failed`, `logout`. Lỗi khi ghi thì log Serilog và đi tiếp, **không** chặn nghiệp vụ (D50) |
 | [KT] Middleware header bảo mật | AC-SEC-13, AC-SEC-14 | Hai header `X-Content-Type-Options: nosniff` và `X-Frame-Options: DENY` (D55); giữ `UseHttpsRedirection` (D56). **Không chờ migration** |
 | **[KT] API Y tế xem ảnh sự cố** | AC-HEALTH-18 | Bổ sung cho FR-HEALTH-04 (D39 mục 9). (1) Mở `GET /api/incidents/{id}` cho Y tế, cùng route với Giáo viên (`Roles.Teacher + "," + Roles.Medical` như `NotificationsController`): Y tế mở được sự cố của mọi trẻ trong trường, chỉ sự cố không tồn tại mới **404**; Giáo viên giữ phạm vi lớp chủ nhiệm; Admin, Kế toán, Phụ huynh → **403**. Response giữ nguyên `IncidentResponse`, ảnh ký URL hạn 60 phút như phía Giáo viên (D53). (2) Mỗi phần tử `Incident` của `GET /api/school-children/{childId}/health-history` thêm `photoCount`, đếm `incident_photos`; lịch sử **không** ký URL. Không migration, không sinh thông báo, không thêm lớp hay người ghi nhận vào response (D45). **Chặn phần ảnh của `[FE][FR-HEALTH-04]` (Kiệt)** |
@@ -181,12 +182,15 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [FE][FR-MENU-03] Thực đơn tuần có dị nguyên | SCR-ACC-06. **Hạn 29/11.** Chờ `[FR-MENU-03]` vào `develop` (27/11); dựng trước bằng dữ liệu giả từ 24/11 |
 | [FE][FR-TUITION-10] Lập hóa đơn hàng loạt | SCR-ACC-02. **Hạn 29/11.** Chờ `[FR-TUITION-10]` vào `develop` (27/11); dựng trước bằng dữ liệu giả từ 24/11. Danh sách lớp để chọn phạm vi lấy từ `GET /api/classes` (AC-TUITION-30) |
 
-### 🔵 Đức — Backend Giáo viên + Y tế, webhook thanh toán, quản lý lớp theo khối, dị ứng, kiểm thử (**39 thẻ**)
+### 🔵 Đức — Backend Giáo viên + Y tế, webhook thanh toán, quản lý lớp theo khối, dị ứng, OTP email, kiểm thử (**43 thẻ**)
 
 #### Backend
 
 | Thẻ | AC liên quan | Ghi chú |
 | :---- | :---- | :---- |
+| [BE][FR-AUTH-04] Migration và trạng thái tài khoản chờ kích hoạt | AC-AUTH-09, AC-AUTH-12, AC-AUTH-13 | [#218](https://trello.com/c/5eLqHHdX) · Kiểm tra ràng buộc và ba trạng thái tài khoản. Giữ liên kết trẻ và bảo vệ dữ liệu demo. Sinh SQL gửi Lead duyệt (D20, D48, D50, D51). |
+| [BE][FR-AUTH-04] Gửi OTP qua Gmail SMTP và giới hạn tần suất | AC-AUTH-10..12 | [#219](https://trello.com/c/6XmEwWbx) · Sau #218. Kiểm tra gửi thư, mã cũ, hạn và số lần thử. Kiểm hạn mức email/IP, lỗi SMTP và xác minh đồng thời. Bảo vệ mã và khóa (D20, D54). |
+| [BE][FR-AUTH-04] API kích hoạt, khôi phục, đổi mật khẩu, đổi email và giới hạn quyền Admin | AC-AUTH-09..13 | [#220](https://trello.com/c/dVM98Yzr) · Sau #218, #219. Kiểm các endpoint tự quản. Kiểm quyền Admin, liên kết trẻ, thu hồi phiên và D50. Gửi thay đổi API và ca Postman cho Lead cập nhật tài liệu, bàn giao cho Giang (#217). |
 | [Done] Migration thêm `mood` + `temperature_celsius` | — | Đã áp lên Supabase. Hằng số `HealthMoods` (4 giá trị) đã có trong `NhaTre.Domain.Constants` — dùng lại, đừng gõ chuỗi tay |
 | **[KT] Dựng `IFileStorageService` + hiện thực Supabase Storage** | AC-SEC-12 | **Làm TRƯỚC FR-INCIDENT-02, FR-MEDIA-01 và FR-PICKUP-03.** Bucket đã đặt private (thẻ của Lead), nên service phải có thêm `GetSignedUrlAsync` cấp URL ký hạn **60 phút**, và `DeleteAsync` để xóa ảnh khuôn mặt cũ khi phụ huynh thay (D24); không trả đường dẫn file thô ra ngoài (D53) |
 | [FR-ATT-01] Điểm danh vào lớp | AC-ATT-01, AC-ATT-02, AC-ATT-10 | Trạng thái `Present`/`AbsentExcused`/`AbsentUnexcused` (D23) — validator chặn, DB cũng có CHECK (D51). Unique (`child_id`,`attendance_date`) → điểm danh trùng trả **409**. DTO **không** có ngày hay giờ: `attendance_date` = hôm nay theo `Asia/Ho_Chi_Minh`, `check_in_time` = giờ server (D23) |
@@ -224,6 +228,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 
 | Thẻ | Ghi chú |
 | :---- | :---- |
+| [Test][FR-AUTH-04] Kiểm thử OTP email, phân quyền và thu hồi phiên | [#221](https://trello.com/c/NJUTppYC) · Kiểm API sau #220, giao diện sau #217. Năm mục gồm kích hoạt và quyền Admin (AC-AUTH-09, 13), khôi phục và giới hạn OTP (10, 11), đổi thông tin và thu hồi phiên (12), nhật ký và hồi quy nhân sự (AC-SEC-15), ghi kết quả và bằng chứng đã che bí mật. |
 | **[Test] Kiểm thử 5 tiêu chí phi chức năng** | **Làm được sớm.** AC-NFR-01 tới AC-NFR-05 — test được ngay trên phần Auth hiện có |
 | **[Test] Kiểm thử tiêu chí bảo mật** | AC-AUTH-08 và AC-SEC-11..15. Gồm: dùng lại token sau khi đăng xuất phải ra 401; ghi thẳng DB giá trị sai phải bị CHECK chặn; ghép link ảnh không mở được; hai header bảo mật; 429 khi vượt giới hạn đăng nhập; `security_events` có đủ 9 loại sự kiện |
 | [Test] Kịch bản người dùng — Kế toán/Văn phòng | Chạy song song khi Giang xong từng module và Lead xong giao diện Kế toán. Gồm: liên kết/gỡ liên kết phụ huynh rồi kiểm tra phụ huynh thấy/mất dữ liệu con ngay; Kế toán bấm ghi nhận hai lần cho cùng hóa đơn (chỉ 1 thanh toán), rồi phụ huynh thấy hóa đơn đã thanh toán; phát thông báo nghỉ học |
@@ -232,7 +237,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | [Test] Postman khối lớp | **Hạn 03/12.** AC-CLASS-07 … AC-CLASS-11. Chờ `[FR-CLASS-03]`, `[FR-CLASS-04]` vào `develop`. Thêm request `GET /api/grade-levels`, `POST /api/classes`, `PUT /api/classes/{id}`, `POST /api/classes/{id}/archive` và các ca 409 mới của `PUT /api/class-placements/{childId}`. Hai kiểm tra đang cố định đúng tên 3 lớp phải sửa thành kiểm theo khối. Lớp tạo để test đặt tên bắt đầu bằng `[TEST]`, xong thì lưu trữ |
 | [Test] Postman cảnh báo và hàng loạt | **Hạn 03/12.** AC-ATT-11 … AC-ATT-15, AC-HEALTH-19 … AC-HEALTH-23, AC-MENU-04, AC-MENU-05, AC-TUITION-28, AC-TUITION-29, AC-CLASS-13. Thêm request khi từng API vào `develop` (27/11 và 02/12). Dữ liệu ghi dùng trẻ `[TEST]` |
 
-### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, thanh toán chuyển khoản, giao diện Admin, dashboard (**41 thẻ**)
+### 🟢 Giang — Backend Kế toán/Văn phòng + Phụ huynh + Admin, thanh toán chuyển khoản, giao diện Admin, dashboard (**42 thẻ**)
 
 #### Backend
 
@@ -267,6 +272,7 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 
 | Thẻ | Ghi chú |
 | :---- | :---- |
+| [FE][FR-AUTH-04] Xác thực OTP email và bảo vệ tài khoản phụ huynh | [#217](https://trello.com/c/8eayzDyH) · Giang làm SCR-AUTH-01, SCR-AUTH-02 và SCR-ADM-02 trên `feature/fe-admin`. Tích hợp API #220 của Đức sau #218, #219. Phối hợp kiểm thử #221 theo AC-AUTH-09..13. |
 | **[FE] Layout + menu điều hướng cho vai trò Admin** | Đã xong. Khung trang và điều hướng: `ui-screens.md` §2.1, §4.1 |
 | [FE][FR-USER-01/02] Giao diện quản lý tài khoản + đổi vai trò | SCR-ADM-02. Tách gửi lời mời Phụ huynh khỏi đặt mật khẩu nhân sự, hiển thị trạng thái chờ theo FR-AUTH-04 |
 | [FE][FR-CLASS-01] Giao diện xếp trẻ vào lớp + gán giáo viên chủ nhiệm | SCR-ADM-03. API đã có |
@@ -328,15 +334,14 @@ commit `chore: cập nhật backend` của Lead (`team-workflow.md` §3.4). Trê
 | Người | Số thẻ | Cập nhật backend | Làm trên repo này |
 | :---- | ----: | ----: | ----: |
 | Lead 🔴 | 31 | 14 | 17 |
-| Đức 🔵 | 39 | 32 | 7 |
-| Giang 🟢 | 41 | 24 | 17 |
+| Đức 🔵 | 43 | 32 | 11 |
+| Giang 🟢 | 42 | 24 | 18 |
 | Kiệt 🟡 | 31 | 0 | 31 |
-| **Tổng** | **142** | **70** | **72** |
+| **Tổng** | **147** | **70** | **77** |
 
-Thẻ cập nhật backend sang Done khi code vào `develop` (§3.4). Việc làm trên repo này tập trung ở
-giao diện và kiểm thử: Kiệt 29 thẻ giao diện và 2 thẻ kiểm thử; Lead 5 thẻ dựng dự án, 9 thẻ giao diện Kế
-toán, thẻ bucket Storage và 2 thẻ kiểm thử; Giang 12 thẻ giao diện, 4 thẻ dashboard và 1 thẻ kiểm thử; Đức 7
-thẻ kiểm thử.
+Kiệt làm 29 thẻ giao diện và 2 thẻ kiểm thử. Lead phụ trách 5 thẻ dựng dự án, 9 thẻ giao diện Kế toán, thẻ bucket Storage và 2 thẻ kiểm thử. Giang làm 13 thẻ giao diện, 4 thẻ dashboard và 1 thẻ kiểm thử. Đức làm 3 thẻ backend OTP và 8 thẻ kiểm thử.
+
+**Thứ tự OTP:** Đức làm #218 → #219 → #220. Giang tích hợp #217 khi API sẵn sàng. Đức kiểm thử #221 và ghi kết quả. Cả năm thẻ chưa đặt hạn.
 
 **Thứ tự thẻ thanh toán chuyển khoản** (chia lại ngày 14/11, hạn xếp để người sau không phải chờ):
 migration (Giang, 19/11) → API thông tin chuyển khoản (Giang, 22/11) → logic tự đối soát (Giang,
@@ -387,8 +392,7 @@ Cách một thẻ đi qua các cột trong một vòng làm việc, kèm lệnh 
 - **Thẻ chỉ được kéo sang "Chờ Review"** khi đã đủ checklist Definition of Done ở
   `onboarding-guide.md` §7.1.
 - **Thứ tự ưu tiên:** review PR đang mở trước, rồi tới thẻ đang bị nhiều thẻ khác chờ nhất (mục 6).
-- **Migration trên DB dùng chung phải được Lead duyệt trước khi chạy** (guide §6). Migration đến
-  qua commit cập nhật backend; Lead chạy lên database của repo này ngay khi code vào `develop`. Hiện có
+- **Migration trên DB dùng chung phải được Lead duyệt trước khi chạy** (guide mục 6). #218 do Đức tạo qua PR riêng. Lead duyệt SQL và chạy khi code vào `develop`. Các migration qua commit cập nhật backend do Lead phụ trách. Danh sách dưới đây gồm
   **mười một** migration được duyệt: thêm `mood` + `temperature_celsius`, migration bảo mật gộp,
   thêm cột `children.health_notes` (thẻ `[KT]` của Giang), migration người đón (thẻ `[KT]`
   của Đức), thêm cột `invoices.description` (thẻ FR-TUITION-02 của Giang), tạo sẵn 3 lớp
@@ -398,4 +402,4 @@ Cách một thẻ đi qua các cột trong một vòng làm việc, kèm lệnh 
   (thẻ `[KT]` của Đức, chỉ thêm bảng và cột, giữ id 3 lớp có sẵn), và migration thành phần gây dị ứng và theo dõi
   vắng không phép (thẻ `[KT]` của Lead, chỉ thêm bảng và cột).
 - **Thẻ bị chặn quá 3 ngày** → chuyển sang "Chờ quyết định" và báo Lead trong group.
-- Mỗi thẻ khi làm xong ghi số PR vào phần bình luận để truy vết lúc báo cáo.
+- Thẻ có PR ghi số PR vào bình luận. Thẻ kiểm thử #221 ghi kết quả theo AC, không cần PR mã nguồn.

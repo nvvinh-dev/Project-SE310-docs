@@ -75,7 +75,7 @@ Mở thẻ ra sẽ thấy:
 | **Tiêu đề** | Mã FR và mô tả ngắn, ví dụ `[FR-ATT-01] Điểm danh vào lớp`. Thẻ kỹ thuật bắt đầu bằng `[KT]`, thẻ giao diện có `[FE]`, thẻ kiểm thử có `[Test]` |
 | **Ngày hạn** | 23:59 của ngày ghi trên thẻ. Thẻ chuyển vàng khi sắp tới hạn, đỏ khi quá hạn |
 | **Mô tả** | Người phụ trách, tầng, hạn, mã tiêu chí nghiệm thu (AC-*), và phần **Ghi chú** nói rõ phải làm gì, bị chặn bởi thẻ nào |
-| **Checklist "Definition of Done"** | Những việc phải xong trước khi được mở PR. Thẻ frontend có 9 mục, ba thẻ dashboard (cả backend lẫn giao diện) 18 mục, thẻ `[KT] Đặt bucket Storage sang private` 5 mục. Các thẻ backend còn lại không có checklist trên board này (§3.4) |
+| **Checklist "Definition of Done"** | Những việc phải xong trước khi được mở PR. Thẻ frontend có 9 mục, ba thẻ dashboard (cả backend lẫn giao diện) 18 mục, thẻ `[KT] Đặt bucket Storage sang private` 5 mục. Mỗi thẻ #218–#220 có 7 mục, #221 có 5 mục. Các thẻ backend còn lại không có checklist trên board này (§3.4) |
 
 Đọc phần Ghi chú trước tiên: nếu ghi "chờ ..." hoặc "làm sau ..." thì thẻ đó đang bị một thẻ
 khác chặn.
@@ -112,19 +112,21 @@ chưa xong của người kia.
 | `feature/fe-medical` | Kiệt | `[FE] Chuyển trang đăng nhập sang React Hook Form`, `[FE] Đọc fullName từ GET /api/auth/me khi khôi phục phiên`, `[FE] Bộ component dùng chung`, `[FE][FR-HEALTH-02/03]`, `[FE][FR-HEALTH-04]`, `[FE][FR-HEALTH-06, FR-NOTI-02]`, `[FE] Trang đăng nhập dùng token màu của design system`, `[FE] Gom component trùng giữa các vai trò vào src/components`, `[FE][FR-HEALTH-08] Y tế ghi dị nguyên và xem cảnh báo tuần` |
 | `feature/fe-parent` | Kiệt | `[FE] Layout + menu điều hướng cho vai trò Kế toán và Phụ huynh`, `[FE][FR-ATT-02]`, `[FE][FR-MENU-02]`, `[FE][FR-HEALTH-05, FR-INCIDENT-03]`, `[FE][FR-TUITION-05]`, `[FE][FR-MEDIA-02]`, `[FE][FR-PICKUP-03, FR-NOTI-01]`, `[FE][FR-COMPLAINT-01]`, `[FE][FR-HEALTH-08] Phụ huynh xem dị nguyên và cảnh báo trên thực đơn` |
 | `feature/fe-accounting` | Lead | `[FE][FR-STU-01/02]`, `[FE][FR-TEACHER-01]`, `[FE][FR-MENU-01]`, `[FE][FR-TUITION-01/02/06]`, `[FE][FR-NOTI-03]`, `[FE][FR-TUITION-03/04]`, `[FE][FR-MENU-03]`, `[FE][FR-TUITION-10]`, `[FE][FR-TUITION-09]` |
-| `feature/fe-admin` | Giang | `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]`, `[FE][FR-CLASS-02]`, `[FE][FR-COMPLAINT-02]`, `[FE] Bỏ bản trùng normalizeForSearch ở màn hình tài khoản`, `[FE][FR-CLASS-03]`, `[FE][FR-CLASS-04]`, `[FE] Khung đăng nhập mới và logo`, `[FE][FR-ATT-04] Admin xem trẻ vắng không phép cần xử lý`, `[FE] Xếp nhiều trẻ vào một lớp` |
+| `feature/fe-admin` | Giang | #217 [FE][FR-AUTH-04] Xác thực OTP email và bảo vệ tài khoản phụ huynh, `[FE] Layout + menu điều hướng cho vai trò Admin`, `[FE][FR-USER-01/02]`, `[FE][FR-CLASS-01]`, `[FE][FR-CLASS-02]`, `[FE][FR-COMPLAINT-02]`, `[FE] Bỏ bản trùng normalizeForSearch ở màn hình tài khoản`, `[FE][FR-CLASS-03]`, `[FE][FR-CLASS-04]`, `[FE] Khung đăng nhập mới và logo`, `[FE][FR-ATT-04] Admin xem trẻ vắng không phép cần xử lý`, `[FE] Xếp nhiều trẻ vào một lớp` |
 | `feature/dashboard` | Giang | `[FR-DASH-01/02]`, `[FR-DASH-03]`, `[FR-DASH-04]`, `[FR-DASH-02/03] Thống kê theo khối` — cả backend lẫn giao diện dashboard |
+| `feature/be-auth-otp` | Đức (`@broccoli2609`) | FR-AUTH-04 trong Project-SE310. #218 migration, #219 dịch vụ OTP, #220 API và phân quyền. |
 
-**Thẻ không cần nhánh trên repo này:** thẻ backend trừ dashboard (Lead cập nhật vào `develop`, §3.4),
+**Thẻ không cần nhánh trên repo này:** các thẻ backend do Lead cập nhật theo mục 3.4,
 `[KT] Đặt bucket Storage sang private` (cấu hình trên Supabase, không có code), `[KT] Gửi connection
 string và khóa JWT cho nhóm` và mọi thẻ `[Test]` (Postman Collection nằm ở repo tài liệu).
 
-Sáu nhánh `feature/*` trong bảng đã có trên GitHub, đều tạo từ `develop`. Không tự tạo nhánh; thẻ
-mới phát sinh mà không có trong bảng thì hỏi Lead.
+Đức dùng chung nhánh `feature/be-auth-otp` cho ba thẻ. Lần đầu, khi cây làm việc sạch, chạy `git fetch origin`. Nếu nhánh chưa có trên remote và máy, chạy `git switch --no-track -c feature/be-auth-otp origin/develop` rồi `git push -u origin feature/be-auth-otp`. Nếu đã có nhánh, dùng mục 3.2. Thẻ ngoài bảng cần hỏi Lead trước khi tạo nhánh.
+
+Riêng #217, Giang sửa luồng OTP trên trang đăng nhập, mục Tài khoản và giao diện mời phụ huynh ở `feature/fe-admin`. Phối hợp với Kiệt khi đụng phần đăng nhập dùng chung.
 
 Frontend chia nhánh theo vai trò: màn hình của vai trò nào nằm ở nhánh của vai trò đó. Layout
 Giáo viên/Y tế nằm ở `feature/fe-teacher`, layout Kế toán/Phụ huynh ở `feature/fe-parent`; trang
-đăng nhập, phần khôi phục phiên và bộ component dùng chung không thuộc vai trò nào nên nằm ở
+đăng nhập ngoài phạm vi #217, phần khôi phục phiên và bộ component dùng chung không thuộc vai trò nào nên nằm ở
 `feature/fe-medical`. Ba nhóm thẻ khởi động của Kiệt nằm ở ba nhánh khác nhau, nên khi một PR đang
 chờ review vẫn làm được các thẻ còn lại. Các màn hình khác cần layout và bộ component dùng chung
 (Lead và Giang cũng dùng lại bộ component), nên chỉ bắt đầu sau khi các PR đó đã merge vào
@@ -230,17 +232,25 @@ Không chắc nên giữ phần nào thì hủy merge và hỏi Lead:
 git merge --abort
 ```
 
-### 3.4 Backend do Lead cập nhật
+### 3.4 Phạm vi sửa backend và duyệt migration
 
-Không ai commit backend trực tiếp lên repo này, trừ Giang trên nhánh `feature/dashboard`.
+Giang làm dashboard trên `feature/dashboard`. Đức được sửa `backend/` trực tiếp trong Project-SE310 trên `feature/be-auth-otp` theo đúng ba thẻ dưới đây. Cả hai mở PR vào `develop`.
 
-- Backend (trừ dashboard) do Lead đưa vào `develop` bằng một commit `chore: cập nhật backend`,
+| Thẻ của Đức | Phạm vi | Điều kiện bàn giao |
+|---|---|---|
+| [#218](https://trello.com/c/5eLqHHdX) | Trạng thái chờ kích hoạt, dữ liệu OTP và ràng buộc sự kiện D50. Chỉ thẻ này được tạo migration. | Đức sinh SQL, nêu cách giữ liên kết trẻ và xử lý tài khoản có sẵn, demo. Lead duyệt SQL trước khi merge và chạy trên Project-SE310 khi code vào `develop`. |
+| [#219](https://trello.com/c/6XmEwWbx) | Dịch vụ Gmail SMTP, sinh và xác minh OTP, hạn mức D20, D54. | Dùng cấu trúc #218, giữ bí mật ngoài repo. |
+| [#220](https://trello.com/c/dVM98Yzr) | API xác thực, quản lý tài khoản, giới hạn quyền Admin, liên kết trẻ, thu hồi phiên và ghi sự kiện liên quan FR-AUTH-04. | Sau #218 và #219, Đức gửi thay đổi API và ca Postman cho Lead cập nhật OpenAPI, ghi chú API và collection trong repo tài liệu. Bàn giao cho Giang tích hợp #217. |
+
+Mỗi PR của Đức cần Lead (`@nvvinh-dev`) duyệt. Build backend 0 cảnh báo, ghi kết quả kiểm thử theo AC. Đức không tự áp dụng SQL lên DB chung. #218 chỉ sang Done khi Lead đã chạy và kiểm tra migration. #221 là thẻ kiểm thử, không cấp thêm quyền sửa backend.
+
+- Ngoài hai phạm vi trên, Lead đưa backend vào `develop` bằng commit `chore: cập nhật backend`,
   không mở PR, không cần duyệt. Sau mỗi lần cập nhật, lấy code mới theo mục 3.2.
 - Lần cập nhật có migration thì Lead chạy migration lên database ngay khi code vào `develop`, rồi
   bật RLS cho bảng mới nếu có (mọi bảng của database đều bật RLS để chặn truy cập qua Data API của
   Supabase).
-- Cần sửa backend (lỗi, thiếu trường) thì báo Lead, không tự sửa trên repo này.
-- Code của thẻ backend vào `develop` thì thẻ tương ứng trên board chuyển sang **Done**
+- Lỗi hoặc yêu cầu ngoài phạm vi được giao thì báo Lead.
+- Với thẻ do Lead cập nhật, khi code đã vào `develop` và migration liên quan đã chạy, chuyển thẻ sang **Done**
   (`trello-board.md` §3.4).
 
 ### 3.5 Nhánh `main` — bản để chấm
@@ -252,7 +262,7 @@ Thầy chấm trên nhánh `main`. Chỉ Lead đưa code vào `main`, bằng cá
   `main` nếu `develop` build sạch (backend 0 warning, `npm run build` sạch). PR chưa merge vào
   `develop` trước giờ đó thì chờ tuần sau.
 - **Bản nộp:** 23:59 Chủ nhật 20/12/2026. Hạn của thẻ cuối cùng là 04/12/2026, hai tuần còn lại để
-  kiểm thử và sửa lỗi. Từ 19/12 chỉ merge PR sửa lỗi vào `develop`, không nhận chức năng mới.
+  kiểm thử và sửa lỗi. Từ 19/12 chỉ merge PR sửa lỗi vào `develop`. Phần khắc phục quyền đặt mật khẩu thay phụ huynh được giới hạn ở FR-AUTH-04 (#217–#220), qua PR và duyệt theo mục 6.3. Không tự đưa thay đổi này lên `main`.
 - Ngày nộp chính thức của môn khác mốc trên thì Lead sửa mốc ở đây và báo trong group.
 
 ---
@@ -263,10 +273,9 @@ Thầy chấm trên nhánh `main`. Chỉ Lead đưa code vào `main`, bằng cá
 
 - Làm xong mục nào trong checklist **Definition of Done** thì tick mục đó trên thẻ Trello luôn,
   đừng dồn tới cuối.
-- Chỉ sửa file thuộc module của mình. Đụng `Program.cs` thì chỉ thêm dòng DI của module mình.
+- Chỉ sửa file thuộc phạm vi thẻ. Trong `Program.cs` chỉ thêm DI của module mình. Riêng #219–#220, Đức được đăng ký thêm cấu hình và chính sách giới hạn OTP theo D54, giữ nguyên chính sách đăng nhập và webhook.
 - Không thêm package mới khi chưa hỏi Lead (D35).
-- Không tạo migration trên repo này; migration chỉ đến qua commit cập nhật backend của Lead
-  (§3.4). Cả nhóm dùng chung một database — xem `onboarding-guide.md` §6.
+- Chỉ Đức được tạo migration cho #218 theo mục 3.4. Lead duyệt và chạy SQL trên database chung, xem `onboarding-guide.md` mục 6.
 - Dữ liệu test tạo trên database dùng chung đặt tên dễ nhận ra (ví dụ `Bé Test Đức 01`) và tự
   dọn khi xong.
 
@@ -429,7 +438,7 @@ review thì Lead sửa `CODEOWNERS`.
 1. Người review (mục 6.3) duyệt và merge PR vào `develop`.
 2. Trên GitHub, sau khi merge sẽ hiện nút **Delete branch** — **đừng bấm**. Nhánh module còn
    dùng cho các thẻ tiếp theo.
-3. Trên Trello: kéo thẻ sang **Done** và tick ô ngày hạn để đánh dấu hoàn thành.
+3. Trên Trello, chuyển sang **Done** và đánh dấu hoàn thành hạn nếu có. Riêng #218 chờ Lead xác nhận migration theo mục 3.4.
 4. Cập nhật máy trước khi nhận thẻ mới — chạy lại toàn bộ mục 3.2.
 
 Thẻ `[Test]` và thẻ `[KT] Đặt bucket Storage sang private` không có code nên không có PR: ghi

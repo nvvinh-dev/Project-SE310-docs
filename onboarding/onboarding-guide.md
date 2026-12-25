@@ -731,9 +731,8 @@ Lead, vì đây là con số đã chốt ở D20 và D54.
 Cả nhóm **kết nối vào đúng 1 database Supabase duy nhất**. Không có DB riêng cho từng máy.
 Hệ quả:
 
-- ⛔ **Không tự tạo migration mới** (`dotnet ef migrations add ...`). Migration chỉ vào repo này
-  qua commit cập nhật backend của Lead (`team-workflow.md` §3.4); Lead chạy migration lên
-  database ngay khi code đó vào `develop`. Database đã có 23 trong 30 bảng của `database-design.md` (còn chờ migration `bank_transactions`,
+- Chỉ Đức được tạo migration cho #218 trên `feature/be-auth-otp`. Đức gửi SQL và phương án xử lý tài khoản cũ cho Lead duyệt trước khi merge. Lead chạy trên Project-SE310 khi code vào `develop` (xem `team-workflow.md` mục 3.4). Không tự chạy trên database chung.
+  Database đã có 23 trong 30 bảng của `database-design.md` (còn chờ migration `bank_transactions`,
   `grade_levels` và migration thành phần gây dị ứng, vắng không phép); các migration khác trong danh sách đã duyệt ở `trello-board.md` §7 đều đã chạy.
   Thấy thiếu cột ngoài danh sách đó là dấu hiệu cần bàn lại thiết kế, không phải tự thêm.
 - ⛔ **Tuyệt đối không** chạy `dotnet ef database drop`, không `database update` về migration
@@ -757,13 +756,12 @@ Quy trình đầy đủ từng bước, từ lúc nhận thẻ Trello tới khi 
 - `main` chỉ nhận merge từ `develop` khi có bản ổn định, **do Lead quyết định thời điểm**.
   Không ai tự mở PR vào `main`.
 - Mỗi nhóm thẻ làm trên một nhánh riêng, **mỗi nhánh chỉ một người làm**. Bảng ghép từng thẻ
-  vào nhánh nằm ở `team-workflow.md` §3.1. 6 nhánh đã có sẵn trên remote, **tất cả đều tạo từ
-  `develop`** nên merge/PR chạy bình thường:
+  vào nhánh nằm ở `team-workflow.md` mục 3.1. Các nhánh tính năng xuất phát từ `develop`.
   - Frontend, chia theo vai trò: `feature/fe-teacher`, `feature/fe-medical`,
     `feature/fe-accounting`, `feature/fe-parent`, `feature/fe-admin`.
   - Dashboard (cả backend lẫn giao diện): `feature/dashboard`.
-- Backend (trừ dashboard) **không code trực tiếp trên repo này**: Lead cập nhật thẳng vào
-  `develop` (`team-workflow.md` §3.4).
+  - Backend xác thực OTP (#218–#220) do Đức làm trên `feature/be-auth-otp`. Xem cách tạo nhánh ở `team-workflow.md` mục 3.1.
+- Các phần backend ngoài dashboard và ba thẻ OTP do Lead cập nhật theo mục 3.4.
 
 Vòng làm việc chuẩn cho mỗi module:
 
@@ -782,6 +780,7 @@ git push origin feature/fe-teacher
 Sau đó mở Pull Request vào `develop`. GitHub tự gán người review theo `.github/CODEOWNERS`:
 PR backend do `@nvvinh-dev` hoặc `@broccoli2609` duyệt, PR frontend do `@QuangGiang06` hoặc
 `@Ender-Via` duyệt; không ai tự duyệt PR của mình (`team-workflow.md` §6.3).
+PR backend #218–#220 của Đức do `@nvvinh-dev` duyệt.
 
 **Commit message:** `<loại>: <mô tả ngắn tiếng Việt>` — loại gồm `feat` / `fix` / `refactor` /
 `docs` / `chore`. Ví dụ: `feat: thêm API điểm danh buổi sáng cho giáo viên`.
@@ -794,7 +793,7 @@ PR backend do `@nvvinh-dev` hoặc `@broccoli2609` duyệt, PR frontend do `@Qua
 - [ ] Đã đăng ký đủ DI (repository + service + validator).
 - [ ] Không hard-code secret, không commit connection string / token.
 - [ ] Không thêm package mới (D35 — muốn thêm phải hỏi Lead trước).
-- [ ] Không sửa file của module người khác; đụng `Program.cs` thì chỉ thêm dòng DI của mình.
+- [ ] Chỉ sửa file thuộc phạm vi thẻ. Trong `Program.cs` chỉ thêm DI, riêng #219–#220 được đăng ký cấu hình và hạn mức OTP theo `team-workflow.md` mục 4.
 - [ ] Mô tả PR ghi rõ: làm gì, endpoint nào, mã FR tương ứng, đã test ra sao.
 
 ### 7.2 Repo của nhóm — chỉ chứa mã nguồn
@@ -816,10 +815,11 @@ Push sớm và push thường xuyên: code chỉ thực sự an toàn khi đã n
 
 ### 8.1 Backend
 
-Backend (trừ dashboard) vào repo này qua commit cập nhật backend của Lead
-(`team-workflow.md` §3.4). Phân công bảng:
+Phân công riêng cho FR-AUTH-04 được ưu tiên trong phạm vi ba thẻ dưới đây. Backend ngoài ba thẻ này và dashboard do Lead cập nhật theo `team-workflow.md` mục 3.4.
 
-- **Lead** — xác thực và bảo mật nền, OTP và Gmail SMTP (FR-AUTH-04): `users.token_version`, `security_events`, header bảo mật,
+- **Đức** — sửa trực tiếp backend Project-SE310 trên `feature/be-auth-otp` cho #218 (migration, trạng thái tài khoản), #219 (OTP và Gmail SMTP), #220 (API, quyền Admin, liên kết trẻ, thu hồi phiên, sự kiện bảo mật). Chỉ #218 được tạo migration. Lead duyệt và chạy SQL.
+
+- **Lead** — xác thực và bảo mật nền: `users.token_version`, `security_events`, header bảo mật,
   migration bảo mật gộp, migration thành phần gây dị ứng và vắng không phép, `absence_follow_ups` (FR-ATT-04), route
   điểm danh và sức khỏe nhanh hàng loạt
 - **Đức** — Giáo viên + Y tế: `attendances`, `pickups`, `registered_pickup_persons`,
@@ -834,16 +834,18 @@ Backend (trừ dashboard) vào repo này qua commit cập nhật backend của L
 ### 8.2 Frontend
 
 - **Kiệt** — Giao diện Giáo viên + Y tế + Phụ huynh; layout và menu của Kế toán/Phụ huynh; trang
-  đăng nhập, kích hoạt và khôi phục tài khoản, khôi phục phiên và bộ component dùng chung
+  đăng nhập ngoài phạm vi #217, khôi phục phiên và bộ component dùng chung.
 - **Lead** — Giao diện Kế toán/Văn phòng: hồ sơ trẻ, liên kết phụ huynh, hồ sơ giáo viên, học phí,
   xem và xuất Excel/PDF báo cáo doanh thu (FR-TUITION-03, FR-TUITION-04), thực đơn, thông báo nghỉ
   học
 - **Giang** — Giao diện Admin: layout và menu, quản lý tài khoản, đổi vai trò, quản lý lớp theo khối, xếp lớp (xem 8.3)
+- **Giang** — #217 trên `feature/fe-admin`, gồm SCR-AUTH-01, SCR-AUTH-02 và SCR-ADM-02 trong phạm vi OTP. Tích hợp với API #220 của Đức.
 
 ### 8.3 Dashboard và kiểm thử
 
 - **Giang** — **Admin Dashboard & thống kê** (FR-DASH-01 → FR-DASH-04), cả backend lẫn frontend,
   làm trên nhánh `feature/dashboard` của repo này.
+- **Đức** — #221 kiểm thử tích hợp OTP theo AC-AUTH-09 đến AC-AUTH-13 và AC-SEC-15. Kiểm API sau #220, kiểm giao diện sau #217. Thẻ này tách riêng với kiểm thử độc lập theo vai trò bên dưới.
 - **Kiểm thử theo kịch bản người dùng** (D31), đối chiếu với
   `docs/requirements/acceptance-criteria.md`. Người chạy kịch bản không làm giao diện hay backend
   của vai trò đó:

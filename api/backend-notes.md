@@ -2,8 +2,10 @@
 
 Những điều cần biết khi đọc, review hay viết code backend: kiến trúc 4 lớp, khuôn thêm module, khuôn
 response, xác thực, pipeline, EF Core, ảnh. Route, status code và checklist PR ở `api/api-conventions.md`;
-phần đã triển khai của từng tính năng ở `api/da-trien-khai.md`. Backend (trừ dashboard) không sửa trực
-tiếp ở repo này: Lead cập nhật bằng commit `chore: cập nhật backend`.
+phần đã triển khai của từng tính năng ở `api/da-trien-khai.md`. Giang sửa backend dashboard trên
+`feature/dashboard`. Đức sửa backend OTP trên `feature/be-auth-otp` cho #218–#220, chỉ tạo migration
+ở #218 và gửi SQL cho Lead duyệt, áp dụng. Các thay đổi khác do Lead cập nhật theo
+`onboarding/team-workflow.md` mục 3.4.
 
 ## 1. Kiến trúc
 
