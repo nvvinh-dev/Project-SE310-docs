@@ -42,13 +42,16 @@ trước (D35). Đến khi đó, mọi kiểm thử là Postman và kiểm tay.
 
 Cả nhóm dùng chung một database (`CLAUDE.md`), nên:
 
-- Dùng 5 tài khoản test trong biến của Postman Collection (`adminEmail`, `teacherEmail`,
-  `accountantEmail`, `medicalEmail`, `parentEmail` và mật khẩu đi kèm). Không vô hiệu hóa, đổi vai
-  trò hay đặt lại mật khẩu các tài khoản này.
+- Dùng Admin seed và 4 tài khoản demo trong biến của Postman Collection (`adminEmail`,
+  `teacherEmail`, `accountantEmail`, `medicalEmail`, `parentEmail` và mật khẩu đi kèm; danh sách ở
+  `onboarding/onboarding-guide.md` §3.5). Không vô hiệu hóa, đổi vai trò hay đặt lại mật khẩu các
+  tài khoản này. Các tài khoản này cũng dùng cho buổi demo: không ghi dữ liệu trong ngày demo.
 - Ưu tiên ca không ghi dữ liệu: xem danh sách, 400, 401, 403, 404.
 - Ca ghi dữ liệu chỉ làm trên bản ghi có tên bắt đầu bằng `[TEST]`, ví dụ trẻ `[TEST] Bé Postman`.
   Cần tạo tài khoản để thử vô hiệu hóa hay đổi vai trò thì tạo tài khoản riêng, họ tên bắt đầu bằng
-  `[TEST]`.
+  `[TEST]`. Bốn màn SCR-ADM-02, SCR-ADM-03, SCR-ACC-04, SCR-ACC-05 ẩn tài khoản, giáo viên và trẻ
+  có tên bắt đầu bằng `[TEST]`; thao tác trên các bản ghi đó ở bốn màn này thì làm bằng Postman hoặc
+  Swagger.
 - Thao tác không hoàn tác được (điểm danh, giao trẻ, ghi nhận thanh toán, phát thông báo nghỉ học)
   chỉ làm trên dữ liệu `[TEST]`, và hỏi Lead trước nếu thao tác gửi thông báo tới phụ huynh thật.
 - `POST /api/auth/login` giới hạn 5 lần một phút theo IP; gặp 429 thì chờ hết phút.
@@ -86,6 +89,10 @@ npm run dev      # rồi kiểm tay theo §3.3
   endpoint GET thêm một ca đúng vai trò (200, 404 ngoài phạm vi hoặc 400 thiếu tham số); không ca
   nào ghi DB. Endpoint không nhận tham số (như dashboard) không có ca dữ liệu sai,
   thay bằng ca sai method (405).
+- Nhóm G chạy kịch bản Giáo viên (D31) trên trẻ `[TEST]` của lớp chủ nhiệm Giáo viên test: điểm
+  danh, sức khỏe nhanh, sự cố, đón về. Điểm danh và đón về một lần một ngày nên chạy lại trong ngày
+  nhận 409 thay cho 201; ca tạo thêm bản ghi mỗi lần chạy (sức khỏe nhanh, sự cố) chỉ chạy khi đặt
+  biến `gvWritesEnabled = true`. Ca người đón cần backend có `Supabase:Url` và `Supabase:ServiceKey`.
 
 ---
 

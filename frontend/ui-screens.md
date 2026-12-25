@@ -123,15 +123,13 @@ Có phiên? ── không ──▶ /login (SCR-AUTH-01) ── đăng nhập th
 | `Admin` | Quản trị viên | Cổng Quản Trị | chuyển tới `/admin/dashboard` | SCR-ADM-01 Tổng quan · SCR-ADM-02 Tài khoản và vai trò · SCR-ADM-03 Lớp và giáo viên · SCR-ADM-04 Phản ánh của phụ huynh · SCR-ADM-06 Vắng không phép cần xử lý · SCR-ADM-05 Thông báo |
 | `Teacher` | Giáo viên | Cổng Giáo Viên | chuyển tới `/teacher/attendance` | SCR-TCH-01 Điểm danh vào lớp · SCR-TCH-07 Vắng không phép cần liên hệ · SCR-TCH-02 Lịch sử điểm danh lớp · SCR-TCH-03 Sức khỏe nhanh và sự cố · SCR-TCH-04 Đón về · SCR-TCH-05 Lưu ý sức khỏe của lớp · SCR-TCH-06 Ảnh hoạt động |
 | `Medical` | Nhân viên Y tế | Cổng Y Tế | chuyển tới `/medical/health` | SCR-MED-01 Chiều cao, cân nặng · SCR-MED-02 Lịch sử sức khỏe và sự cố · SCR-MED-03 Lưu ý sức khỏe · SCR-MED-05 Cảnh báo dị ứng trong tuần · SCR-MED-04 Thông báo sự cố |
-| `Accountant` | Kế toán | Cổng Kế Toán | SCR-ACC-01 Tổng quan | SCR-ACC-02 Quản lý học phí và hóa đơn · SCR-ACC-03 Báo cáo doanh thu · SCR-ACC-04 Hồ sơ trẻ và phụ huynh · SCR-ACC-05 Hồ sơ giáo viên · SCR-ACC-06 Quản lý thực đơn tuần · SCR-ACC-07 Thông báo nghỉ học · SCR-ACC-08 Đối soát chuyển khoản |
-| `Parent` | Phụ huynh | Cổng Phụ Huynh | SCR-PAR-01 Tổng quan | SCR-PAR-02 Điểm danh của con · SCR-PAR-03 Sức khỏe và sự cố của con · SCR-PAR-04 Đăng ký người đón · SCR-PAR-05 Ảnh hoạt động · SCR-PAR-06 Học phí và hóa đơn · SCR-PAR-07 Thực đơn tuần · SCR-PAR-08 Thông báo · SCR-PAR-09 Phản ánh tới Ban giám hiệu |
+| `Accountant` | Kế toán | Cổng Kế Toán | chuyển tới `/accountant/tuition` (SCR-ACC-01) | SCR-ACC-02 Quản lý học phí và hóa đơn · SCR-ACC-03 Báo cáo doanh thu · SCR-ACC-04 Hồ sơ trẻ và phụ huynh · SCR-ACC-05 Hồ sơ giáo viên · SCR-ACC-06 Quản lý thực đơn tuần · SCR-ACC-07 Thông báo nghỉ học · SCR-ACC-08 Đối soát chuyển khoản |
+| `Parent` | Phụ huynh | Cổng Phụ Huynh | chuyển tới `/parent/attendance` (SCR-PAR-01) | SCR-PAR-02 Điểm danh của con · SCR-PAR-03 Sức khỏe và sự cố của con · SCR-PAR-04 Đăng ký người đón · SCR-PAR-05 Ảnh hoạt động · SCR-PAR-06 Học phí và hóa đơn · SCR-PAR-07 Thực đơn tuần · SCR-PAR-08 Thông báo · SCR-PAR-09 Phản ánh tới Ban giám hiệu |
 
 Menu, nhãn và tên cổng khai báo trong `src/app/(<nhóm>)/layout.tsx`. Nhãn vai trò lấy từ
 `ROLE_VIETNAMESE_LABELS` trong `src/components/DashboardLayout.tsx`.
 
-SCR-ACC-01 và SCR-PAR-01 không có trên menu: rời trang là không quay lại được, trừ khi gõ URL hoặc
-đăng nhập lại (§11 mục 1). SCR-PAR-10 (Ngân hàng giả lập) cố ý không có trên menu: nó là công cụ
-demo, mở từ SCR-PAR-06 (D57).
+SCR-PAR-10 (Ngân hàng giả lập) cố ý không có trên menu: nó là công cụ demo, mở từ SCR-PAR-06 (D57).
 
 ### 2.3 Thứ tự dữ liệu giữa các màn hình
 
@@ -197,7 +195,7 @@ bảng này.
 | SCR-MED-03 | Lưu ý sức khỏe | `/medical/health-notes` | FR-HEALTH-06, FR-HEALTH-08 |
 | SCR-MED-04 | Thông báo | `/medical/incidents` | FR-NOTI-02 |
 | SCR-MED-05 | Cảnh báo dị ứng trong tuần | `/medical/allergy-warnings` | FR-HEALTH-09 |
-| SCR-ACC-01 | Tổng quan | `/accountant` | — |
+| SCR-ACC-01 | Trang đầu (chuyển tới SCR-ACC-02) | `/accountant` | — |
 | SCR-ACC-02 | Quản lý học phí và hóa đơn | `/accountant/tuition` | FR-TUITION-01, FR-TUITION-02, FR-TUITION-06, FR-TUITION-10 |
 | SCR-ACC-03 | Báo cáo doanh thu | `/accountant/revenue` | FR-TUITION-03, FR-TUITION-04 |
 | SCR-ACC-04 | Hồ sơ trẻ và phụ huynh | `/accountant/students` | FR-STU-01, FR-STU-02 |
@@ -205,7 +203,7 @@ bảng này.
 | SCR-ACC-06 | Quản lý thực đơn tuần | `/accountant/menu` | FR-MENU-01, FR-MENU-03 |
 | SCR-ACC-07 | Thông báo nghỉ học | `/accountant/notifications` | FR-NOTI-03 |
 | SCR-ACC-08 | Đối soát chuyển khoản | `/accountant/bank-transactions` | FR-TUITION-09 |
-| SCR-PAR-01 | Tổng quan | `/parent` | — |
+| SCR-PAR-01 | Trang đầu (chuyển tới SCR-PAR-02) | `/parent` | — |
 | SCR-PAR-02 | Điểm danh của con | `/parent/attendance` | FR-ATT-02 |
 | SCR-PAR-03 | Sức khỏe và sự cố của con | `/parent/health` | FR-HEALTH-05, FR-HEALTH-08, FR-INCIDENT-03 |
 | SCR-PAR-04 | Đăng ký người đón | `/parent/pickup` | FR-PICKUP-03 |
@@ -218,7 +216,8 @@ bảng này.
 
 Đối chiếu ngược: mọi FR trong `user-roles.md` §7 có mặt ở ít nhất một màn hình, trừ FR-AUTH-03 (nút
 Đăng xuất của khung trang, §4.1) và FR-TUITION-08 (webhook không có giao diện; demo qua SCR-PAR-10).
-Ba màn hình chưa ứng với FR nào là SCR-ACC-01, SCR-PAR-01 và SCR-PAR-10.
+Màn hình duy nhất chưa ứng với FR nào là SCR-PAR-10. SCR-ACC-01 và SCR-PAR-01 chỉ chuyển tiếp, không
+có giao diện.
 
 ---
 
@@ -334,6 +333,17 @@ không theo giờ của máy đang dùng.
 
 **Tiền.** `amount`, `totalCollected` hiển thị theo định dạng `vi-VN`, đơn vị đồng, ví dụ
 `1.500.000 ₫`.
+
+**Sắp theo tên.** Danh sách trẻ ghi "sắp theo tên" được sắp ở client theo tên (chữ cuối của họ
+tên) từ A đến Z, trùng tên thì theo cả họ tên, so sánh theo tiếng Việt (`Intl.Collator("vi")`:
+A < Ă < Â, D < Đ). Sắp trước khi tìm, lọc và phân trang; đang tìm vẫn giữ thứ tự này. Hàm dùng
+chung: `compareVietnameseName`.
+
+**Bản ghi `[TEST]`.** Dữ liệu kiểm thử trên database dùng chung đặt tên bắt đầu bằng `[TEST]`
+(`testing/testing-strategy.md` §0.3). SCR-ADM-02, SCR-ADM-03, SCR-ACC-04 và SCR-ACC-05 ẩn tài
+khoản, giáo viên và trẻ như vậy ngay sau khi nhận response, trước khi tìm, lọc và phân trang; chỉ
+ẩn trên giao diện, không đổi dữ liệu, số đếm do backend tính (sĩ số lớp, dashboard) vẫn gồm cả bản
+ghi `[TEST]`. Hàm dùng chung: `isTestName`.
 
 **Văn bản người dùng nhập** (ghi chú, mô tả, lưu ý, thông báo) hiển thị dạng văn bản thuần, giữ
 xuống dòng, không render HTML. `message` của thông báo do backend soạn sẵn; frontend hiển thị
@@ -580,7 +590,7 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
 | # | Thành phần | Dữ liệu | API |
 | :---- | :---- | :---- | :---- |
 | 1 | Lớp theo khối | 3 khối xếp Mầm, Chồi, Lá với khoảng tuổi của khối, kể cả khối chưa có lớp. Mỗi lớp đang hoạt động: `name`, số trẻ, sĩ số tối thiểu và tối đa (trống là không giới hạn), cảnh báo khi số trẻ dưới sĩ số tối thiểu, `homeroomTeacher.fullName` hoặc "Chưa có", `assistantTeachers[].fullName` theo thứ tự backend trả hoặc "Chưa có". Lớp đã lưu trữ không hiện. Không có nút xóa lớp hay sửa khối (D39 mục 3) | `GET /api/grade-levels`, `GET /api/classes` |
-| 2 | Danh sách trẻ | Chỉ `fullName`, `dateOfBirth`, `className` (D45, AC-CLASS-04). Tìm và lọc ở client | `GET /api/class-placements` |
+| 2 | Danh sách trẻ | Chỉ `fullName`, `dateOfBirth`, `className` (D45, AC-CLASS-04). Sắp theo tên, ẩn trẻ `[TEST]` (§4.4). Tìm và lọc ở client | `GET /api/class-placements` |
 | 3 | Hộp thoại giáo viên phụ | Tài khoản vai trò Giáo viên đang hoạt động, lọc từ `GET /api/users`, tìm ở client. Giáo viên phụ hiện tại đánh dấu sẵn. Giáo viên chủ nhiệm của chính lớp đó có trong danh sách nhưng không chọn được | `PUT /api/classes/{id}/assistant-teachers` (chờ) |
 | 4 | Tạo lớp, sửa lớp | Khối (bắt buộc, chọn 1 trong 3; khi sửa thì khóa nếu lớp còn trẻ), Tên lớp (bắt buộc, ≤ 100 ký tự), Sĩ số tối thiểu và tối đa (tùy chọn, số nguyên từ 1, tối thiểu không lớn hơn tối đa) | `POST /api/classes`, `PUT /api/classes/{id}` |
 
@@ -605,9 +615,16 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
    GVCN của lớp) → hiện message của backend, tải lại `GET /api/classes`; danh sách giáo viên phụ cũ
    giữ nguyên. 404 → tải lại.
 5. **Xếp hoặc chuyển lớp:** chọn lớp, danh sách lớp nhóm theo khối → `PUT /api/class-placements/{childId}`
-   gửi `{ classId }`. Sai nhóm tuổi → 400, hiện nguyên message của backend (AC-CLASS-03). Ngày sinh
-   của trẻ vừa bị Kế toán sửa, lớp vừa đủ sĩ số tối đa hoặc vừa bị lưu trữ → 409, hiện message và
-   tải lại danh sách.
+   gửi `{ classId }`. Hộp thoại hiện tuổi của trẻ cạnh ngày sinh ("Ngày sinh 05/04/2022 · 56 tháng
+   tuổi"), tính ở client từ `dateOfBirth` và ngày hôm nay theo giờ Việt Nam, cùng cách tính với
+   backend (số tháng tròn; sinh ngày 31 hay 29/2 thì đủ tháng vào ngày cuối tháng). Mỗi nhóm khối
+   ghi "hợp tuổi" hoặc "không hợp tuổi" theo khoảng nửa mở của BR-CLASS-03; lớp thuộc khối không hợp
+   tuổi và lớp hiện tại của trẻ bị khóa. Không khối nào hợp tuổi thì hiện cảnh báo "Chưa có lớp nào
+   thuộc khối hợp với tuổi của trẻ (N tháng). Hãy tạo lớp ở khối phù hợp, hoặc nhờ Kế toán kiểm tra
+   lại ngày sinh trong hồ sơ trẻ." Tuổi ở client chỉ để gợi ý; backend vẫn tự tính từ ngày sinh đã
+   lưu. Sai nhóm tuổi → 400, hiện nguyên message của backend (AC-CLASS-03). Ngày sinh của trẻ vừa bị
+   Kế toán sửa, lớp vừa đủ sĩ số tối đa hoặc vừa bị lưu trữ → 409, hiện message và tải lại danh
+   sách.
 6. **Gỡ lớp:** hộp thoại xác nhận → gửi `{ classId: null }`. Lớp dưới sĩ số tối thiểu không chặn
    xếp, chuyển hay gỡ trẻ (AC-CLASS-12).
 7. Hộp thoại xác nhận nói rõ hậu quả. Gán hay bỏ GVCN, thêm hay gỡ giáo viên phụ quyết định giáo
@@ -629,6 +646,10 @@ Tài khoản và vai trò                                         [1] ( + Thêm 
 - Danh sách trẻ [2] có ô chọn ở mỗi dòng; chọn nhiều trẻ thì hiện thanh "Đã chọn 5 trẻ · Xếp vào lớp
   ▾". Chọn lớp → hộp thoại xác nhận → `PUT /api/class-placements/batch` gửi `{ classId, childIds }`,
   tối đa 50.
+- Hộp thoại hiện tuổi (tháng) dưới tên từng trẻ đã chọn, tính như hành vi 5. Mỗi nhóm khối ghi "hợp
+  tuổi cả nhóm" hoặc "N trẻ không hợp tuổi"; khối có trẻ không hợp tuổi thì khóa các lớp của khối đó,
+  vì backend sẽ từ chối cả lô. Không khối nào nhận được cả nhóm thì hiện "Không có khối nào chứa
+  tuổi của tất cả trẻ đã chọn. Hãy bỏ bớt trẻ khác khối tuổi rồi xếp từng nhóm."
 - Tất cả hoặc không: 400 (một trẻ sai tuổi) hay 409 (không đủ chỗ, lớp vừa lưu trữ) → hiện nguyên
   message, không trẻ nào được xếp, giữ lựa chọn để sửa.
 
@@ -1167,8 +1188,8 @@ Y tế xem trẻ toàn trường, không bị giới hạn theo lớp (D43 mục
 danh của trẻ (D40 mục 3, D45). SCR-MED-01, SCR-MED-02 và SCR-MED-03 cùng cần một ô chọn trẻ toàn
 trường, tìm theo họ tên. Danh sách lấy từ `GET /api/school-children`: trẻ toàn trường kể cả trẻ chưa
 xếp lớp, xếp theo họ tên, không phân trang; mỗi trẻ có `id`, `fullName`, `dateOfBirth`,
-`healthNotes` (`null` khi không có lưu ý), không kèm lớp. Ô chọn lọc theo họ tên ở client và hiện
-ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
+`healthNotes` (`null` khi không có lưu ý), không kèm lớp. Ô chọn sắp lại theo tên (§4.4), lọc theo
+họ tên ở client và hiện ngày sinh cạnh họ tên để phân biệt trẻ trùng tên.
 
 ### SCR-MED-01 — Chiều cao, cân nặng
 
@@ -1363,20 +1384,16 @@ thực đơn."
 
 ## 9. Kế toán
 
-### SCR-ACC-01 — Tổng quan
+### SCR-ACC-01 — Trang đầu
 
-- **Mục đích:** Trang đầu của Kế toán; nội dung chưa chốt (§11 mục 1).
+- **Mục đích:** Trang đầu của Kế toán, không có nội dung riêng; chuyển tới màn đầu menu như Admin,
+  Giáo viên, Y tế.
 - **Route:** `/accountant` · **Vai trò:** Kế toán
-- **Yêu cầu:** chưa có FR
-- **Hiện trạng:** khung · API: —
+- **Yêu cầu:** không có FR
+- **Hiện trạng:** đã làm · API: —
 
-**Bố cục** — chưa chốt.
-
-**Vùng** — chưa chốt.
-
-**Hành vi** — chưa chốt (§11 mục 1). Nếu làm trang tóm tắt thì chỉ dùng dữ liệu Kế toán được xem
-và API đã có (ví dụ số liệu tháng từ `GET /api/revenue-reports/current`), không đưa điểm danh hay
-sức khỏe vào (AUTH-RULE-07).
+**Hành vi** — mở `/accountant` thì chuyển ngay tới `/accountant/tuition` (SCR-ACC-02). Không có mục
+trên menu.
 
 ### SCR-ACC-02 — Quản lý học phí và hóa đơn
 
@@ -1754,19 +1771,16 @@ tên). Một con thì chọn sẵn và không cần ô chọn; nhiều con thì 
 đang chọn khi chuyển giữa các màn hình phụ huynh. Chưa có con nào → câu ở §2.3. API trả 404 cho một
 trẻ (ví dụ vừa bị gỡ liên kết) → hiện message và tải lại danh sách con.
 
-### SCR-PAR-01 — Tổng quan
+### SCR-PAR-01 — Trang đầu
 
-- **Mục đích:** Trang đầu của Phụ huynh; nội dung chưa chốt (§11 mục 1).
+- **Mục đích:** Trang đầu của Phụ huynh, không có nội dung riêng; chuyển tới màn đầu menu như Admin,
+  Giáo viên, Y tế.
 - **Route:** `/parent` · **Vai trò:** Phụ huynh
-- **Yêu cầu:** chưa có FR
-- **Hiện trạng:** khung · API: —
+- **Yêu cầu:** không có FR
+- **Hiện trạng:** đã làm · API: —
 
-**Bố cục** — chưa chốt.
-
-**Vùng** — chưa chốt.
-
-**Hành vi** — chưa chốt (§11 mục 1). Nếu làm trang tóm tắt thì chỉ dùng dữ liệu của con mình và
-API đã có (ví dụ danh sách con, vài thông báo mới nhất).
+**Hành vi** — mở `/parent` thì chuyển ngay tới `/parent/attendance` (SCR-PAR-02). Không có mục trên
+menu.
 
 ### SCR-PAR-02 — Điểm danh của con
 
@@ -2184,9 +2198,8 @@ phụ thuộc trẻ nào phụ huynh liên kết.
 
 Các điểm Lead cần chốt. Chốt xong thì sửa màn hình liên quan ở trên và bỏ mục khỏi danh sách này.
 
-1. **SCR-ACC-01 và SCR-PAR-01 làm gì.** Không có FR nào; hai trang không có trên menu nên rời đi là
-   không quay lại được. Hai hướng: chuyển tiếp tới màn hình đầu menu như ba vai trò còn lại, hoặc
-   chốt nội dung tóm tắt từ API đã có và thêm mục vào menu.
+1. ~~**SCR-ACC-01 và SCR-PAR-01 làm gì.**~~ Đã chốt: chuyển tới màn đầu menu như ba vai trò còn lại
+   (xem SCR-ACC-01, SCR-PAR-01). Giữ số mục để các tham chiếu "§11 mục N" trong code không lệch.
 2. **Mở thông báo sang chi tiết.** Thẻ Trello muốn mở thông báo sự cố sang lịch sử của trẻ
    (SCR-MED-04 → SCR-MED-02), FR-INCIDENT-03 nói phụ huynh "mở thông báo sự cố". Nhưng
    `NotificationResponse` chỉ có `id`, `message`, `createdAtUtc`. Cần thêm trường tham chiếu (cân

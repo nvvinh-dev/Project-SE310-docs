@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Nhà Trẻ API — Collection dùng chung",
-    "description": "Collection dùng chung của nhóm (D30) cho các API: Auth, hồ sơ trẻ, biểu phí, hóa đơn, thống kê của dashboard Admin; các module còn lại mới có ca vai trò và phạm vi (nhóm R).\n\nCÁCH CHẠY\n1. Chạy backend: dotnet run --project backend/NhaTre.API (http://localhost:5015).\n2. Chạy cả collection bằng Collection Runner, giữ nguyên thứ tự. Mất khoảng 1–2 phút vì phải chờ rate limit đăng nhập hồi lượt (script cấp collection tự chờ).\n   Chạy bằng dòng lệnh: npx newman run docs/testing/NhaTre.postman_collection.json\n3. Muốn chạy riêng một nhóm thì chạy nhóm 0 trước để lấy token (token hạn 10 giờ).\n\nTÀI KHOẢN TEST\nCả nhóm dùng chung database nên dùng chung 5 tài khoản trong biến của collection (adminEmail/adminPassword, teacherEmail, accountantEmail, medicalEmail, parentEmail). Không vô hiệu hóa, đổi vai trò hay đặt lại mật khẩu các tài khoản này. Cần tài khoản để thử các thao tác đó thì tạo tài khoản riêng, tên bắt đầu bằng [TEST].\n\nCÁC NHÓM\n- 0: đăng nhập 5 vai trò, lưu token.\n- A: ca lỗi đăng nhập và chuẩn hóa email.\n- B, C, D: token, mã lỗi do framework sinh, CORS.\n- S, T, I: hồ sơ trẻ, biểu phí, hóa đơn — chỉ các ca không ghi DB.\n- Q: thống kê số trẻ, tỷ lệ có mặt và doanh thu của dashboard Admin (FR-DASH-02, FR-DASH-03, FR-DASH-04), chỉ đọc.\n- R: mọi endpoint còn lại — ca không token (401), sai vai trò (403), và với GET thêm một ca đúng vai trò (200, 404 ngoài phạm vi hoặc 400 thiếu tham số). Không ghi DB.\n- W: GHI DỮ LIỆU THẬT (trẻ \"[TEST] Bé Postman\", hóa đơn của trẻ đó, biểu phí nếu trường chưa có). Chạy lại thì dùng lại dữ liệu cũ.\n- F: đăng xuất tài khoản Phụ huynh test — mọi token Phụ huynh test của cả nhóm hết hiệu lực.\n- E: rate limit, chạy cuối.\n\nKIỂM TRA CHUNG (script cấp collection)\nMọi response phải có header X-Content-Type-Options: nosniff và X-Frame-Options: DENY (D55), và body (trừ preflight CORS) đúng khuôn ApiResponse { success, data, message, errors } (D38).\n\nTHÊM REQUEST CHO MODULE MỚI\nThêm một nhóm theo module, tối thiểu 1 ca thành công, 1 ca validate lỗi, 1 ca sai vai trò (checklist PR ở api-conventions.md). Ca ghi DB đặt vào nhóm W, đặt tên dữ liệu bắt đầu bằng [TEST] và dùng lại bản ghi đã có thay vì tạo mới mỗi lần chạy.\n\nCHƯA TEST ĐƯỢC\nCa ghi dữ liệu đúng vai trò và ca dữ liệu sai của các module ở nhóm R — chưa viết. Sửa hóa đơn đã thanh toán (409), tài khoản bị vô hiệu hóa hoặc đổi vai trò (401) — API đã có, chưa viết ca. Token hết hạn — phải chờ 10 giờ.",
+    "description": "Collection dùng chung của nhóm (D30) cho các API: Auth, hồ sơ trẻ, biểu phí, hóa đơn, thống kê của dashboard Admin; các module còn lại mới có ca vai trò và phạm vi (nhóm R).\n\nCÁCH CHẠY\n1. Chạy backend: dotnet run --project backend/NhaTre.API (http://localhost:5015).\n2. Chạy cả collection bằng Collection Runner, giữ nguyên thứ tự. Mất khoảng 1–2 phút vì phải chờ rate limit đăng nhập hồi lượt (script cấp collection tự chờ).\n   Chạy bằng dòng lệnh: npx newman run docs/testing/NhaTre.postman_collection.json\n3. Muốn chạy riêng một nhóm thì chạy nhóm 0 trước để lấy token (token hạn 10 giờ).\n\nTÀI KHOẢN\nCollection đăng nhập bằng Admin seed và 4 tài khoản demo trong biến của collection (adminEmail/adminPassword, teacherEmail, accountantEmail, medicalEmail, parentEmail): Giáo viên Nguyễn Thị Lan, Kế toán Lê Thị Mai, Y tế Phạm Văn Minh, Phụ huynh Võ Thị Thu, mật khẩu Demo@123456 (Kich-ban-demo-SE310.docx mục 3.1). Không vô hiệu hóa, đổi vai trò hay đặt lại mật khẩu các tài khoản này. Nhóm W và F ghi vào dữ liệu demo: không chạy hai nhóm này trong ngày demo. Cần tài khoản để thử các thao tác đó thì tạo tài khoản riêng, tên bắt đầu bằng [TEST].\n\nCÁC NHÓM\n- 0: đăng nhập 5 vai trò, lưu token.\n- A: ca lỗi đăng nhập và chuẩn hóa email.\n- B, C, D: token, mã lỗi do framework sinh, CORS.\n- S, T, I: hồ sơ trẻ, biểu phí, hóa đơn — chỉ các ca không ghi DB.\n- Q: thống kê số trẻ, tỷ lệ có mặt và doanh thu của dashboard Admin (FR-DASH-02, FR-DASH-03, FR-DASH-04), chỉ đọc.\n- R: mọi endpoint còn lại — ca không token (401), sai vai trò (403), và với GET thêm một ca đúng vai trò (200, 404 ngoài phạm vi hoặc 400 thiếu tham số). Không ghi DB.\n- W: GHI DỮ LIỆU THẬT (trẻ \"[TEST] Bé Postman\", hóa đơn của trẻ đó, biểu phí nếu trường chưa có). Chạy lại thì dùng lại dữ liệu cũ.\n- F: đăng xuất tài khoản Phụ huynh (Võ Thị Thu) — mọi token của tài khoản này, kể cả của người khác trong nhóm, hết hiệu lực.\n- E: rate limit, chạy cuối.\n\nKIỂM TRA CHUNG (script cấp collection)\nMọi response phải có header X-Content-Type-Options: nosniff và X-Frame-Options: DENY (D55), và body (trừ preflight CORS) đúng khuôn ApiResponse { success, data, message, errors } (D38).\n\nTHÊM REQUEST CHO MODULE MỚI\nThêm một nhóm theo module, tối thiểu 1 ca thành công, 1 ca validate lỗi, 1 ca sai vai trò (checklist PR ở api-conventions.md). Ca ghi DB đặt vào nhóm W, đặt tên dữ liệu bắt đầu bằng [TEST] và dùng lại bản ghi đã có thay vì tạo mới mỗi lần chạy.\n\nCHƯA TEST ĐƯỢC\nCa ghi dữ liệu đúng vai trò và ca dữ liệu sai của các module ở nhóm R — chưa viết. Sửa hóa đơn đã thanh toán (409), tài khoản bị vô hiệu hóa hoặc đổi vai trò (401) — API đã có, chưa viết ca. Token hết hạn — phải chờ 10 giờ.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -83,42 +83,42 @@
     },
     {
       "key": "teacherEmail",
-      "value": "giaovien.test@nhatre.local",
+      "value": "lan.gv@demo.nhatre.local",
       "type": "string"
     },
     {
       "key": "teacherPassword",
-      "value": "GiaoVien@123456",
+      "value": "Demo@123456",
       "type": "string"
     },
     {
       "key": "accountantEmail",
-      "value": "ketoan.test@nhatre.local",
+      "value": "mai.ketoan@demo.nhatre.local",
       "type": "string"
     },
     {
       "key": "accountantPassword",
-      "value": "KeToan@123456",
+      "value": "Demo@123456",
       "type": "string"
     },
     {
       "key": "medicalEmail",
-      "value": "yte.test@nhatre.local",
+      "value": "minh.yte@demo.nhatre.local",
       "type": "string"
     },
     {
       "key": "medicalPassword",
-      "value": "YTe@123456",
+      "value": "Demo@123456",
       "type": "string"
     },
     {
       "key": "parentEmail",
-      "value": "phuhuynh.test@nhatre.local",
+      "value": "thu.ph@demo.nhatre.local",
       "type": "string"
     },
     {
       "key": "parentPassword",
-      "value": "PhuHuynh@123456",
+      "value": "Demo@123456",
       "type": "string"
     },
     {
@@ -189,6 +189,61 @@
     {
       "key": "rl_count",
       "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "gvChildName",
+      "value": "[TEST] Bé Nguyễn An",
+      "type": "string"
+    },
+    {
+      "key": "gvAbsentChildName",
+      "value": "[TEST] Bé Trần Bình",
+      "type": "string"
+    },
+    {
+      "key": "gvWritesEnabled",
+      "value": "false",
+      "type": "string"
+    },
+    {
+      "key": "gvClassId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "gvChildId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "gvAbsentChildId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "gvPickupChildId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "gvToday",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "gvOccurredAtUtc",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "gvPrimaryPersonId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "gvBackupPersonId",
+      "value": "",
       "type": "string"
     }
   ],
@@ -9759,8 +9814,1443 @@
       ]
     },
     {
+      "name": "G — Kịch bản Giáo viên (D31; FR-ATT-01, FR-HEALTH-01/07, FR-INCIDENT-01, FR-PICKUP-01/02; ghi dữ liệu [TEST])",
+      "description": "GHI DỮ LIỆU THẬT, chỉ trên trẻ [TEST] ở lớp chủ nhiệm của Giáo viên test: gvChildName (có mặt, chưa có người đón), gvAbsentChildName (vắng có phép) và testChildName (có người đón do Phụ huynh test đăng ký). Cần chạy nhóm 0 trước. Điểm danh và đón về là một lần một ngày nên chạy lại trong ngày nhận 409 thay cho 201; các ca 409 phụ thuộc bản điểm danh hôm nay ở G4–G7. G12 và G15 tạo thêm một bản ghi mỗi lần chạy nên chỉ chạy khi đặt gvWritesEnabled = true; sự cố gửi thông báo cho phụ huynh của trẻ và mọi tài khoản Y tế đang hoạt động, nên kiểm trẻ gvChildName chưa liên kết phụ huynh thật trước khi bật. G24–G27 cần backend có Supabase:Url và Supabase:ServiceKey (ký URL ảnh người đón); thiếu thì G24 trả 500 và G25–G27 tự bỏ qua. Giao trẻ cho người đón dự phòng và xác nhận qua điện thoại mỗi ngày chỉ làm được một lần trên một trẻ, nên chưa có trong nhóm này: kiểm tay trên trẻ [TEST] khác có đủ người đón chính và dự phòng.",
+      "item": [
+        {
+          "name": "G1 - Lớp chủ nhiệm của Giáo viên test (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
+                  "const classes = pm.response.json().data;",
+                  "pm.test('Có ít nhất một lớp phụ trách', () => pm.expect(classes).to.be.an('array').that.is.not.empty);",
+                  "if (classes.length) pm.collectionVariables.set('gvClassId', classes[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/homeroom-classes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "homeroom-classes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G2 - Trẻ lớp mình, chọn trẻ [TEST] cho kịch bản (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
+                  "const children = pm.response.json().data;",
+                  "const find = (name) => (children.find(c => c.fullName === name) || {}).id || '';",
+                  "pm.collectionVariables.set('gvChildId', find(pm.collectionVariables.get('gvChildName')));",
+                  "pm.collectionVariables.set('gvAbsentChildId', find(pm.collectionVariables.get('gvAbsentChildName')));",
+                  "pm.collectionVariables.set('gvPickupChildId', find(pm.collectionVariables.get('testChildName')));",
+                  "pm.test('Đủ 3 trẻ [TEST] dùng cho kịch bản', () => {",
+                  "  pm.expect(pm.collectionVariables.get('gvChildId'), 'gvChildName').to.not.be.empty;",
+                  "  pm.expect(pm.collectionVariables.get('gvAbsentChildId'), 'gvAbsentChildName').to.not.be.empty;",
+                  "  pm.expect(pm.collectionVariables.get('gvPickupChildId'), 'testChildName').to.not.be.empty;",
+                  "});",
+                  "pm.test('Mỗi trẻ có id, fullName, healthNotes (FR-HEALTH-07)', () => children.forEach(c => pm.expect(c).to.have.all.keys('id', 'fullName', 'healthNotes')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/homeroom-children",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "homeroom-children"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G3 - Trẻ lớp khác hoặc không tồn tại (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Đúng lý do: \"Không tìm thấy trẻ\"', () => pm.expect(pm.response.json().message).to.include('Không tìm thấy trẻ'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/homeroom-children/00000000-0000-4000-8000-000000000001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "homeroom-children",
+                "00000000-0000-4000-8000-000000000001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G4 - Điểm danh Có mặt (AC-ATT-01, 201 hoặc 409 nếu chạy lại trong ngày)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('gvChildId')) {",
+                  "  console.log('Bỏ qua: không tìm thấy trẻ gvChildName ở lớp của Giáo viên test');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Điểm danh: 201 lần đầu trong ngày, 409 khi đã điểm danh', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));",
+                  "if (pm.response.code === 409) {",
+                  "  pm.test('409 vì đã điểm danh hôm nay', () => pm.expect(pm.response.json().message).to.include('đã được điểm danh hôm nay'));",
+                  "}",
+                  "if (pm.response.code === 201) {",
+                  "  const d = pm.response.json().data;",
+                  "  const today = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); // ngày theo giờ Việt Nam",
+                  "  pm.test('Ngày điểm danh do server đặt, bỏ qua attendanceDate client gửi (D23)', () => pm.expect(d.attendanceDate).to.eql(today));",
+                  "  pm.test('Có giờ ghi nhận UTC, trạng thái Present', () => { pm.expect(d.checkInTimeUtc).to.match(/Z$/); pm.expect(d.status).to.eql('Present'); });",
+                  "  pm.test('Location trỏ tới bản điểm danh', () => pm.expect(pm.response.headers.get('Location')).to.include('/api/attendances/' + d.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvChildId}}\",\n  \"status\": \"Present\",\n  \"attendanceDate\": \"2000-01-01\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/attendances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendances"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G5 - Điểm danh lại cùng trẻ trong ngày (BR-ATTENDANCE, 409)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('gvChildId')) {",
+                  "  console.log('Bỏ qua: chưa có gvChildId');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Đúng lý do: \"đã được điểm danh hôm nay\"', () => pm.expect(pm.response.json().message).to.include('đã được điểm danh hôm nay'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvChildId}}\",\n  \"status\": \"AbsentExcused\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/attendances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendances"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G6 - Điểm danh Vắng có phép cho trẻ thứ hai (201 hoặc 409)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('gvAbsentChildId')) {",
+                  "  console.log('Bỏ qua: không tìm thấy trẻ gvAbsentChildName');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Điểm danh vắng: 201 lần đầu trong ngày, 409 khi đã điểm danh', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));",
+                  "if (pm.response.code === 409) {",
+                  "  pm.test('409 vì đã điểm danh hôm nay', () => pm.expect(pm.response.json().message).to.include('đã được điểm danh hôm nay'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvAbsentChildId}}\",\n  \"status\": \"AbsentExcused\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/attendances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendances"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G7 - Điểm danh trẻ của người đón test (201 hoặc 409)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('gvPickupChildId')) {",
+                  "  console.log('Bỏ qua: không tìm thấy trẻ testChildName');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Điểm danh: 201 lần đầu trong ngày, 409 khi đã điểm danh', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));",
+                  "if (pm.response.code === 409) {",
+                  "  pm.test('409 vì đã điểm danh hôm nay', () => pm.expect(pm.response.json().message).to.include('đã được điểm danh hôm nay'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvPickupChildId}}\",\n  \"status\": \"Present\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/attendances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendances"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G8 - Trạng thái điểm danh sai (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Có mảng errors', () => pm.expect(pm.response.json().errors).to.be.an('array').that.is.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvChildId}}\",\n  \"status\": \"Late\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/attendances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendances"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G9 - Điểm danh trẻ ngoài lớp (AC-ATT-01, 404 không phải 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Đúng lý do: \"Không tìm thấy trẻ\"', () => pm.expect(pm.response.json().message).to.include('Không tìm thấy trẻ'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"00000000-0000-4000-8000-000000000001\",\n  \"status\": \"Present\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/attendances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendances"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G10 - Điểm danh cả lớp hôm nay (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const today = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); // ngày theo giờ Việt Nam",
+                  "pm.collectionVariables.set('gvToday', today);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Có bản điểm danh của trẻ vừa điểm danh', () => pm.expect(pm.response.json().data.map(a => a.childId)).to.include(pm.collectionVariables.get('gvChildId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendances?classId={{gvClassId}}&date={{gvToday}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendances"
+              ],
+              "query": [
+                {
+                  "key": "classId",
+                  "value": "{{gvClassId}}"
+                },
+                {
+                  "key": "date",
+                  "value": "{{gvToday}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "G11 - Điểm danh của lớp khác (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Đúng lý do: \"Không tìm thấy lớp\"', () => pm.expect(pm.response.json().message).to.include('Không tìm thấy lớp'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendances?classId=00000000-0000-4000-8000-000000000001&date={{gvToday}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendances"
+              ],
+              "query": [
+                {
+                  "key": "classId",
+                  "value": "00000000-0000-4000-8000-000000000001"
+                },
+                {
+                  "key": "date",
+                  "value": "{{gvToday}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "G12 - Ghi sức khỏe nhanh (AC-HEALTH-01, 201, cần gvWritesEnabled)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('gvWritesEnabled') !== 'true') {",
+                  "  console.log('Bỏ qua: ca này tạo thêm một bản ghi mỗi lần chạy. Đặt gvWritesEnabled = true để chạy');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 201', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Đúng 3 trường đã gửi, thời điểm ghi do server đặt', () => { pm.expect(d.mood).to.eql('Happy'); pm.expect(d.temperatureCelsius).to.eql(36.6); pm.expect(d.recordedAtUtc).to.match(/Z$/); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvChildId}}\",\n  \"mood\": \"Happy\",\n  \"temperatureCelsius\": 36.6,\n  \"notes\": \"[TEST] Postman: ăn ngủ tốt\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/quick-health-statuses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "quick-health-statuses"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G13 - Sức khỏe nhanh sai tâm trạng, nhiệt độ, thiếu ghi chú (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Báo đủ 3 lỗi', () => pm.expect(pm.response.json().errors).to.have.lengthOf(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvChildId}}\",\n  \"mood\": \"Sleepy\",\n  \"temperatureCelsius\": 50,\n  \"notes\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/quick-health-statuses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "quick-health-statuses"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G14 - Giáo viên ghi số đo (403, chỉ Y tế)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"heightCm\": 95,\n  \"weightKg\": 14\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/children/{{gvChildId}}/growth-measurements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "children",
+                "{{gvChildId}}",
+                "growth-measurements"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G15 - Ghi sự cố (AC-INCIDENT-01, 201, cần gvWritesEnabled)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('gvWritesEnabled') !== 'true') {",
+                  "  console.log('Bỏ qua: ca này tạo thêm một bản ghi mỗi lần chạy. Đặt gvWritesEnabled = true để chạy');",
+                  "  pm.execution.skipRequest();",
+                  "}",
+                  "pm.collectionVariables.set('gvOccurredAtUtc', new Date(Date.now() - 30 * 60 * 1000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 201', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Chưa có ảnh, thời điểm xảy ra giữ đúng giá trị đã gửi', () => { pm.expect(d.photos).to.eql([]); pm.expect(new Date(d.occurredAtUtc).getTime()).to.eql(new Date(pm.collectionVariables.get('gvOccurredAtUtc')).getTime()); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvChildId}}\",\n  \"occurredAtUtc\": \"{{gvOccurredAtUtc}}\",\n  \"description\": \"[TEST] Postman: trầy nhẹ đầu gối, đã sát trùng.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/incidents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "incidents"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G16 - Sự cố ở tương lai, thiếu mô tả (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Báo đủ 2 lỗi', () => pm.expect(pm.response.json().errors).to.have.lengthOf(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvChildId}}\",\n  \"occurredAtUtc\": \"2099-01-01T00:00:00Z\",\n  \"description\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/incidents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "incidents"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G17 - Sự cố cho trẻ ngoài lớp (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Đúng lý do: \"Không tìm thấy trẻ\"', () => pm.expect(pm.response.json().message).to.include('Không tìm thấy trẻ'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"00000000-0000-4000-8000-000000000001\",\n  \"occurredAtUtc\": \"2026-01-01T00:00:00Z\",\n  \"description\": \"[TEST] Postman: ngoài phạm vi\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/incidents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "incidents"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G18 - Cách đón sai (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvChildId}}\",\n  \"pickupMethod\": \"Walk\",\n  \"pickupPersonId\": \"00000000-0000-4000-8000-000000000001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pickups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pickups"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G19 - Xác nhận qua điện thoại thiếu họ tên người đến đón (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Đúng lý do: \"Dữ liệu không hợp lệ\"', () => pm.expect(pm.response.json().message).to.include('Dữ liệu không hợp lệ'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvPickupChildId}}\",\n  \"pickupMethod\": \"PhoneConfirmed\",\n  \"pickupPersonId\": \"00000000-0000-4000-8000-000000000001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pickups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pickups"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G20 - Đón trẻ lớp khác (AC-PICKUP-06, 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Đúng lý do: \"Không tìm thấy trẻ\"', () => pm.expect(pm.response.json().message).to.include('Không tìm thấy trẻ'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"00000000-0000-4000-8000-000000000001\",\n  \"pickupMethod\": \"Primary\",\n  \"pickupPersonId\": \"00000000-0000-4000-8000-000000000001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pickups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pickups"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G21 - Đón trẻ vắng hôm nay (AC-PICKUP-16, 409)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('gvAbsentChildId')) {",
+                  "  console.log('Bỏ qua: chưa có gvAbsentChildId');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Đúng lý do: \"vắng hôm nay\"', () => pm.expect(pm.response.json().message).to.include('vắng hôm nay'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvAbsentChildId}}\",\n  \"pickupMethod\": \"Primary\",\n  \"pickupPersonId\": \"00000000-0000-4000-8000-000000000001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pickups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pickups"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G22 - Trẻ chưa có người đón chính (AC-PICKUP-14, 409)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('gvChildId')) {",
+                  "  console.log('Bỏ qua: chưa có gvChildId');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Đúng lý do: \"chưa có người đón chính\"', () => pm.expect(pm.response.json().message).to.include('chưa có người đón chính'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvChildId}}\",\n  \"pickupMethod\": \"PhoneConfirmed\",\n  \"pickupPersonId\": \"00000000-0000-4000-8000-000000000001\",\n  \"pickerFullName\": \"[TEST] Người đến đón\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pickups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pickups"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G23 - Người đón không thuộc trẻ (AC-PICKUP-05, 404)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('gvPickupChildId')) {",
+                  "  console.log('Bỏ qua: chưa có gvPickupChildId');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404, hoặc 409 nếu trẻ đã được đón hôm nay', () => pm.expect(pm.response.code).to.be.oneOf([404, 409]));",
+                  "if (pm.response.code === 404) pm.test('Đúng lý do', () => pm.expect(pm.response.json().message).to.include('người đón đã đăng ký'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvPickupChildId}}\",\n  \"pickupMethod\": \"Primary\",\n  \"pickupPersonId\": \"00000000-0000-4000-8000-000000000001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pickups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pickups"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G24 - Người đón của trẻ, có ảnh ký (AC-PICKUP-02, 200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('gvPickupChildId')) {",
+                  "  console.log('Bỏ qua: chưa có gvPickupChildId');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Endpoint xin URL ký ảnh từ Supabase Storage: backend thiếu Supabase:Url/ServiceKey thì trả 500",
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
+                  "const persons = pm.response.code === 200 ? pm.response.json().data : [];",
+                  "const byPriority = (p) => (persons.find(x => x.priority === p) || {}).id || '';",
+                  "pm.collectionVariables.set('gvPrimaryPersonId', byPriority('Primary'));",
+                  "pm.collectionVariables.set('gvBackupPersonId', byPriority('Backup'));",
+                  "pm.test('Người đón chính đứng trước', () => { if (persons.length) pm.expect(persons[0].priority).to.eql('Primary'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/homeroom-children/{{gvPickupChildId}}/pickup-persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "homeroom-children",
+                "{{gvPickupChildId}}",
+                "pickup-persons"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G25 - Chọn người đón chính nhưng ghi cách đón Dự phòng (409)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('gvPrimaryPersonId')) {",
+                  "  console.log('Bỏ qua: trẻ chưa có người đón chính hoặc G24 không lấy được danh sách');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvPickupChildId}}\",\n  \"pickupMethod\": \"Backup\",\n  \"pickupPersonId\": \"{{gvPrimaryPersonId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pickups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pickups"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G26 - Giao trẻ cho người đón chính (AC-PICKUP-01, 201 hoặc 409 nếu đã đón hôm nay)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('gvPrimaryPersonId')) {",
+                  "  console.log('Bỏ qua: chưa có gvPrimaryPersonId');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 lần đầu trong ngày, 409 khi đã đón', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));",
+                  "if (pm.response.code === 201) {",
+                  "  pm.test('Họ tên chép từ người đón đã đăng ký, bỏ qua pickerFullName (D24)', () => pm.expect(pm.response.json().data.pickerFullName).to.not.eql('Gửi thừa, phải bị bỏ qua'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvPickupChildId}}\",\n  \"pickupMethod\": \"Primary\",\n  \"pickupPersonId\": \"{{gvPrimaryPersonId}}\",\n  \"pickerFullName\": \"Gửi thừa, phải bị bỏ qua\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pickups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pickups"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G27 - Đón lần hai trong ngày (AC-PICKUP-09, 409)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('gvPrimaryPersonId')) {",
+                  "  console.log('Bỏ qua: chưa có gvPrimaryPersonId');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Lỗi theo khuôn ApiResponse, message tiếng Việt không rỗng (D38)', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.message).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Đúng lý do: \"đón\"', () => pm.expect(pm.response.json().message).to.include('đón'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childId\": \"{{gvPickupChildId}}\",\n  \"pickupMethod\": \"Primary\",\n  \"pickupPersonId\": \"{{gvPrimaryPersonId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/pickups",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pickups"
+              ]
+            }
+          }
+        },
+        {
+          "name": "G28 - Đón về trong ngày của các lớp phụ trách (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Dữ liệu là mảng', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{teacherToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/pickups?date={{gvToday}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "pickups"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{gvToday}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "F — Đăng xuất (dùng tài khoản Phụ huynh test)",
-      "description": "Đăng xuất tăng users.token_version (D48): MỌI token của tài khoản Phụ huynh test đều hết hiệu lực, kể cả token người khác trong nhóm đang dùng. Chạy lại nhóm 0 để có token mới. Ghi một dòng logout vào security_events (D50).",
+      "description": "Đăng xuất tăng users.token_version (D48): MỌI token của tài khoản Phụ huynh (Võ Thị Thu) đều hết hiệu lực, kể cả token người khác trong nhóm đang dùng. Chạy lại nhóm 0 để có token mới. Ghi một dòng logout vào security_events (D50).",
       "item": [
         {
           "name": "F1 - Đăng xuất (200)",
